@@ -1,0 +1,19 @@
+# Godot
+.godot/
+*.translation
+
+# Export / builds
+build/
+*.apk
+*.aab
+*.idsig
+.android/
+android/build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Donnees lourdes (video)
+donnees/**/*.mp4
