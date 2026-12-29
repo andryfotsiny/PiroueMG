@@ -1,3 +1,4 @@
+class_name BoutonsTactiles
 extends Control
 ## Boutons tactiles qui marchent à plusieurs doigts en même temps
 ## (gauche + gaz, par exemple). Chaque bouton "appuie" sur une action
@@ -9,7 +10,7 @@ var doigts := {}   # numéro du doigt -> nom de l'action qu'il tient
 func _ready() -> void:
 	# Le parent est un CanvasLayer (pas un Control) : on prend la taille de l'écran nous-mêmes.
 	size = get_viewport_rect().size
-	get_viewport().size_changed.connect(func(): size = get_viewport_rect().size)
+	get_viewport().size_changed.connect(func() -> void: size = get_viewport_rect().size)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE   # on lit les doigts nous-mêmes
 	resized.connect(queue_redraw)
 
@@ -28,7 +29,7 @@ func _rectangles() -> Dictionary:
 
 func _action_sous(pos: Vector2) -> String:
 	var rects := _rectangles()
-	for nom in rects:
+	for nom: String in rects:
 		if (rects[nom] as Rect2).grow(10.0).has_point(pos):
 			return nom
 	return ""
@@ -65,7 +66,7 @@ func _draw() -> void:
 	var rects := _rectangles()
 	var textes := {"gauche": "<", "droite": ">", "frein": "FREIN", "gaz": "GAZ"}
 	var police := ThemeDB.fallback_font
-	for nom in rects:
+	for nom: String in rects:
 		var r: Rect2 = rects[nom]
 		var appuye := doigts.values().has(nom)
 		var couleur := Color(1, 1, 1, 0.55 if appuye else 0.22)

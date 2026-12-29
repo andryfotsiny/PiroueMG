@@ -1,0 +1,20 @@
+class_name ActionsClavier
+## Touches du clavier, pour essayer le jeu sur le PC.
+
+const TOUCHES := {
+	"gauche": [KEY_A, KEY_LEFT, KEY_Q],
+	"droite": [KEY_D, KEY_RIGHT],
+	"gaz": [KEY_W, KEY_UP, KEY_Z],
+	"frein": [KEY_S, KEY_DOWN, KEY_SPACE],
+}
+
+
+static func installer() -> void:
+	for action: String in TOUCHES:
+		if InputMap.has_action(action):
+			continue
+		InputMap.add_action(action)
+		for touche: Key in TOUCHES[action]:
+			var e := InputEventKey.new()
+			e.physical_keycode = touche
+			InputMap.action_add_event(action, e)

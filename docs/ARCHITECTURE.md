@@ -1,0 +1,65 @@
+# Architecture de PiroueMG
+
+## Le principe
+```
+vidéos, GPS, mesures  →  scripts Python (outils/)  →  fichiers JSON  →  jeu Godot (jeu/)
+```
+Godot ne lit jamais les données brutes. On peut donc changer de source (cour, GPS, plus tard OSM)
+sans réécrire le jeu.
+
+## Les deux fichiers lus par le jeu
+**`jeu/donnees/route.json`** : le chemin roulable. Chaque point contient :
+
+| Champ | Sens |
+|---|---|
+| `x`, `y`, `z` | est, nord, hauteur, en mètres |
+| `largeur` | en mètres |
+| `revetement` | `bitume`, `beton`, `terre`... |
+| `source` | `osm`, `gps` ou `invente` |
+| `reel` | `false` si le point est inventé |
+
+Le format est vérifié par `outils/format_route.py`. Il faudra y ajouter une source pour la cour.
+
+**`jeu/donnees/lieu.json`** (prévu à l'étape 3, pas encore créé) : murs, portes, sol, couleurs.
+Chaque élément dira d'où il vient (vidéo, mètre, photo) et sa précision (mesuré, estimé, inconnu).
+
+## Repères
+- JSON : x = est, y = nord, z = hauteur.
+- Godot : x = est, y = haut, z = sud. Un point (x, y, z) devient `Vector3(x, z, -y)`.
+  La conversion est faite à un seul endroit : `jeu/monde/route/donnees_route.gd`.
+
+## Dossiers existants
+| Dossier | Rôle |
+|---|---|
+| `donnees/test*` | trajets d'origine, jamais modifiés |
+| `donnees/traite/` | résultats des scripts |
+| `outils/sources/` | une source de route par fichier (`gps.py`, `invente.py`) |
+| `outils/video/` | `aligner_frames.py`, copié du projet trajet-3d |
+| `outils/tests/` | tests Python |
+| `jeu/modes/balade/` | scène de départ : assemble tout, caméra, pilote automatique d'essai |
+| `jeu/monde/route/` | lecture de `route.json` et dessin de la route |
+| `jeu/monde/terrain/` | sol (plat pour l'instant) |
+| `jeu/monde/ambiance/` | ciel, brouillard, soleil |
+| `jeu/moto/physique/` | mouvement et réglages (`moto_simple.tres`) |
+| `jeu/moto/visuel/` | dessin de la moto |
+| `jeu/interface/` | boutons tactiles, clavier, compteur |
+| `jeu/partage/materiaux/` | matières communes |
+
+## Qui parle à qui
+- `balade.gd` lit les commandes et les donne à la moto.
+- La moto annonce `vitesse_changee` et `inclinaison_changee` (des *signaux* : elle prévient, sans
+  savoir qui écoute). Le compteur écoute la vitesse, le dessin de la moto écoute l'inclinaison.
+
+## Places prévues, dossiers pas encore créés
+- `jeu/monde/decor/` : la cour (étape 4), puis végétation, rizières, maisons, bornes
+- `jeu/coeur/` : sauvegarde, réglages, signaux globaux
+- `jeu/garage/`, `jeu/moto/pieces/` : phase 4
+- `outils/sources/osm.py`, `outils/relief/` : route complète
+- Tronçons chargés à la demande (65 km) : `route_3d.gd` dessine déjà par morceaux, mais il charge
+  encore tout d'un coup.
+
+## Commandes utiles
+```
+python3 outils/creer_route.py                    # refaire route.json
+python3 -m unittest discover -s outils/tests     # lancer les tests
+```

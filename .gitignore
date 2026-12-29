@@ -17,3 +17,9 @@ __pycache__/
 
 # Donnees lourdes (video)
 donnees/**/*.mp4
+
+# Archives des trajets
+donnees/*.zip
+
+# Images extraites des videos
+donnees/traite/images/

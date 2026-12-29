@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://moto/physique/moto_physique.gd" id="1"]
+[ext_resource type="Resource" path="res://moto/physique/moto_simple.tres" id="2"]
+[ext_resource type="Script" path="res://moto/visuel/moto_visuel.gd" id="3"]
+
+[node name="Moto" type="Node3D"]
+script = ExtResource("1")
+reglages = ExtResource("2")
+
+[node name="Visuel" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[connection signal="inclinaison_changee" from="." to="Visuel" method="pencher"]
