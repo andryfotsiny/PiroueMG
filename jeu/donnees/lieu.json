@@ -290,29 +290,29 @@
    },
    "ouvertures": [
     {
-     "type": "porte",
-     "debut": 1.485,
-     "largeur": 0.605,
-     "bas": 0.0,
+     "type": "volet",
+     "debut": 0.528,
+     "largeur": 0.308,
+     "bas": 1.254,
      "haut": 1.958,
      "couleur": "#6b4644",
      "precision": "estimé"
     },
     {
-     "type": "fenetre",
-     "debut": 0.99,
-     "largeur": 0.22,
-     "bas": 0.913,
-     "haut": 1.98,
+     "type": "volet",
+     "debut": 1.32,
+     "largeur": 0.913,
+     "bas": 0.968,
+     "haut": 1.958,
      "couleur": "#6b4644",
      "precision": "estimé"
     },
     {
-     "type": "fenetre",
-     "debut": 2.508,
-     "largeur": 0.22,
-     "bas": 0.913,
-     "haut": 1.98,
+     "type": "volet",
+     "debut": 2.816,
+     "largeur": 0.308,
+     "bas": 1.254,
+     "haut": 1.958,
      "couleur": "#6b4644",
      "precision": "estimé"
     }
@@ -350,8 +350,8 @@
     },
     {
      "type": "fenetre",
-     "debut": 5.445,
-     "largeur": 0.506,
+     "debut": 5.401,
+     "largeur": 0.572,
      "bas": 1.496,
      "haut": 2.09,
      "couleur": "#3d322e",
@@ -419,8 +419,8 @@
     5.225
    ],
    "b": [
-    -5.61,
-    -4.29
+    -6.259,
+    -5.896
    ],
    "hauteur": 2.75,
    "epaisseur": 0.22,
@@ -432,19 +432,64 @@
    "ouvertures": [
     {
      "type": "volet",
-     "debut": 0.935,
-     "largeur": 0.605,
-     "bas": 1.045,
-     "haut": 2.035,
+     "debut": 0.418,
+     "largeur": 0.77,
+     "bas": 1.067,
+     "haut": 2.101,
      "couleur": "#6b4644",
      "precision": "estimé"
     },
     {
      "type": "fenetre",
-     "debut": 1.595,
-     "largeur": 0.825,
+     "debut": 1.21,
+     "largeur": 0.66,
+     "bas": 1.067,
+     "haut": 2.101,
+     "couleur": "#cdcdcb",
+     "precision": "estimé"
+    },
+    {
+     "type": "fenetre",
+     "debut": 3.828,
+     "largeur": 0.374,
      "bas": 1.045,
-     "haut": 2.035,
+     "haut": 2.09,
+     "couleur": "#cdcdcb",
+     "precision": "estimé"
+    },
+    {
+     "type": "porte",
+     "debut": 4.224,
+     "largeur": 0.803,
+     "bas": 0.11,
+     "haut": 2.09,
+     "couleur": "#6b4644",
+     "precision": "estimé"
+    },
+    {
+     "type": "porte",
+     "debut": 7.15,
+     "largeur": 0.99,
+     "bas": 0.11,
+     "haut": 2.057,
+     "couleur": "#6b4644",
+     "precision": "estimé"
+    },
+    {
+     "type": "volet",
+     "debut": 10.065,
+     "largeur": 0.638,
+     "bas": 0.88,
+     "haut": 2.002,
+     "couleur": "#6b4644",
+     "precision": "estimé"
+    },
+    {
+     "type": "fenetre",
+     "debut": 10.725,
+     "largeur": 0.66,
+     "bas": 0.88,
+     "haut": 2.002,
      "couleur": "#cdcdcb",
      "precision": "estimé"
     }
@@ -478,6 +523,15 @@
      "bas": 0.99,
      "haut": 2.09,
      "couleur": "#6b4644",
+     "precision": "estimé"
+    },
+    {
+     "type": "fenetre",
+     "debut": 6.226,
+     "largeur": 0.352,
+     "bas": 1.595,
+     "haut": 2.145,
+     "couleur": "#3d322e",
      "precision": "estimé"
     },
     {
@@ -2950,6 +3004,90 @@
    "source": "video",
    "precision": "estimé",
    "matiere": "uni"
+  },
+  {
+   "nom": "Rebord de fenêtre",
+   "contour": [
+    [
+     -1.7281,
+     12.0032
+    ],
+    [
+     -1.8975,
+     11.286
+    ],
+    [
+     -2.0471,
+     11.3223
+    ],
+    [
+     -1.8777,
+     12.0395
+    ]
+   ],
+   "bas": 2.134,
+   "haut": 2.222,
+   "couleur": "#3d322e",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé",
+   "matiere": "peinture"
+  },
+  {
+   "nom": "Rebord de fenêtre",
+   "contour": [
+    [
+     -2.2902,
+     9.6272
+    ],
+    [
+     -2.4651,
+     8.8891
+    ],
+    [
+     -2.6147,
+     8.9243
+    ],
+    [
+     -2.4398,
+     9.6624
+    ]
+   ],
+   "bas": 2.134,
+   "haut": 2.222,
+   "couleur": "#3d322e",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé",
+   "matiere": "peinture"
+  },
+  {
+   "nom": "Rebord de fenêtre",
+   "contour": [
+    [
+     2.5817,
+     7.1016
+    ],
+    [
+     3.3462,
+     6.941
+    ],
+    [
+     3.3143,
+     6.7903
+    ],
+    [
+     2.5498,
+     6.9509
+    ]
+   ],
+   "bas": 2.134,
+   "haut": 2.222,
+   "couleur": "#3d322e",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Balustrade, bas",

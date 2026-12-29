@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal reprendre
 signal revenir_au_depart
+signal menu_principal
 signal quitter
 
 
@@ -22,7 +23,7 @@ func _ready() -> void:
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(centre)
 	var colonne := VBoxContainer.new()
-	colonne.add_theme_constant_override("separation", 22)
+	colonne.add_theme_constant_override("separation", 18)
 	centre.add_child(colonne)
 	var titre := Label.new()
 	titre.text = "PAUSE"
@@ -31,6 +32,7 @@ func _ready() -> void:
 	colonne.add_child(titre)
 	_bouton(colonne, "Reprendre", reprendre)
 	_bouton(colonne, "Revenir au départ", revenir_au_depart)
+	_bouton(colonne, "Menu principal", menu_principal)
 	_bouton(colonne, "Quitter", quitter)
 
 

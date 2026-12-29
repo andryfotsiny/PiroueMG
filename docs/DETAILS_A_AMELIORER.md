@@ -13,7 +13,6 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 
 ## Approximatif dans le plan
 - Portes et fenêtres de la maison A côté passage : positions estimées.
-- Maison A sous le porche : une seule fenêtre placée, la porte manque.
 - Bout nord du muret de la cour du linge, haut de l'escalier : prolongés à l'estime.
 - Maisons voisines : façade visible bien placée pour la rouge, profondeur et hauteur estimées.
 - Sol : le modèle montre une pente douce (environ 3 %) et une montée vers le portail. Le sol est fait
@@ -21,7 +20,7 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 
 ## Approximatif dans la 3D (étape 4)
 - Balustrades du porche : motifs dessinés sur un panneau plein, on ne voit pas à travers. Balcons : pleins.
-- Portes de la maison A côté passage, porte manquante sous le porche.
+- Portes de la maison A côté passage.
 - Étage et toit de la maison A : à peine visibles dans la vidéo.
 - Immeuble blanc au loin, colline, eucalyptus et ville : pas encore faits.
 
@@ -41,6 +40,8 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
   (78 % à l'étape 5, mais pas au même endroit), batterie stable à 37 °C.
 
 - Vue guidon : tableau de bord sans cadran, rétroviseurs sans reflet. Pas de photo du vrai.
+
+- Porche : la place des 2 portes est estimée, la vidéo les montre de biais. Une photo de face aiderait.
 
 ## Photos
 Aucune demande pour l'instant : on construit d'abord avec la vidéo.

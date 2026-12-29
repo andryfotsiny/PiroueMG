@@ -53,3 +53,12 @@
 29. **Pause** : bouton II (touche P) ou bouton « retour » du téléphone. Le menu permet de revenir au départ.
     Le jeu se met aussi en pause quand on le quitte pour une autre application.
 30. **La route de 1 km attend** : Michel veut d'abord tout corriger dans la cour.
+31. **Menu principal** (`jeu/interface/menus/`) : le jeu s'ouvre sur le menu. BALADE marche. RANDONNÉE
+    (balade avec étapes, phase 5), COURSE, GARAGE et MULTIJOUEUR sont marqués « Bientôt ». Les cartes utilisent 5 photos choisies par Michel ;
+    la galerie garde les captures du jeu. Les plaques d'immatriculation sont floutées.
+32. **Réglages** (`jeu/partage/reglages/`) : gardés dans le téléphone. « Moyenne » = la qualité d'avant.
+    « Basse » calcule moins de points, « Haute » lisse les bords. Le jeu n'a pas encore de son.
+33. **Portes et fenêtres** refaites d'après la vidéo : fenêtre à volets au pignon de la maison B (avant : une porte),
+    2 portes et 2 fenêtres de plus sous le porche, petite fenêtre haute dans le passage.
+34. **Bouton « retour » du téléphone** : Android l'annonce deux fois. `bouton_retour.gd` ne garde que la première,
+    sinon le jeu se fermait depuis Options et la pause s'annulait.

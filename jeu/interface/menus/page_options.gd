@@ -1,0 +1,83 @@
+class_name PageOptions
+extends PanneauMenu
+## Options : qualité graphique, son, commandes. Chaque choix est appliqué et gardé tout de suite.
+
+var _reglages := ReglagesJoueur.actuels()
+
+
+func _init() -> void:
+	super("OPTIONS")
+
+
+func _ready() -> void:
+	ajouter_ligne("Qualité graphique", _choix(["Basse", "Moyenne", "Haute"], _reglages.qualite,
+			func(i: int) -> void: _reglages.qualite = i as ReglagesJoueur.Qualite))
+	ajouter_ligne("Son", _curseur_du_son())
+	ajouter_ligne("Taille des boutons", _choix(["Petits", "Normaux", "Grands"], _reglages.taille_boutons,
+			func(i: int) -> void: _reglages.taille_boutons = i as ReglagesJoueur.Taille))
+	ajouter_ligne("Côté du gaz", _choix(["À droite", "À gauche"], int(_reglages.gaucher),
+			func(i: int) -> void: _reglages.gaucher = i == 1))
+	contenu.add_child(StyleMenu.etiquette(
+			"Si le jeu ralentit, choisis « Basse ». Le jeu n'a pas encore de son : le réglage servira plus tard.",
+			22, StyleMenu.TEXTE_DOUX))
+
+
+func _choix(noms: Array[String], actuel: int, changer: Callable) -> HBoxContainer:
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 12)
+	var groupe := ButtonGroup.new()
+	for i in noms.size():
+		var b := StyleMenu.bouton(noms[i], func() -> void:
+			changer.call(i)
+			_garder())
+		b.toggle_mode = true
+		b.button_group = groupe
+		b.set_pressed_no_signal(i == actuel)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ligne.add_child(b)
+	return ligne
+
+
+func _curseur_du_son() -> HBoxContainer:
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 20)
+	var curseur := HSlider.new()
+	curseur.max_value = 100
+	curseur.step = 5
+	curseur.value = _reglages.volume * 100.0
+	curseur.custom_minimum_size.y = 72
+	curseur.focus_mode = Control.FOCUS_NONE
+	curseur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	curseur.add_theme_stylebox_override("slider", StyleMenu.boite(Color(1, 1, 1, 0.15), 6))
+	for etat: String in ["grabber_area", "grabber_area_highlight"]:
+		curseur.add_theme_stylebox_override(etat, StyleMenu.boite(StyleMenu.ROSE, 6))
+	var rond := _rond()
+	for etat: String in ["grabber", "grabber_highlight"]:
+		curseur.add_theme_icon_override(etat, rond)
+	var valeur := StyleMenu.etiquette("%d %%" % int(curseur.value), 28)
+	valeur.custom_minimum_size.x = 100
+	valeur.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	curseur.value_changed.connect(func(v: float) -> void:
+		valeur.text = "%d %%" % int(v)
+		_reglages.volume = v / 100.0
+		_reglages.appliquer(get_viewport()))
+	curseur.drag_ended.connect(func(_change: bool) -> void: _garder())
+	ligne.add_child(curseur)
+	ligne.add_child(valeur)
+	return ligne
+
+
+## Un gros rond clair, facile à attraper avec le doigt.
+func _rond() -> Texture2D:
+	const T := 44
+	var image := Image.create(T, T, false, Image.FORMAT_RGBA8)
+	for y in T:
+		for x in T:
+			var r := Vector2(x + 0.5 - T / 2.0, y + 0.5 - T / 2.0).length()
+			image.set_pixel(x, y, Color(StyleMenu.TEXTE, clampf(T / 2.0 - r, 0.0, 1.0)))
+	return ImageTexture.create_from_image(image)
+
+
+func _garder() -> void:
+	_reglages.appliquer(get_viewport())
+	_reglages.enregistrer()

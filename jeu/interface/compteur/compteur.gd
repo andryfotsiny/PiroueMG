@@ -43,7 +43,7 @@ func afficher_vitesse(metres_par_seconde: float) -> void:
 
 
 func afficher_distance(metres: float) -> void:
-	_distance.text = "%d m" % int(metres) if metres < 1000.0 else ("%.2f km" % (metres / 1000.0)).replace(".", ",")
+	_distance.text = ReglagesJoueur.texte_distance(metres)
 
 
 func afficher_nature(est_reel: bool, source: String) -> void:

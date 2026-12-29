@@ -1,7 +1,7 @@
 extends Node3D
 ## Mode balade : assemble la route, le décor, la moto et l'interface.
 ##
-## Options de test (ligne de commande, après « -- ») :
+## Options de test (godot --path jeu res://modes/balade/balade.tscn -- ...) :
 ##   --demo               pilote automatique
 ##   --capture=fichier    enregistre une image puis quitte
 ##   --vue=guidon         commence dans la vue guidon
@@ -11,6 +11,7 @@ extends Node3D
 ##                        Pour une photo avec le scooter : ajouter x, y, direction x, y, angle vertical
 
 const ROUTE_JSON := "res://donnees/route.json"
+const MENU := "res://interface/menus/menu_principal.tscn"
 const LIEU_JSON := "res://donnees/lieu.json"
 const REGLAGES_COUR := preload("res://moto/physique/moto_cour.tres")
 const POINT_DEPART_COUR := 5       # 2,5 m après le début : la caméra a la place derrière la moto
@@ -31,10 +32,12 @@ var _temps := 0.0
 var _capture := ""
 var _apres := 6.0
 var _pose_fixe := false
+var _distance_gardee := 0.0     # part de la distance déjà ajoutée au total du pilote
 
 
 func _ready() -> void:
 	ActionsClavier.installer()
+	ReglagesJoueur.actuels().appliquer(get_viewport())
 	route = DonneesRoute.charger(ROUTE_JSON)
 
 	add_child(Ambiance.new())
@@ -83,6 +86,8 @@ func _creer_moto() -> void:
 
 
 func _placer_au_depart() -> void:
+	_garder_distance()
+	_distance_gardee = 0.0
 	var depart := POINT_DEPART_COUR if _dans_la_cour() else 0
 	var v := route.points[mini(depart + 4, route.points.size() - 1)] - route.points[depart]
 	moto.placer(route.points[depart], atan2(-v.x, -v.z))
@@ -94,6 +99,9 @@ func _creer_menu() -> void:
 	add_child(menu)
 	menu.reprendre.connect(_mettre_en_pause.bind(false))
 	menu.quitter.connect(func() -> void: get_tree().quit())
+	menu.menu_principal.connect(func() -> void:
+		get_tree().paused = false
+		get_tree().change_scene_to_file(MENU))
 	menu.revenir_au_depart.connect(func() -> void:
 		_placer_au_depart()
 		camera.suivre(moto, 1.0)
@@ -105,6 +113,17 @@ func _mettre_en_pause(oui: bool) -> void:
 	boutons.relacher()
 	menu.visible = oui
 	get_tree().paused = oui
+	if oui:
+		_garder_distance()
+
+
+## Ajoute au total du pilote les mètres faits depuis la dernière fois.
+func _garder_distance() -> void:
+	if pilote != null or moto.distance <= _distance_gardee:
+		return
+	ReglagesJoueur.actuels().distance_totale += moto.distance - _distance_gardee
+	_distance_gardee = moto.distance
+	ReglagesJoueur.actuels().enregistrer()
 
 
 func _sur_appui(action: String) -> void:
@@ -130,7 +149,7 @@ func _changer_de_vue() -> void:
 func _notification(quoi: int) -> void:
 	if menu == null:
 		return
-	if quoi == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if quoi == NOTIFICATION_WM_GO_BACK_REQUEST and BoutonRetour.est_un_nouvel_appui():
 		_mettre_en_pause(not get_tree().paused)
 	elif quoi == NOTIFICATION_APPLICATION_PAUSED:          # appel reçu, écran éteint...
 		_mettre_en_pause(true)

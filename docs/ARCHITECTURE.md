@@ -46,6 +46,8 @@ Créé par `outils/creer_lieu.py`, lu par `jeu/monde/decor/lieu/lieu_3d.gd`.
 | `jeu/moto/visuel/` | dessin de la moto |
 | `jeu/interface/` | boutons tactiles, clavier, compteur |
 | `jeu/interface/pause/` | menu de pause |
+| `jeu/interface/menus/` | menu principal, options, pilote, galerie |
+| `jeu/partage/reglages/` | choix du joueur, gardés dans le téléphone |
 | `jeu/partage/materiaux/` | matières communes |
 
 ## Qui parle à qui

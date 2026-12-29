@@ -59,21 +59,25 @@ MURS = [
     mur("Mur d'enclos", (-7.85, 11.25), (-1.60, 10.95), 2.3, VERT, (1.2, ROSE)),
     # Maison B
     mur("Maison B, pignon", (-1.55, 11.00), (-2.39, 7.45), 2.9, VERT, (1.31, BRUN), ouvertures=[
-        ouverture("porte", 1.35, 0.55, 0.0, 1.78, BOIS),
-        ouverture("fenetre", 0.90, 0.20, 0.83, 1.8, BOIS),
-        ouverture("fenetre", 2.28, 0.20, 0.83, 1.8, BOIS)]),
+        ouverture("volet", 0.48, 0.28, 1.14, 1.78, BOIS),
+        ouverture("volet", 1.20, 0.83, 0.88, 1.78, BOIS),
+        ouverture("volet", 2.56, 0.28, 1.14, 1.78, BOIS)]),
     mur("Maison B, long mur", (-2.39, 7.45), (5.95, 5.70), 3.35, CREME, (1.36, BRUN), ouvertures=[
         ouverture("porte", 1.78, 0.82, 0.0, 1.8, BOIS),
-        ouverture("fenetre", 4.95, 0.46, 1.36, 1.9, BRUN),
+        ouverture("fenetre", 4.91, 0.52, 1.36, 1.9, BRUN),
         ouverture("porte", 5.81, 1.05, 0.0, 1.8, BOIS),
         ouverture("fenetre", 7.70, 0.40, 1.4, 1.87, BRUN)]),
     # Maison A
     mur("Maison A, côté cour", (5.40, 2.20), (-1.62, 4.72), 5.2, CREME, (0.95, BRUN), ouvertures=[
         ouverture("porte", 4.40, 0.80, 0.1, 1.9, BOIS)]),
-    mur("Maison A, sous le porche", (-1.62, 4.75), (-5.10, -3.90), 2.5, VIF, (0.95, BRUN), ouvertures=[
-        ouverture("volet", 0.85, 0.55, 0.95, 1.85, BOIS), ouverture("fenetre", 1.45, 0.75, 0.95, 1.85, BLANC)]),
+    mur("Maison A, sous le porche", (-1.62, 4.75), (-5.69, -5.36), 2.5, VIF, (0.95, BRUN), ouvertures=[
+        ouverture("volet", 0.38, 0.70, 0.97, 1.91, BOIS), ouverture("fenetre", 1.10, 0.60, 0.97, 1.91, BLANC),
+        ouverture("fenetre", 3.48, 0.34, 0.95, 1.90, BLANC), ouverture("porte", 3.84, 0.73, 0.1, 1.90, BOIS),
+        ouverture("porte", 6.50, 0.90, 0.1, 1.87, BOIS),
+        ouverture("volet", 9.15, 0.58, 0.80, 1.82, BOIS), ouverture("fenetre", 9.75, 0.60, 0.80, 1.82, BLANC)]),
     mur("Maison A, côté passage", (1.00, -8.80), (5.40, 2.20), 5.2, "#d6cfbf", (0.90, BRUN), ouvertures=[
         ouverture("volet", 2.45, 0.80, 0.9, 1.9, BOIS),
+        ouverture("fenetre", 5.66, 0.32, 1.45, 1.95, BRUN),
         ouverture("porte", 6.60, 0.90, 0.2, 1.95, BOIS),
         ouverture("porte", 8.40, 0.90, 0.2, 1.95, BOIS),
         ouverture("volet", 10.40, 0.90, 0.95, 1.9, BOIS)]),
@@ -197,6 +201,9 @@ for cote, x, y in (("gauche", -10.70, 0.90), ("droit", -9.55, 4.95)):
 VOLUMES += [volume("Pointe du portail", carre(*sur_mur(PORTAIL_A, PORTAIL_B, 0.1 + 0.18 * i), 0.025), 1.80, NOIR, 1.45)
             for i in range(19)]
 VOLUMES.append(volume("Barre du portail", bande(PORTAIL_A, PORTAIL_B, 0, 3.46, -0.02, 0.02), 1.68, NOIR, 1.65))
+# Petits rebords bruns au-dessus des fenêtres de la maison B
+VOLUMES += [volume("Rebord de fenêtre", bande(a, b, t0, t1, 0.0, 0.14), 2.02, BRUN, 1.94)
+            for a, b, t0, t1 in [(P2, P1, 0.09, 0.76), (P2, P1, 2.31, 3.00), (B1, B2, 4.84, 5.55)]]
 # Balustrade du porche : cadre noir, panneaux blancs, portillon à lattes
 VOLUMES += [volume("Balustrade, bas", bande(PORCHE_A, PORCHE_B, 0, 5.4, -0.08, 0.08), 0.25, NOIR),
             volume("Balustrade, dessus", bande(PORCHE_A, PORCHE_B, 0, 5.4, -0.10, 0.10), 0.80, NOIR, 0.72)]

@@ -8,3 +8,14 @@
 - Matières et nuages : calculés par `outils/creer_textures.py`, faits pour le projet
 
 Aucune texture, aucun modèle ni aucune donnée extérieurs pour l'instant.
+
+## Photos du menu
+Photos recadrées et réduites, plaques floutées. Fichiers dans `jeu/interface/menus/images/cartes/`.
+
+| Carte | Auteur | Origine |
+|---|---|---|
+| BALADE | M H | Unsplash, photo pQ4IyDzHRRE |
+| RANDONNÉE | Yogendra Singh | Unsplash, photo isr-N399PKs |
+| GARAGE | Bharat Singh | Unsplash, photo DZMqqHYWfko |
+| MULTIJOUEUR | Nitin Rajput | Unsplash, photo 2XUo6MX2N7w |
+| COURSE | auteur à retrouver | Unsplash, selon Michel (fichier `menu1.jpg`) |

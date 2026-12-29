@@ -20,10 +20,11 @@ func _ready() -> void:
 
 
 func _rectangles() -> Dictionary:
-	var u := size.y * 0.22        # taille d'un bouton, proportionnelle à l'écran
+	var reglages := ReglagesJoueur.actuels()
+	var u := size.y * 0.22 * reglages.echelle_boutons()     # taille d'un bouton, proportionnelle à l'écran
 	var marge := u * 0.25
 	var bas := size.y - marge
-	return {
+	var rects := {
 		"pause": Rect2(size.x - marge - u * 0.6, 70.0, u * 0.6, u * 0.6),
 		"vue": Rect2(size.x - marge * 1.5 - u * 1.4, 70.0, u * 0.8, u * 0.6),
 		"gauche": Rect2(marge, bas - u, u, u),
@@ -32,6 +33,14 @@ func _rectangles() -> Dictionary:
 		"recul": Rect2(size.x - marge * 2.0 - u * 2.3, bas - u * 1.75 - marge, u, u * 0.75),
 		"gaz": Rect2(size.x - marge - u * 1.3, bas - u * 1.3, u * 1.3, u * 1.3),
 	}
+	if reglages.gaucher:                                    # comme dans un miroir, sauf vue et pause
+		for nom: String in rects:
+			if nom not in PAR_APPUI:
+				rects[nom].position.x = size.x - rects[nom].end.x
+		var gauche: Rect2 = rects["gauche"]
+		rects["gauche"] = rects["droite"]
+		rects["droite"] = gauche
+	return rects
 
 
 func _action_sous(pos: Vector2) -> String:
