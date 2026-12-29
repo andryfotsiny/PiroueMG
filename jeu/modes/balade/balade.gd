@@ -4,6 +4,7 @@ extends Node3D
 ## Options de test (ligne de commande, après « -- ») :
 ##   --demo               pilote automatique
 ##   --capture=fichier    enregistre une image puis quitte
+##   --vue=guidon         commence dans la vue guidon
 ##   --apres=secondes     délai avant la capture (6 par défaut)
 ##   --pose=x,y,h,...     place la caméra comme le téléphone dans la vidéo (position, visée, haut :
 ##                        9 nombres dans le repère du JSON), sans moto ni interface
@@ -21,6 +22,8 @@ var moto: MotoPhysique
 var camera: CameraSuivi
 var terrain: TerrainPlat
 var compteur: Compteur
+var boutons: BoutonsTactiles
+var menu: MenuPause
 var pilote: PiloteAuto          # null = c'est le joueur qui conduit
 
 var _indice_route := 0
@@ -48,7 +51,10 @@ func _ready() -> void:
 
 	compteur = Compteur.new()
 	add_child(compteur)
-	compteur.add_child(BoutonsTactiles.new())
+	boutons = BoutonsTactiles.new()
+	compteur.add_child(boutons)
+	boutons.appui.connect(_sur_appui)
+	_creer_menu()
 
 	_creer_moto()
 	camera = CameraSuivi.new()
@@ -56,7 +62,7 @@ func _ready() -> void:
 		# Comme les photos de Michel : à 3,4 m derrière, téléphone tenu à 2,05 m de haut.
 		camera.distance = 3.4
 		camera.hauteur = 2.05
-		camera.fov = 60.0
+		camera.champ_arriere = 60.0
 	add_child(camera)
 	camera.suivre(moto, 1.0)
 	_lire_options()
@@ -70,18 +76,72 @@ func _creer_moto() -> void:
 	moto = SCENE_MOTO.instantiate()
 	if _dans_la_cour():
 		moto.reglages = REGLAGES_COUR
-	var depart := POINT_DEPART_COUR if _dans_la_cour() else 0
-	moto.position = route.points[depart]
-	var v := route.points[mini(depart + 4, route.points.size() - 1)] - route.points[depart]
-	moto.cap = atan2(-v.x, -v.z)
 	moto.vitesse_changee.connect(compteur.afficher_vitesse)
+	moto.distance_changee.connect(compteur.afficher_distance)
 	add_child(moto)
+	_placer_au_depart()
+
+
+func _placer_au_depart() -> void:
+	var depart := POINT_DEPART_COUR if _dans_la_cour() else 0
+	var v := route.points[mini(depart + 4, route.points.size() - 1)] - route.points[depart]
+	moto.placer(route.points[depart], atan2(-v.x, -v.z))
+	_indice_route = depart
+
+
+func _creer_menu() -> void:
+	menu = MenuPause.new()
+	add_child(menu)
+	menu.reprendre.connect(_mettre_en_pause.bind(false))
+	menu.quitter.connect(func() -> void: get_tree().quit())
+	menu.revenir_au_depart.connect(func() -> void:
+		_placer_au_depart()
+		camera.suivre(moto, 1.0)
+		_mettre_en_pause(false))
+	get_tree().quit_on_go_back = false          # le bouton « retour » du téléphone met en pause
+
+
+func _mettre_en_pause(oui: bool) -> void:
+	boutons.relacher()
+	menu.visible = oui
+	get_tree().paused = oui
+
+
+func _sur_appui(action: String) -> void:
+	if action == "vue":
+		_changer_de_vue()
+	elif action == "pause":
+		_mettre_en_pause(true)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	for action: String in BoutonsTactiles.PAR_APPUI:
+		if event.is_action_pressed(action):
+			_sur_appui(action)
+			get_viewport().set_input_as_handled()
+
+
+func _changer_de_vue() -> void:
+	camera.guidon = not camera.guidon
+	(moto.get_node("Visuel") as MotoVisuel).vue_guidon(camera.guidon)
+	camera.suivre(moto, 1.0)
+
+
+func _notification(quoi: int) -> void:
+	if menu == null:
+		return
+	if quoi == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_mettre_en_pause(not get_tree().paused)
+	elif quoi == NOTIFICATION_APPLICATION_PAUSED:          # appel reçu, écran éteint...
+		_mettre_en_pause(true)
 
 
 func _lire_options() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--demo":
 			pilote = PiloteAuto.new()
+		elif a == "--vue=guidon":
+			_changer_de_vue()
 		elif a.begins_with("--capture="):
 			_capture = a.trim_prefix("--capture=")
 		elif a.begins_with("--apres="):

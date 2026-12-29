@@ -1,11 +1,18 @@
 class_name CameraSuivi
 extends Camera3D
-## Caméra derrière la moto, qui tourne avec un léger retard.
+## Deux vues : derrière la moto (elle tourne avec un léger retard), ou à la place des yeux du pilote.
 
 const MARGE_MUR := 0.25
 const RAYONS_BOULE: Array[float] = [0.55, 0.3]     # m : place libre voulue autour de la caméra
 const DISTANCE_MIN := 1.8                         # m : plus près, le pilote cache tout
 
+const YEUX := Vector3(0, 1.53, 0.07)             # yeux du pilote, dans le repère de la moto
+const REGARD_BAS_DEG := 17.0                      # on regarde un peu vers le sol
+const CHAMP_GUIDON := 76.0
+const PART_INCLINAISON := 0.6                     # la tête penche moins que la moto
+
+var guidon := false
+var champ_arriere := 70.0
 var distance := 6.0
 var hauteur := 2.6
 
@@ -14,12 +21,19 @@ var _part := 1.0          # part de la distance utilisée
 
 
 func _init() -> void:
-	fov = 70.0
 	far = 3000.0
 
 
 ## poids : 1 = se place tout de suite, plus petit = suit en douceur.
 func suivre(moto: MotoPhysique, poids: float) -> void:
+	fov = CHAMP_GUIDON if guidon else champ_arriere
+	if guidon:
+		_cap = moto.cap          # au retour, la vue arrière est déjà bien placée
+		var moto_droite := Basis(Vector3.UP, moto.cap)
+		position = moto.position + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * YEUX
+		basis = (moto_droite * Basis(Vector3.BACK, moto.inclinaison * PART_INCLINAISON)
+				* Basis(Vector3.RIGHT, -deg_to_rad(REGARD_BAS_DEG)))
+		return
 	_cap = lerp_angle(_cap, moto.cap, poids)
 	var cible := moto.position + Vector3(0, 1.1, 0)
 	var place := moto.position + Vector3(sin(_cap), 0.0, cos(_cap)) * distance + Vector3(0, hauteur, 0)

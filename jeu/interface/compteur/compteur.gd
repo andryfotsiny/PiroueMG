@@ -1,8 +1,9 @@
 class_name Compteur
 extends CanvasLayer
-## Affiche la vitesse, le nom de l'endroit et le nombre d'images par seconde.
+## Affiche la vitesse, la distance parcourue, le nom de l'endroit et le nombre d'images par seconde.
 
 var _vitesse: Label
+var _distance: Label
 var _nature: Label
 var _images: Label
 
@@ -10,6 +11,8 @@ var _images: Label
 func _ready() -> void:
 	_vitesse = _etiquette(44)
 	_vitesse.position = Vector2(30, 20)
+	_distance = _etiquette(30)
+	_distance.position = Vector2(30, 78)
 	_nature = _etiquette(30)
 	_nature.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)   # toute la largeur, texte centré
 	_nature.offset_top = 20
@@ -37,6 +40,10 @@ func _etiquette(taille: int) -> Label:
 func afficher_vitesse(metres_par_seconde: float) -> void:
 	var recule := "  R" if metres_par_seconde < -0.05 else ""
 	_vitesse.text = "%d km/h%s" % [roundi(absf(metres_par_seconde) * 3.6), recule]
+
+
+func afficher_distance(metres: float) -> void:
+	_distance.text = "%d m" % int(metres) if metres < 1000.0 else ("%.2f km" % (metres / 1000.0)).replace(".", ",")
 
 
 func afficher_nature(est_reel: bool, source: String) -> void:

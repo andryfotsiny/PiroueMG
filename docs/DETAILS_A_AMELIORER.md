@@ -40,5 +40,7 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 - S22, étape 6 : 3 minutes à 60 images/s, aucune image perdue sur 10 902. Carte graphique entre 61 et 69 %
   (78 % à l'étape 5, mais pas au même endroit), batterie stable à 37 °C.
 
+- Vue guidon : tableau de bord sans cadran, rétroviseurs sans reflet. Pas de photo du vrai.
+
 ## Photos
 Aucune demande pour l'instant : on construit d'abord avec la vidéo.

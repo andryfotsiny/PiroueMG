@@ -48,3 +48,8 @@
     cache pas l'écran. Une barrière invisible l'empêche de passer au-dessus du portail.
 26. **Une seule carte d'ombres** (2048) au lieu de deux (4096) : moins de travail pour le téléphone.
 27. **Taches transparentes** (sable, béton cassé, coulures, peinture écaillée) posées 1 à 2 cm devant la surface.
+28. **Vue guidon** : bouton VUE (touche V). La caméra est à la place des yeux du pilote. Le guidon, la roue avant
+    et les avant-bras tournent avec la direction.
+29. **Pause** : bouton II (touche P) ou bouton « retour » du téléphone. Le menu permet de revenir au départ.
+    Le jeu se met aussi en pause quand on le quitte pour une autre application.
+30. **La route de 1 km attend** : Michel veut d'abord tout corriger dans la cour.

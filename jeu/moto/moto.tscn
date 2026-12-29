@@ -20,3 +20,4 @@ shape = SubResource("forme")
 script = ExtResource("3")
 
 [connection signal="inclinaison_changee" from="." to="Visuel" method="pencher"]
+[connection signal="guidon_tourne" from="." to="Visuel" method="tourner_guidon"]

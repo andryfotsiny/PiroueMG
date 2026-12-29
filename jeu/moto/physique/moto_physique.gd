@@ -5,6 +5,8 @@ extends CharacterBody3D
 
 signal vitesse_changee(metres_par_seconde: float)
 signal inclinaison_changee(radians: float)
+signal guidon_tourne(radians: float)
+signal distance_changee(metres: float)
 
 const G := 9.81
 
@@ -21,6 +23,7 @@ var vitesse := 0.0         # m/s, négative en marche arrière
 var cap := 0.0             # radians (0 = vers -Z ; positif = vers la gauche)
 var braquage := 0.0        # direction lissée
 var inclinaison := 0.0     # radians
+var distance := 0.0        # mètres parcourus, marche arrière comprise
 
 
 func _physics_process(dt: float) -> void:
@@ -35,7 +38,9 @@ func _physics_process(dt: float) -> void:
 	cap += vitesse_lacet * dt
 
 	rotation.y = cap
+	var avant := position
 	_avancer(Vector3(-sin(cap), 0.0, -cos(cap)) * vitesse * dt)
+	distance += avant.distance_to(position)
 
 	# Inclinaison réelle d'une moto : tan(angle) = vitesse × vitesse_lacet / g
 	var limite := deg_to_rad(reglages.inclinaison_max_deg)
@@ -43,7 +48,20 @@ func _physics_process(dt: float) -> void:
 	inclinaison = lerpf(inclinaison, cible, 1.0 - exp(-8.0 * dt))
 
 	vitesse_changee.emit(vitesse)
+	guidon_tourne.emit(angle_guidon)
+	distance_changee.emit(distance)
 	inclinaison_changee.emit(inclinaison)
+
+
+## Pose la moto à l'arrêt, compteur de distance à zéro.
+func placer(endroit: Vector3, nouveau_cap: float) -> void:
+	position = endroit
+	cap = nouveau_cap
+	rotation.y = cap
+	vitesse = 0.0
+	braquage = 0.0
+	inclinaison = 0.0
+	distance = 0.0
 
 
 ## « recul » freine d'abord si la moto avance, puis le pilote recule lentement avec les pieds.
