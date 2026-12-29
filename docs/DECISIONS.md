@@ -17,3 +17,5 @@
    ouverts en grand.
 10. **Le dépôt reste local.** Il contient la position et des images de la maison : à rediscuter avant
     toute mise en ligne.
+11. **Cour plate**, portes de la maison B fermées, niches gardées, meuble blanc enlevé, 2 portes à la
+    maison A côté passage (voir `INVENTAIRE_COUR.md`).
