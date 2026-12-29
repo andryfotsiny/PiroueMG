@@ -200,10 +200,12 @@ VOLUMES.append(volume("Barre du portail", bande(PORTAIL_A, PORTAIL_B, 0, 3.46, -
 # Balustrade du porche : cadre noir, panneaux blancs, portillon à lattes
 VOLUMES += [volume("Balustrade, bas", bande(PORCHE_A, PORCHE_B, 0, 5.4, -0.08, 0.08), 0.25, NOIR),
             volume("Balustrade, dessus", bande(PORCHE_A, PORCHE_B, 0, 5.4, -0.10, 0.10), 0.80, NOIR, 0.72)]
+VOLUMES.append(volume("Bordure du porche", bande(PORCHE_A, PORCHE_B, -0.1, 5.5, 0.08, 0.42), 0.13, CARREAUX))
 for t in (0.0, 0.95, 1.85, 2.65, 3.55, 4.45, 5.28):
     VOLUMES.append(volume("Balustrade, poteau", bande(PORCHE_A, PORCHE_B, t, t + 0.12, -0.08, 0.08), 0.72, NOIR, 0.25))
-for t0, t1 in ((0.12, 0.95), (1.07, 1.85), (2.77, 3.55), (3.67, 4.45), (4.57, 5.28)):
-    VOLUMES.append(volume("Balustrade, panneau", bande(PORCHE_A, PORCHE_B, t0, t1, -0.03, 0.03), 0.72, BLANC, 0.25))
+for genre, t0, t1 in (("claustra", 0.12, 0.95), ("balustres", 1.07, 1.85), ("balustres", 2.77, 3.55),
+                      ("claustra", 3.67, 4.45), ("claustra", 4.57, 5.28)):
+    VOLUMES.append(volume(f"Panneau {genre}", bande(PORCHE_A, PORCHE_B, t0, t1, -0.03, 0.03), 0.72, BLANC, 0.25))
 VOLUMES += [volume("Portillon", bande(PORCHE_A, PORCHE_B, 1.98 + 0.11 * i, 2.05 + 0.11 * i, 0.09, 0.12), 0.95, BLANC_PUR, 0.15)
             for i in range(6)]
 # Escalier : 10 marches
@@ -326,7 +328,10 @@ TOITS += [
 MURS += MURS_VOISINS
 
 # Limites invisibles : là où la vidéo ne montre pas la suite, la moto s'arrête.
-LIMITES = [{"nom": "Fond de la cour du linge", "a": (7.40, 8.20), "b": (10.35, 7.40)}]
+LIMITES = [{"nom": "Fond de la cour du linge", "a": (7.40, 8.20), "b": (10.35, 7.40)},
+           # Au-dessus du portail : la caméra ne doit pas passer de l'autre côté
+           {"nom": "Portail, caméra", "a": (-10.60, 1.25), "b": (-9.75, 4.60)},
+           {"nom": "Petite porte, caméra", "a": (-9.45, 5.30), "b": (-8.50, 6.00)}]
 
 # Parcours suivi pendant la vidéo aller (positions de la caméra retrouvées par COLMAP)
 PARCOURS = [(2.35, -8.40), (2.79, -7.52), (3.66, -5.47), (4.66, -3.33), (5.65, -1.06), (6.10, 0.70), (6.13, 1.90), (5.90, 2.90), (5.10, 3.80),
@@ -365,14 +370,23 @@ def agrandir(e):
 
 # Traînées noires d'humidité bien visibles sur la maison B : (distance sur le mur, largeur, bas, haut)
 COULURES = [{"nom": "Coulure de la maison B", "a": B1, "b": B2, "debut": t, "largeur": l, "bas": b, "haut": h,
-             "source": "video", "precision": "estimé"}
+             "texture": "coulure", "source": "video", "precision": "estimé"}
             for t, l, b, h in ((1.15, 0.75, 1.75, 2.45), (3.95, 0.35, 1.40, 3.20), (7.05, 0.40, 1.95, 3.25))]
+
+COULURES.append({"nom": "Porte à la peinture écaillée", "a": (1.00, -8.80), "b": (5.40, 2.20), "debut": 8.44,
+                 "largeur": 0.82, "bas": 0.25, "haut": 1.85, "texture": "ecaille", "source": "video",
+                 "precision": "estimé"})
+# Taches au sol, relevées sur deux images : 4 coins (x, y)
+TACHES = [{"nom": "Béton cassé", "texture": "beton_casse", "contour": [(-7.9, 7.4), (-4.1, 7.0), (-4.1, 4.7), (-7.9, 4.5)],
+           "source": "video", "precision": "estimé"},
+          {"nom": "Sable", "texture": "sable", "contour": [(-7.5, 9.8), (-2.6, 9.6), (-3.0, 6.7), (-7.4, 7.0)],
+           "source": "video", "precision": "estimé"}]
 
 
 def matieres(lieu):
     """Donne une matière à chaque élément (textures créées par creer_textures.py). « uni » = sans texture."""
     carreaux = {"Banquette carrelée": "carreaux_bleus", "Banquette du passage": "carreaux_bleus",
-                "Bordure de la maison B": "carreaux_clairs", "Porche, sol": "carreaux_rouges"}
+                "Bordure de la maison B": "carreaux_clairs", "Porche, sol": "carreaux_clairs", "Bordure du porche": "carreaux_rouges"}
     fins = ("Pointe", "Barre", "Balustr", "Fil", "Tuyau", "Main courante", "Fenêtre", "Rambarde", "Portillon")
     for e in lieu["sols"]:
         e["matiere"] = "beton"
@@ -386,6 +400,8 @@ def matieres(lieu):
                 e["couleur"] = "#7d5a54"          # côtés brun rouge, comme dans la vidéo
         elif e["couleur"] in (BETON, DESSUS_MURET) or n in ("Marche des portes", "Escalier, marche", "Abri, banc"):
             e["matiere"] = "beton"
+        elif n.startswith("Panneau "):
+            e["matiere"] = n.split()[1]
         elif "iche" in n or "niches" in n:
             e["matiere"] = "bois"
         else:
@@ -448,7 +464,7 @@ def main():
             "sols": [agrandir(v) for v in SOLS], "murs": [agrandir(m) for m in MURS],
             "volumes": [agrandir(v) for v in VOLUMES], "voisins": [agrandir(v) for v in VOISINS],
             "toits": [agrandir(v) for v in TOITS], "boules": [agrandir(v) for v in BOULES],
-            "coulures": [agrandir(v) for v in COULURES],
+            "coulures": [agrandir(v) for v in COULURES], "taches": [agrandir(v) for v in TACHES],
             "limites": [agrandir(v) for v in LIMITES]}
     matieres(lieu)
     (RACINE / "jeu/donnees/lieu.json").write_text(json.dumps(lieu, indent=1, ensure_ascii=False), encoding="utf-8")

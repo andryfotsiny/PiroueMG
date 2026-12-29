@@ -33,9 +33,8 @@ func _ready() -> void:
 	soleil.light_color = Color(1.0, 0.98, 0.95)
 	soleil.light_energy = 0.85
 	soleil.shadow_enabled = true
-	soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	# Une seule carte d'ombres : la cour est petite, deux coûtaient plus cher sans être plus belles.
+	soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	soleil.directional_shadow_max_distance = 24.0
-	soleil.directional_shadow_split_1 = 0.35
-	soleil.directional_shadow_blend_splits = true
 	soleil.shadow_blur = 1.6
 	add_child(soleil)

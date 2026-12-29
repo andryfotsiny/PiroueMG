@@ -20,7 +20,7 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
   plat, comme demandé.
 
 ## Approximatif dans la 3D (étape 4)
-- Balustrades et balcons : panneaux pleins au lieu de motifs ajourés.
+- Balustrades du porche : motifs dessinés sur un panneau plein, on ne voit pas à travers. Balcons : pleins.
 - Portes de la maison A côté passage, porte manquante sous le porche.
 - Étage et toit de la maison A : à peine visibles dans la vidéo.
 - Immeuble blanc au loin, colline, eucalyptus et ville : pas encore faits.
@@ -33,12 +33,12 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 
 ## Approximatif dans les matières (étape 5)
 - Fissures, taches et carreaux : même style que les vrais, mais pas à la même place.
-- Sol de la grande cour : zones cassées et sable orange absents. Traces d'eau rouges du passage aussi.
+- Sol de la grande cour : béton cassé et sable placés d'après 2 images, forme approximative.
+- Traces rouges du passage : absentes (elles dépendent de l'eau).
 - Coulures noires de la maison B : 3 placées à l'estime, les autres manquent.
-- Peinture écaillée des portes et éclats blancs du bas brun : absents.
-- S22 avec les matières : 60 images/s, aucune image perdue sur 25 s, mais la carte graphique est à 78 %
-  (moins de 60 % avant). Peu de marge : mesurer après chaque ajout, et sur une durée plus longue (étape 6).
-- Près du portail, un pilier peut cacher la moitié de l'écran quand la moto recule.
+- Peinture écaillée : une seule porte. Éclats blancs du bas brun : absents.
+- S22, étape 6 : 3 minutes à 60 images/s, aucune image perdue sur 10 902. Carte graphique entre 61 et 69 %
+  (78 % à l'étape 5, mais pas au même endroit), batterie stable à 37 °C.
 
 ## Photos
 Aucune demande pour l'instant : on construit d'abord avec la vidéo.

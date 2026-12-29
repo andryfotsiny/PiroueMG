@@ -5,6 +5,7 @@ extends Node3D
 
 const HAUTEUR_SOLIDE := 1.5     # ce qui commence plus haut n'arrête pas la moto
 const EPAISSEUR_MUR := 0.22      # murs des maisons, 0,20 m agrandi de 10 %
+const HAUT_BALUSTRADE := 0.792
 const RETRAIT_PORTE := 0.05     # les portes sont un peu en retrait dans le mur
 const TEXTURES := "res://monde/decor/lieu/textures"
 ## nom -> [mètres couverts par la texture, rugosité, force du relief]
@@ -16,6 +17,8 @@ const MATIERES := {
 	"carreaux_rouges": [1.4, 0.45, 0.8],
 	"bois": [1.0, 0.7, 0.8],
 	"tole": [0.8, 0.6, 1.0],
+	"claustra": [0.517, 0.9, 1.0],
+	"balustres": [0.517, 0.9, 1.0],
 }
 const TEINTE_VITRE := Color(0.45, 0.5, 0.52)
 
@@ -47,6 +50,8 @@ func construire(chemin: String) -> void:
 	for nom: String in MATIERES:
 		var r: Array = MATIERES[nom]
 		matieres[nom] = Materiaux.texture(TEXTURES, nom, r[0], r[1], r[2])
+	for nom: String in ["claustra", "balustres"]:          # le haut de l'image = le haut du panneau
+		matieres[nom].uv1_offset.y = HAUT_BALUSTRADE / 0.517
 	var dessin := MeshInstance3D.new()
 	dessin.mesh = m.maillage(matieres)
 	add_child(dessin)
@@ -63,6 +68,8 @@ func construire(chemin: String) -> void:
 		_boule(b)
 	for c: Dictionary in lieu["coulures"]:
 		_coulure(c)
+	for t: Dictionary in lieu["taches"]:
+		_tache(t)
 
 
 func _contour(points: Array) -> PackedVector2Array:
@@ -172,10 +179,10 @@ func _toit(m: MaillageColore, t: Dictionary) -> void:
 
 ## Barrière invisible, pour les endroits jamais filmés.
 func _limite(l: Dictionary) -> CollisionShape3D:
-	var a := MaillageColore.vers_godot(l["a"][0], l["a"][1], 1.0)
-	var b := MaillageColore.vers_godot(l["b"][0], l["b"][1], 1.0)
+	var a := MaillageColore.vers_godot(l["a"][0], l["a"][1], 2.0)
+	var b := MaillageColore.vers_godot(l["b"][0], l["b"][1], 2.0)
 	var boite := BoxShape3D.new()
-	boite.size = Vector3(0.2, 2.0, a.distance_to(b))
+	boite.size = Vector3(0.2, 4.0, a.distance_to(b))
 	var forme := CollisionShape3D.new()
 	forme.shape = boite
 	forme.transform = Transform3D(Basis.looking_at(b - a), (a + b) / 2.0)
@@ -194,17 +201,36 @@ func _coulure(c: Dictionary) -> void:
 	var p := a + u * (float(c["debut"]) + largeur / 2.0) + dehors * (EPAISSEUR_MUR / 2.0 + 0.01)
 	var plan := QuadMesh.new()
 	plan.size = Vector2(largeur, haut - bas)
-	var matiere := StandardMaterial3D.new()
-	matiere.albedo_texture = load(TEXTURES + "/coulure.png")
-	matiere.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	matiere.roughness = 1.0
-	var dessin := MeshInstance3D.new()
-	dessin.mesh = plan
-	dessin.material_override = matiere
-	dessin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var dessin := _transparent(plan, c["texture"])
 	dessin.transform = Transform3D(Basis.looking_at(-MaillageColore.vers_godot(dehors.x, dehors.y, 0.0)),
 			MaillageColore.vers_godot(p.x, p.y, (bas + haut) / 2.0))
 	add_child(dessin)
+
+
+## Tache au sol (sable, béton cassé) : l'image est étirée entre 4 coins, 1 cm au-dessus du sol.
+func _tache(t: Dictionary) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var coins := _contour(t["contour"])          # nord-ouest, nord-est, sud-est, sud-ouest
+	var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		st.set_normal(Vector3.UP)
+		st.set_uv(uv[i])
+		st.add_vertex(MaillageColore.vers_godot(coins[i].x, coins[i].y, 0.024))
+	add_child(_transparent(st.commit(), t["texture"]))
+
+
+func _transparent(forme: Mesh, texture: String) -> MeshInstance3D:
+	var matiere := StandardMaterial3D.new()
+	matiere.albedo_texture = load("%s/%s.png" % [TEXTURES, texture])
+	matiere.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	matiere.roughness = 1.0
+	matiere.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var dessin := MeshInstance3D.new()
+	dessin.mesh = forme
+	dessin.material_override = matiere
+	dessin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return dessin
 
 
 func _boule(b: Dictionary) -> void:

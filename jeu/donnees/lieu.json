@@ -1098,7 +1098,7 @@
    "source": "video",
    "precision": "estimé",
    "matiere": "peinture",
-   "matiere_dessus": "carreaux_rouges"
+   "matiere_dessus": "carreaux_clairs"
   },
   {
    "nom": "Pilier du porche 1, bas",
@@ -3008,6 +3008,35 @@
    "matiere": "uni"
   },
   {
+   "nom": "Bordure du porche",
+   "contour": [
+    [
+     -4.3439,
+     2.7742
+    ],
+    [
+     -6.5626,
+     -2.9722
+    ],
+    [
+     -6.9113,
+     -2.8369
+    ],
+    [
+     -4.6926,
+     2.9095
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.143,
+   "couleur": "#8f8b84",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé",
+   "matiere": "peinture",
+   "matiere_dessus": "carreaux_rouges"
+  },
+  {
    "nom": "Balustrade, poteau",
    "contour": [
     [
@@ -3204,7 +3233,7 @@
    "matiere": "uni"
   },
   {
-   "nom": "Balustrade, panneau",
+   "nom": "Panneau claustra",
    "contour": [
     [
      -4.3175,
@@ -3229,10 +3258,10 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "claustra"
   },
   {
-   "nom": "Balustrade, panneau",
+   "nom": "Panneau balustres",
    "contour": [
     [
      -4.6937,
@@ -3257,10 +3286,10 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "balustres"
   },
   {
-   "nom": "Balustrade, panneau",
+   "nom": "Panneau balustres",
    "contour": [
     [
      -5.368,
@@ -3285,10 +3314,10 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "balustres"
   },
   {
-   "nom": "Balustrade, panneau",
+   "nom": "Panneau claustra",
    "contour": [
     [
      -5.7244,
@@ -3313,10 +3342,10 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "claustra"
   },
   {
-   "nom": "Balustrade, panneau",
+   "nom": "Panneau claustra",
    "contour": [
     [
      -6.0808,
@@ -3341,7 +3370,7 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "claustra"
   },
   {
    "nom": "Portillon",
@@ -5877,6 +5906,7 @@
    "largeur": 0.825,
    "bas": 1.925,
    "haut": 2.695,
+   "texture": "coulure",
    "source": "video",
    "precision": "estimé"
   },
@@ -5894,6 +5924,7 @@
    "largeur": 0.385,
    "bas": 1.54,
    "haut": 3.52,
+   "texture": "coulure",
    "source": "video",
    "precision": "estimé"
   },
@@ -5911,6 +5942,75 @@
    "largeur": 0.44,
    "bas": 2.145,
    "haut": 3.575,
+   "texture": "coulure",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Porte à la peinture écaillée",
+   "a": [
+    1.1,
+    -9.68
+   ],
+   "b": [
+    5.94,
+    2.42
+   ],
+   "debut": 9.284,
+   "largeur": 0.902,
+   "bas": 0.275,
+   "haut": 2.035,
+   "texture": "ecaille",
+   "source": "video",
+   "precision": "estimé"
+  }
+ ],
+ "taches": [
+  {
+   "nom": "Béton cassé",
+   "texture": "beton_casse",
+   "contour": [
+    [
+     -8.69,
+     8.14
+    ],
+    [
+     -4.51,
+     7.7
+    ],
+    [
+     -4.51,
+     5.17
+    ],
+    [
+     -8.69,
+     4.95
+    ]
+   ],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Sable",
+   "texture": "sable",
+   "contour": [
+    [
+     -8.25,
+     10.78
+    ],
+    [
+     -2.86,
+     10.56
+    ],
+    [
+     -3.3,
+     7.37
+    ],
+    [
+     -8.14,
+     7.7
+    ]
+   ],
    "source": "video",
    "precision": "estimé"
   }
@@ -5925,6 +6025,28 @@
    "b": [
     11.385,
     8.14
+   ]
+  },
+  {
+   "nom": "Portail, caméra",
+   "a": [
+    -11.66,
+    1.375
+   ],
+   "b": [
+    -10.725,
+    5.06
+   ]
+  },
+  {
+   "nom": "Petite porte, caméra",
+   "a": [
+    -10.395,
+    5.83
+   ],
+   "b": [
+    -9.35,
+    6.6
    ]
   }
  ]

@@ -158,6 +158,59 @@ def coulure():
     png("coulure", np.concatenate([np.ones((t, t, 3)) * couleur("#2e2c26"), alpha[..., None]], -1))
 
 
+def beton_casse():
+    """Croûte de béton partie par plaques : on voit dessous un béton plus clair ou plus sombre, au bord ombré."""
+    t = 512
+    r = np.hypot(*np.meshgrid(np.linspace(-1, 1, t), np.linspace(-1, 1, t)))
+    fond = nuages(t, 71, 1.5, grossier=5) + 0.5 * nuages(t, 72, 1.0, grossier=20) - 1.1 * r ** 4
+    plaque = np.clip((fond - 0.25) * 9, 0, 1)
+    bord = np.clip(1 - np.abs(fond - 0.25) * 9, 0, 1)
+    grain = nuages(t, 73, 0.6)
+    v = 0.55 + 0.05 * grain + 0.06 * nuages(t, 74, 1.6, grossier=4) - 0.30 * bord
+    png("beton_casse", np.concatenate([gris(v, (1.0, 0.98, 0.93)), np.clip(0.70 * plaque + 0.9 * bord, 0, 0.9)[..., None]], -1))
+
+
+def sable():
+    """Sable orange étalé : dense au milieu, quelques graviers, bords perdus."""
+    t = 512
+    r = np.hypot(*np.meshgrid(np.linspace(-1, 1, t), np.linspace(-1, 1, t)))
+    dense = np.clip(0.62 + 0.30 * nuages(t, 81, 1.7, grossier=3) + 0.10 * nuages(t, 82, 0.5) - 0.9 * r ** 2, 0, 0.62)
+    gravier = np.clip(nuages(t, 83, 0.7, grossier=60) - 2.6, 0, 1) * (r < 0.85)
+    image = gris(0.66 + 0.04 * nuages(t, 84, 0.5), (1.0, 0.89, 0.77)) * (1 - 0.5 * gravier[..., None])
+    png("sable", np.concatenate([image, np.maximum(dense, 0.8 * gravier)[..., None]], -1))
+
+
+def ecaille():
+    """Peinture partie d'une porte : éclats blancs allongés, plus nombreux au milieu et en bas."""
+    t = 256
+    y, x = np.mgrid[0:t, 0:t] / t * 2 - 1
+    n = nuages(t, 91, 1.3, (0.6, 1.5), 5) + 0.6 * y - 1.4 * np.abs(x) ** 3 - 1.2 * np.abs(y) ** 6
+    png("ecaille", np.concatenate([gris(0.80 + 0.04 * nuages(t, 92, 1.0)), np.clip((n - 0.95) * 6, 0, 0.9)[..., None]], -1))
+
+
+def balustres():
+    """3 balustres tournés, blancs, devant un fond sombre. Hauteur de l'image = hauteur du panneau."""
+    t = 256
+    y, x = np.mgrid[0:t, 0:t] / t
+    u = np.abs((x * 3) % 1 - 0.5) * 2
+    profil = 0.42 + 0.26 * np.exp(-((y - 0.68) / 0.14) ** 2) + 0.12 * np.exp(-((y - 0.25) / 0.10) ** 2)
+    profil = np.where((y < 0.09) | (y > 0.91), 0.80, profil)
+    dedans = np.clip((profil - u) * 14, 0, 1)
+    rond = np.sqrt(np.clip(1 - (u / profil) ** 2, 0, 1))
+    png("balustres", gris(0.16 + dedans * (0.42 + 0.40 * rond)))
+    relief("balustres", rond * 9 * dedans, 0.5)
+
+
+def claustra():
+    """Panneau ajouré : losanges blancs et trous sombres."""
+    t = 256
+    y, x = np.mgrid[0:t, 0:t] / t * 5
+    d = np.abs((x + y) % 1 - 0.5) + np.abs((x - y) % 1 - 0.5)
+    trou = np.clip((0.44 - d) * 12, 0, 1)
+    png("claustra", gris(0.96 - 0.74 * trou))
+    relief("claustra", -5.0 * trou, 0.5)
+
+
 def ciel():
     """Nuages blancs de beau temps, comme le jour des vidéos. L'image fait le tour de l'horizon."""
     n = nuages(1024, 61, 1.9, (0.8, 1.4), 14)[:512]
@@ -177,6 +230,11 @@ if __name__ == "__main__":
     bois()
     tole()
     coulure()
+    beton_casse()
+    sable()
+    ecaille()
+    balustres()
+    claustra()
     ciel()
     for f in sorted(SORTIE.glob("*.png")):
         print(f"{f.name} : {f.stat().st_size / 1024:.0f} Ko")

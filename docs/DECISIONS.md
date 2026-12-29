@@ -44,3 +44,7 @@
     donc une dizaine de dessins au lieu d'un seul.
 24. **Soleil calculé** pour le 29 décembre à 12 h 05 : hauteur 86,7°, direction 235,6°. Les nuages sont inventés
     dans leur forme, mais il y en avait bien ce jour-là.
+25. **Caméra** : elle fait passer une boule de 0,55 m au lieu d'un simple rayon, pour qu'un pilier voisin ne
+    cache pas l'écran. Une barrière invisible l'empêche de passer au-dessus du portail.
+26. **Une seule carte d'ombres** (2048) au lieu de deux (4096) : moins de travail pour le téléphone.
+27. **Taches transparentes** (sable, béton cassé, coulures, peinture écaillée) posées 1 à 2 cm devant la surface.
