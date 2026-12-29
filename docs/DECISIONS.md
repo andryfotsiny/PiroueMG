@@ -19,3 +19,6 @@
     toute mise en ligne.
 11. **Cour plate**, portes de la maison B fermées, niches gardées, meuble blanc enlevé, 2 portes à la
     maison A côté passage (voir `INVENTAIRE_COUR.md`).
+12. **COLMAP** (pycolmap 4.2.1, dans `.venv`, hors Git) donne la forme de la cour. L'échelle vient du
+    mètre ruban : 2 portes du garage = 5 m.
+13. **`lieu.json`** est produit par `outils/creer_lieu.py`, avec le plan `docs/plan_cour.svg`.

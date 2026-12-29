@@ -23,3 +23,6 @@ donnees/*.zip
 
 # Images extraites des videos
 donnees/traite/images/
+
+# Calculs COLMAP (refaits par outils/video/trajectoire_colmap.py)
+donnees/traite/colmap/

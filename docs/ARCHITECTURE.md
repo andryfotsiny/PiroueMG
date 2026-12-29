@@ -20,8 +20,9 @@ sans réécrire le jeu.
 
 Le format est vérifié par `outils/format_route.py`. Il faudra y ajouter une source pour la cour.
 
-**`jeu/donnees/lieu.json`** (prévu à l'étape 3, pas encore créé) : murs, portes, sol, couleurs.
-Chaque élément dira d'où il vient (vidéo, mètre, photo) et sa précision (mesuré, estimé, inconnu).
+**`jeu/donnees/lieu.json`** : murs, portes, volumes, voisins, couleurs.
+Chaque élément dit d'où il vient (`source`) et sa `precision` (mesuré, estimé, inconnu).
+Créé par `outils/creer_lieu.py`. Le jeu ne le lit pas encore (étape 4).
 
 ## Repères
 - JSON : x = est, y = nord, z = hauteur.

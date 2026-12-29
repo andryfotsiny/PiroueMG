@@ -1,0 +1,1119 @@
+{
+ "description": "Cour de Michel. x = est, y = nord, en mètres, sol plat.",
+ "echelle": "2 portes du garage = 5 m (mesure au mètre ruban)",
+ "murs": [
+  {
+   "nom": "Garage",
+   "a": [
+    -6.31,
+    -5.34
+   ],
+   "b": [
+    -11.73,
+    -3.64
+   ],
+   "hauteur": 2.6,
+   "epaisseur": 0.2,
+   "couleur": "#86bfa8",
+   "bas": {
+    "hauteur": 1.32,
+    "couleur": "#b4506c"
+   },
+   "ouvertures": [
+    {
+     "type": "porte_garage",
+     "debut": 0.4,
+     "largeur": 2.1,
+     "bas": 0.0,
+     "haut": 2.04,
+     "couleur": "#24272c",
+     "precision": "estimé"
+    },
+    {
+     "type": "porte_garage_grille",
+     "debut": 2.84,
+     "largeur": 2.58,
+     "bas": 0.0,
+     "haut": 1.94,
+     "couleur": "#24272c",
+     "precision": "estimé"
+    }
+   ],
+   "source": "video",
+   "precision": "mesuré"
+  },
+  {
+   "nom": "Portail",
+   "a": [
+    -10.6,
+    1.25
+   ],
+   "b": [
+    -9.75,
+    4.6
+   ],
+   "hauteur": 1.45,
+   "epaisseur": 0.06,
+   "couleur": "#24272c",
+   "bas": null,
+   "ouvertures": [],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Petite porte du portail",
+   "a": [
+    -9.45,
+    5.3
+   ],
+   "b": [
+    -8.5,
+    6.0
+   ],
+   "hauteur": 1.45,
+   "epaisseur": 0.06,
+   "couleur": "#24272c",
+   "bas": null,
+   "ouvertures": [],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Mur beige",
+   "a": [
+    -8.4,
+    6.1
+   ],
+   "b": [
+    -7.85,
+    11.3
+   ],
+   "hauteur": 3.3,
+   "epaisseur": 0.2,
+   "couleur": "#c4b08c",
+   "bas": {
+    "hauteur": 1.15,
+    "couleur": "#b4506c"
+   },
+   "ouvertures": [],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Mur d'enclos",
+   "a": [
+    -7.85,
+    11.25
+   ],
+   "b": [
+    -1.6,
+    10.95
+   ],
+   "hauteur": 2.3,
+   "epaisseur": 0.2,
+   "couleur": "#86bfa8",
+   "bas": {
+    "hauteur": 1.2,
+    "couleur": "#b4506c"
+   },
+   "ouvertures": [],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Mur beige du bac",
+   "a": [
+    -12.6,
+    -3.9
+   ],
+   "b": [
+    -11.7,
+    0.7
+   ],
+   "hauteur": 3.3,
+   "epaisseur": 0.2,
+   "couleur": "#c4b08c",
+   "bas": null,
+   "ouvertures": [],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Maison B, pignon",
+   "a": [
+    -1.55,
+    11.0
+   ],
+   "b": [
+    -2.15,
+    7.4
+   ],
+   "hauteur": 4.5,
+   "epaisseur": 0.2,
+   "couleur": "#86bfa8",
+   "bas": {
+    "hauteur": 1.31,
+    "couleur": "#2c2826"
+   },
+   "ouvertures": [
+    {
+     "type": "porte",
+     "debut": 1.35,
+     "largeur": 0.55,
+     "bas": 0.0,
+     "haut": 1.78,
+     "couleur": "#4f3b39",
+     "precision": "estimé"
+    },
+    {
+     "type": "fenetre",
+     "debut": 0.9,
+     "largeur": 0.2,
+     "bas": 0.83,
+     "haut": 1.8,
+     "couleur": "#4f3b39",
+     "precision": "estimé"
+    },
+    {
+     "type": "fenetre",
+     "debut": 2.28,
+     "largeur": 0.2,
+     "bas": 0.83,
+     "haut": 1.8,
+     "couleur": "#4f3b39",
+     "precision": "estimé"
+    }
+   ],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Maison B, long mur",
+   "a": [
+    -2.15,
+    7.4
+   ],
+   "b": [
+    5.95,
+    5.7
+   ],
+   "hauteur": 2.9,
+   "epaisseur": 0.2,
+   "couleur": "#c9b79a",
+   "bas": {
+    "hauteur": 1.36,
+    "couleur": "#2c2826"
+   },
+   "ouvertures": [
+    {
+     "type": "porte",
+     "debut": 1.53,
+     "largeur": 0.75,
+     "bas": 0.0,
+     "haut": 1.8,
+     "couleur": "#4f3b39",
+     "precision": "estimé"
+    },
+    {
+     "type": "fenetre",
+     "debut": 4.7,
+     "largeur": 0.46,
+     "bas": 1.36,
+     "haut": 1.9,
+     "couleur": "#2c2826",
+     "precision": "estimé"
+    },
+    {
+     "type": "porte",
+     "debut": 5.56,
+     "largeur": 0.95,
+     "bas": 0.0,
+     "haut": 1.8,
+     "couleur": "#4f3b39",
+     "precision": "estimé"
+    },
+    {
+     "type": "fenetre",
+     "debut": 7.45,
+     "largeur": 0.4,
+     "bas": 1.4,
+     "haut": 1.87,
+     "couleur": "#2c2826",
+     "precision": "estimé"
+    }
+   ],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Maison A, côté cour",
+   "a": [
+    5.4,
+    2.2
+   ],
+   "b": [
+    -2.4,
+    5.0
+   ],
+   "hauteur": 5.0,
+   "epaisseur": 0.2,
+   "couleur": "#c9b79a",
+   "bas": {
+    "hauteur": 0.95,
+    "couleur": "#2c2826"
+   },
+   "ouvertures": [
+    {
+     "type": "porte",
+     "debut": 4.4,
+     "largeur": 0.8,
+     "bas": 0.1,
+     "haut": 1.9,
+     "couleur": "#4f3b39",
+     "precision": "estimé"
+    }
+   ],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Maison A, sous le porche",
+   "a": [
+    -2.0,
+    3.6
+   ],
+   "b": [
+    -5.1,
+    -3.9
+   ],
+   "hauteur": 2.5,
+   "epaisseur": 0.2,
+   "couleur": "#8fb552",
+   "bas": {
+    "hauteur": 0.95,
+    "couleur": "#2c2826"
+   },
+   "ouvertures": [
+    {
+     "type": "fenetre",
+     "debut": 1.0,
+     "largeur": 1.1,
+     "bas": 0.95,
+     "haut": 1.85,
+     "couleur": "#cfd2d6",
+     "precision": "estimé"
+    }
+   ],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Maison A, côté passage",
+   "a": [
+    1.0,
+    -8.8
+   ],
+   "b": [
+    5.4,
+    2.2
+   ],
+   "hauteur": 5.0,
+   "epaisseur": 0.2,
+   "couleur": "#c9b79a",
+   "bas": {
+    "hauteur": 0.9,
+    "couleur": "#2c2826"
+   },
+   "ouvertures": [
+    {
+     "type": "fenetre",
+     "debut": 1.9,
+     "largeur": 0.8,
+     "bas": 0.9,
+     "haut": 1.9,
+     "couleur": "#4f3b39",
+     "precision": "estimé"
+    },
+    {
+     "type": "porte",
+     "debut": 6.6,
+     "largeur": 0.9,
+     "bas": 0.2,
+     "haut": 1.95,
+     "couleur": "#4f3b39",
+     "precision": "estimé"
+    },
+    {
+     "type": "porte",
+     "debut": 8.4,
+     "largeur": 0.9,
+     "bas": 0.2,
+     "haut": 1.95,
+     "couleur": "#4f3b39",
+     "precision": "estimé"
+    },
+    {
+     "type": "fenetre",
+     "debut": 10.6,
+     "largeur": 0.7,
+     "bas": 0.95,
+     "haut": 1.9,
+     "couleur": "#4f3b39",
+     "precision": "estimé"
+    }
+   ],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Muret rouge du passage",
+   "a": [
+    1.85,
+    -10.9
+   ],
+   "b": [
+    5.75,
+    -2.5
+   ],
+   "hauteur": 0.95,
+   "epaisseur": 0.3,
+   "couleur": "#6e3230",
+   "bas": null,
+   "ouvertures": [],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Muret rouge derrière l'abri",
+   "a": [
+    6.85,
+    -2.95
+   ],
+   "b": [
+    8.35,
+    1.75
+   ],
+   "hauteur": 1.0,
+   "epaisseur": 0.3,
+   "couleur": "#6e3230",
+   "bas": null,
+   "ouvertures": [],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Muret rouge de la cour du linge",
+   "a": [
+    8.35,
+    1.75
+   ],
+   "b": [
+    10.3,
+    7.4
+   ],
+   "hauteur": 1.0,
+   "epaisseur": 0.3,
+   "couleur": "#6e3230",
+   "bas": null,
+   "ouvertures": [],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Mur du fond du passage",
+   "a": [
+    2.05,
+    -11.0
+   ],
+   "b": [
+    0.3,
+    -9.95
+   ],
+   "hauteur": 2.4,
+   "epaisseur": 0.2,
+   "couleur": "#cfd2d6",
+   "bas": null,
+   "ouvertures": [
+    {
+     "type": "porte",
+     "debut": 0.54,
+     "largeur": 0.6,
+     "bas": 0.0,
+     "haut": 1.65,
+     "couleur": "#4f3b39",
+     "precision": "estimé"
+    }
+   ],
+   "source": "video",
+   "precision": "estimé"
+  }
+ ],
+ "volumes": [
+  {
+   "nom": "Niches à chien",
+   "contour": [
+    [
+     -7.75,
+     8.1
+    ],
+    [
+     -6.95,
+     8.05
+    ],
+    [
+     -6.7,
+     10.6
+    ],
+    [
+     -7.5,
+     10.7
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.0,
+   "couleur": "#4f3b39",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Muret rose arrondi",
+   "contour": [
+    [
+     -8.4,
+     5.9
+    ],
+    [
+     -8.0,
+     5.95
+    ],
+    [
+     -7.75,
+     6.6
+    ],
+    [
+     -7.65,
+     8.1
+    ],
+    [
+     -8.2,
+     8.1
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.97,
+   "couleur": "#b4506c",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier gauche du portail",
+   "contour": [
+    [
+     -11.0,
+     0.7
+    ],
+    [
+     -10.5,
+     0.6
+    ],
+    [
+     -10.4,
+     1.1
+    ],
+    [
+     -10.9,
+     1.2
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 2.9,
+   "couleur": "#cfd2d6",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier droit du portail",
+   "contour": [
+    [
+     -9.85,
+     4.75
+    ],
+    [
+     -9.35,
+     4.65
+    ],
+    [
+     -9.25,
+     5.15
+    ],
+    [
+     -9.75,
+     5.25
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 2.9,
+   "couleur": "#cfd2d6",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Bac rose",
+   "contour": [
+    [
+     -11.45,
+     -3.7
+    ],
+    [
+     -10.85,
+     0.6
+    ],
+    [
+     -11.75,
+     0.75
+    ],
+    [
+     -12.55,
+     -3.4
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.0,
+   "couleur": "#b4506c",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Porche, sol",
+   "contour": [
+    [
+     -2.39,
+     5.45
+    ],
+    [
+     -3.83,
+     2.91
+    ],
+    [
+     -4.64,
+     1.63
+    ],
+    [
+     -6.25,
+     -2.39
+    ],
+    [
+     -6.4,
+     -3.4
+    ],
+    [
+     -5.1,
+     -3.9
+    ],
+    [
+     -2.0,
+     3.6
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.12,
+   "couleur": "#8d8f94",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade",
+   "contour": [
+    [
+     -4.05,
+     2.45
+    ],
+    [
+     -6.0,
+     -2.6
+    ],
+    [
+     -5.86,
+     -2.65
+    ],
+    [
+     -3.91,
+     2.4
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.75,
+   "couleur": "#24272c",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier du porche 1",
+   "contour": [
+    [
+     -2.65,
+     5.0
+    ],
+    [
+     -2.35,
+     5.1
+    ],
+    [
+     -2.25,
+     4.8
+    ],
+    [
+     -2.55,
+     4.7
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 2.5,
+   "couleur": "#cfd2d6",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier du porche 2",
+   "contour": [
+    [
+     -4.0,
+     2.45
+    ],
+    [
+     -3.7,
+     2.35
+    ],
+    [
+     -3.8,
+     2.05
+    ],
+    [
+     -4.1,
+     2.15
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 2.5,
+   "couleur": "#cfd2d6",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balcon de la maison B",
+   "contour": [
+    [
+     -2.55,
+     8.7
+    ],
+    [
+     -1.95,
+     8.6
+    ],
+    [
+     -1.75,
+     9.9
+    ],
+    [
+     -2.35,
+     10.0
+    ]
+   ],
+   "bas": 2.05,
+   "haut": 2.75,
+   "couleur": "#2c2826",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Banquette carrelée",
+   "contour": [
+    [
+     5.74,
+     1.83
+    ],
+    [
+     4.85,
+     -0.35
+    ],
+    [
+     4.4,
+     -0.15
+    ],
+    [
+     5.3,
+     2.02
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.35,
+   "couleur": "#8d8f94",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Banquette du passage",
+   "contour": [
+    [
+     3.4,
+     -4.0
+    ],
+    [
+     1.6,
+     -8.6
+    ],
+    [
+     1.1,
+     -8.5
+    ],
+    [
+     2.95,
+     -3.85
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.35,
+   "couleur": "#8d8f94",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Abri",
+   "contour": [
+    [
+     5.8,
+     -2.5
+    ],
+    [
+     6.95,
+     0.0
+    ],
+    [
+     7.8,
+     -0.4
+    ],
+    [
+     6.75,
+     -2.9
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.95,
+   "couleur": "#cfd2d6",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Table en béton",
+   "contour": [
+    [
+     6.75,
+     0.05
+    ],
+    [
+     7.35,
+     1.4
+    ],
+    [
+     8.05,
+     1.1
+    ],
+    [
+     7.45,
+     -0.3
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.65,
+   "couleur": "#aba8a3",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Escalier",
+   "contour": [
+    [
+     6.1,
+     5.4
+    ],
+    [
+     6.72,
+     5.25
+    ],
+    [
+     7.45,
+     8.2
+    ],
+    [
+     6.8,
+     8.35
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 2.9,
+   "couleur": "#aba8a3",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Poteau à linge 1",
+   "contour": [
+    [
+     6.52,
+     1.92
+    ],
+    [
+     6.68,
+     1.92
+    ],
+    [
+     6.68,
+     2.08
+    ],
+    [
+     6.52,
+     2.08
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.6,
+   "couleur": "#aba8a3",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Poteau à linge 2",
+   "contour": [
+    [
+     7.72,
+     1.57
+    ],
+    [
+     7.88,
+     1.57
+    ],
+    [
+     7.88,
+     1.73
+    ],
+    [
+     7.72,
+     1.73
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.6,
+   "couleur": "#aba8a3",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Poteau à linge 3",
+   "contour": [
+    [
+     7.92,
+     5.47
+    ],
+    [
+     8.08,
+     5.47
+    ],
+    [
+     8.08,
+     5.63
+    ],
+    [
+     7.92,
+     5.63
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.6,
+   "couleur": "#aba8a3",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Poteau à linge 4",
+   "contour": [
+    [
+     9.27,
+     5.02
+    ],
+    [
+     9.43,
+     5.02
+    ],
+    [
+     9.43,
+     5.18
+    ],
+    [
+     9.27,
+     5.18
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.6,
+   "couleur": "#aba8a3",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  }
+ ],
+ "voisins": [
+  {
+   "nom": "Grande maison rouge",
+   "contour": [
+    [
+     9.3,
+     -1.4
+    ],
+    [
+     6.1,
+     -7.9
+    ],
+    [
+     11.0,
+     -10.3
+    ],
+    [
+     14.2,
+     -3.8
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 5.5,
+   "couleur": "#4a2328",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Maison derrière le portail",
+   "contour": [
+    [
+     -12.7,
+     0.6
+    ],
+    [
+     -13.8,
+     -6.6
+    ],
+    [
+     -18.0,
+     -6.0
+    ],
+    [
+     -17.0,
+     1.2
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 5.5,
+   "couleur": "#cfd2d6",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Maison à balcon",
+   "contour": [
+    [
+     -9.0,
+     -11.2
+    ],
+    [
+     -12.6,
+     -13.2
+    ],
+    [
+     -14.0,
+     -16.0
+    ],
+    [
+     -9.5,
+     -15.0
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 6.0,
+   "couleur": "#cfd2d6",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Maison en brique",
+   "contour": [
+    [
+     3.8,
+     -18.7
+    ],
+    [
+     6.2,
+     -18.7
+    ],
+    [
+     6.2,
+     -23.0
+    ],
+    [
+     3.8,
+     -23.0
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 2.0,
+   "couleur": "#a5764f",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Grand arbre",
+   "contour": [
+    [
+     10.3,
+     1.7
+    ],
+    [
+     11.5,
+     1.7
+    ],
+    [
+     11.5,
+     3.0
+    ],
+    [
+     10.3,
+     3.0
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 2.8,
+   "couleur": "#2f4a2c",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  }
+ ]
+}
