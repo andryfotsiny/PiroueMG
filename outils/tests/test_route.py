@@ -47,6 +47,7 @@ class Format(unittest.TestCase):
     def setUp(self):
         self.p = format_route.point(0, 0, 0, 6.0, "bitume", "gps")
 
+    @unittest.skipUnless(creer_route.GPS_CSV.exists(), "trajet GPS privé, absent de GitHub")
     def test_route_actuelle_valide(self):
         origine, points = creer_route.construire()
         format_route.verifier({"points": points})
