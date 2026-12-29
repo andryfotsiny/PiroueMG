@@ -23,9 +23,10 @@ RACINE = Path(__file__).resolve().parent.parent
 CORRECTION_ECHELLE = 1.10
 
 # Couleurs brutes, à régler à l'étape 4 en comparant avec la vidéo (voir INVENTAIRE_COUR.md)
-CREME, BRUN, ROSE, VERT, VIF = "#cfbf9f", "#3d322e", "#c04a68", "#96cfae", "#a3cc58"
-NOIR, BOIS, ROUGE, BETON, BLANC = "#24262a", "#643f3d", "#8a3a30", "#a29f98", "#cdcdcb"
-MAISON_ROUGE, CARREAUX, BEIGE = "#6b2a2a", "#8f8b84", "#cdb891"
+CREME, BRUN, ROSE, VERT, VIF = "#dccfae", "#3d322e", "#c04a68", "#96cfae", "#a3cc58"
+NOIR, BOIS, ROUGE, BETON, BLANC = "#24262a", "#6b4644", "#7b332b", "#a7a8a4", "#cdcdcb"
+MAISON_ROUGE, CARREAUX, BEIGE = "#6b2a2a", "#8f8b84", "#d8c59d"
+DESSUS_MURET = "#b5ae9d"
 SOL_ROUGE, TOLE, BLANC_PUR, FEUILLES = "#b39a90", "#9a4f47", "#dcdcda", "#3a5a34"
 
 
@@ -210,6 +211,7 @@ VOLUMES += [volume("Escalier, marche", bande((6.10, 5.40), (6.83, 8.36), 0.28 * 
                    if i < 3 else "#5b514d") for i in range(10)]
 # Poteaux et barres à linge
 LINGE = [(6.60, 2.00), (7.80, 1.65), (8.00, 5.55), (9.35, 5.10)]
+VOLUMES += [volume("Pilier du mur beige", bande((-8.40, 6.10), (-7.85, 11.30), 2.75, 3.05, -0.17, 0.17), 3.25, "#eadbb6", 1.15)]
 VOLUMES += [volume(f"Poteau à linge {i}", carre(x, y, 0.15), 1.58, BETON) for i, (x, y) in enumerate(LINGE, 1)]
 VOLUMES += [volume("Barre à linge", bande(a, b, -0.1, math.dist(a, b) + 0.1, -0.03, 0.03), 1.62, NOIR, 1.58)
             for a, b in (LINGE[:2], LINGE[2:])]
@@ -361,6 +363,38 @@ def agrandir(e):
             for c, v in e.items()}
 
 
+# Traînées noires d'humidité bien visibles sur la maison B : (distance sur le mur, largeur, bas, haut)
+COULURES = [{"nom": "Coulure de la maison B", "a": B1, "b": B2, "debut": t, "largeur": l, "bas": b, "haut": h,
+             "source": "video", "precision": "estimé"}
+            for t, l, b, h in ((1.15, 0.75, 1.75, 2.45), (3.95, 0.35, 1.40, 3.20), (7.05, 0.40, 1.95, 3.25))]
+
+
+def matieres(lieu):
+    """Donne une matière à chaque élément (textures créées par creer_textures.py). « uni » = sans texture."""
+    carreaux = {"Banquette carrelée": "carreaux_bleus", "Banquette du passage": "carreaux_bleus",
+                "Bordure de la maison B": "carreaux_clairs", "Porche, sol": "carreaux_rouges"}
+    fins = ("Pointe", "Barre", "Balustr", "Fil", "Tuyau", "Main courante", "Fenêtre", "Rambarde", "Portillon")
+    for e in lieu["sols"]:
+        e["matiere"] = "beton"
+    for e in lieu["murs"]:
+        e["matiere"] = "uni" if e["couleur"] == NOIR else "bois" if "porte du fond" in e["nom"] else "peinture"
+    for e in lieu["volumes"] + lieu["voisins"]:
+        n = e["nom"]
+        if n in carreaux:
+            e["matiere"], e["matiere_dessus"] = "peinture", carreaux[n]
+            if "Banquette" in n:
+                e["couleur"] = "#7d5a54"          # côtés brun rouge, comme dans la vidéo
+        elif e["couleur"] in (BETON, DESSUS_MURET) or n in ("Marche des portes", "Escalier, marche", "Abri, banc"):
+            e["matiere"] = "beton"
+        elif "iche" in n or "niches" in n:
+            e["matiere"] = "bois"
+        else:
+            e["matiere"] = "uni" if n.startswith(fins) or e["couleur"] == NOIR else "peinture"
+    for e in lieu["toits"]:
+        e["matiere"] = "peinture" if e["nom"].startswith("Pignon") else "tole"
+    return lieu
+
+
 def plan_svg(lieu):
     ppm, x0, y1 = 44, -14.5, 13.0
     l, h = int(29.5 * ppm), int(25.5 * ppm)
@@ -414,7 +448,9 @@ def main():
             "sols": [agrandir(v) for v in SOLS], "murs": [agrandir(m) for m in MURS],
             "volumes": [agrandir(v) for v in VOLUMES], "voisins": [agrandir(v) for v in VOISINS],
             "toits": [agrandir(v) for v in TOITS], "boules": [agrandir(v) for v in BOULES],
+            "coulures": [agrandir(v) for v in COULURES],
             "limites": [agrandir(v) for v in LIMITES]}
+    matieres(lieu)
     (RACINE / "jeu/donnees/lieu.json").write_text(json.dumps(lieu, indent=1, ensure_ascii=False), encoding="utf-8")
     (RACINE / "docs/plan_cour.svg").write_text(plan_svg(lieu), encoding="utf-8")
     trace = [tuple(c * CORRECTION_ECHELLE for c in q) for q in PARCOURS]

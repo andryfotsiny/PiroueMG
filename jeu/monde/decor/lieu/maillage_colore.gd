@@ -1,14 +1,32 @@
 class_name MaillageColore
 extends RefCounted
 ## Accumule des formes simples dans un seul maillage, avec une couleur par sommet.
-## Un seul maillage = un seul dessin pour la carte graphique, donc rapide sur le téléphone.
+## Une partie par matière (béton, peinture...) : quelques dessins seulement, donc rapide sur le téléphone.
 
-var _st := SurfaceTool.new()
+var matiere := "uni"                     # matière des prochaines formes
+var matiere_dessus := ""                 # autre matière pour le dessus des prismes (carreaux, par exemple)
+var _outils := {}                        # matière -> SurfaceTool
+var _st: SurfaceTool
 var _solides := PackedVector3Array()     # triangles qui arrêtent la moto
 
 
 func _init() -> void:
-	_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_choisir("uni")
+
+
+func _choisir(nom: String) -> void:
+	if not _outils.has(nom):
+		_outils[nom] = SurfaceTool.new()
+		_outils[nom].begin(Mesh.PRIMITIVE_TRIANGLES)
+	_st = _outils[nom]
+
+
+## Position dans la texture, en mètres : à plat sur le sol, ou debout sur les murs et les toits.
+static func _uv(p: Vector3, normale: Vector3) -> Vector2:
+	if absf(normale.y) > 0.985:
+		return Vector2(p.x, p.z)
+	var droite := Vector3.UP.cross(normale).normalized()
+	return Vector2(p.dot(droite), -p.dot(normale.cross(droite)))
 
 
 ## Position du JSON (x est, y nord, hauteur) vers Godot (x est, haut, z sud).
@@ -22,9 +40,11 @@ func triangle(a: Vector3, b: Vector3, c: Vector3, normale: Vector3, couleur: Col
 		var t := b
 		b = c
 		c = t
+	_choisir(matiere)
 	for p: Vector3 in [a, b, c]:
 		_st.set_color(couleur)
 		_st.set_normal(normale)
+		_st.set_uv(_uv(p, normale))
 		_st.add_vertex(p)
 	if solide:
 		_solides.append_array([a, b, c])
@@ -48,8 +68,14 @@ func prisme(contour: PackedVector2Array, bas: float, haut: float, couleur: Color
 			if niveau[1] == Vector3.DOWN and bas <= 0.0:
 				continue          # dessous posé au sol : jamais visible
 			var h: float = niveau[0]
+			var cotes := matiere
+			var teinte := couleur
+			if matiere_dessus != "" and niveau[1] == Vector3.UP:
+				matiere = matiere_dessus
+				teinte = Color.WHITE          # ces matières ont déjà leurs couleurs
 			triangle(vers_godot(p[0].x, p[0].y, h), vers_godot(p[1].x, p[1].y, h),
-					vers_godot(p[2].x, p[2].y, h), niveau[1], couleur, solide)
+					vers_godot(p[2].x, p[2].y, h), niveau[1], teinte, solide)
+			matiere = cotes
 	for i in points.size():
 		var a := points[i]
 		var b := points[(i + 1) % points.size()]
@@ -63,9 +89,11 @@ func _triangle_lisse(p: Array[Vector3], n: Array[Vector3], couleur: Color) -> vo
 	var ordre := [0, 1, 2]
 	if (p[1] - p[0]).cross(p[2] - p[0]).dot(n[0] + n[1] + n[2]) > 0.0:
 		ordre = [0, 2, 1]
+	_choisir("uni")
 	for i: int in ordre:
 		_st.set_color(couleur)
 		_st.set_normal(n[i])
+		_st.set_uv(Vector2.ZERO)
 		_st.add_vertex(p[i])
 
 
@@ -143,8 +171,18 @@ func boule(centre: Vector3, rayons: Vector3, couleur: Color) -> void:
 				_triangle_lisse(p, n, couleur)
 
 
-func maillage() -> ArrayMesh:
-	return _st.commit()
+## `matieres` : nom -> Material. Sans lui, tout est uni (la moto).
+func maillage(matieres := {}) -> ArrayMesh:
+	var m := ArrayMesh.new()
+	for nom: String in _outils:
+		var outil: SurfaceTool = _outils[nom]
+		if nom != "uni":
+			outil.generate_tangents()        # nécessaire pour le relief des textures
+		var avant := m.get_surface_count()
+		outil.commit(m)
+		if m.get_surface_count() > avant and matieres.has(nom):
+			m.surface_set_material(avant, matieres[nom])
+	return m
 
 
 func forme_collision() -> ConcavePolygonShape3D:

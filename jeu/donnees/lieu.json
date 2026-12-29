@@ -4,7 +4,7 @@
  "sols": [
   {
    "nom": "Béton de la cour",
-   "couleur": "#a29f98",
+   "couleur": "#a7a8a4",
    "revetement": "beton",
    "contour": [
     [
@@ -79,7 +79,8 @@
      -12.925,
      0.77
     ]
-   ]
+   ],
+   "matiere": "beton"
   },
   {
    "nom": "Béton rouge du passage",
@@ -110,11 +111,12 @@
      1.32,
      -9.24
     ]
-   ]
+   ],
+   "matiere": "beton"
   },
   {
    "nom": "Béton du fond du passage",
-   "couleur": "#a29f98",
+   "couleur": "#a7a8a4",
    "revetement": "beton",
    "contour": [
     [
@@ -141,7 +143,8 @@
      0.77,
      -9.9
     ]
-   ]
+   ],
+   "matiere": "beton"
   }
  ],
  "murs": [
@@ -183,7 +186,8 @@
     }
    ],
    "source": "video",
-   "precision": "mesuré"
+   "precision": "mesuré",
+   "matiere": "peinture"
   },
   {
    "nom": "Portail",
@@ -201,7 +205,8 @@
    "bas": null,
    "ouvertures": [],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Petite porte du portail",
@@ -219,7 +224,8 @@
    "bas": null,
    "ouvertures": [],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Mur beige",
@@ -233,14 +239,15 @@
    ],
    "hauteur": 3.63,
    "epaisseur": 0.22,
-   "couleur": "#cdb891",
+   "couleur": "#d8c59d",
    "bas": {
     "hauteur": 1.265,
     "couleur": "#c04a68"
    },
    "ouvertures": [],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Mur d'enclos",
@@ -261,7 +268,8 @@
    },
    "ouvertures": [],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Maison B, pignon",
@@ -287,7 +295,7 @@
      "largeur": 0.605,
      "bas": 0.0,
      "haut": 1.958,
-     "couleur": "#643f3d",
+     "couleur": "#6b4644",
      "precision": "estimé"
     },
     {
@@ -296,7 +304,7 @@
      "largeur": 0.22,
      "bas": 0.913,
      "haut": 1.98,
-     "couleur": "#643f3d",
+     "couleur": "#6b4644",
      "precision": "estimé"
     },
     {
@@ -305,12 +313,13 @@
      "largeur": 0.22,
      "bas": 0.913,
      "haut": 1.98,
-     "couleur": "#643f3d",
+     "couleur": "#6b4644",
      "precision": "estimé"
     }
    ],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Maison B, long mur",
@@ -324,7 +333,7 @@
    ],
    "hauteur": 3.685,
    "epaisseur": 0.22,
-   "couleur": "#cfbf9f",
+   "couleur": "#dccfae",
    "bas": {
     "hauteur": 1.496,
     "couleur": "#3d322e"
@@ -336,7 +345,7 @@
      "largeur": 0.902,
      "bas": 0.0,
      "haut": 1.98,
-     "couleur": "#643f3d",
+     "couleur": "#6b4644",
      "precision": "estimé"
     },
     {
@@ -354,7 +363,7 @@
      "largeur": 1.155,
      "bas": 0.0,
      "haut": 1.98,
-     "couleur": "#643f3d",
+     "couleur": "#6b4644",
      "precision": "estimé"
     },
     {
@@ -368,7 +377,8 @@
     }
    ],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Maison A, côté cour",
@@ -382,7 +392,7 @@
    ],
    "hauteur": 5.72,
    "epaisseur": 0.22,
-   "couleur": "#cfbf9f",
+   "couleur": "#dccfae",
    "bas": {
     "hauteur": 1.045,
     "couleur": "#3d322e"
@@ -394,12 +404,13 @@
      "largeur": 0.88,
      "bas": 0.11,
      "haut": 2.09,
-     "couleur": "#643f3d",
+     "couleur": "#6b4644",
      "precision": "estimé"
     }
    ],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Maison A, sous le porche",
@@ -425,7 +436,7 @@
      "largeur": 0.605,
      "bas": 1.045,
      "haut": 2.035,
-     "couleur": "#643f3d",
+     "couleur": "#6b4644",
      "precision": "estimé"
     },
     {
@@ -439,7 +450,8 @@
     }
    ],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Maison A, côté passage",
@@ -465,7 +477,7 @@
      "largeur": 0.88,
      "bas": 0.99,
      "haut": 2.09,
-     "couleur": "#643f3d",
+     "couleur": "#6b4644",
      "precision": "estimé"
     },
     {
@@ -474,7 +486,7 @@
      "largeur": 0.99,
      "bas": 0.22,
      "haut": 2.145,
-     "couleur": "#643f3d",
+     "couleur": "#6b4644",
      "precision": "estimé"
     },
     {
@@ -483,7 +495,7 @@
      "largeur": 0.99,
      "bas": 0.22,
      "haut": 2.145,
-     "couleur": "#643f3d",
+     "couleur": "#6b4644",
      "precision": "estimé"
     },
     {
@@ -492,12 +504,13 @@
      "largeur": 0.99,
      "bas": 1.045,
      "haut": 2.09,
-     "couleur": "#643f3d",
+     "couleur": "#6b4644",
      "precision": "estimé"
     }
    ],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Muret rouge du passage",
@@ -511,11 +524,12 @@
    ],
    "hauteur": 1.045,
    "epaisseur": 0.33,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "bas": null,
    "ouvertures": [],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Muret rouge derrière l'abri",
@@ -529,11 +543,12 @@
    ],
    "hauteur": 1.1,
    "epaisseur": 0.33,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "bas": null,
    "ouvertures": [],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Muret rouge de la cour du linge",
@@ -547,11 +562,12 @@
    ],
    "hauteur": 1.1,
    "epaisseur": 0.33,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "bas": null,
    "ouvertures": [],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Mur du fond du passage",
@@ -574,12 +590,13 @@
      "largeur": 0.66,
      "bas": 0.0,
      "haut": 1.815,
-     "couleur": "#643f3d",
+     "couleur": "#6b4644",
      "precision": "estimé"
     }
    ],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Deuxième porte du fond",
@@ -597,7 +614,8 @@
    "bas": null,
    "ouvertures": [],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "bois"
   },
   {
    "nom": "Grande maison rouge, façade",
@@ -634,7 +652,8 @@
     }
    ],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Grande maison rouge, pignon",
@@ -671,7 +690,8 @@
     }
    ],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Maison du portail, bas beige",
@@ -688,7 +708,7 @@
    "couleur": "#cdcdcb",
    "bas": {
     "hauteur": 3.938,
-    "couleur": "#cdb891"
+    "couleur": "#d8c59d"
    },
    "ouvertures": [
     {
@@ -702,7 +722,8 @@
     }
    ],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Maison du portail, façade",
@@ -739,7 +760,8 @@
     }
    ],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Maison à balcon, façade",
@@ -776,7 +798,8 @@
     }
    ],
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   }
  ],
  "volumes": [
@@ -805,7 +828,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Garage, côté",
@@ -832,7 +856,8 @@
    "couleur": "#96cfae",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Muret rose arrondi",
@@ -863,7 +888,8 @@
    "couleur": "#c04a68",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Niche à chien 1",
@@ -887,10 +913,11 @@
    ],
    "bas": 0.0,
    "haut": 0.715,
-   "couleur": "#643f3d",
+   "couleur": "#6b4644",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "bois"
   },
   {
    "nom": "Enclos des niches",
@@ -917,7 +944,8 @@
    "couleur": "#6b5a50",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "bois"
   },
   {
    "nom": "Niche à chien 2",
@@ -941,10 +969,11 @@
    ],
    "bas": 0.0,
    "haut": 0.825,
-   "couleur": "#643f3d",
+   "couleur": "#6b4644",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "bois"
   },
   {
    "nom": "Dessus du mur d'enclos",
@@ -971,7 +1000,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Marches de la petite porte",
@@ -998,7 +1028,8 @@
    "couleur": "#c04a68",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Bac rose",
@@ -1025,7 +1056,8 @@
    "couleur": "#c04a68",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Porche, sol",
@@ -1064,7 +1096,9 @@
    "couleur": "#8f8b84",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture",
+   "matiere_dessus": "carreaux_rouges"
   },
   {
    "nom": "Pilier du porche 1, bas",
@@ -1091,7 +1125,8 @@
    "couleur": "#3d322e",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilier du porche 1, haut",
@@ -1118,7 +1153,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilier du porche 2",
@@ -1145,7 +1181,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilier du porche 3",
@@ -1172,7 +1209,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Bord blanc de l'étage",
@@ -1199,7 +1237,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Étage au-dessus du porche",
@@ -1223,10 +1262,11 @@
    ],
    "bas": 2.75,
    "haut": 5.72,
-   "couleur": "#cfbf9f",
+   "couleur": "#dccfae",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Étage en retrait",
@@ -1250,10 +1290,11 @@
    ],
    "bas": 2.75,
    "haut": 5.72,
-   "couleur": "#cfbf9f",
+   "couleur": "#dccfae",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Balcon de la maison A",
@@ -1280,7 +1321,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Rambarde du balcon A",
@@ -1307,7 +1349,8 @@
    "couleur": "#cdcdcb",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Main courante du balcon A",
@@ -1334,7 +1377,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Dalle au-dessus des portes",
@@ -1361,7 +1405,8 @@
    "couleur": "#b9ad97",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Balcon de la maison B",
@@ -1388,7 +1433,8 @@
    "couleur": "#3d322e",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Rambarde du balcon B",
@@ -1415,7 +1461,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Bordure de la maison B",
@@ -1442,7 +1489,9 @@
    "couleur": "#8f8b84",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture",
+   "matiere_dessus": "carreaux_clairs"
   },
   {
    "nom": "Banquette carrelée",
@@ -1466,10 +1515,12 @@
    ],
    "bas": 0.0,
    "haut": 0.385,
-   "couleur": "#8f8b84",
+   "couleur": "#7d5a54",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture",
+   "matiere_dessus": "carreaux_bleus"
   },
   {
    "nom": "Marche des portes",
@@ -1496,7 +1547,8 @@
    "couleur": "#3c4247",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Banquette du passage",
@@ -1520,10 +1572,12 @@
    ],
    "bas": 0.0,
    "haut": 0.385,
-   "couleur": "#8f8b84",
+   "couleur": "#7d5a54",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture",
+   "matiere_dessus": "carreaux_bleus"
   },
   {
    "nom": "Pilier gris du fond",
@@ -1547,10 +1601,11 @@
    ],
    "bas": 0.0,
    "haut": 1.32,
-   "couleur": "#a29f98",
+   "couleur": "#a7a8a4",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Abri, planche rouge du toit",
@@ -1574,10 +1629,11 @@
    ],
    "bas": 1.87,
    "haut": 2.09,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Abri, banc",
@@ -1604,7 +1660,8 @@
    "couleur": "#6d6660",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Abri, pied du banc 1",
@@ -1628,10 +1685,11 @@
    ],
    "bas": 0.0,
    "haut": 0.44,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Abri, pied du banc 2",
@@ -1655,10 +1713,11 @@
    ],
    "bas": 0.0,
    "haut": 0.44,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Abri, muret du fond",
@@ -1682,10 +1741,11 @@
    ],
    "bas": 0.0,
    "haut": 0.88,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Abri, dessus du muret",
@@ -1712,7 +1772,8 @@
    "couleur": "#cdcdcb",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Table, plateau",
@@ -1736,10 +1797,11 @@
    ],
    "bas": 0.627,
    "haut": 0.715,
-   "couleur": "#a29f98",
+   "couleur": "#a7a8a4",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Table, pied 1",
@@ -1766,7 +1828,8 @@
    "couleur": "#8a5a50",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Table, pied 2",
@@ -1790,10 +1853,11 @@
    ],
    "bas": 0.0,
    "haut": 0.627,
-   "couleur": "#a29f98",
+   "couleur": "#a7a8a4",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Mur de l'escalier",
@@ -1817,10 +1881,11 @@
    ],
    "bas": 0.0,
    "haut": 2.86,
-   "couleur": "#a29f98",
+   "couleur": "#a7a8a4",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Abri, pilier 1, bas",
@@ -1844,10 +1909,11 @@
    ],
    "bas": 0.0,
    "haut": 0.847,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Abri, pilier 1, haut",
@@ -1874,7 +1940,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Abri, pilier 2, bas",
@@ -1898,10 +1965,11 @@
    ],
    "bas": 0.0,
    "haut": 0.847,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Abri, pilier 2, haut",
@@ -1928,7 +1996,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilier gauche du portail",
@@ -1955,7 +2024,8 @@
    "couleur": "#c04a68",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilier gauche du portail",
@@ -1982,7 +2052,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilier gauche du portail",
@@ -2009,7 +2080,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pilier gauche du portail",
@@ -2036,7 +2108,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilier gauche du portail",
@@ -2063,7 +2136,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pilier gauche du portail",
@@ -2090,7 +2164,8 @@
    "couleur": "#7a3431",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilier gauche du portail",
@@ -2117,7 +2192,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2144,7 +2220,8 @@
    "couleur": "#c04a68",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2171,7 +2248,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2198,7 +2276,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2225,7 +2304,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2252,7 +2332,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2279,7 +2360,8 @@
    "couleur": "#7a3431",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2306,7 +2388,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pointe du portail",
@@ -2333,7 +2416,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2360,7 +2444,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2387,7 +2472,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2414,7 +2500,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2441,7 +2528,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2468,7 +2556,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2495,7 +2584,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2522,7 +2612,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2549,7 +2640,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2576,7 +2668,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2603,7 +2696,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2630,7 +2724,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2657,7 +2752,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2684,7 +2780,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2711,7 +2808,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2738,7 +2836,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2765,7 +2864,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2792,7 +2892,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pointe du portail",
@@ -2819,7 +2920,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Barre du portail",
@@ -2846,7 +2948,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, bas",
@@ -2873,7 +2976,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, dessus",
@@ -2900,7 +3004,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, poteau",
@@ -2927,7 +3032,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, poteau",
@@ -2954,7 +3060,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, poteau",
@@ -2981,7 +3088,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, poteau",
@@ -3008,7 +3116,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, poteau",
@@ -3035,7 +3144,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, poteau",
@@ -3062,7 +3172,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, poteau",
@@ -3089,7 +3200,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, panneau",
@@ -3116,7 +3228,8 @@
    "couleur": "#cdcdcb",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, panneau",
@@ -3143,7 +3256,8 @@
    "couleur": "#cdcdcb",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, panneau",
@@ -3170,7 +3284,8 @@
    "couleur": "#cdcdcb",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, panneau",
@@ -3197,7 +3312,8 @@
    "couleur": "#cdcdcb",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustrade, panneau",
@@ -3224,7 +3340,8 @@
    "couleur": "#cdcdcb",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Portillon",
@@ -3251,7 +3368,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Portillon",
@@ -3278,7 +3396,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Portillon",
@@ -3305,7 +3424,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Portillon",
@@ -3332,7 +3452,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Portillon",
@@ -3359,7 +3480,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Portillon",
@@ -3386,7 +3508,8 @@
    "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Escalier, marche",
@@ -3410,10 +3533,11 @@
    ],
    "bas": 0.0,
    "haut": 0.22,
-   "couleur": "#a29f98",
+   "couleur": "#a7a8a4",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Escalier, marche",
@@ -3437,10 +3561,11 @@
    ],
    "bas": 0.0,
    "haut": 0.44,
-   "couleur": "#a29f98",
+   "couleur": "#a7a8a4",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Escalier, marche",
@@ -3464,10 +3589,11 @@
    ],
    "bas": 0.0,
    "haut": 0.66,
-   "couleur": "#a29f98",
+   "couleur": "#a7a8a4",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Escalier, marche",
@@ -3494,7 +3620,8 @@
    "couleur": "#5b514d",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Escalier, marche",
@@ -3521,7 +3648,8 @@
    "couleur": "#5b514d",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Escalier, marche",
@@ -3548,7 +3676,8 @@
    "couleur": "#5b514d",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Escalier, marche",
@@ -3575,7 +3704,8 @@
    "couleur": "#5b514d",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Escalier, marche",
@@ -3602,7 +3732,8 @@
    "couleur": "#5b514d",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Escalier, marche",
@@ -3629,7 +3760,8 @@
    "couleur": "#5b514d",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Escalier, marche",
@@ -3656,7 +3788,36 @@
    "couleur": "#5b514d",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
+  },
+  {
+   "nom": "Pilier du mur beige",
+   "contour": [
+    [
+     -9.108,
+     9.7383
+    ],
+    [
+     -9.0728,
+     10.0661
+    ],
+    [
+     -8.701,
+     10.0265
+    ],
+    [
+     -8.7362,
+     9.6987
+    ]
+   ],
+   "bas": 1.265,
+   "haut": 3.575,
+   "couleur": "#eadbb6",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Poteau à linge 1",
@@ -3680,10 +3841,11 @@
    ],
    "bas": 0.0,
    "haut": 1.738,
-   "couleur": "#a29f98",
+   "couleur": "#a7a8a4",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Poteau à linge 2",
@@ -3707,10 +3869,11 @@
    ],
    "bas": 0.0,
    "haut": 1.738,
-   "couleur": "#a29f98",
+   "couleur": "#a7a8a4",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Poteau à linge 3",
@@ -3734,10 +3897,11 @@
    ],
    "bas": 0.0,
    "haut": 1.738,
-   "couleur": "#a29f98",
+   "couleur": "#a7a8a4",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Poteau à linge 4",
@@ -3761,10 +3925,11 @@
    ],
    "bas": 0.0,
    "haut": 1.738,
-   "couleur": "#a29f98",
+   "couleur": "#a7a8a4",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Barre à linge",
@@ -3791,7 +3956,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Barre à linge",
@@ -3818,7 +3984,8 @@
    "couleur": "#24262a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Fil à linge",
@@ -3845,7 +4012,8 @@
    "couleur": "#b9bd86",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Fil à linge",
@@ -3872,7 +4040,8 @@
    "couleur": "#b9bd86",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Fil à linge",
@@ -3899,7 +4068,8 @@
    "couleur": "#b9bd86",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Fil à linge",
@@ -3926,7 +4096,8 @@
    "couleur": "#b9bd86",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Tuyau vert",
@@ -3953,7 +4124,8 @@
    "couleur": "#4f8f7d",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Tuyau vert",
@@ -3980,7 +4152,8 @@
    "couleur": "#4f8f7d",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Tuyau vert",
@@ -4007,7 +4180,8 @@
    "couleur": "#4f8f7d",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Tuyau de descente",
@@ -4034,7 +4208,8 @@
    "couleur": "#8b9096",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Tuyau de descente",
@@ -4061,7 +4236,8 @@
    "couleur": "#8b9096",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Tuyau de descente",
@@ -4088,7 +4264,8 @@
    "couleur": "#8b9096",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Pilastre du muret",
@@ -4112,10 +4289,11 @@
    ],
    "bas": 0.0,
    "haut": 1.045,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilastre du muret",
@@ -4139,10 +4317,11 @@
    ],
    "bas": 0.0,
    "haut": 1.045,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilastre du muret",
@@ -4166,10 +4345,11 @@
    ],
    "bas": 0.0,
    "haut": 1.045,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilastre du muret",
@@ -4193,10 +4373,11 @@
    ],
    "bas": 0.0,
    "haut": 1.045,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilastre du muret",
@@ -4220,10 +4401,11 @@
    ],
    "bas": 0.0,
    "haut": 1.1,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilastre du muret",
@@ -4247,10 +4429,11 @@
    ],
    "bas": 0.0,
    "haut": 1.1,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pilastre du muret",
@@ -4274,10 +4457,11 @@
    ],
    "bas": 0.0,
    "haut": 1.1,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Bas rouge du mur du fond",
@@ -4301,10 +4485,11 @@
    ],
    "bas": 0.0,
    "haut": 0.968,
-   "couleur": "#8a3a30",
+   "couleur": "#7b332b",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Dessus du muret",
@@ -4331,7 +4516,8 @@
    "couleur": "#b5ae9d",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Dessus du muret",
@@ -4358,7 +4544,8 @@
    "couleur": "#b5ae9d",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   },
   {
    "nom": "Dessus du muret",
@@ -4385,7 +4572,8 @@
    "couleur": "#b5ae9d",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "beton"
   }
  ],
  "voisins": [
@@ -4414,7 +4602,8 @@
    "couleur": "#6b2a2a",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Maison derrière le portail",
@@ -4441,7 +4630,8 @@
    "couleur": "#cdcdcb",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Bord du toit en béton",
@@ -4468,7 +4658,8 @@
    "couleur": "#8b877d",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Maison à balcon",
@@ -4495,7 +4686,8 @@
    "couleur": "#cdcdcb",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Dalle du balcon",
@@ -4522,7 +4714,8 @@
    "couleur": "#cdcdcb",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Rambarde du balcon",
@@ -4549,7 +4742,8 @@
    "couleur": "#cdcdcb",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Immeuble gris derrière le garage",
@@ -4576,7 +4770,8 @@
    "couleur": "#827c6b",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Fenêtre bleue de l'immeuble gris",
@@ -4603,7 +4798,8 @@
    "couleur": "#4a7fb5",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Maison en brique",
@@ -4630,7 +4826,8 @@
    "couleur": "#a5764f",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Maison à toit vert",
@@ -4657,7 +4854,8 @@
    "couleur": "#77797a",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Bâtiment blanc abîmé",
@@ -4684,7 +4882,8 @@
    "couleur": "#cdcdcb",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Fenêtre basse",
@@ -4711,7 +4910,8 @@
    "couleur": "#3b2a2a",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Fenêtre basse",
@@ -4738,7 +4938,8 @@
    "couleur": "#3b2a2a",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Fenêtre basse",
@@ -4765,7 +4966,8 @@
    "couleur": "#24262a",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustres du balcon",
@@ -4792,7 +4994,8 @@
    "couleur": "#8d8a84",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustres du balcon",
@@ -4819,7 +5022,8 @@
    "couleur": "#8d8a84",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustres du balcon",
@@ -4846,7 +5050,8 @@
    "couleur": "#8d8a84",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustres du balcon",
@@ -4873,7 +5078,8 @@
    "couleur": "#8d8a84",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   },
   {
    "nom": "Balustres du balcon",
@@ -4900,7 +5106,8 @@
    "couleur": "#8d8a84",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "uni"
   }
  ],
  "toits": [
@@ -4931,7 +5138,8 @@
    "couleur": "#9a4f47",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Auvent de la porte 1",
@@ -4960,7 +5168,8 @@
    "couleur": "#9a4f47",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Auvent de la porte 2",
@@ -4989,7 +5198,8 @@
    "couleur": "#9a4f47",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Auvent de la porte 2",
@@ -5018,7 +5228,8 @@
    "couleur": "#9a4f47",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Toit de la niche 1",
@@ -5047,7 +5258,8 @@
    "couleur": "#a8405a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Toit de la niche 1",
@@ -5076,7 +5288,8 @@
    "couleur": "#a8405a",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Toit de la niche 2",
@@ -5105,7 +5318,8 @@
    "couleur": "#8c4a45",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Toit de la niche 2",
@@ -5134,7 +5348,8 @@
    "couleur": "#8c4a45",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Pignon de la maison B, haut",
@@ -5160,10 +5375,11 @@
      3.19
     ]
    ],
-   "couleur": "#cfbf9f",
+   "couleur": "#dccfae",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pignon de la maison B, haut",
@@ -5189,10 +5405,11 @@
      3.19
     ]
    ],
-   "couleur": "#cfbf9f",
+   "couleur": "#dccfae",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Toit de la maison B",
@@ -5221,7 +5438,8 @@
    "couleur": "#9a4f47",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Toit de la maison B",
@@ -5250,7 +5468,8 @@
    "couleur": "#9a4f47",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Toit de l'abri",
@@ -5279,7 +5498,8 @@
    "couleur": "#9a4f47",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Auvent du fond",
@@ -5308,7 +5528,8 @@
    "couleur": "#c9c6c4",
    "groupe": "objet",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Toit de la maison rouge",
@@ -5337,7 +5558,8 @@
    "couleur": "#7a3431",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Toit de la maison rouge",
@@ -5366,7 +5588,8 @@
    "couleur": "#7a3431",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Toit de la maison à balcon",
@@ -5395,7 +5618,8 @@
    "couleur": "#a3a5a5",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Toit de la maison à balcon",
@@ -5424,7 +5648,8 @@
    "couleur": "#a3a5a5",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Pignon",
@@ -5453,7 +5678,8 @@
    "couleur": "#6b2a2a",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Pignon",
@@ -5482,7 +5708,8 @@
    "couleur": "#cdcdcb",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "peinture"
   },
   {
    "nom": "Toit vert",
@@ -5511,7 +5738,8 @@
    "couleur": "#6f9479",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   },
   {
    "nom": "Toit vert",
@@ -5540,7 +5768,8 @@
    "couleur": "#6f9479",
    "groupe": "voisin",
    "source": "video",
-   "precision": "estimé"
+   "precision": "estimé",
+   "matiere": "tole"
   }
  ],
  "boules": [
@@ -5631,6 +5860,59 @@
    "rayon": 1.265,
    "couleur": "#3a5a34",
    "groupe": "voisin"
+  }
+ ],
+ "coulures": [
+  {
+   "nom": "Coulure de la maison B",
+   "a": [
+    -2.629,
+    8.195
+   ],
+   "b": [
+    6.545,
+    6.27
+   ],
+   "debut": 1.265,
+   "largeur": 0.825,
+   "bas": 1.925,
+   "haut": 2.695,
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Coulure de la maison B",
+   "a": [
+    -2.629,
+    8.195
+   ],
+   "b": [
+    6.545,
+    6.27
+   ],
+   "debut": 4.345,
+   "largeur": 0.385,
+   "bas": 1.54,
+   "haut": 3.52,
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Coulure de la maison B",
+   "a": [
+    -2.629,
+    8.195
+   ],
+   "b": [
+    6.545,
+    6.27
+   ],
+   "debut": 7.755,
+   "largeur": 0.44,
+   "bas": 2.145,
+   "haut": 3.575,
+   "source": "video",
+   "precision": "estimé"
   }
  ],
  "limites": [

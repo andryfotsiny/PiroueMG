@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Crée les matières de la cour (jeu/monde/decor/lieu/textures/) par calcul, sans rien télécharger.
+
+Aucune image réelle n'est copiée : les motifs imitent ce qu'on voit dans les vidéos (béton fissuré,
+peinture salie, carreaux cassés, bois, tôle). Chaque image se répète sans raccord visible.
+Une texture grise est multipliée par la couleur donnée dans lieu.json. Les carreaux ont leurs couleurs.
+
+Lancer :  .venv/bin/python outils/creer_textures.py
+"""
+import struct
+import zlib
+from pathlib import Path
+
+import numpy as np
+
+SORTIE = Path(__file__).resolve().parent.parent / "jeu/monde/decor/lieu/textures"
+CARREAUX_BLEUS = ["#5f78ab", "#6f9186", "#93795a", "#a08a6c", "#b9bdb8", "#3b3e42", "#8b7f74", "#7f9a92"]
+CARREAUX_ROUGES = ["#8f5a4a", "#a8705c", "#cfc6bc", "#7a4a3e", "#b79a86", "#d6d2ca", "#6b4a42"]
+CARREAUX_CLAIRS = ["#2c2d30", "#cfcdc6", "#c4a56a", "#a78c66", "#d8d6d0", "#4a4744", "#b7ad9c"]
+
+
+def hasard(graine):
+    return np.random.default_rng(graine)
+
+
+def nuages(taille, graine, pente=1.8, etire=(1.0, 1.0), grossier=1.0):
+    """Bruit doux qui se répète. `etire` allonge les taches (vertical, horizontal). Résultat : moyenne 0, écart 1."""
+    fy = np.fft.fftfreq(taille)[:, None] * taille * etire[0]
+    fx = np.fft.fftfreq(taille)[None, :] * taille * etire[1]
+    f = np.hypot(fx, fy)
+    f[0, 0] = 1.0
+    poids = 1.0 / np.maximum(f, grossier) ** pente
+    poids[0, 0] = 0.0
+    n = np.fft.ifft2(np.fft.fft2(hasard(graine).standard_normal((taille, taille))) * poids).real
+    return (n - n.mean()) / n.std()
+
+
+def cellules(taille, nb, graine, carre=False, desordre=0.8, deforme=None):
+    """Découpe l'image en nb × nb morceaux. Renvoie (numéro du morceau, distance au bord, en pixels)."""
+    r = hasard(graine)
+    pas = taille / nb
+    germes = (np.stack(np.meshgrid(np.arange(nb), np.arange(nb), indexing="ij"), -1) + 0.5
+              + desordre * (r.random((nb, nb, 2)) - 0.5)) * pas
+    y, x = np.mgrid[0:taille, 0:taille].astype(float)
+    if deforme is not None:
+        y, x = y + deforme[0], x + deforme[1]
+    cy, cx = np.floor(y / pas).astype(int), np.floor(x / pas).astype(int)
+    d1 = np.full((taille, taille), 1e9)
+    d2 = d1.copy()
+    numero = np.zeros((taille, taille), int)
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1):
+            gy, gx = cy + i, cx + j
+            g = germes[gy % nb, gx % nb]
+            dy = np.abs(y - g[..., 0] - (gy // nb) * taille)
+            dx = np.abs(x - g[..., 1] - (gx // nb) * taille)
+            d = np.maximum(dx, dy) if carre else np.hypot(dx, dy)
+            proche = d < d1
+            d2 = np.where(proche, d1, np.minimum(d2, d))
+            numero = np.where(proche, (gy % nb) * nb + gx % nb, numero)
+            d1 = np.minimum(d1, d)
+    return numero, d2 - d1
+
+
+def png(nom, image):
+    """Écrit une image 0..1 en PNG : 3 couches (couleur) ou 4 (couleur et transparence)."""
+    a = (np.clip(image, 0, 1) * 255 + 0.5).astype(np.uint8)
+    h, l = a.shape[:2]
+    brut = b"".join(b"\0" + a[i].tobytes() for i in range(h))
+
+    def bloc(genre, d):
+        return struct.pack(">I", len(d)) + genre + d + struct.pack(">I", zlib.crc32(genre + d))
+    (SORTIE / f"{nom}.png").write_bytes(
+        b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", l, h, 8, 2 if a.shape[2] == 3 else 6, 0, 0, 0))
+        + bloc(b"IDAT", zlib.compress(brut, 9)) + bloc(b"IEND", b""))
+
+
+def relief(nom, hauteur, force):
+    """Normal map : la direction de la surface en chaque pixel, calculée depuis les creux et les bosses."""
+    dx = (np.roll(hauteur, -1, 1) - np.roll(hauteur, 1, 1)) * force
+    dy = (np.roll(hauteur, -1, 0) - np.roll(hauteur, 1, 0)) * force
+    n = np.stack([-dx, dy, np.ones_like(dx)], -1)
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    png(nom + "_relief", n * 0.5 + 0.5)
+
+
+def gris(v, teinte=(1.0, 1.0, 1.0)):
+    return v[..., None] * np.array(teinte)
+
+
+def couleur(h):
+    return np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+
+
+def beton():
+    """4 m × 4 m : taches claires et sombres, grain, longues fissures."""
+    t = 1024
+    taches, grain = nuages(t, 1, 1.7, grossier=2), nuages(t, 2, 0.5)
+    plaques = np.clip(nuages(t, 3, 2.2, grossier=3) - 0.7, 0, 1)
+    ondule = [nuages(t, 4, 1.9, grossier=4) * 16, nuages(t, 5, 1.9, grossier=4) * 16]
+    _, bord = cellules(t, 5, 6, deforme=ondule)
+    _, fin = cellules(t, 11, 8, deforme=[o * 0.8 for o in ondule])
+    present = np.clip(nuages(t, 7, 2.0, grossier=2) * 1.5 + 0.2, 0, 1)      # les fissures s'arrêtent par endroits
+    fissure = np.clip(1.0 - bord / 2.0, 0, 1) * present
+    fissure = np.maximum(fissure, 0.6 * np.clip(1.0 - fin / 1.5, 0, 1) * np.clip(nuages(t, 9, 2.0, grossier=2), 0, 1))
+    v = 0.90 + 0.020 * taches + 0.022 * grain + 0.05 * plaques - 0.36 * fissure
+    image = gris(v)
+    image[..., 2] -= 0.010 * np.clip(taches, 0, 2)          # un peu de sable jaune
+    png("beton", image)
+    relief("beton", 0.10 * grain + 0.12 * taches - 2.2 * fissure + 0.5 * plaques, 0.55)
+
+
+def peinture():
+    """3 m × 3 m : coulures verticales légères et enduit un peu bosselé."""
+    t = 512
+    coulures, taches = nuages(t, 11, 1.5, (4.0, 0.6), 2), nuages(t, 12, 1.8, grossier=2)
+    grain = nuages(t, 13, 0.6)
+    png("peinture", gris(0.91 + 0.018 * coulures + 0.012 * taches + 0.012 * grain))
+    relief("peinture", 0.12 * grain + 0.5 * taches, 0.45)
+
+
+def carreaux(nom, palette, graine):
+    """1,6 m × 1,6 m : morceaux de carreaux cassés, avec joints de ciment."""
+    t = 512
+    numero, bord = cellules(t, 13, graine, carre=True, desordre=0.75)
+    r = hasard(graine + 1)
+    teintes = np.array([couleur(c) for c in palette])[r.integers(0, len(palette), 13 * 13)]
+    teintes = teintes * r.uniform(0.88, 1.08, (13 * 13, 1))
+    joint = np.clip((4.0 - bord) / 2.0, 0, 1)[..., None]
+    image = teintes[numero] * (1 + 0.05 * nuages(t, graine + 2, 1.2))[..., None]
+    png(nom, image * (1 - joint) + couleur("#8d897f") * joint)
+    relief(nom, -1.6 * joint[..., 0] + 0.05 * nuages(t, graine + 3, 1.0), 0.6)
+
+
+def bois():
+    """1 m × 1 m : fibres verticales."""
+    t = 256
+    fibres = nuages(t, 31, 1.2, (12.0, 0.8), 2)
+    png("bois", gris(0.88 + 0.06 * fibres))
+    relief("bois", 0.6 * fibres, 0.5)
+
+
+def tole():
+    """0,8 m × 0,8 m : 10 ondulations, qui descendent le long de la pente."""
+    t = 256
+    onde = np.tile(np.sin(np.arange(t) / t * 2 * np.pi * 10), (t, 1))
+    png("tole", gris(0.88 + 0.07 * onde + 0.035 * nuages(t, 41, 1.6)))
+    relief("tole", 4.0 * onde, 0.5)
+
+
+def coulure():
+    """Traînée noire d'humidité : plus forte en haut, elle s'efface vers le bas et sur les côtés."""
+    t = 256
+    x = np.linspace(-1, 1, t)[None, :]
+    y = np.linspace(0, 1, t)[:, None]
+    force = np.clip(1.15 - np.abs(x) * (1.15 + 0.6 * y), 0, 1) * np.clip((1 - y) * 2.0, 0, 1) * np.clip(y * 12, 0, 1)
+    alpha = np.clip(force * (1.15 + 0.30 * nuages(t, 51, 1.3, (5.0, 0.7), 2) + 0.15 * nuages(t, 52, 1.0)), 0, 0.85)
+    png("coulure", np.concatenate([np.ones((t, t, 3)) * couleur("#2e2c26"), alpha[..., None]], -1))
+
+
+def ciel():
+    """Nuages blancs de beau temps, comme le jour des vidéos. L'image fait le tour de l'horizon."""
+    n = nuages(1024, 61, 1.9, (0.8, 1.4), 14)[:512]
+    n[-64:] = n[-64:] * np.linspace(1, 0, 64)[:, None]
+    couvert = np.clip((n - 0.35) * 1.3, 0, 1) ** 0.8
+    ombre = 0.80 + 0.12 * np.clip(nuages(1024, 62, 1.6, (0.8, 1.4), 12)[:512], -1, 1.6)
+    png("ciel", np.concatenate([gris(ombre), couvert[..., None]], -1))
+
+
+if __name__ == "__main__":
+    SORTIE.mkdir(parents=True, exist_ok=True)
+    beton()
+    peinture()
+    carreaux("carreaux_bleus", CARREAUX_BLEUS, 21)
+    carreaux("carreaux_clairs", CARREAUX_CLAIRS, 25)
+    carreaux("carreaux_rouges", CARREAUX_ROUGES, 29)
+    bois()
+    tole()
+    coulure()
+    ciel()
+    for f in sorted(SORTIE.glob("*.png")):
+        print(f"{f.name} : {f.stat().st_size / 1024:.0f} Ko")

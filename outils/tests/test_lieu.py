@@ -1,4 +1,5 @@
 """Contrôles de lieu.json : une ouverture hors du mur ou un volume à l'envers se verrait mal dans le jeu."""
+import json
 import math
 import sys
 import unittest
@@ -46,6 +47,17 @@ class Lieu(unittest.TestCase):
             self.assertEqual(m["couleur"], creer_lieu.VERT)
         finally:
             creer_lieu.CORRECTION_ECHELLE = ancien
+
+
+class Matieres(unittest.TestCase):
+    def test_chaque_element_a_une_matiere_qui_existe(self):
+        lieu = json.loads((creer_lieu.RACINE / "jeu/donnees/lieu.json").read_text(encoding="utf-8"))
+        textures = creer_lieu.RACINE / "jeu/monde/decor/lieu/textures"
+        noms = {e[c] for g in ("sols", "murs", "volumes", "voisins", "toits") for e in lieu[g]
+                for c in ("matiere", "matiere_dessus") if c in e}
+        for nom in noms - {"uni"}:
+            self.assertTrue((textures / f"{nom}.png").exists(), nom)
+            self.assertTrue((textures / f"{nom}_relief.png").exists(), nom)
 
 
 if __name__ == "__main__":

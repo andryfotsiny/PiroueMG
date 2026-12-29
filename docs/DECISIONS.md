@@ -38,3 +38,9 @@
     À vérifier au mètre ruban.
 21. **Marche arrière** : bouton ARRIÈRE (touche R sur le PC). Le scooter n'en a pas en vrai : c'est le
     pilote qui recule avec les pieds, à 3 km/h (`vitesse_recul`).
+22. **Matières calculées, rien de téléchargé** : `outils/creer_textures.py` dessine béton, peinture, carreaux,
+    bois et tôle, avec leur relief. Les motifs imitent les vidéos, sans copier d'image réelle : le dépôt est public.
+23. **Une matière par élément** dans `lieu.json` (`matiere`). La cour est dessinée en une partie par matière,
+    donc une dizaine de dessins au lieu d'un seul.
+24. **Soleil calculé** pour le 29 décembre à 12 h 05 : hauteur 86,7°, direction 235,6°. Les nuages sont inventés
+    dans leur forme, mais il y en avait bien ce jour-là.

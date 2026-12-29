@@ -4,7 +4,19 @@ extends Node3D
 ## tout vient du fichier, créé par outils/creer_lieu.py.
 
 const HAUTEUR_SOLIDE := 1.5     # ce qui commence plus haut n'arrête pas la moto
+const EPAISSEUR_MUR := 0.22      # murs des maisons, 0,20 m agrandi de 10 %
 const RETRAIT_PORTE := 0.05     # les portes sont un peu en retrait dans le mur
+const TEXTURES := "res://monde/decor/lieu/textures"
+## nom -> [mètres couverts par la texture, rugosité, force du relief]
+const MATIERES := {
+	"beton": [4.0, 0.95, 1.0],
+	"peinture": [3.0, 0.85, 0.7],
+	"carreaux_bleus": [1.4, 0.45, 0.8],
+	"carreaux_clairs": [1.4, 0.45, 0.8],
+	"carreaux_rouges": [1.4, 0.45, 0.8],
+	"bois": [1.0, 0.7, 0.8],
+	"tole": [0.8, 0.6, 1.0],
+}
 const TEINTE_VITRE := Color(0.45, 0.5, 0.52)
 
 
@@ -17,23 +29,26 @@ func construire(chemin: String) -> void:
 	for i: int in lieu["sols"].size():
 		var sol: Dictionary = lieu["sols"][i]
 		var haut := 0.004 * (i + 1)          # écarts de quelques mm : évite que deux sols clignotent
+		m.matiere = sol["matiere"]
 		m.prisme(_contour(sol["contour"]), 0.0, haut, Color(sol["couleur"]), false)
 	for mur: Dictionary in lieu["murs"]:
 		_mur(m, mur)
 	for v: Dictionary in lieu["volumes"] + lieu["voisins"]:
 		var solide: bool = v["groupe"] != "voisin" and v["bas"] < HAUTEUR_SOLIDE
+		m.matiere = v["matiere"]
+		m.matiere_dessus = v.get("matiere_dessus", "")
 		m.prisme(_contour(v["contour"]), v["bas"], v["haut"], Color(v["couleur"]), solide)
+	m.matiere_dessus = ""
 	for t: Dictionary in lieu["toits"]:
+		m.matiere = t["matiere"]
 		_toit(m, t)
 
-	var matiere := StandardMaterial3D.new()
-	matiere.vertex_color_use_as_albedo = true
-	matiere.vertex_color_is_srgb = true
-	matiere.roughness = 0.9
-	matiere.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var matieres := {"uni": Materiaux.sommets(0.8)}
+	for nom: String in MATIERES:
+		var r: Array = MATIERES[nom]
+		matieres[nom] = Materiaux.texture(TEXTURES, nom, r[0], r[1], r[2])
 	var dessin := MeshInstance3D.new()
-	dessin.mesh = m.maillage()
-	dessin.material_override = matiere
+	dessin.mesh = m.maillage(matieres)
 	add_child(dessin)
 
 	var corps := StaticBody3D.new()
@@ -46,6 +61,8 @@ func construire(chemin: String) -> void:
 
 	for b: Dictionary in lieu["boules"]:
 		_boule(b)
+	for c: Dictionary in lieu["coulures"]:
+		_coulure(c)
 
 
 func _contour(points: Array) -> PackedVector2Array:
@@ -64,13 +81,16 @@ func _mur(m: MaillageColore, mur: Dictionary) -> void:
 	var ouvertures: Array = mur["ouvertures"].duplicate()
 	ouvertures.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return p["debut"] < q["debut"])
 	var t := 0.0
+	m.matiere = mur["matiere"]
 	for o: Dictionary in ouvertures:
 		var debut: float = o["debut"]
 		var fin: float = debut + o["largeur"]
 		_morceau(m, mur, a, b, t, debut, 0.0, hauteur, e)
 		_morceau(m, mur, a, b, debut, fin, 0.0, o["bas"], e)
 		_morceau(m, mur, a, b, debut, fin, o["haut"], hauteur, e)
+		m.matiere = "bois" if o["type"] in ["porte", "volet"] else "uni"
 		_ouverture(m, o, a, b, debut, fin, e)
+		m.matiere = mur["matiere"]
 		t = fin
 	_morceau(m, mur, a, b, t, a.distance_to(b), 0.0, hauteur, e)
 
@@ -129,6 +149,8 @@ func _ouverture(m: MaillageColore, o: Dictionary, a: Vector2, b: Vector2, t0: fl
 				for j in 3:
 					var g := t0 + 0.08 + i * (demi - 0.03)
 					var h0 := bas + 0.12 + j * (haut - bas - 0.1) / 3.0
+					_bloc(m, a, b, g - 0.02, g + demi - 0.11, h0 - 0.02, h0 + (haut - bas) / 3.0 - 0.12,
+							fond + 0.01, couleur.darkened(0.45))      # rainure sombre autour du panneau
 					_bloc(m, a, b, g, g + demi - 0.13, h0, h0 + (haut - bas) / 3.0 - 0.14, fond + 0.03,
 							couleur.lightened(0.06))
 		_:
@@ -158,6 +180,31 @@ func _limite(l: Dictionary) -> CollisionShape3D:
 	forme.shape = boite
 	forme.transform = Transform3D(Basis.looking_at(b - a), (a + b) / 2.0)
 	return forme
+
+
+## Tache transparente posée à 1 cm devant le mur, des deux côtés possibles : seul le côté cour se voit.
+func _coulure(c: Dictionary) -> void:
+	var a := Vector2(c["a"][0], c["a"][1])
+	var b := Vector2(c["b"][0], c["b"][1])
+	var u := (b - a).normalized()
+	var dehors := Vector2(u.y, -u.x)
+	var largeur: float = c["largeur"]
+	var bas: float = c["bas"]
+	var haut: float = c["haut"]
+	var p := a + u * (float(c["debut"]) + largeur / 2.0) + dehors * (EPAISSEUR_MUR / 2.0 + 0.01)
+	var plan := QuadMesh.new()
+	plan.size = Vector2(largeur, haut - bas)
+	var matiere := StandardMaterial3D.new()
+	matiere.albedo_texture = load(TEXTURES + "/coulure.png")
+	matiere.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	matiere.roughness = 1.0
+	var dessin := MeshInstance3D.new()
+	dessin.mesh = plan
+	dessin.material_override = matiere
+	dessin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	dessin.transform = Transform3D(Basis.looking_at(-MaillageColore.vers_godot(dehors.x, dehors.y, 0.0)),
+			MaillageColore.vers_godot(p.x, p.y, (bas + haut) / 2.0))
+	add_child(dessin)
 
 
 func _boule(b: Dictionary) -> void:

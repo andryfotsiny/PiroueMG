@@ -63,6 +63,7 @@ Créé par `outils/creer_lieu.py`, lu par `jeu/monde/decor/lieu/lieu_3d.gd`.
 ## Commandes utiles
 ```
 python3 outils/creer_lieu.py                     # refaire la cour (lieu.json, route.json, plan)
+.venv/bin/python outils/creer_textures.py        # refaire les matières et les nuages
 python3 outils/creer_route.py                    # route d'essai du prototype, remplace le parcours
 python3 -m unittest discover -s outils/tests     # lancer les tests
 ```

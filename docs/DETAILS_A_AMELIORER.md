@@ -20,7 +20,6 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
   plat, comme demandé.
 
 ## Approximatif dans la 3D (étape 4)
-- Pas encore de matières : carreaux cassés, bois, tôle et béton sont en couleur unie (étape 5).
 - Balustrades et balcons : panneaux pleins au lieu de motifs ajourés.
 - Portes de la maison A côté passage, porte manquante sous le porche.
 - Étage et toit de la maison A : à peine visibles dans la vidéo.
@@ -31,6 +30,15 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 - Scooter : formes et couleurs d'après les photos de dos. L'avant n'a pas été photographié.
 - 30 images/s vues une fois devant le garage. Remesuré ensuite au même endroit : 60 pendant 1 minute, aucune
   image perdue. Non reproduit : à surveiller, surtout quand le téléphone chauffe.
+
+## Approximatif dans les matières (étape 5)
+- Fissures, taches et carreaux : même style que les vrais, mais pas à la même place.
+- Sol de la grande cour : zones cassées et sable orange absents. Traces d'eau rouges du passage aussi.
+- Coulures noires de la maison B : 3 placées à l'estime, les autres manquent.
+- Peinture écaillée des portes et éclats blancs du bas brun : absents.
+- S22 avec les matières : 60 images/s, aucune image perdue sur 25 s, mais la carte graphique est à 78 %
+  (moins de 60 % avant). Peu de marge : mesurer après chaque ajout, et sur une durée plus longue (étape 6).
+- Près du portail, un pilier peut cacher la moitié de l'écran quand la moto recule.
 
 ## Photos
 Aucune demande pour l'instant : on construit d'abord avec la vidéo.
