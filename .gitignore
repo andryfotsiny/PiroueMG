@@ -26,3 +26,6 @@ donnees/traite/images/
 
 # Calculs COLMAP (refaits par outils/video/trajectoire_colmap.py)
 donnees/traite/colmap/
+
+# Donnees privees (position GPS, images de la maison) : ne jamais les publier
+donnees/

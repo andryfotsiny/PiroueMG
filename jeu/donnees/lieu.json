@@ -1,41 +1,184 @@
 {
  "description": "Cour de Michel. x = est, y = nord, en mètres, sol plat.",
- "echelle": "2 portes du garage = 5 m (mesure au mètre ruban)",
+ "echelle": "photos avec le scooter Kymco G6 et une personne de 1,68 m (cour agrandie de 10 %)",
+ "sols": [
+  {
+   "nom": "Béton de la cour",
+   "couleur": "#a29f98",
+   "revetement": "beton",
+   "contour": [
+    [
+     -12.925,
+     -3.96
+    ],
+    [
+     -6.93,
+     -5.885
+    ],
+    [
+     -5.61,
+     -4.29
+    ],
+    [
+     -1.782,
+     5.225
+    ],
+    [
+     5.94,
+     2.42
+    ],
+    [
+     5.005,
+     0.055
+    ],
+    [
+     7.425,
+     -0.055
+    ],
+    [
+     9.185,
+     1.925
+    ],
+    [
+     11.33,
+     8.14
+    ],
+    [
+     8.14,
+     9.46
+    ],
+    [
+     6.71,
+     6.16
+    ],
+    [
+     -2.629,
+     8.195
+    ],
+    [
+     -1.705,
+     12.1
+    ],
+    [
+     -8.635,
+     12.375
+    ],
+    [
+     -9.24,
+     6.6
+    ],
+    [
+     -10.56,
+     5.83
+    ],
+    [
+     -11.66,
+     1.32
+    ],
+    [
+     -12.925,
+     0.77
+    ]
+   ]
+  },
+  {
+   "nom": "Béton rouge du passage",
+   "couleur": "#b39a90",
+   "revetement": "beton",
+   "contour": [
+    [
+     1.595,
+     -10.56
+    ],
+    [
+     2.695,
+     -10.56
+    ],
+    [
+     6.325,
+     -2.75
+    ],
+    [
+     7.425,
+     -0.055
+    ],
+    [
+     5.005,
+     0.055
+    ],
+    [
+     1.32,
+     -9.24
+    ]
+   ]
+  },
+  {
+   "nom": "Béton du fond du passage",
+   "couleur": "#a29f98",
+   "revetement": "beton",
+   "contour": [
+    [
+     0.33,
+     -10.945
+    ],
+    [
+     2.255,
+     -12.1
+    ],
+    [
+     2.695,
+     -10.56
+    ],
+    [
+     1.595,
+     -10.56
+    ],
+    [
+     1.32,
+     -9.24
+    ],
+    [
+     0.77,
+     -9.9
+    ]
+   ]
+  }
+ ],
  "murs": [
   {
    "nom": "Garage",
    "a": [
-    -6.31,
-    -5.34
+    -6.941,
+    -5.874
    ],
    "b": [
-    -11.73,
-    -3.64
+    -12.903,
+    -4.004
    ],
-   "hauteur": 2.6,
-   "epaisseur": 0.2,
-   "couleur": "#86bfa8",
+   "hauteur": 2.86,
+   "epaisseur": 0.22,
+   "couleur": "#96cfae",
    "bas": {
-    "hauteur": 1.32,
-    "couleur": "#b4506c"
+    "hauteur": 1.452,
+    "couleur": "#c04a68"
    },
    "ouvertures": [
     {
      "type": "porte_garage",
-     "debut": 0.4,
-     "largeur": 2.1,
+     "debut": 0.44,
+     "largeur": 2.31,
      "bas": 0.0,
-     "haut": 2.04,
-     "couleur": "#24272c",
+     "haut": 2.244,
+     "couleur": "#24262a",
      "precision": "estimé"
     },
     {
      "type": "porte_garage_grille",
-     "debut": 2.84,
-     "largeur": 2.58,
+     "debut": 3.124,
+     "largeur": 2.838,
      "bas": 0.0,
-     "haut": 1.94,
-     "couleur": "#24272c",
+     "haut": 2.134,
+     "couleur": "#24262a",
      "precision": "estimé"
     }
    ],
@@ -45,16 +188,16 @@
   {
    "nom": "Portail",
    "a": [
-    -10.6,
-    1.25
+    -11.66,
+    1.375
    ],
    "b": [
-    -9.75,
-    4.6
+    -10.725,
+    5.06
    ],
-   "hauteur": 1.45,
-   "epaisseur": 0.06,
-   "couleur": "#24272c",
+   "hauteur": 1.595,
+   "epaisseur": 0.066,
+   "couleur": "#24262a",
    "bas": null,
    "ouvertures": [],
    "source": "video",
@@ -63,16 +206,16 @@
   {
    "nom": "Petite porte du portail",
    "a": [
-    -9.45,
-    5.3
+    -10.395,
+    5.83
    ],
    "b": [
-    -8.5,
-    6.0
+    -9.35,
+    6.6
    ],
-   "hauteur": 1.45,
-   "epaisseur": 0.06,
-   "couleur": "#24272c",
+   "hauteur": 1.595,
+   "epaisseur": 0.066,
+   "couleur": "#24262a",
    "bas": null,
    "ouvertures": [],
    "source": "video",
@@ -81,19 +224,19 @@
   {
    "nom": "Mur beige",
    "a": [
-    -8.4,
-    6.1
+    -9.24,
+    6.71
    ],
    "b": [
-    -7.85,
-    11.3
+    -8.635,
+    12.43
    ],
-   "hauteur": 3.3,
-   "epaisseur": 0.2,
-   "couleur": "#c4b08c",
+   "hauteur": 3.63,
+   "epaisseur": 0.22,
+   "couleur": "#cdb891",
    "bas": {
-    "hauteur": 1.15,
-    "couleur": "#b4506c"
+    "hauteur": 1.265,
+    "couleur": "#c04a68"
    },
    "ouvertures": [],
    "source": "video",
@@ -102,38 +245,20 @@
   {
    "nom": "Mur d'enclos",
    "a": [
-    -7.85,
-    11.25
+    -8.635,
+    12.375
    ],
    "b": [
-    -1.6,
-    10.95
+    -1.76,
+    12.045
    ],
-   "hauteur": 2.3,
-   "epaisseur": 0.2,
-   "couleur": "#86bfa8",
+   "hauteur": 2.53,
+   "epaisseur": 0.22,
+   "couleur": "#96cfae",
    "bas": {
-    "hauteur": 1.2,
-    "couleur": "#b4506c"
+    "hauteur": 1.32,
+    "couleur": "#c04a68"
    },
-   "ouvertures": [],
-   "source": "video",
-   "precision": "estimé"
-  },
-  {
-   "nom": "Mur beige du bac",
-   "a": [
-    -12.6,
-    -3.9
-   ],
-   "b": [
-    -11.7,
-    0.7
-   ],
-   "hauteur": 3.3,
-   "epaisseur": 0.2,
-   "couleur": "#c4b08c",
-   "bas": null,
    "ouvertures": [],
    "source": "video",
    "precision": "estimé"
@@ -141,46 +266,46 @@
   {
    "nom": "Maison B, pignon",
    "a": [
-    -1.55,
-    11.0
+    -1.705,
+    12.1
    ],
    "b": [
-    -2.15,
-    7.4
+    -2.629,
+    8.195
    ],
-   "hauteur": 4.5,
-   "epaisseur": 0.2,
-   "couleur": "#86bfa8",
+   "hauteur": 3.19,
+   "epaisseur": 0.22,
+   "couleur": "#96cfae",
    "bas": {
-    "hauteur": 1.31,
-    "couleur": "#2c2826"
+    "hauteur": 1.441,
+    "couleur": "#3d322e"
    },
    "ouvertures": [
     {
      "type": "porte",
-     "debut": 1.35,
-     "largeur": 0.55,
+     "debut": 1.485,
+     "largeur": 0.605,
      "bas": 0.0,
-     "haut": 1.78,
-     "couleur": "#4f3b39",
+     "haut": 1.958,
+     "couleur": "#643f3d",
      "precision": "estimé"
     },
     {
      "type": "fenetre",
-     "debut": 0.9,
-     "largeur": 0.2,
-     "bas": 0.83,
-     "haut": 1.8,
-     "couleur": "#4f3b39",
+     "debut": 0.99,
+     "largeur": 0.22,
+     "bas": 0.913,
+     "haut": 1.98,
+     "couleur": "#643f3d",
      "precision": "estimé"
     },
     {
      "type": "fenetre",
-     "debut": 2.28,
-     "largeur": 0.2,
-     "bas": 0.83,
-     "haut": 1.8,
-     "couleur": "#4f3b39",
+     "debut": 2.508,
+     "largeur": 0.22,
+     "bas": 0.913,
+     "haut": 1.98,
+     "couleur": "#643f3d",
      "precision": "estimé"
     }
    ],
@@ -190,55 +315,55 @@
   {
    "nom": "Maison B, long mur",
    "a": [
-    -2.15,
-    7.4
+    -2.629,
+    8.195
    ],
    "b": [
-    5.95,
-    5.7
+    6.545,
+    6.27
    ],
-   "hauteur": 2.9,
-   "epaisseur": 0.2,
-   "couleur": "#c9b79a",
+   "hauteur": 3.685,
+   "epaisseur": 0.22,
+   "couleur": "#cfbf9f",
    "bas": {
-    "hauteur": 1.36,
-    "couleur": "#2c2826"
+    "hauteur": 1.496,
+    "couleur": "#3d322e"
    },
    "ouvertures": [
     {
      "type": "porte",
-     "debut": 1.53,
-     "largeur": 0.75,
+     "debut": 1.958,
+     "largeur": 0.902,
      "bas": 0.0,
-     "haut": 1.8,
-     "couleur": "#4f3b39",
+     "haut": 1.98,
+     "couleur": "#643f3d",
      "precision": "estimé"
     },
     {
      "type": "fenetre",
-     "debut": 4.7,
-     "largeur": 0.46,
-     "bas": 1.36,
-     "haut": 1.9,
-     "couleur": "#2c2826",
+     "debut": 5.445,
+     "largeur": 0.506,
+     "bas": 1.496,
+     "haut": 2.09,
+     "couleur": "#3d322e",
      "precision": "estimé"
     },
     {
      "type": "porte",
-     "debut": 5.56,
-     "largeur": 0.95,
+     "debut": 6.391,
+     "largeur": 1.155,
      "bas": 0.0,
-     "haut": 1.8,
-     "couleur": "#4f3b39",
+     "haut": 1.98,
+     "couleur": "#643f3d",
      "precision": "estimé"
     },
     {
      "type": "fenetre",
-     "debut": 7.45,
-     "largeur": 0.4,
-     "bas": 1.4,
-     "haut": 1.87,
-     "couleur": "#2c2826",
+     "debut": 8.47,
+     "largeur": 0.44,
+     "bas": 1.54,
+     "haut": 2.057,
+     "couleur": "#3d322e",
      "precision": "estimé"
     }
    ],
@@ -248,28 +373,28 @@
   {
    "nom": "Maison A, côté cour",
    "a": [
-    5.4,
-    2.2
+    5.94,
+    2.42
    ],
    "b": [
-    -2.4,
-    5.0
+    -1.782,
+    5.192
    ],
-   "hauteur": 5.0,
-   "epaisseur": 0.2,
-   "couleur": "#c9b79a",
+   "hauteur": 5.72,
+   "epaisseur": 0.22,
+   "couleur": "#cfbf9f",
    "bas": {
-    "hauteur": 0.95,
-    "couleur": "#2c2826"
+    "hauteur": 1.045,
+    "couleur": "#3d322e"
    },
    "ouvertures": [
     {
      "type": "porte",
-     "debut": 4.4,
-     "largeur": 0.8,
-     "bas": 0.1,
-     "haut": 1.9,
-     "couleur": "#4f3b39",
+     "debut": 4.84,
+     "largeur": 0.88,
+     "bas": 0.11,
+     "haut": 2.09,
+     "couleur": "#643f3d",
      "precision": "estimé"
     }
    ],
@@ -279,28 +404,37 @@
   {
    "nom": "Maison A, sous le porche",
    "a": [
-    -2.0,
-    3.6
+    -1.782,
+    5.225
    ],
    "b": [
-    -5.1,
-    -3.9
+    -5.61,
+    -4.29
    ],
-   "hauteur": 2.5,
-   "epaisseur": 0.2,
-   "couleur": "#8fb552",
+   "hauteur": 2.75,
+   "epaisseur": 0.22,
+   "couleur": "#a3cc58",
    "bas": {
-    "hauteur": 0.95,
-    "couleur": "#2c2826"
+    "hauteur": 1.045,
+    "couleur": "#3d322e"
    },
    "ouvertures": [
     {
+     "type": "volet",
+     "debut": 0.935,
+     "largeur": 0.605,
+     "bas": 1.045,
+     "haut": 2.035,
+     "couleur": "#643f3d",
+     "precision": "estimé"
+    },
+    {
      "type": "fenetre",
-     "debut": 1.0,
-     "largeur": 1.1,
-     "bas": 0.95,
-     "haut": 1.85,
-     "couleur": "#cfd2d6",
+     "debut": 1.595,
+     "largeur": 0.825,
+     "bas": 1.045,
+     "haut": 2.035,
+     "couleur": "#cdcdcb",
      "precision": "estimé"
     }
    ],
@@ -310,55 +444,55 @@
   {
    "nom": "Maison A, côté passage",
    "a": [
-    1.0,
-    -8.8
+    1.1,
+    -9.68
    ],
    "b": [
-    5.4,
-    2.2
+    5.94,
+    2.42
    ],
-   "hauteur": 5.0,
-   "epaisseur": 0.2,
-   "couleur": "#c9b79a",
+   "hauteur": 5.72,
+   "epaisseur": 0.22,
+   "couleur": "#d6cfbf",
    "bas": {
-    "hauteur": 0.9,
-    "couleur": "#2c2826"
+    "hauteur": 0.99,
+    "couleur": "#3d322e"
    },
    "ouvertures": [
     {
-     "type": "fenetre",
-     "debut": 1.9,
-     "largeur": 0.8,
-     "bas": 0.9,
-     "haut": 1.9,
-     "couleur": "#4f3b39",
+     "type": "volet",
+     "debut": 2.695,
+     "largeur": 0.88,
+     "bas": 0.99,
+     "haut": 2.09,
+     "couleur": "#643f3d",
      "precision": "estimé"
     },
     {
      "type": "porte",
-     "debut": 6.6,
-     "largeur": 0.9,
-     "bas": 0.2,
-     "haut": 1.95,
-     "couleur": "#4f3b39",
+     "debut": 7.26,
+     "largeur": 0.99,
+     "bas": 0.22,
+     "haut": 2.145,
+     "couleur": "#643f3d",
      "precision": "estimé"
     },
     {
      "type": "porte",
-     "debut": 8.4,
-     "largeur": 0.9,
-     "bas": 0.2,
-     "haut": 1.95,
-     "couleur": "#4f3b39",
+     "debut": 9.24,
+     "largeur": 0.99,
+     "bas": 0.22,
+     "haut": 2.145,
+     "couleur": "#643f3d",
      "precision": "estimé"
     },
     {
-     "type": "fenetre",
-     "debut": 10.6,
-     "largeur": 0.7,
-     "bas": 0.95,
-     "haut": 1.9,
-     "couleur": "#4f3b39",
+     "type": "volet",
+     "debut": 11.44,
+     "largeur": 0.99,
+     "bas": 1.045,
+     "haut": 2.09,
+     "couleur": "#643f3d",
      "precision": "estimé"
     }
    ],
@@ -368,16 +502,16 @@
   {
    "nom": "Muret rouge du passage",
    "a": [
-    1.85,
-    -10.9
+    2.035,
+    -11.99
    ],
    "b": [
-    5.75,
-    -2.5
+    6.325,
+    -2.75
    ],
-   "hauteur": 0.95,
-   "epaisseur": 0.3,
-   "couleur": "#6e3230",
+   "hauteur": 1.045,
+   "epaisseur": 0.33,
+   "couleur": "#8a3a30",
    "bas": null,
    "ouvertures": [],
    "source": "video",
@@ -386,16 +520,16 @@
   {
    "nom": "Muret rouge derrière l'abri",
    "a": [
-    6.85,
-    -2.95
+    7.535,
+    -3.245
    ],
    "b": [
-    8.35,
-    1.75
+    9.185,
+    1.925
    ],
-   "hauteur": 1.0,
-   "epaisseur": 0.3,
-   "couleur": "#6e3230",
+   "hauteur": 1.1,
+   "epaisseur": 0.33,
+   "couleur": "#8a3a30",
    "bas": null,
    "ouvertures": [],
    "source": "video",
@@ -404,16 +538,16 @@
   {
    "nom": "Muret rouge de la cour du linge",
    "a": [
-    8.35,
-    1.75
+    9.185,
+    1.925
    ],
    "b": [
-    10.3,
-    7.4
+    11.33,
+    8.14
    ],
-   "hauteur": 1.0,
-   "epaisseur": 0.3,
-   "couleur": "#6e3230",
+   "hauteur": 1.1,
+   "epaisseur": 0.33,
+   "couleur": "#8a3a30",
    "bas": null,
    "ouvertures": [],
    "source": "video",
@@ -422,25 +556,222 @@
   {
    "nom": "Mur du fond du passage",
    "a": [
-    2.05,
-    -11.0
+    2.255,
+    -12.1
    ],
    "b": [
-    0.3,
-    -9.95
+    0.33,
+    -10.945
    ],
-   "hauteur": 2.4,
-   "epaisseur": 0.2,
-   "couleur": "#cfd2d6",
+   "hauteur": 2.64,
+   "epaisseur": 0.22,
+   "couleur": "#cdcdcb",
    "bas": null,
    "ouvertures": [
     {
      "type": "porte",
-     "debut": 0.54,
-     "largeur": 0.6,
+     "debut": 0.594,
+     "largeur": 0.66,
      "bas": 0.0,
-     "haut": 1.65,
-     "couleur": "#4f3b39",
+     "haut": 1.815,
+     "couleur": "#643f3d",
+     "precision": "estimé"
+    }
+   ],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Deuxième porte du fond",
+   "a": [
+    1.078,
+    -11.022
+   ],
+   "b": [
+    1.122,
+    -9.68
+   ],
+   "hauteur": 1.21,
+   "epaisseur": 0.055,
+   "couleur": "#4a3a34",
+   "bas": null,
+   "ouvertures": [],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Grande maison rouge, façade",
+   "a": [
+    10.505,
+    -0.44
+   ],
+   "b": [
+    7.623,
+    -8.283
+   ],
+   "hauteur": 3.96,
+   "epaisseur": 0.22,
+   "couleur": "#6b2a2a",
+   "bas": null,
+   "ouvertures": [
+    {
+     "type": "fenetre",
+     "debut": 1.045,
+     "largeur": 1.1,
+     "bas": 2.145,
+     "haut": 3.333,
+     "couleur": "#cdcdcb",
+     "precision": "estimé"
+    },
+    {
+     "type": "fenetre",
+     "debut": 3.795,
+     "largeur": 1.21,
+     "bas": 2.145,
+     "haut": 3.355,
+     "couleur": "#cdcdcb",
+     "precision": "estimé"
+    }
+   ],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Grande maison rouge, pignon",
+   "a": [
+    17.38,
+    -3.025
+   ],
+   "b": [
+    10.505,
+    -0.44
+   ],
+   "hauteur": 3.96,
+   "epaisseur": 0.22,
+   "couleur": "#6b2a2a",
+   "bas": null,
+   "ouvertures": [
+    {
+     "type": "fenetre",
+     "debut": 2.64,
+     "largeur": 0.495,
+     "bas": 2.805,
+     "haut": 3.575,
+     "couleur": "#cdcdcb",
+     "precision": "estimé"
+    },
+    {
+     "type": "fenetre",
+     "debut": 3.96,
+     "largeur": 0.495,
+     "bas": 2.805,
+     "haut": 3.575,
+     "couleur": "#cdcdcb",
+     "precision": "estimé"
+    }
+   ],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Maison du portail, bas beige",
+   "a": [
+    -12.87,
+    0.77
+   ],
+   "b": [
+    -13.7115,
+    -3.4364
+   ],
+   "hauteur": 5.94,
+   "epaisseur": 0.22,
+   "couleur": "#cdcdcb",
+   "bas": {
+    "hauteur": 3.938,
+    "couleur": "#cdb891"
+   },
+   "ouvertures": [
+    {
+     "type": "fenetre",
+     "debut": 1.419,
+     "largeur": 0.902,
+     "bas": 2.915,
+     "haut": 4.125,
+     "couleur": "#24262a",
+     "precision": "estimé"
+    }
+   ],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Maison du portail, façade",
+   "a": [
+    -13.7115,
+    -3.4364
+   ],
+   "b": [
+    -14.63,
+    -8.03
+   ],
+   "hauteur": 5.94,
+   "epaisseur": 0.22,
+   "couleur": "#cdcdcb",
+   "bas": null,
+   "ouvertures": [
+    {
+     "type": "fenetre",
+     "debut": 0.055,
+     "largeur": 0.66,
+     "bas": 3.135,
+     "haut": 4.455,
+     "couleur": "#24262a",
+     "precision": "estimé"
+    },
+    {
+     "type": "fenetre",
+     "debut": 2.255,
+     "largeur": 1.045,
+     "bas": 4.862,
+     "haut": 5.764,
+     "couleur": "#7a2f35",
+     "precision": "estimé"
+    }
+   ],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Maison à balcon, façade",
+   "a": [
+    -8.5899,
+    -15.8411
+   ],
+   "b": [
+    -13.8215,
+    -12.4674
+   ],
+   "hauteur": 6.545,
+   "epaisseur": 0.22,
+   "couleur": "#cdcdcb",
+   "bas": null,
+   "ouvertures": [
+    {
+     "type": "fenetre",
+     "debut": 1.155,
+     "largeur": 0.935,
+     "bas": 4.4,
+     "haut": 5.896,
+     "couleur": "#6b3a26",
+     "precision": "estimé"
+    },
+    {
+     "type": "fenetre",
+     "debut": 4.136,
+     "largeur": 0.968,
+     "bas": 4.4,
+     "haut": 5.885,
+     "couleur": "#5e2329",
      "precision": "estimé"
     }
    ],
@@ -450,28 +781,55 @@
  ],
  "volumes": [
   {
-   "nom": "Niches à chien",
+   "nom": "Dessus du garage",
    "contour": [
     [
-     -7.75,
-     8.1
+     -6.8717,
+     -5.8377
     ],
     [
-     -6.95,
-     8.05
+     -13.0119,
+     -3.9116
     ],
     [
-     -6.7,
-     10.6
+     -13.1274,
+     -4.279
     ],
     [
-     -7.5,
-     10.7
+     -6.9872,
+     -6.2051
+    ]
+   ],
+   "bas": 2.86,
+   "haut": 2.97,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Garage, côté",
+   "contour": [
+    [
+     -6.941,
+     -5.874
+    ],
+    [
+     -7.1302,
+     -5.8146
+    ],
+    [
+     -5.8135,
+     -1.6159
+    ],
+    [
+     -5.6243,
+     -1.6753
     ]
    ],
    "bas": 0.0,
-   "haut": 1.0,
-   "couleur": "#4f3b39",
+   "haut": 2.86,
+   "couleur": "#96cfae",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
@@ -480,83 +838,164 @@
    "nom": "Muret rose arrondi",
    "contour": [
     [
-     -8.4,
-     5.9
+     -9.24,
+     6.49
     ],
     [
-     -8.0,
-     5.95
+     -8.8,
+     6.545
     ],
     [
-     -7.75,
-     6.6
+     -8.525,
+     7.26
     ],
     [
-     -7.65,
-     8.1
+     -8.415,
+     8.91
     ],
     [
-     -8.2,
-     8.1
+     -9.02,
+     8.91
     ]
    ],
    "bas": 0.0,
-   "haut": 0.97,
-   "couleur": "#b4506c",
+   "haut": 1.067,
+   "couleur": "#c04a68",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
   },
   {
-   "nom": "Pilier gauche du portail",
+   "nom": "Niche à chien 1",
    "contour": [
     [
-     -11.0,
-     0.7
+     -8.525,
+     8.91
     ],
     [
-     -10.5,
-     0.6
+     -7.645,
+     8.855
     ],
     [
-     -10.4,
-     1.1
+     -7.568,
+     9.68
     ],
     [
-     -10.9,
-     1.2
+     -8.448,
+     9.735
     ]
    ],
    "bas": 0.0,
-   "haut": 2.9,
-   "couleur": "#cfd2d6",
+   "haut": 0.715,
+   "couleur": "#643f3d",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
   },
   {
-   "nom": "Pilier droit du portail",
+   "nom": "Enclos des niches",
    "contour": [
     [
-     -9.85,
-     4.75
+     -8.448,
+     9.735
     ],
     [
-     -9.35,
-     4.65
+     -7.678,
+     9.68
     ],
     [
-     -9.25,
-     5.15
+     -7.535,
+     10.725
     ],
     [
-     -9.75,
-     5.25
+     -8.338,
+     10.78
     ]
    ],
    "bas": 0.0,
-   "haut": 2.9,
-   "couleur": "#cfd2d6",
+   "haut": 0.77,
+   "couleur": "#6b5a50",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Niche à chien 2",
+   "contour": [
+    [
+     -8.36,
+     10.78
+    ],
+    [
+     -7.48,
+     10.725
+    ],
+    [
+     -7.37,
+     11.66
+    ],
+    [
+     -8.25,
+     11.77
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.825,
+   "couleur": "#643f3d",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Dessus du mur d'enclos",
+   "contour": [
+    [
+     -8.6372,
+     12.32
+    ],
+    [
+     -1.76,
+     11.99
+    ],
+    [
+     -1.7435,
+     12.32
+    ],
+    [
+     -8.6218,
+     12.65
+    ]
+   ],
+   "bas": 2.53,
+   "haut": 2.618,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Marches de la petite porte",
+   "contour": [
+    [
+     -10.23,
+     5.555
+    ],
+    [
+     -9.185,
+     6.325
+    ],
+    [
+     -9.405,
+     6.655
+    ],
+    [
+     -10.45,
+     5.885
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.165,
+   "couleur": "#c04a68",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
@@ -565,25 +1004,25 @@
    "nom": "Bac rose",
    "contour": [
     [
-     -11.45,
-     -3.7
+     -12.595,
+     -4.07
     ],
     [
-     -10.85,
-     0.6
+     -11.935,
+     0.66
     ],
     [
-     -11.75,
-     0.75
+     -12.925,
+     0.825
     ],
     [
-     -12.55,
-     -3.4
+     -13.805,
+     -3.74
     ]
    ],
    "bas": 0.0,
-   "haut": 1.0,
-   "couleur": "#b4506c",
+   "haut": 1.32,
+   "couleur": "#c04a68",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
@@ -592,91 +1031,91 @@
    "nom": "Porche, sol",
    "contour": [
     [
-     -2.39,
-     5.45
+     -2.629,
+     5.995
     ],
     [
-     -3.83,
-     2.91
+     -4.213,
+     3.201
     ],
     [
-     -4.64,
-     1.63
+     -5.104,
+     1.793
     ],
     [
-     -6.25,
-     -2.39
+     -6.875,
+     -2.629
     ],
     [
-     -6.4,
-     -3.4
+     -7.04,
+     -3.74
     ],
     [
-     -5.1,
-     -3.9
+     -5.61,
+     -4.29
     ],
     [
-     -2.0,
-     3.6
+     -1.782,
+     5.225
     ]
    ],
    "bas": 0.0,
-   "haut": 0.12,
-   "couleur": "#8d8f94",
+   "haut": 0.132,
+   "couleur": "#8f8b84",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
   },
   {
-   "nom": "Balustrade",
+   "nom": "Pilier du porche 1, bas",
    "contour": [
     [
-     -4.05,
-     2.45
+     -2.86,
+     5.225
     ],
     [
-     -6.0,
-     -2.6
+     -2.53,
+     5.225
     ],
     [
-     -5.86,
-     -2.65
+     -2.53,
+     5.555
     ],
     [
-     -3.91,
-     2.4
+     -2.86,
+     5.555
     ]
    ],
    "bas": 0.0,
-   "haut": 0.75,
-   "couleur": "#24272c",
+   "haut": 1.045,
+   "couleur": "#3d322e",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
   },
   {
-   "nom": "Pilier du porche 1",
+   "nom": "Pilier du porche 1, haut",
    "contour": [
     [
-     -2.65,
-     5.0
+     -2.86,
+     5.225
     ],
     [
-     -2.35,
-     5.1
+     -2.53,
+     5.225
     ],
     [
-     -2.25,
-     4.8
+     -2.53,
+     5.555
     ],
     [
-     -2.55,
-     4.7
+     -2.86,
+     5.555
     ]
    ],
-   "bas": 0.0,
-   "haut": 2.5,
-   "couleur": "#cfd2d6",
+   "bas": 1.045,
+   "haut": 2.585,
+   "couleur": "#dcdcda",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
@@ -685,25 +1124,241 @@
    "nom": "Pilier du porche 2",
    "contour": [
     [
-     -4.0,
-     2.45
+     -4.466,
+     2.299
     ],
     [
-     -3.7,
-     2.35
+     -4.114,
+     2.299
     ],
     [
-     -3.8,
-     2.05
+     -4.114,
+     2.651
     ],
     [
-     -4.1,
-     2.15
+     -4.466,
+     2.651
     ]
    ],
    "bas": 0.0,
-   "haut": 2.5,
-   "couleur": "#cfd2d6",
+   "haut": 2.585,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier du porche 3",
+   "contour": [
+    [
+     -6.688,
+     -3.256
+    ],
+    [
+     -6.336,
+     -3.256
+    ],
+    [
+     -6.336,
+     -2.904
+    ],
+    [
+     -6.688,
+     -2.904
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 2.585,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Bord blanc de l'étage",
+   "contour": [
+    [
+     -2.882,
+     5.61
+    ],
+    [
+     -6.82,
+     -3.41
+    ],
+    [
+     -5.5,
+     -4.07
+    ],
+    [
+     -1.76,
+     5.17
+    ]
+   ],
+   "bas": 2.585,
+   "haut": 2.75,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Étage au-dessus du porche",
+   "contour": [
+    [
+     -2.86,
+     5.588
+    ],
+    [
+     -4.345,
+     2.2
+    ],
+    [
+     -3.025,
+     2.09
+    ],
+    [
+     -1.76,
+     5.17
+    ]
+   ],
+   "bas": 2.75,
+   "haut": 5.72,
+   "couleur": "#cfbf9f",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Étage en retrait",
+   "contour": [
+    [
+     -2.97,
+     2.09
+    ],
+    [
+     -5.61,
+     -4.29
+    ],
+    [
+     -5.445,
+     -4.356
+    ],
+    [
+     -2.805,
+     2.024
+    ]
+   ],
+   "bas": 2.75,
+   "haut": 5.72,
+   "couleur": "#cfbf9f",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balcon de la maison A",
+   "contour": [
+    [
+     -4.4451,
+     2.244
+    ],
+    [
+     -6.9102,
+     -3.3407
+    ],
+    [
+     -6.7485,
+     -3.4122
+    ],
+    [
+     -4.2845,
+     2.1736
+    ]
+   ],
+   "bas": 2.53,
+   "haut": 3.08,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Rambarde du balcon A",
+   "contour": [
+    [
+     -4.3857,
+     2.2176
+    ],
+    [
+     -6.8497,
+     -3.3682
+    ],
+    [
+     -6.7892,
+     -3.3946
+    ],
+    [
+     -4.3252,
+     2.1912
+    ]
+   ],
+   "bas": 3.08,
+   "haut": 3.52,
+   "couleur": "#cdcdcb",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Main courante du balcon A",
+   "contour": [
+    [
+     -4.4253,
+     2.2352
+    ],
+    [
+     -6.8893,
+     -3.3506
+    ],
+    [
+     -6.7584,
+     -3.4078
+    ],
+    [
+     -4.2944,
+     2.178
+    ]
+   ],
+   "bas": 3.52,
+   "haut": 3.608,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Dalle au-dessus des portes",
+   "contour": [
+    [
+     3.0613,
+     -4.7773
+    ],
+    [
+     5.0215,
+     0.1243
+    ],
+    [
+     5.7882,
+     -0.1815
+    ],
+    [
+     3.8269,
+     -5.0842
+    ]
+   ],
+   "bas": 2.53,
+   "haut": 2.695,
+   "couleur": "#b9ad97",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
@@ -712,25 +1367,79 @@
    "nom": "Balcon de la maison B",
    "contour": [
     [
-     -2.55,
-     8.7
+     -2.805,
+     9.57
     ],
     [
-     -1.95,
-     8.6
+     -2.145,
+     9.46
     ],
     [
-     -1.75,
-     9.9
+     -1.925,
+     10.89
     ],
     [
-     -2.35,
-     10.0
+     -2.585,
+     11.0
     ]
    ],
-   "bas": 2.05,
-   "haut": 2.75,
-   "couleur": "#2c2826",
+   "bas": 2.222,
+   "haut": 2.86,
+   "couleur": "#3d322e",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Rambarde du balcon B",
+   "contour": [
+    [
+     -2.827,
+     9.79
+    ],
+    [
+     -2.794,
+     9.79
+    ],
+    [
+     -2.629,
+     10.802
+    ],
+    [
+     -2.662,
+     10.802
+    ]
+   ],
+   "bas": 2.365,
+   "haut": 2.772,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Bordure de la maison B",
+   "contour": [
+    [
+     -2.8446,
+     8.2401
+    ],
+    [
+     6.0907,
+     6.3657
+    ],
+    [
+     6.0346,
+     6.0962
+    ],
+    [
+     -2.9007,
+     7.9706
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.077,
+   "couleur": "#8f8b84",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
@@ -739,25 +1448,52 @@
    "nom": "Banquette carrelée",
    "contour": [
     [
-     5.74,
-     1.83
+     6.314,
+     2.013
     ],
     [
-     4.85,
-     -0.35
+     5.335,
+     -0.385
     ],
     [
-     4.4,
-     -0.15
+     4.84,
+     -0.165
     ],
     [
-     5.3,
-     2.02
+     5.83,
+     2.222
     ]
    ],
    "bas": 0.0,
-   "haut": 0.35,
-   "couleur": "#8d8f94",
+   "haut": 0.385,
+   "couleur": "#8f8b84",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Marche des portes",
+   "contour": [
+    [
+     5.192,
+     -0.66
+    ],
+    [
+     3.74,
+     -4.345
+    ],
+    [
+     3.245,
+     -4.18
+    ],
+    [
+     4.708,
+     -0.495
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.198,
+   "couleur": "#3c4247",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
@@ -766,106 +1502,2158 @@
    "nom": "Banquette du passage",
    "contour": [
     [
-     3.4,
-     -4.0
+     3.74,
+     -4.4
     ],
     [
-     1.6,
-     -8.6
+     1.76,
+     -9.46
     ],
     [
-     1.1,
-     -8.5
+     1.21,
+     -9.35
     ],
     [
-     2.95,
-     -3.85
+     3.245,
+     -4.235
     ]
    ],
    "bas": 0.0,
-   "haut": 0.35,
-   "couleur": "#8d8f94",
+   "haut": 0.385,
+   "couleur": "#8f8b84",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
   },
   {
-   "nom": "Abri",
+   "nom": "Pilier gris du fond",
    "contour": [
     [
-     5.8,
-     -2.5
+     0.9405,
+     -11.3025
     ],
     [
-     6.95,
-     0.0
+     1.2155,
+     -11.3025
     ],
     [
-     7.8,
-     -0.4
+     1.2155,
+     -11.0275
     ],
     [
-     6.75,
-     -2.9
+     0.9405,
+     -11.0275
     ]
    ],
    "bas": 0.0,
-   "haut": 1.95,
-   "couleur": "#cfd2d6",
+   "haut": 1.32,
+   "couleur": "#a29f98",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
   },
   {
-   "nom": "Table en béton",
+   "nom": "Abri, planche rouge du toit",
    "contour": [
     [
-     6.75,
-     0.05
+     5.9653,
+     -3.0107
     ],
     [
-     7.35,
-     1.4
+     7.3172,
+     -0.0979
     ],
     [
-     8.05,
+     7.3667,
+     -0.121
+    ],
+    [
+     6.0148,
+     -3.0338
+    ]
+   ],
+   "bas": 1.87,
+   "haut": 2.09,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Abri, banc",
+   "contour": [
+    [
+     6.545,
+     -2.5234
+    ],
+    [
+     7.3953,
+     -0.6743
+    ],
+    [
+     7.7946,
+     -0.858
+    ],
+    [
+     6.9443,
+     -2.7071
+    ]
+   ],
+   "bas": 0.44,
+   "haut": 0.517,
+   "couleur": "#6d6660",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Abri, pied du banc 1",
+   "contour": [
+    [
+     6.8211,
+     -1.9239
+    ],
+    [
+     6.8662,
+     -1.8238
+    ],
+    [
+     7.2666,
+     -2.0075
+    ],
+    [
+     7.2204,
+     -2.1076
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.44,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Abri, pied du banc 2",
+   "contour": [
+    [
+     7.2347,
+     -1.0241
+    ],
+    [
+     7.2809,
+     -0.924
+    ],
+    [
+     7.6802,
+     -1.1077
+    ],
+    [
+     7.634,
+     -1.2078
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.44,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Abri, muret du fond",
+   "contour": [
+    [
+     7.2292,
+     -3.1405
+    ],
+    [
+     8.3006,
+     -0.8118
+    ],
+    [
+     8.4502,
+     -0.8811
+    ],
+    [
+     7.3788,
+     -3.2098
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.88,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Abri, dessus du muret",
+   "contour": [
+    [
+     7.1797,
+     -3.1174
+    ],
+    [
+     8.2511,
+     -0.7898
+    ],
+    [
+     8.5008,
+     -0.9042
+    ],
+    [
+     7.4294,
+     -3.2329
+    ]
+   ],
+   "bas": 0.88,
+   "haut": 0.968,
+   "couleur": "#cdcdcb",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Table, plateau",
+   "contour": [
+    [
+     7.315,
+     0.022
+    ],
+    [
+     8.085,
+     1.595
+    ],
+    [
+     8.855,
+     1.21
+    ],
+    [
+     8.162,
+     -0.363
+    ]
+   ],
+   "bas": 0.627,
+   "haut": 0.715,
+   "couleur": "#a29f98",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Table, pied 1",
+   "contour": [
+    [
+     7.48,
+     0.11
+    ],
+    [
+     7.59,
+     0.33
+    ],
+    [
+     8.382,
+     -0.022
+    ],
+    [
+     8.272,
+     -0.242
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.627,
+   "couleur": "#8a5a50",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Table, pied 2",
+   "contour": [
+    [
+     7.92,
+     1.21
+    ],
+    [
+     8.03,
+     1.43
+    ],
+    [
+     8.745,
      1.1
     ],
     [
-     7.45,
-     -0.3
+     8.635,
+     0.88
     ]
    ],
    "bas": 0.0,
-   "haut": 0.65,
-   "couleur": "#aba8a3",
+   "haut": 0.627,
+   "couleur": "#a29f98",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
   },
   {
-   "nom": "Escalier",
+   "nom": "Mur de l'escalier",
    "contour": [
     [
-     6.1,
-     5.4
+     7.392,
+     5.775
     ],
     [
-     6.72,
-     5.25
+     7.546,
+     5.731
     ],
     [
-     7.45,
-     8.2
+     8.316,
+     8.987
     ],
     [
-     6.8,
-     8.35
+     8.162,
+     9.02
     ]
    ],
    "bas": 0.0,
-   "haut": 2.9,
-   "couleur": "#aba8a3",
+   "haut": 2.86,
+   "couleur": "#a29f98",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Abri, pilier 1, bas",
+   "contour": [
+    [
+     6.38,
+     -2.75
+    ],
+    [
+     6.5087,
+     -2.4706
+    ],
+    [
+     7.0587,
+     -2.7225
+    ],
+    [
+     6.93,
+     -3.003
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.847,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Abri, pilier 1, haut",
+   "contour": [
+    [
+     6.38,
+     -2.75
+    ],
+    [
+     6.5087,
+     -2.4706
+    ],
+    [
+     7.0587,
+     -2.7225
+    ],
+    [
+     6.93,
+     -3.003
+    ]
+   ],
+   "bas": 0.847,
+   "haut": 1.815,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Abri, pilier 2, bas",
+   "contour": [
+    [
+     7.3227,
+     -0.7018
+    ],
+    [
+     7.4514,
+     -0.4213
+    ],
+    [
+     8.0003,
+     -0.6743
+    ],
+    [
+     7.8716,
+     -0.9537
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.847,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Abri, pilier 2, haut",
+   "contour": [
+    [
+     7.3227,
+     -0.7018
+    ],
+    [
+     7.4514,
+     -0.4213
+    ],
+    [
+     8.0003,
+     -0.6743
+    ],
+    [
+     7.8716,
+     -0.9537
+    ]
+   ],
+   "bas": 0.847,
+   "haut": 1.815,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier gauche du portail",
+   "contour": [
+    [
+     -12.034,
+     0.726
+    ],
+    [
+     -11.506,
+     0.726
+    ],
+    [
+     -11.506,
+     1.254
+    ],
+    [
+     -12.034,
+     1.254
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.99,
+   "couleur": "#c04a68",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier gauche du portail",
+   "contour": [
+    [
+     -12.034,
+     0.726
+    ],
+    [
+     -11.506,
+     0.726
+    ],
+    [
+     -11.506,
+     1.254
+    ],
+    [
+     -12.034,
+     1.254
+    ]
+   ],
+   "bas": 0.99,
+   "haut": 1.65,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier gauche du portail",
+   "contour": [
+    [
+     -12.034,
+     0.726
+    ],
+    [
+     -11.506,
+     0.726
+    ],
+    [
+     -11.506,
+     1.254
+    ],
+    [
+     -12.034,
+     1.254
+    ]
+   ],
+   "bas": 1.65,
+   "haut": 1.694,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier gauche du portail",
+   "contour": [
+    [
+     -12.034,
+     0.726
+    ],
+    [
+     -11.506,
+     0.726
+    ],
+    [
+     -11.506,
+     1.254
+    ],
+    [
+     -12.034,
+     1.254
+    ]
+   ],
+   "bas": 1.694,
+   "haut": 2.145,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier gauche du portail",
+   "contour": [
+    [
+     -12.034,
+     0.726
+    ],
+    [
+     -11.506,
+     0.726
+    ],
+    [
+     -11.506,
+     1.254
+    ],
+    [
+     -12.034,
+     1.254
+    ]
+   ],
+   "bas": 2.145,
+   "haut": 2.189,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier gauche du portail",
+   "contour": [
+    [
+     -12.034,
+     0.726
+    ],
+    [
+     -11.506,
+     0.726
+    ],
+    [
+     -11.506,
+     1.254
+    ],
+    [
+     -12.034,
+     1.254
+    ]
+   ],
+   "bas": 2.189,
+   "haut": 2.585,
+   "couleur": "#7a3431",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier gauche du portail",
+   "contour": [
+    [
+     -12.078,
+     0.682
+    ],
+    [
+     -11.462,
+     0.682
+    ],
+    [
+     -11.462,
+     1.298
+    ],
+    [
+     -12.078,
+     1.298
+    ]
+   ],
+   "bas": 2.585,
+   "haut": 2.695,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier droit du portail",
+   "contour": [
+    [
+     -10.769,
+     5.181
+    ],
+    [
+     -10.241,
+     5.181
+    ],
+    [
+     -10.241,
+     5.709
+    ],
+    [
+     -10.769,
+     5.709
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.99,
+   "couleur": "#c04a68",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier droit du portail",
+   "contour": [
+    [
+     -10.769,
+     5.181
+    ],
+    [
+     -10.241,
+     5.181
+    ],
+    [
+     -10.241,
+     5.709
+    ],
+    [
+     -10.769,
+     5.709
+    ]
+   ],
+   "bas": 0.99,
+   "haut": 1.65,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier droit du portail",
+   "contour": [
+    [
+     -10.769,
+     5.181
+    ],
+    [
+     -10.241,
+     5.181
+    ],
+    [
+     -10.241,
+     5.709
+    ],
+    [
+     -10.769,
+     5.709
+    ]
+   ],
+   "bas": 1.65,
+   "haut": 1.694,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier droit du portail",
+   "contour": [
+    [
+     -10.769,
+     5.181
+    ],
+    [
+     -10.241,
+     5.181
+    ],
+    [
+     -10.241,
+     5.709
+    ],
+    [
+     -10.769,
+     5.709
+    ]
+   ],
+   "bas": 1.694,
+   "haut": 2.145,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier droit du portail",
+   "contour": [
+    [
+     -10.769,
+     5.181
+    ],
+    [
+     -10.241,
+     5.181
+    ],
+    [
+     -10.241,
+     5.709
+    ],
+    [
+     -10.769,
+     5.709
+    ]
+   ],
+   "bas": 2.145,
+   "haut": 2.189,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier droit du portail",
+   "contour": [
+    [
+     -10.769,
+     5.181
+    ],
+    [
+     -10.241,
+     5.181
+    ],
+    [
+     -10.241,
+     5.709
+    ],
+    [
+     -10.769,
+     5.709
+    ]
+   ],
+   "bas": 2.189,
+   "haut": 2.585,
+   "couleur": "#7a3431",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilier droit du portail",
+   "contour": [
+    [
+     -10.813,
+     5.137
+    ],
+    [
+     -10.197,
+     5.137
+    ],
+    [
+     -10.197,
+     5.753
+    ],
+    [
+     -10.813,
+     5.753
+    ]
+   ],
+   "bas": 2.585,
+   "haut": 2.695,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.6463,
+     1.468
+    ],
+    [
+     -11.6188,
+     1.468
+    ],
+    [
+     -11.6188,
+     1.4954
+    ],
+    [
+     -11.6463,
+     1.4954
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.5979,
+     1.6594
+    ],
+    [
+     -11.5704,
+     1.6594
+    ],
+    [
+     -11.5704,
+     1.6868
+    ],
+    [
+     -11.5979,
+     1.6868
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.5495,
+     1.8519
+    ],
+    [
+     -11.522,
+     1.8519
+    ],
+    [
+     -11.522,
+     1.8794
+    ],
+    [
+     -11.5495,
+     1.8794
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.501,
+     2.0433
+    ],
+    [
+     -11.4736,
+     2.0433
+    ],
+    [
+     -11.4736,
+     2.0708
+    ],
+    [
+     -11.501,
+     2.0708
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.4515,
+     2.2357
+    ],
+    [
+     -11.4241,
+     2.2357
+    ],
+    [
+     -11.4241,
+     2.2633
+    ],
+    [
+     -11.4515,
+     2.2633
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.4032,
+     2.4271
+    ],
+    [
+     -11.3757,
+     2.4271
+    ],
+    [
+     -11.3757,
+     2.4547
+    ],
+    [
+     -11.4032,
+     2.4547
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.3548,
+     2.6197
+    ],
+    [
+     -11.3273,
+     2.6197
+    ],
+    [
+     -11.3273,
+     2.6472
+    ],
+    [
+     -11.3548,
+     2.6472
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.3064,
+     2.8111
+    ],
+    [
+     -11.2789,
+     2.8111
+    ],
+    [
+     -11.2789,
+     2.8386
+    ],
+    [
+     -11.3064,
+     2.8386
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.2569,
+     3.0035
+    ],
+    [
+     -11.2294,
+     3.0035
+    ],
+    [
+     -11.2294,
+     3.0311
+    ],
+    [
+     -11.2569,
+     3.0311
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.2084,
+     3.1949
+    ],
+    [
+     -11.181,
+     3.1949
+    ],
+    [
+     -11.181,
+     3.2225
+    ],
+    [
+     -11.2084,
+     3.2225
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.1601,
+     3.3875
+    ],
+    [
+     -11.1326,
+     3.3875
+    ],
+    [
+     -11.1326,
+     3.415
+    ],
+    [
+     -11.1601,
+     3.415
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.1105,
+     3.5789
+    ],
+    [
+     -11.0831,
+     3.5789
+    ],
+    [
+     -11.0831,
+     3.6064
+    ],
+    [
+     -11.1105,
+     3.6064
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.0622,
+     3.7713
+    ],
+    [
+     -11.0347,
+     3.7713
+    ],
+    [
+     -11.0347,
+     3.7989
+    ],
+    [
+     -11.0622,
+     3.7989
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -11.0137,
+     3.9628
+    ],
+    [
+     -10.9863,
+     3.9628
+    ],
+    [
+     -10.9863,
+     3.9903
+    ],
+    [
+     -11.0137,
+     3.9903
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -10.9653,
+     4.1553
+    ],
+    [
+     -10.9379,
+     4.1553
+    ],
+    [
+     -10.9379,
+     4.1828
+    ],
+    [
+     -10.9653,
+     4.1828
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -10.9158,
+     4.3467
+    ],
+    [
+     -10.8884,
+     4.3467
+    ],
+    [
+     -10.8884,
+     4.3742
+    ],
+    [
+     -10.9158,
+     4.3742
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -10.8675,
+     4.5381
+    ],
+    [
+     -10.84,
+     4.5381
+    ],
+    [
+     -10.84,
+     4.5656
+    ],
+    [
+     -10.8675,
+     4.5656
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -10.8191,
+     4.7306
+    ],
+    [
+     -10.7916,
+     4.7306
+    ],
+    [
+     -10.7916,
+     4.758
+    ],
+    [
+     -10.8191,
+     4.758
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pointe du portail",
+   "contour": [
+    [
+     -10.7706,
+     4.922
+    ],
+    [
+     -10.7432,
+     4.922
+    ],
+    [
+     -10.7432,
+     4.9495
+    ],
+    [
+     -10.7706,
+     4.9495
+    ]
+   ],
+   "bas": 1.595,
+   "haut": 1.98,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Barre du portail",
+   "contour": [
+    [
+     -11.6809,
+     1.3805
+    ],
+    [
+     -10.7448,
+     5.0699
+    ],
+    [
+     -10.703,
+     5.0589
+    ],
+    [
+     -11.6391,
+     1.3695
+    ]
+   ],
+   "bas": 1.815,
+   "haut": 1.848,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, bas",
+   "contour": [
+    [
+     -4.2185,
+     2.6081
+    ],
+    [
+     -6.3591,
+     -2.9326
+    ],
+    [
+     -6.523,
+     -2.8699
+    ],
+    [
+     -4.3835,
+     2.6719
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.275,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, dessus",
+   "contour": [
+    [
+     -4.1987,
+     2.6004
+    ],
+    [
+     -6.3382,
+     -2.9414
+    ],
+    [
+     -6.5428,
+     -2.8611
+    ],
+    [
+     -4.4033,
+     2.6796
+    ]
+   ],
+   "bas": 0.792,
+   "haut": 0.88,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, poteau",
+   "contour": [
+    [
+     -4.2185,
+     2.6081
+    ],
+    [
+     -4.2669,
+     2.4849
+    ],
+    [
+     -4.4308,
+     2.5487
+    ],
+    [
+     -4.3835,
+     2.6719
+    ]
+   ],
+   "bas": 0.275,
+   "haut": 0.792,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, poteau",
+   "contour": [
+    [
+     -4.5958,
+     1.6335
+    ],
+    [
+     -4.6431,
+     1.5103
+    ],
+    [
+     -4.807,
+     1.5741
+    ],
+    [
+     -4.7597,
+     1.6973
+    ]
+   ],
+   "bas": 0.275,
+   "haut": 0.792,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, poteau",
+   "contour": [
+    [
+     -4.9522,
+     0.7095
+    ],
+    [
+     -4.9995,
+     0.5863
+    ],
+    [
+     -5.1634,
+     0.6501
+    ],
+    [
+     -5.1161,
+     0.7733
+    ]
+   ],
+   "bas": 0.275,
+   "haut": 0.792,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, poteau",
+   "contour": [
+    [
+     -5.269,
+     -0.1111
+    ],
+    [
+     -5.3163,
+     -0.2343
+    ],
+    [
+     -5.4802,
+     -0.1705
+    ],
+    [
+     -5.4329,
+     -0.0473
+    ]
+   ],
+   "bas": 0.275,
+   "haut": 0.792,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, poteau",
+   "contour": [
+    [
+     -5.6254,
+     -1.0351
+    ],
+    [
+     -5.6727,
+     -1.1572
+    ],
+    [
+     -5.8377,
+     -1.0945
+    ],
+    [
+     -5.7893,
+     -0.9713
+    ]
+   ],
+   "bas": 0.275,
+   "haut": 0.792,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, poteau",
+   "contour": [
+    [
+     -5.9818,
+     -1.958
+    ],
+    [
+     -6.0302,
+     -2.0812
+    ],
+    [
+     -6.1941,
+     -2.0174
+    ],
+    [
+     -6.1468,
+     -1.8942
+    ]
+   ],
+   "bas": 0.275,
+   "haut": 0.792,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, poteau",
+   "contour": [
+    [
+     -6.3107,
+     -2.8094
+    ],
+    [
+     -6.3591,
+     -2.9326
+    ],
+    [
+     -6.523,
+     -2.8699
+    ],
+    [
+     -6.4757,
+     -2.7467
+    ]
+   ],
+   "bas": 0.275,
+   "haut": 0.792,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, panneau",
+   "contour": [
+    [
+     -4.3175,
+     2.5047
+    ],
+    [
+     -4.6464,
+     1.6533
+    ],
+    [
+     -4.708,
+     1.6775
+    ],
+    [
+     -4.3791,
+     2.5289
+    ]
+   ],
+   "bas": 0.275,
+   "haut": 0.792,
+   "couleur": "#cdcdcb",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, panneau",
+   "contour": [
+    [
+     -4.6937,
+     1.5301
+    ],
+    [
+     -5.0028,
+     0.7293
+    ],
+    [
+     -5.0644,
+     0.7535
+    ],
+    [
+     -4.7553,
+     1.5543
+    ]
+   ],
+   "bas": 0.275,
+   "haut": 0.792,
+   "couleur": "#cdcdcb",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, panneau",
+   "contour": [
+    [
+     -5.368,
+     -0.2145
+    ],
+    [
+     -5.6771,
+     -1.0142
+    ],
+    [
+     -5.7387,
+     -0.9911
+    ],
+    [
+     -5.4296,
+     -0.1903
+    ]
+   ],
+   "bas": 0.275,
+   "haut": 0.792,
+   "couleur": "#cdcdcb",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, panneau",
+   "contour": [
+    [
+     -5.7244,
+     -1.1374
+    ],
+    [
+     -6.0335,
+     -1.9382
+    ],
+    [
+     -6.0951,
+     -1.914
+    ],
+    [
+     -5.786,
+     -1.1143
+    ]
+   ],
+   "bas": 0.275,
+   "haut": 0.792,
+   "couleur": "#cdcdcb",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustrade, panneau",
+   "contour": [
+    [
+     -6.0808,
+     -2.0614
+    ],
+    [
+     -6.3624,
+     -2.7896
+    ],
+    [
+     -6.424,
+     -2.7665
+    ],
+    [
+     -6.1424,
+     -2.0372
+    ]
+   ],
+   "bas": 0.275,
+   "haut": 0.792,
+   "couleur": "#cdcdcb",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Portillon",
+   "contour": [
+    [
+     -5.1777,
+     0.6435
+    ],
+    [
+     -5.2052,
+     0.572
+    ],
+    [
+     -5.236,
+     0.5841
+    ],
+    [
+     -5.2085,
+     0.6556
+    ]
+   ],
+   "bas": 0.165,
+   "haut": 1.045,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Portillon",
+   "contour": [
+    [
+     -5.2217,
+     0.5313
+    ],
+    [
+     -5.2492,
+     0.4587
+    ],
+    [
+     -5.28,
+     0.4708
+    ],
+    [
+     -5.2525,
+     0.5434
+    ]
+   ],
+   "bas": 0.165,
+   "haut": 1.045,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Portillon",
+   "contour": [
+    [
+     -5.2646,
+     0.418
+    ],
+    [
+     -5.2932,
+     0.3465
+    ],
+    [
+     -5.324,
+     0.3586
+    ],
+    [
+     -5.2954,
+     0.4301
+    ]
+   ],
+   "bas": 0.165,
+   "haut": 1.045,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Portillon",
+   "contour": [
+    [
+     -5.3086,
+     0.3047
+    ],
+    [
+     -5.3361,
+     0.2332
+    ],
+    [
+     -5.3669,
+     0.2453
+    ],
+    [
+     -5.3394,
+     0.3168
+    ]
+   ],
+   "bas": 0.165,
+   "haut": 1.045,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Portillon",
+   "contour": [
+    [
+     -5.3526,
+     0.1925
+    ],
+    [
+     -5.3801,
+     0.121
+    ],
+    [
+     -5.4109,
+     0.132
+    ],
+    [
+     -5.3834,
+     0.2046
+    ]
+   ],
+   "bas": 0.165,
+   "haut": 1.045,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Portillon",
+   "contour": [
+    [
+     -5.3955,
+     0.0792
+    ],
+    [
+     -5.4241,
+     0.0077
+    ],
+    [
+     -5.4549,
+     0.0198
+    ],
+    [
+     -5.4263,
+     0.0913
+    ]
+   ],
+   "bas": 0.165,
+   "haut": 1.045,
+   "couleur": "#dcdcda",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Escalier, marche",
+   "contour": [
+    [
+     6.71,
+     5.94
+    ],
+    [
+     7.513,
+     9.1971
+    ],
+    [
+     8.1862,
+     9.031
+    ],
+    [
+     7.3832,
+     5.7739
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.22,
+   "couleur": "#a29f98",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Escalier, marche",
+   "contour": [
+    [
+     6.7837,
+     6.2392
+    ],
+    [
+     7.513,
+     9.1971
+    ],
+    [
+     8.1862,
+     9.031
+    ],
+    [
+     7.4569,
+     6.0731
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.44,
+   "couleur": "#a29f98",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Escalier, marche",
+   "contour": [
+    [
+     6.8574,
+     6.5384
+    ],
+    [
+     7.513,
+     9.1971
+    ],
+    [
+     8.1862,
+     9.031
+    ],
+    [
+     7.5306,
+     6.3723
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.66,
+   "couleur": "#a29f98",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Escalier, marche",
+   "contour": [
+    [
+     6.9311,
+     6.8376
+    ],
+    [
+     7.513,
+     9.1971
+    ],
+    [
+     8.1862,
+     9.031
+    ],
+    [
+     7.6043,
+     6.6715
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.88,
+   "couleur": "#5b514d",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Escalier, marche",
+   "contour": [
+    [
+     7.0048,
+     7.1357
+    ],
+    [
+     7.513,
+     9.1971
+    ],
+    [
+     8.1862,
+     9.031
+    ],
+    [
+     7.678,
+     6.9707
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.1,
+   "couleur": "#5b514d",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Escalier, marche",
+   "contour": [
+    [
+     7.0785,
+     7.4349
+    ],
+    [
+     7.513,
+     9.1971
+    ],
+    [
+     8.1862,
+     9.031
+    ],
+    [
+     7.7517,
+     7.2688
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.32,
+   "couleur": "#5b514d",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Escalier, marche",
+   "contour": [
+    [
+     7.1522,
+     7.7341
+    ],
+    [
+     7.513,
+     9.1971
+    ],
+    [
+     8.1862,
+     9.031
+    ],
+    [
+     7.8254,
+     7.568
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.54,
+   "couleur": "#5b514d",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Escalier, marche",
+   "contour": [
+    [
+     7.2259,
+     8.0333
+    ],
+    [
+     7.513,
+     9.1971
+    ],
+    [
+     8.1862,
+     9.031
+    ],
+    [
+     7.8991,
+     7.8672
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.76,
+   "couleur": "#5b514d",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Escalier, marche",
+   "contour": [
+    [
+     7.2996,
+     8.3325
+    ],
+    [
+     7.513,
+     9.1971
+    ],
+    [
+     8.1862,
+     9.031
+    ],
+    [
+     7.9728,
+     8.1664
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.98,
+   "couleur": "#5b514d",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Escalier, marche",
+   "contour": [
+    [
+     7.3733,
+     8.6317
+    ],
+    [
+     7.513,
+     9.1971
+    ],
+    [
+     8.1862,
+     9.031
+    ],
+    [
+     8.0465,
+     8.4656
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 2.2,
+   "couleur": "#5b514d",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
@@ -874,25 +3662,25 @@
    "nom": "Poteau à linge 1",
    "contour": [
     [
-     6.52,
-     1.92
+     7.1775,
+     2.1175
     ],
     [
-     6.68,
-     1.92
+     7.3425,
+     2.1175
     ],
     [
-     6.68,
-     2.08
+     7.3425,
+     2.2825
     ],
     [
-     6.52,
-     2.08
+     7.1775,
+     2.2825
     ]
    ],
    "bas": 0.0,
-   "haut": 1.6,
-   "couleur": "#aba8a3",
+   "haut": 1.738,
+   "couleur": "#a29f98",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
@@ -901,25 +3689,25 @@
    "nom": "Poteau à linge 2",
    "contour": [
     [
-     7.72,
-     1.57
+     8.4975,
+     1.7325
     ],
     [
-     7.88,
-     1.57
+     8.6625,
+     1.7325
     ],
     [
-     7.88,
-     1.73
+     8.6625,
+     1.8975
     ],
     [
-     7.72,
-     1.73
+     8.4975,
+     1.8975
     ]
    ],
    "bas": 0.0,
-   "haut": 1.6,
-   "couleur": "#aba8a3",
+   "haut": 1.738,
+   "couleur": "#a29f98",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
@@ -928,25 +3716,25 @@
    "nom": "Poteau à linge 3",
    "contour": [
     [
-     7.92,
-     5.47
+     8.7175,
+     6.0225
     ],
     [
-     8.08,
-     5.47
+     8.8825,
+     6.0225
     ],
     [
-     8.08,
-     5.63
+     8.8825,
+     6.1875
     ],
     [
-     7.92,
-     5.63
+     8.7175,
+     6.1875
     ]
    ],
    "bas": 0.0,
-   "haut": 1.6,
-   "couleur": "#aba8a3",
+   "haut": 1.738,
+   "couleur": "#a29f98",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
@@ -955,25 +3743,646 @@
    "nom": "Poteau à linge 4",
    "contour": [
     [
-     9.27,
-     5.02
+     10.2025,
+     5.5275
     ],
     [
-     9.43,
-     5.02
+     10.3675,
+     5.5275
     ],
     [
-     9.43,
-     5.18
+     10.3675,
+     5.6925
     ],
     [
-     9.27,
-     5.18
+     10.2025,
+     5.6925
     ]
    ],
    "bas": 0.0,
-   "haut": 1.6,
-   "couleur": "#aba8a3",
+   "haut": 1.738,
+   "couleur": "#a29f98",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Barre à linge",
+   "contour": [
+    [
+     7.1632,
+     2.2627
+    ],
+    [
+     8.6944,
+     1.8161
+    ],
+    [
+     8.6768,
+     1.7523
+    ],
+    [
+     7.1456,
+     2.1989
+    ]
+   ],
+   "bas": 1.738,
+   "haut": 1.782,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Barre à linge",
+   "contour": [
+    [
+     8.7065,
+     6.171
+    ],
+    [
+     10.3994,
+     5.6067
+    ],
+    [
+     10.3785,
+     5.544
+    ],
+    [
+     8.6856,
+     6.1083
+    ]
+   ],
+   "bas": 1.738,
+   "haut": 1.782,
+   "couleur": "#24262a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Fil à linge",
+   "contour": [
+    [
+     7.5196,
+     2.1241
+    ],
+    [
+     9.0343,
+     5.962
+    ],
+    [
+     9.042,
+     5.9587
+    ],
+    [
+     7.5284,
+     2.1219
+    ]
+   ],
+   "bas": 1.7842,
+   "haut": 1.793,
+   "couleur": "#b9bd86",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Fil à linge",
+   "contour": [
+    [
+     7.7836,
+     2.0471
+    ],
+    [
+     9.3291,
+     5.8718
+    ],
+    [
+     9.3379,
+     5.8685
+    ],
+    [
+     7.7924,
+     2.0449
+    ]
+   ],
+   "bas": 1.7842,
+   "haut": 1.793,
+   "couleur": "#b9bd86",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Fil à linge",
+   "contour": [
+    [
+     8.0476,
+     1.9712
+    ],
+    [
+     9.6228,
+     5.7827
+    ],
+    [
+     9.6316,
+     5.7794
+    ],
+    [
+     8.0564,
+     1.9668
+    ]
+   ],
+   "bas": 1.7842,
+   "haut": 1.793,
+   "couleur": "#b9bd86",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Fil à linge",
+   "contour": [
+    [
+     8.3116,
+     1.8942
+    ],
+    [
+     9.9187,
+     5.6925
+    ],
+    [
+     9.9264,
+     5.6892
+    ],
+    [
+     8.3204,
+     1.8898
+    ]
+   ],
+   "bas": 1.7842,
+   "haut": 1.793,
+   "couleur": "#b9bd86",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Tuyau vert",
+   "contour": [
+    [
+     -12.4713,
+     -3.8143
+    ],
+    [
+     -12.4328,
+     -3.8143
+    ],
+    [
+     -12.4328,
+     -3.7758
+    ],
+    [
+     -12.4713,
+     -3.7758
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.012,
+   "couleur": "#4f8f7d",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Tuyau vert",
+   "contour": [
+    [
+     -12.4383,
+     -3.6273
+    ],
+    [
+     -12.3998,
+     -3.6273
+    ],
+    [
+     -12.3998,
+     -3.5888
+    ],
+    [
+     -12.4383,
+     -3.5888
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.012,
+   "couleur": "#4f8f7d",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Tuyau vert",
+   "contour": [
+    [
+     -12.4053,
+     -3.4403
+    ],
+    [
+     -12.3668,
+     -3.4403
+    ],
+    [
+     -12.3668,
+     -3.4018
+    ],
+    [
+     -12.4053,
+     -3.4018
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.012,
+   "couleur": "#4f8f7d",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Tuyau de descente",
+   "contour": [
+    [
+     -2.475,
+     5.577
+    ],
+    [
+     -2.365,
+     5.577
+    ],
+    [
+     -2.365,
+     5.687
+    ],
+    [
+     -2.475,
+     5.687
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 5.5,
+   "couleur": "#8b9096",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Tuyau de descente",
+   "contour": [
+    [
+     5.5,
+     2.64
+    ],
+    [
+     5.61,
+     2.64
+    ],
+    [
+     5.61,
+     2.75
+    ],
+    [
+     5.5,
+     2.75
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 5.5,
+   "couleur": "#8b9096",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Tuyau de descente",
+   "contour": [
+    [
+     2.805,
+     -5.665
+    ],
+    [
+     2.915,
+     -5.665
+    ],
+    [
+     2.915,
+     -5.555
+    ],
+    [
+     2.805,
+     -5.555
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 5.5,
+   "couleur": "#8b9096",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilastre du muret",
+   "contour": [
+    [
+     2.3947,
+     -10.6414
+    ],
+    [
+     2.5102,
+     -10.3917
+    ],
+    [
+     2.7302,
+     -10.4929
+    ],
+    [
+     2.6136,
+     -10.7426
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.045,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilastre du muret",
+   "contour": [
+    [
+     3.4364,
+     -8.3963
+    ],
+    [
+     3.553,
+     -8.1466
+    ],
+    [
+     3.7719,
+     -8.2489
+    ],
+    [
+     3.6564,
+     -8.4975
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.045,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilastre du muret",
+   "contour": [
+    [
+     4.4792,
+     -6.1512
+    ],
+    [
+     4.5947,
+     -5.9015
+    ],
+    [
+     4.8147,
+     -6.0038
+    ],
+    [
+     4.6981,
+     -6.2535
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.045,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilastre du muret",
+   "contour": [
+    [
+     5.5209,
+     -3.9061
+    ],
+    [
+     5.6375,
+     -3.6575
+    ],
+    [
+     5.8564,
+     -3.7587
+    ],
+    [
+     5.7409,
+     -4.0084
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.045,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilastre du muret",
+   "contour": [
+    [
+     8.9562,
+     2.0042
+    ],
+    [
+     9.0464,
+     2.2638
+    ],
+    [
+     9.2752,
+     2.1846
+    ],
+    [
+     9.185,
+     1.925
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.1,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilastre du muret",
+   "contour": [
+    [
+     9.7097,
+     4.1877
+    ],
+    [
+     9.7999,
+     4.4473
+    ],
+    [
+     10.0287,
+     4.3681
+    ],
+    [
+     9.9385,
+     4.1085
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.1,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pilastre du muret",
+   "contour": [
+    [
+     10.4632,
+     6.3712
+    ],
+    [
+     10.5534,
+     6.6308
+    ],
+    [
+     10.7822,
+     6.5527
+    ],
+    [
+     10.692,
+     6.292
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.1,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Bas rouge du mur du fond",
+   "contour": [
+    [
+     1.1605,
+     -11.4433
+    ],
+    [
+     0.7271,
+     -11.1837
+    ],
+    [
+     0.7953,
+     -11.0704
+    ],
+    [
+     1.2287,
+     -11.33
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 0.968,
+   "couleur": "#8a3a30",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Dessus du muret",
+   "contour": [
+    [
+     1.826,
+     -11.8932
+    ],
+    [
+     6.116,
+     -2.6532
+    ],
+    [
+     6.534,
+     -2.8468
+    ],
+    [
+     2.244,
+     -12.0868
+    ]
+   ],
+   "bas": 1.045,
+   "haut": 1.144,
+   "couleur": "#b5ae9d",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Dessus du muret",
+   "contour": [
+    [
+     7.315,
+     -3.1746
+    ],
+    [
+     8.965,
+     1.9954
+    ],
+    [
+     9.405,
+     1.8546
+    ],
+    [
+     7.755,
+     -3.3154
+    ]
+   ],
+   "bas": 1.1,
+   "haut": 1.199,
+   "couleur": "#b5ae9d",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Dessus du muret",
+   "contour": [
+    [
+     8.9661,
+     2.0009
+    ],
+    [
+     11.1111,
+     8.2159
+    ],
+    [
+     11.5489,
+     8.0641
+    ],
+    [
+     9.4039,
+     1.8491
+    ]
+   ],
+   "bas": 1.1,
+   "haut": 1.199,
+   "couleur": "#b5ae9d",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé"
@@ -984,25 +4393,25 @@
    "nom": "Grande maison rouge",
    "contour": [
     [
-     9.3,
-     -1.4
+     17.281,
+     -3.047
     ],
     [
-     6.1,
-     -7.9
+     14.4364,
+     -10.791
     ],
     [
-     11.0,
-     -10.3
+     7.7451,
+     -8.3325
     ],
     [
-     14.2,
-     -3.8
+     10.5908,
+     -0.5885
     ]
    ],
    "bas": 0.0,
-   "haut": 5.5,
-   "couleur": "#4a2328",
+   "haut": 3.96,
+   "couleur": "#6b2a2a",
    "groupe": "voisin",
    "source": "video",
    "precision": "estimé"
@@ -1011,25 +4420,52 @@
    "nom": "Maison derrière le portail",
    "contour": [
     [
-     -12.7,
-     0.6
+     -12.9998,
+     0.7964
     ],
     [
-     -13.8,
-     -6.6
+     -14.7576,
+     -7.9948
     ],
     [
-     -18.0,
-     -6.0
+     -18.9431,
+     -7.1577
     ],
     [
-     -17.0,
-     1.2
+     -17.1842,
+     1.6324
     ]
    ],
    "bas": 0.0,
-   "haut": 5.5,
-   "couleur": "#cfd2d6",
+   "haut": 5.94,
+   "couleur": "#cdcdcb",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Bord du toit en béton",
+   "contour": [
+    [
+     -12.3849,
+     0.6732
+    ],
+    [
+     -14.1108,
+     -7.9563
+    ],
+    [
+     -19.0179,
+     -6.9751
+    ],
+    [
+     -17.292,
+     1.6544
+    ]
+   ],
+   "bas": 5.94,
+   "haut": 6.292,
+   "couleur": "#8b877d",
    "groupe": "voisin",
    "source": "video",
    "precision": "estimé"
@@ -1038,25 +4474,133 @@
    "nom": "Maison à balcon",
    "contour": [
     [
-     -9.0,
-     -11.2
+     -10.6161,
+     -18.9849
     ],
     [
-     -12.6,
-     -13.2
+     -15.8488,
+     -15.6101
     ],
     [
-     -14.0,
-     -16.0
+     -13.9106,
+     -12.606
     ],
     [
-     -9.5,
-     -15.0
+     -8.679,
+     -15.9797
     ]
    ],
    "bas": 0.0,
-   "haut": 6.0,
-   "couleur": "#cfd2d6",
+   "haut": 6.545,
+   "couleur": "#cdcdcb",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Dalle du balcon",
+   "contour": [
+    [
+     -8.6823,
+     -15.7817
+    ],
+    [
+     -14.5981,
+     -11.9658
+    ],
+    [
+     -13.7929,
+     -10.7184
+    ],
+    [
+     -7.8771,
+     -14.5343
+    ]
+   ],
+   "bas": 3.85,
+   "haut": 4.092,
+   "couleur": "#cdcdcb",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Rambarde du balcon",
+   "contour": [
+    [
+     -7.9365,
+     -14.6267
+    ],
+    [
+     -13.8534,
+     -10.8108
+    ],
+    [
+     -13.7808,
+     -10.6997
+    ],
+    [
+     -7.865,
+     -14.5156
+    ]
+   ],
+   "bas": 4.092,
+   "haut": 5.005,
+   "couleur": "#cdcdcb",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Immeuble gris derrière le garage",
+   "contour": [
+    [
+     -18.81,
+     -20.46
+    ],
+    [
+     -22.66,
+     -17.985
+    ],
+    [
+     -25.08,
+     -21.67
+    ],
+    [
+     -21.23,
+     -24.2
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 9.515,
+   "couleur": "#827c6b",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Fenêtre bleue de l'immeuble gris",
+   "contour": [
+    [
+     -19.3743,
+     -20.1366
+    ],
+    [
+     -20.3456,
+     -19.5118
+    ],
+    [
+     -20.3093,
+     -19.4568
+    ],
+    [
+     -19.338,
+     -20.0816
+    ]
+   ],
+   "bas": 6.27,
+   "haut": 7.326,
+   "couleur": "#4a7fb5",
    "groupe": "voisin",
    "source": "video",
    "precision": "estimé"
@@ -1065,55 +4609,1041 @@
    "nom": "Maison en brique",
    "contour": [
     [
-     3.8,
-     -18.7
+     4.18,
+     -20.57
     ],
     [
-     6.2,
-     -18.7
+     6.82,
+     -20.57
     ],
     [
-     6.2,
-     -23.0
+     6.82,
+     -25.3
     ],
     [
-     3.8,
-     -23.0
+     4.18,
+     -25.3
     ]
    ],
    "bas": 0.0,
-   "haut": 2.0,
+   "haut": 2.09,
    "couleur": "#a5764f",
    "groupe": "voisin",
    "source": "video",
    "precision": "estimé"
   },
   {
-   "nom": "Grand arbre",
+   "nom": "Maison à toit vert",
    "contour": [
     [
-     10.3,
-     1.7
+     -8.8,
+     28.6
     ],
     [
-     11.5,
-     1.7
+     -1.1,
+     28.6
     ],
     [
-     11.5,
-     3.0
+     -1.1,
+     35.2
     ],
     [
-     10.3,
-     3.0
+     -8.8,
+     35.2
     ]
    ],
    "bas": 0.0,
-   "haut": 2.8,
-   "couleur": "#2f4a2c",
+   "haut": 4.95,
+   "couleur": "#77797a",
    "groupe": "voisin",
    "source": "video",
    "precision": "estimé"
+  },
+  {
+   "nom": "Bâtiment blanc abîmé",
+   "contour": [
+    [
+     9.68,
+     12.98
+    ],
+    [
+     13.42,
+     13.86
+    ],
+    [
+     12.32,
+     18.26
+    ],
+    [
+     8.58,
+     17.38
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 3.3,
+   "couleur": "#cdcdcb",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Fenêtre basse",
+   "contour": [
+    [
+     10.0155,
+     -1.5488
+    ],
+    [
+     9.6547,
+     -2.53
+    ],
+    [
+     9.5931,
+     -2.5069
+    ],
+    [
+     9.9539,
+     -1.5268
+    ]
+   ],
+   "bas": 0.385,
+   "haut": 0.88,
+   "couleur": "#3b2a2a",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Fenêtre basse",
+   "contour": [
+    [
+     9.0816,
+     -4.0887
+    ],
+    [
+     8.7021,
+     -5.1216
+    ],
+    [
+     8.6405,
+     -5.0985
+    ],
+    [
+     9.02,
+     -4.0667
+    ]
+   ],
+   "bas": 0.165,
+   "haut": 0.825,
+   "couleur": "#3b2a2a",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Fenêtre basse",
+   "contour": [
+    [
+     -14.0712,
+     -5.9675
+    ],
+    [
+     -14.2274,
+     -6.7441
+    ],
+    [
+     -14.2912,
+     -6.7309
+    ],
+    [
+     -14.1361,
+     -5.9543
+    ]
+   ],
+   "bas": 2.64,
+   "haut": 3.465,
+   "couleur": "#24262a",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustres du balcon",
+   "contour": [
+    [
+     -8.4656,
+     -14.1284
+    ],
+    [
+     -8.9749,
+     -13.7995
+    ],
+    [
+     -8.9628,
+     -13.7819
+    ],
+    [
+     -8.4535,
+     -14.1097
+    ]
+   ],
+   "bas": 4.29,
+   "haut": 4.785,
+   "couleur": "#8d8a84",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustres du balcon",
+   "contour": [
+    [
+     -9.4369,
+     -13.5014
+    ],
+    [
+     -9.9451,
+     -13.1736
+    ],
+    [
+     -9.933,
+     -13.156
+    ],
+    [
+     -9.4248,
+     -13.4838
+    ]
+   ],
+   "bas": 4.29,
+   "haut": 4.785,
+   "couleur": "#8d8a84",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustres du balcon",
+   "contour": [
+    [
+     -10.7767,
+     -12.6379
+    ],
+    [
+     -11.2849,
+     -12.309
+    ],
+    [
+     -11.2739,
+     -12.2914
+    ],
+    [
+     -10.7646,
+     -12.6192
+    ]
+   ],
+   "bas": 4.29,
+   "haut": 4.785,
+   "couleur": "#8d8a84",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustres du balcon",
+   "contour": [
+    [
+     -11.7942,
+     -11.9812
+    ],
+    [
+     -12.3024,
+     -11.6534
+    ],
+    [
+     -12.2903,
+     -11.6347
+    ],
+    [
+     -11.7821,
+     -11.9636
+    ]
+   ],
+   "bas": 4.29,
+   "haut": 4.785,
+   "couleur": "#8d8a84",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Balustres du balcon",
+   "contour": [
+    [
+     -12.9954,
+     -11.2068
+    ],
+    [
+     -13.5036,
+     -10.879
+    ],
+    [
+     -13.4926,
+     -10.8603
+    ],
+    [
+     -12.9833,
+     -11.1881
+    ]
+   ],
+   "bas": 4.29,
+   "haut": 4.785,
+   "couleur": "#8d8a84",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  }
+ ],
+ "toits": [
+  {
+   "nom": "Auvent de la porte 1",
+   "points": [
+    [
+     -1.0681,
+     7.8672,
+     2.31
+    ],
+    [
+     -1.1924,
+     7.2754,
+     2.31
+    ],
+    [
+     -0.385,
+     7.106,
+     2.75
+    ],
+    [
+     -0.2607,
+     7.6978,
+     2.75
+    ]
+   ],
+   "couleur": "#9a4f47",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Auvent de la porte 1",
+   "points": [
+    [
+     -0.2607,
+     7.6978,
+     2.75
+    ],
+    [
+     -0.385,
+     7.106,
+     2.75
+    ],
+    [
+     0.4224,
+     6.9366,
+     2.31
+    ],
+    [
+     0.5467,
+     7.5284,
+     2.31
+    ]
+   ],
+   "couleur": "#9a4f47",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Auvent de la porte 2",
+   "points": [
+    [
+     3.3781,
+     6.9344,
+     2.31
+    ],
+    [
+     3.2538,
+     6.3426,
+     2.31
+    ],
+    [
+     4.0612,
+     6.1732,
+     2.75
+    ],
+    [
+     4.1855,
+     6.765,
+     2.75
+    ]
+   ],
+   "couleur": "#9a4f47",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Auvent de la porte 2",
+   "points": [
+    [
+     4.1855,
+     6.765,
+     2.75
+    ],
+    [
+     4.0612,
+     6.1732,
+     2.75
+    ],
+    [
+     4.8686,
+     6.0038,
+     2.31
+    ],
+    [
+     4.9929,
+     6.5956,
+     2.31
+    ]
+   ],
+   "couleur": "#9a4f47",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Toit de la niche 1",
+   "points": [
+    [
+     -7.656,
+     8.7395,
+     0.715
+    ],
+    [
+     -8.5866,
+     8.8264,
+     0.715
+    ],
+    [
+     -8.5382,
+     9.3467,
+     1.045
+    ],
+    [
+     -7.6076,
+     9.2598,
+     1.045
+    ]
+   ],
+   "couleur": "#a8405a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Toit de la niche 1",
+   "points": [
+    [
+     -7.6076,
+     9.2598,
+     1.045
+    ],
+    [
+     -8.5382,
+     9.3467,
+     1.045
+    ],
+    [
+     -8.4898,
+     9.867,
+     0.715
+    ],
+    [
+     -7.5581,
+     9.7801,
+     0.715
+    ]
+   ],
+   "couleur": "#a8405a",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Toit de la niche 2",
+   "points": [
+    [
+     -7.4921,
+     10.6216,
+     0.825
+    ],
+    [
+     -8.4205,
+     10.7305,
+     0.825
+    ],
+    [
+     -8.3534,
+     11.3036,
+     1.21
+    ],
+    [
+     -7.425,
+     11.1947,
+     1.21
+    ]
+   ],
+   "couleur": "#8c4a45",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Toit de la niche 2",
+   "points": [
+    [
+     -7.425,
+     11.1947,
+     1.21
+    ],
+    [
+     -8.3534,
+     11.3036,
+     1.21
+    ],
+    [
+     -8.2863,
+     11.8778,
+     0.825
+    ],
+    [
+     -7.3568,
+     11.7678,
+     0.825
+    ]
+   ],
+   "couleur": "#8c4a45",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pignon de la maison B, haut",
+   "points": [
+    [
+     -2.629,
+     8.195,
+     3.19
+    ],
+    [
+     -2.629,
+     8.195,
+     3.685
+    ],
+    [
+     -2.035,
+     10.12,
+     4.785
+    ],
+    [
+     -2.035,
+     10.12,
+     3.19
+    ]
+   ],
+   "couleur": "#cfbf9f",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pignon de la maison B, haut",
+   "points": [
+    [
+     -2.035,
+     10.12,
+     3.19
+    ],
+    [
+     -2.035,
+     10.12,
+     4.785
+    ],
+    [
+     -1.705,
+     12.1,
+     3.685
+    ],
+    [
+     -1.705,
+     12.1,
+     3.19
+    ]
+   ],
+   "couleur": "#cfbf9f",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Toit de la maison B",
+   "points": [
+    [
+     -2.915,
+     7.92,
+     3.575
+    ],
+    [
+     6.71,
+     5.896,
+     3.575
+    ],
+    [
+     7.095,
+     8.25,
+     4.818
+    ],
+    [
+     -2.53,
+     10.23,
+     4.818
+    ]
+   ],
+   "couleur": "#9a4f47",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Toit de la maison B",
+   "points": [
+    [
+     -2.53,
+     10.23,
+     4.818
+    ],
+    [
+     7.095,
+     8.25,
+     4.818
+    ],
+    [
+     7.48,
+     10.56,
+     3.575
+    ],
+    [
+     -2.145,
+     12.54,
+     3.575
+    ]
+   ],
+   "couleur": "#9a4f47",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Toit de l'abri",
+   "points": [
+    [
+     5.995,
+     -3.025,
+     2.068
+    ],
+    [
+     7.348,
+     -0.11,
+     2.068
+    ],
+    [
+     8.58,
+     -0.682,
+     1.815
+    ],
+    [
+     7.26,
+     -3.575,
+     1.815
+    ]
+   ],
+   "couleur": "#9a4f47",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Auvent du fond",
+   "points": [
+    [
+     1.705,
+     -11.715,
+     2.035
+    ],
+    [
+     0.935,
+     -11.242,
+     2.035
+    ],
+    [
+     1.133,
+     -10.912,
+     1.76
+    ],
+    [
+     1.903,
+     -11.385,
+     1.76
+    ]
+   ],
+   "couleur": "#c9c6c4",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Toit de la maison rouge",
+   "points": [
+    [
+     18.0994,
+     -2.7038,
+     3.795
+    ],
+    [
+     14.8929,
+     -11.4279,
+     3.795
+    ],
+    [
+     10.9186,
+     -9.9671,
+     6.105
+    ],
+    [
+     14.124,
+     -1.243,
+     6.105
+    ]
+   ],
+   "couleur": "#7a3431",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Toit de la maison rouge",
+   "points": [
+    [
+     10.1497,
+     0.2178,
+     3.795
+    ],
+    [
+     6.9432,
+     -8.5063,
+     3.795
+    ],
+    [
+     10.9186,
+     -9.9671,
+     6.105
+    ],
+    [
+     14.124,
+     -1.243,
+     6.105
+    ]
+   ],
+   "couleur": "#7a3431",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Toit de la maison à balcon",
+   "points": [
+    [
+     -10.8196,
+     -19.7043,
+     6.49
+    ],
+    [
+     -16.4582,
+     -16.0677,
+     6.49
+    ],
+    [
+     -15.0568,
+     -13.8952,
+     7.865
+    ],
+    [
+     -9.4182,
+     -17.5318,
+     7.865
+    ]
+   ],
+   "couleur": "#a3a5a5",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Toit de la maison à balcon",
+   "points": [
+    [
+     -8.0168,
+     -15.3604,
+     6.49
+    ],
+    [
+     -13.6554,
+     -11.7227,
+     6.49
+    ],
+    [
+     -15.0568,
+     -13.8952,
+     7.865
+    ],
+    [
+     -9.4182,
+     -17.5318,
+     7.865
+    ]
+   ],
+   "couleur": "#a3a5a5",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pignon",
+   "points": [
+    [
+     17.402,
+     -2.9744,
+     3.96
+    ],
+    [
+     10.505,
+     -0.44,
+     3.96
+    ],
+    [
+     13.9535,
+     -1.7072,
+     6.05
+    ],
+    [
+     13.9535,
+     -1.7072,
+     6.05
+    ]
+   ],
+   "couleur": "#6b2a2a",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Pignon",
+   "points": [
+    [
+     -13.8259,
+     -12.4641,
+     6.545
+    ],
+    [
+     -15.8521,
+     -15.6079,
+     6.545
+    ],
+    [
+     -14.839,
+     -14.036,
+     7.81
+    ],
+    [
+     -14.839,
+     -14.036,
+     7.81
+    ]
+   ],
+   "couleur": "#cdcdcb",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Toit vert",
+   "points": [
+    [
+     -9.24,
+     28.16,
+     4.95
+    ],
+    [
+     -0.66,
+     28.16,
+     4.95
+    ],
+    [
+     -0.66,
+     31.9,
+     7.48
+    ],
+    [
+     -9.24,
+     31.9,
+     7.48
+    ]
+   ],
+   "couleur": "#6f9479",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Toit vert",
+   "points": [
+    [
+     -9.24,
+     31.9,
+     7.48
+    ],
+    [
+     -0.66,
+     31.9,
+     7.48
+    ],
+    [
+     -0.66,
+     35.64,
+     4.95
+    ],
+    [
+     -9.24,
+     35.64,
+     4.95
+    ]
+   ],
+   "couleur": "#6f9479",
+   "groupe": "voisin",
+   "source": "video",
+   "precision": "estimé"
+  }
+ ],
+ "boules": [
+  {
+   "nom": "Boule du portail",
+   "centre": [
+    -11.77,
+    0.99,
+    2.827
+   ],
+   "rayon": 0.143,
+   "couleur": "#cdcdcb",
+   "groupe": "objet"
+  },
+  {
+   "nom": "Boule du portail",
+   "centre": [
+    -10.505,
+    5.445,
+    2.827
+   ],
+   "rayon": 0.143,
+   "couleur": "#cdcdcb",
+   "groupe": "objet"
+  },
+  {
+   "nom": "Boule du portillon",
+   "centre": [
+    -5.0578,
+    0.6798,
+    1.012
+   ],
+   "rayon": 0.143,
+   "couleur": "#dcdcda",
+   "groupe": "objet"
+  },
+  {
+   "nom": "Boule du portillon",
+   "centre": [
+    -5.3746,
+    -0.1408,
+    1.012
+   ],
+   "rayon": 0.143,
+   "couleur": "#dcdcda",
+   "groupe": "objet"
+  },
+  {
+   "nom": "Boule de la balustrade",
+   "centre": [
+    -4.3252,
+    2.5784,
+    1.012
+   ],
+   "rayon": 0.143,
+   "couleur": "#dcdcda",
+   "groupe": "objet"
+  },
+  {
+   "nom": "Boule du balcon B",
+   "centre": [
+    -2.75,
+    9.592,
+    2.992
+   ],
+   "rayon": 0.132,
+   "couleur": "#dcdcda",
+   "groupe": "objet"
+  },
+  {
+   "nom": "Grand arbre",
+   "centre": [
+    11.99,
+    2.585,
+    2.09
+   ],
+   "rayon": 1.045,
+   "couleur": "#3a5a34",
+   "groupe": "voisin"
+  },
+  {
+   "nom": "Grand arbre",
+   "centre": [
+    12.1,
+    2.64,
+    1.21
+   ],
+   "rayon": 1.265,
+   "couleur": "#3a5a34",
+   "groupe": "voisin"
+  }
+ ],
+ "limites": [
+  {
+   "nom": "Fond de la cour du linge",
+   "a": [
+    8.14,
+    9.02
+   ],
+   "b": [
+    11.385,
+    8.14
+   ]
   }
  ]
 }

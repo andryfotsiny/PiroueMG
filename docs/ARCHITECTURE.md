@@ -15,14 +15,14 @@ sans réécrire le jeu.
 | `x`, `y`, `z` | est, nord, hauteur, en mètres |
 | `largeur` | en mètres |
 | `revetement` | `bitume`, `beton`, `terre`... |
-| `source` | `osm`, `gps` ou `invente` |
+| `source` | `osm`, `gps`, `video` ou `invente` |
 | `reel` | `false` si le point est inventé |
 
-Le format est vérifié par `outils/format_route.py`. Il faudra y ajouter une source pour la cour.
+Le format est vérifié par `outils/format_route.py`. Pour la cour, la source est `video`.
 
 **`jeu/donnees/lieu.json`** : murs, portes, volumes, voisins, couleurs.
 Chaque élément dit d'où il vient (`source`) et sa `precision` (mesuré, estimé, inconnu).
-Créé par `outils/creer_lieu.py`. Le jeu ne le lit pas encore (étape 4).
+Créé par `outils/creer_lieu.py`, lu par `jeu/monde/decor/lieu/lieu_3d.gd`.
 
 ## Repères
 - JSON : x = est, y = nord, z = hauteur.
@@ -40,6 +40,7 @@ Créé par `outils/creer_lieu.py`. Le jeu ne le lit pas encore (étape 4).
 | `jeu/modes/balade/` | scène de départ : assemble tout, caméra, pilote automatique d'essai |
 | `jeu/monde/route/` | lecture de `route.json` et dessin de la route |
 | `jeu/monde/terrain/` | sol (plat pour l'instant) |
+| `jeu/monde/decor/lieu/` | construit la cour (dessin et collisions) à partir de `lieu.json` |
 | `jeu/monde/ambiance/` | ciel, brouillard, soleil |
 | `jeu/moto/physique/` | mouvement et réglages (`moto_simple.tres`) |
 | `jeu/moto/visuel/` | dessin de la moto |
@@ -52,7 +53,7 @@ Créé par `outils/creer_lieu.py`. Le jeu ne le lit pas encore (étape 4).
   savoir qui écoute). Le compteur écoute la vitesse, le dessin de la moto écoute l'inclinaison.
 
 ## Places prévues, dossiers pas encore créés
-- `jeu/monde/decor/` : la cour (étape 4), puis végétation, rizières, maisons, bornes
+- `jeu/monde/decor/` : végétation, rizières, maisons, bornes
 - `jeu/coeur/` : sauvegarde, réglages, signaux globaux
 - `jeu/garage/`, `jeu/moto/pieces/` : phase 4
 - `outils/sources/osm.py`, `outils/relief/` : route complète
@@ -61,6 +62,7 @@ Créé par `outils/creer_lieu.py`. Le jeu ne le lit pas encore (étape 4).
 
 ## Commandes utiles
 ```
-python3 outils/creer_route.py                    # refaire route.json
+python3 outils/creer_lieu.py                     # refaire la cour (lieu.json, route.json, plan)
+python3 outils/creer_route.py                    # route d'essai du prototype, remplace le parcours
 python3 -m unittest discover -s outils/tests     # lancer les tests
 ```

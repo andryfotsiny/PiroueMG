@@ -7,6 +7,8 @@ extends RefCounted
 
 var points: Array[Vector3] = []
 var largeurs: Array[float] = []
+var revetement := ""                # celui du premier point
+var source := ""
 var reel: Array[bool] = []          # true = mesuré, false = inventé
 
 
@@ -19,6 +21,8 @@ static func charger(chemin: String) -> DonneesRoute:
 		r.points.append(Vector3(p["x"], p["z"], -float(p["y"])))
 		r.largeurs.append(p["largeur"])
 		r.reel.append(p["reel"])
+	r.revetement = contenu["points"][0]["revetement"]
+	r.source = contenu["points"][0]["source"]
 	return r
 
 

@@ -6,6 +6,7 @@ const TOUCHES := {
 	"droite": [KEY_D, KEY_RIGHT],
 	"gaz": [KEY_W, KEY_UP, KEY_Z],
 	"frein": [KEY_S, KEY_DOWN, KEY_SPACE],
+	"recul": [KEY_R],
 }
 
 

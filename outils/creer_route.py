@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Crée jeu/donnees/route.json : trace GPS de donnees/test2, puis prolongement INVENTÉ.
 
-C'est encore la route d'essai du prototype. Elle sera remplacée par la cour.
+Route d'essai du prototype. ATTENTION : elle remplace le parcours de la cour. Pour revenir à la cour,
+lancer outils/creer_lieu.py.
 Lancer :  python3 outils/creer_route.py
 """
 import sys

@@ -1,8 +1,8 @@
-"""Le format de route.json, le même pour toutes les sources (gps, osm, invente)."""
+"""Le format de route.json, le même pour toutes les sources (gps, osm, video, invente)."""
 import json
 import math
 
-SOURCES = ("osm", "gps", "invente")
+SOURCES = ("osm", "gps", "video", "invente")
 CHAMPS = {"x", "y", "z", "largeur", "revetement", "source", "reel"}
 
 

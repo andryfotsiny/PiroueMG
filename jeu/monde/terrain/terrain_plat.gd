@@ -1,14 +1,14 @@
 class_name TerrainPlat
 extends MeshInstance3D
-## Sol plat provisoire : un grand carré vert qui suit la moto.
-## Il sera remplacé par le sol de la cour, puis par un vrai relief.
+## Sol plat provisoire : un grand carré gris qui suit la moto.
+## Gris = lieu inconnu, jamais filmé. Il sera remplacé par un vrai relief sur la route.
 
 
 func _ready() -> void:
 	var plan := PlaneMesh.new()
 	plan.size = Vector2(4000, 4000)
 	mesh = plan
-	material_override = Materiaux.uni(Color(0.28, 0.5, 0.25))
+	material_override = Materiaux.uni(Color(0.5, 0.5, 0.5))
 
 
 func suivre(centre: Vector3) -> void:

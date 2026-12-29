@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReglagesMoto" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://moto/physique/reglages_moto.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+vitesse_max = 6.0
+acceleration = 2.5
+freinage = 7.0
+frottement = 0.15
+empattement = 1.26
+guidon_lent = 0.6
+guidon_rapide = 0.25
+inclinaison_max_deg = 38.0

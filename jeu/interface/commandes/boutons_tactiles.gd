@@ -2,7 +2,7 @@ class_name BoutonsTactiles
 extends Control
 ## Boutons tactiles qui marchent à plusieurs doigts en même temps
 ## (gauche + gaz, par exemple). Chaque bouton "appuie" sur une action
-## (gauche, droite, gaz, frein), exactement comme une touche du clavier.
+## (gauche, droite, gaz, frein, recul), exactement comme une touche du clavier.
 
 var doigts := {}   # numéro du doigt -> nom de l'action qu'il tient
 
@@ -23,6 +23,7 @@ func _rectangles() -> Dictionary:
 		"gauche": Rect2(marge, bas - u, u, u),
 		"droite": Rect2(marge * 2.0 + u, bas - u, u, u),
 		"frein": Rect2(size.x - marge * 2.0 - u * 2.3, bas - u, u, u),
+		"recul": Rect2(size.x - marge * 2.0 - u * 2.3, bas - u * 1.75 - marge, u, u * 0.75),
 		"gaz": Rect2(size.x - marge - u * 1.3, bas - u * 1.3, u * 1.3, u * 1.3),
 	}
 
@@ -64,7 +65,7 @@ func _draw() -> void:
 	if size.y < 50.0:
 		return   # la taille de l'écran n'est pas encore connue
 	var rects := _rectangles()
-	var textes := {"gauche": "<", "droite": ">", "frein": "FREIN", "gaz": "GAZ"}
+	var textes := {"gauche": "<", "droite": ">", "frein": "FREIN", "recul": "ARRIÈRE", "gaz": "GAZ"}
 	var police := ThemeDB.fallback_font
 	for nom: String in rects:
 		var r: Rect2 = rects[nom]
@@ -75,5 +76,8 @@ func _draw() -> void:
 		var taille := int(r.size.y * 0.3)
 		var t: String = textes[nom]
 		var dim := police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille)
+		if dim.x > r.size.x * 0.86:          # texte trop long : on le réduit pour qu'il tienne
+			taille = int(taille * r.size.x * 0.86 / dim.x)
+			dim = police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille)
 		draw_string(police, r.get_center() + Vector2(-dim.x / 2.0, dim.y * 0.3), t,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Color(1, 1, 1, 0.95))

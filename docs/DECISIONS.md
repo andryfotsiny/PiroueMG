@@ -20,5 +20,21 @@
 11. **Cour plate**, portes de la maison B fermées, niches gardées, meuble blanc enlevé, 2 portes à la
     maison A côté passage (voir `INVENTAIRE_COUR.md`).
 12. **COLMAP** (pycolmap 4.2.1, dans `.venv`, hors Git) donne la forme de la cour. L'échelle vient du
-    mètre ruban : 2 portes du garage = 5 m.
+    mètre ruban : 2 portes du garage = 5 m, corrigé ensuite (voir 20).
 13. **`lieu.json`** est produit par `outils/creer_lieu.py`, avec le plan `docs/plan_cour.svg`.
+14. **La cour en 3D** est un seul grand maillage avec une couleur par sommet : un seul dessin, donc
+    léger pour le téléphone. Tout vient de `lieu.json`, rien n'est mesuré dans le code Godot.
+15. **`route.json` contient maintenant le parcours de la cour** (source `video`). La route d'essai du
+    prototype se refait avec `outils/creer_route.py`, et la cour avec `outils/creer_lieu.py`.
+16. **Gris autour de la cour** = jamais filmé. Une limite invisible ferme le fond de la cour du linge.
+17. **Moto lente dans la cour** : 22 km/h au plus (`moto_cour.tres`).
+18. **Le scooter du jeu a les dimensions du Kymco G6** (site officiel, relevées par Michel) : 1,85 m de
+    long, 0,735 m de large, 1,115 m de haut, empattement 1,26 m, selle à 0,785 m. Le pilote fait 1,68 m
+    debout, donc 1,66 m assis avec le casque. L'ancien pilote montait à 1,99 m : la cour semblait petite.
+19. **La caméra copie les photos** : 3,4 m derrière, 2,05 m de haut, donc plus haut que la tête.
+20. **La cour est agrandie de 10 %** (`CORRECTION_ECHELLE = 1.10`). Règle utilisée : le scooter G6 sur la
+    photo de la maison B, et la personne de 1,68 m devant le garage. La porte de la maison B fait 2,00 m
+    (1,80 m avant). Contradiction connue : les 2 portes du garage font alors 5,5 m, pas 5 m.
+    À vérifier au mètre ruban.
+21. **Marche arrière** : bouton ARRIÈRE (touche R sur le PC). Le scooter n'en a pas en vrai : c'est le
+    pilote qui recule avec les pieds, à 3 km/h (`vitesse_recul`).

@@ -3,12 +3,11 @@
 Ce qui est approximatif ou manquant, avec la photo ou la mesure qui aiderait.
 
 ## Mesures
-Faite : les 2 portes du garage ensemble = 5 m. Elle fixe l'échelle de tout le plan.
+L'échelle vient des photos avec le scooter G6 et une personne de 1,68 m (cour agrandie de 10 %).
 
-Pour vérifier l'échelle (à comparer avec le plan) :
-1. Hauteur d'une porte en bois de la maison B, côté cour : 1,80 m sur le plan. **C'est bas pour une
-   porte**, donc l'échelle est peut-être trop petite d'environ 10 %.
-2. Longueur du muret rouge, du mur du fond au premier pilier de l'abri : 9,3 m sur le plan.
+À vérifier au mètre ruban, à comparer avec le plan :
+1. Hauteur d'une porte en bois de la maison B, côté cour : 1,98 m sur le plan.
+2. Les 2 portes du garage ensemble : 5,55 m sur le plan, alors que la première mesure donnait 5 m.
 
 Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_lieu.py`.
 
@@ -19,6 +18,19 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 - Maisons voisines : façade visible bien placée pour la rouge, profondeur et hauteur estimées.
 - Sol : le modèle montre une pente douce (environ 3 %) et une montée vers le portail. Le sol est fait
   plat, comme demandé.
+
+## Approximatif dans la 3D (étape 4)
+- Pas encore de matières : carreaux cassés, bois, tôle et béton sont en couleur unie (étape 5).
+- Balustrades et balcons : panneaux pleins au lieu de motifs ajourés.
+- Portes de la maison A côté passage, porte manquante sous le porche.
+- Étage et toit de la maison A : à peine visibles dans la vidéo.
+- Immeuble blanc au loin, colline, eucalyptus et ville : pas encore faits.
+
+- Voisins (maison rouge, maison à balcon, immeuble gris, maison du portail) : coins recoupés entre la vidéo
+  et les photos, à quelques dizaines de cm près. Leur arrière est inventé en volume simple.
+- Scooter : formes et couleurs d'après les photos de dos. L'avant n'a pas été photographié.
+- 30 images/s vues une fois devant le garage. Remesuré ensuite au même endroit : 60 pendant 1 minute, aucune
+  image perdue. Non reproduit : à surveiller, surtout quand le téléphone chauffe.
 
 ## Photos
 Aucune demande pour l'instant : on construit d'abord avec la vidéo.
