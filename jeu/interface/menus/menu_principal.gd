@@ -3,6 +3,7 @@ extends Control
 ## Les cartes montrent des photos choisies par Michel (voir docs/CREDITS.md), la galerie des images du jeu.
 
 const BALADE := "res://modes/balade/balade.tscn"
+const GARAGE := "res://garage/garage.tscn"
 const IMAGE_BALADE := preload("res://interface/menus/images/cartes/balade.webp")
 const IMAGE_RANDONNEE := preload("res://interface/menus/images/cartes/randonnee.webp")
 const IMAGE_COURSE := preload("res://interface/menus/images/cartes/course.webp")
@@ -60,7 +61,7 @@ func _titre() -> Control:
 
 func _grandes_cartes() -> Control:
 	var ligne := _boite(HBoxContainer.new())
-	var balade := _ajouter(ligne, CarteMenu.creer("BALADE", IMAGE_BALADE, 54), _jouer)
+	var balade := _ajouter(ligne, CarteMenu.creer("BALADE", IMAGE_BALADE, 54), _aller.bind("BALADE", BALADE))
 	balade.sous_titre = "Roule dans la cour"
 	var droite := _boite(VBoxContainer.new())
 	ligne.add_child(droite)
@@ -70,7 +71,8 @@ func _grandes_cartes() -> Control:
 	_ajouter(haut, CarteMenu.creer("COURSE", IMAGE_COURSE, 30, true))
 	var bas := _boite(HBoxContainer.new())
 	droite.add_child(bas)
-	_ajouter(bas, CarteMenu.creer("GARAGE", IMAGE_GARAGE, 30, true))
+	var garage := _ajouter(bas, CarteMenu.creer("GARAGE", IMAGE_GARAGE, 30), _aller.bind("GARAGE", GARAGE))
+	garage.sous_titre = "Améliore ton scooter"
 	_ajouter(bas, CarteMenu.creer("MULTIJOUEUR", IMAGE_MULTIJOUEUR, 30, true))
 	return ligne
 
@@ -109,12 +111,12 @@ func _ouvrir(page: PanneauMenu) -> void:
 	add_child(page)
 
 
-func _jouer() -> void:
-	var carte := cartes["BALADE"] as CarteMenu
+func _aller(titre: String, scene: String) -> void:
+	var carte := cartes[titre] as CarteMenu
 	carte.disabled = true
 	carte.changer_sous_titre("Chargement...")
 	await RenderingServer.frame_post_draw       # le mot s'affiche avant que le chargement occupe le téléphone
-	get_tree().change_scene_to_file(BALADE)
+	get_tree().change_scene_to_file(scene)
 
 
 func _retour() -> void:

@@ -20,6 +20,7 @@ const DECALAGE := 0.055            # m : recule le modèle pour que le zéro soi
 const HAUT_COLONNE := Vector3(0, 1.01, -0.36)
 const AXE_DIRECTION := Vector3(0, 0.78, 0.325)       # le guidon tourne autour de cet axe
 
+var sur_banc := false
 var _vitesse := 0.0
 var _direction: Node3D             # guidon, fourche, roue avant et mains
 var _roues: Array[Node3D] = []     # arrière, avant
@@ -64,7 +65,7 @@ func _ready() -> void:
 
 
 func _process(dt: float) -> void:
-	for i in _roues.size():
+	for i in 1 if sur_banc else 2:         # au banc, seule la roue arrière tourne
 		_roues[i].rotate_x(-_vitesse / RAYONS[i] * dt)
 	mouvements.moteur_coupe = _tours < TOURS_MOTEUR_COUPE and not pilote.recul
 	mouvements.tours = _tours

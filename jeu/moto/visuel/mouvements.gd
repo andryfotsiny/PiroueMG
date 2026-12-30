@@ -31,6 +31,7 @@ const ATTENTE_BEQUILLE := 0.5                        # s, moteur coupé et arrê
 
 var tours := 0.0                                      # tours par minute, pour la vibration
 var moteur_coupe := true
+var plongee := 1.0                                   # moins de 1 : fourche plus ferme
 var bequille := 1.0                                  # 0 pliée, 1 posée
 var avant := 0.0                                     # m d'écrasement, + = la carrosserie descend
 var arriere := 0.0
@@ -82,7 +83,7 @@ func avancer(vitesse: float, dt: float) -> void:
 		_vitesse = vitesse
 		_chemin += vitesse * dt
 	var sol := Vector2(_sol.get_noise_1d(_chemin), _sol.get_noise_1d(_chemin + Z_AVANT - Z_ARRIERE)) * DEFAUTS_SOL
-	var but := sol + Vector2(_force * (PLONGEE if _force < 0.0 else 0.0015), -_force * (ASSISE if _force > 0.0 else 0.0018))
+	var but := sol + Vector2(_force * (PLONGEE * plongee if _force < 0.0 else 0.0015), -_force * (ASSISE if _force > 0.0 else 0.0018))
 	var w := TAU * BATTEMENTS
 	for i in 4:                                      # petits pas : reste stable quand les images ralentissent
 		_elans += ((but - _hauteurs) * w * w - _elans * 2.0 * AMORTI * w) * dt / 4.0

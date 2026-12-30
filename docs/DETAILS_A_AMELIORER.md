@@ -99,5 +99,9 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 
 - Porche : la place des 2 portes est estimée, la vidéo les montre de biais. Une photo de face aiderait.
 
+- Garage : effets des améliorations inventés pour le jeu, sauf la cylindrée du piston de 63 mm (calculée). Salle inventée et simple (béton et peinture
+  de la cour, tapis, rouleaux) : l'intérieur du vrai garage n'a pas été photographié. Puissance à la roue estimée.
+  Les pièces montées ne se voient pas encore sur le scooter.
+
 ## Photos
 Aucune demande pour l'instant : on construit d'abord avec la vidéo.

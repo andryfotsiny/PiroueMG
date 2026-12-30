@@ -44,7 +44,7 @@ func _physics_process(dt: float) -> void:
 	tours_changes.emit(tours)
 
 	if allume:
-		essence -= lerpf(LITRES_HEURE_RALENTI, LITRES_HEURE_PLEIN_GAZ, gaz_utile()) * dt / 3600.0
+		essence -= lerpf(LITRES_HEURE_RALENTI, LITRES_HEURE_PLEIN_GAZ, gaz_utile()) * _moto.reglages.consommation * dt / 3600.0
 	if essence <= 0.0:                   # pas encore de station-service : le plein se fait tout seul
 		essence = _moto.reglages.reservoir
 	essence_changee.emit(essence)

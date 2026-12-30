@@ -21,6 +21,8 @@ sans réécrire le jeu.
 Le format est vérifié par `outils/format_route.py`. Pour la cour, la source est `video`.
 
 **`jeu/donnees/lieu.json`** : murs, portes, volumes, voisins, couleurs.
+
+**`jeu/donnees/pieces.json`** : pièces, améliorations et entretien du garage, écrit par `outils/creer_pieces.py`.
 Chaque élément dit d'où il vient (`source`) et sa `precision` (mesuré, estimé, inconnu).
 Créé par `outils/creer_lieu.py`, lu par `jeu/monde/decor/lieu/lieu_3d.gd`.
 Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `modele_blender.gd`, dans le même dossier.
@@ -43,7 +45,9 @@ Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `
 | `jeu/monde/terrain/` | sol (plat pour l'instant) |
 | `jeu/monde/decor/lieu/` | construit la cour (dessin et collisions) à partir de `lieu.json` |
 | `jeu/monde/ambiance/` | ciel, brouillard, soleil, jour ou soir, photos de la cour pour les reflets |
-| `jeu/moto/physique/` | mouvement et réglages (`moto_simple.tres`) |
+| `jeu/moto/physique/` | mouvement, réglages (`moto_simple.tres`) et chronomètre du banc (`banc_essai.gd`) |
+| `jeu/moto/pieces/` | améliorations : lit `donnees/pieces.json` et change une copie des réglages |
+| `jeu/garage/` | le garage : scooter sur le banc, page des améliorations |
 | `jeu/moto/moteur/` | tours du moteur, essence, son du moteur et klaxon |
 | `jeu/moto/visuel/` | dessin de la moto, suspension, béquille, écran de son compteur, feux, matières, rétroviseurs, fumée, poussière et ombre sous les roues |
 | `jeu/moto/pilote/` | le pilote : corps, gestes, mains et pieds |
@@ -66,7 +70,7 @@ Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `
 ## Places prévues, dossiers pas encore créés
 - `jeu/monde/decor/` : végétation, rizières, maisons, bornes
 - `jeu/coeur/` : sauvegarde, réglages, signaux globaux
-- `jeu/garage/`, `jeu/moto/pieces/` : phase 4
+- Peinture, atelier et entretien du garage (voir `GARAGE.md`)
 - `outils/sources/osm.py`, `outils/relief/` : route complète
 - Tronçons chargés à la demande (65 km) : `route_3d.gd` dessine déjà par morceaux, mais il charge
   encore tout d'un coup.

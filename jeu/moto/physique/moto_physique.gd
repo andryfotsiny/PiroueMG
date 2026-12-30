@@ -14,7 +14,6 @@ const VITESSE_BOULE := 1.5               # m/s : en dessous, le pilote reste ass
 const DUREE_BOULE := 0.6                 # s pour se baisser ou se relever
 
 # Moteur et variateur
-const PRISE_EMBRAYAGE := 0.55            # s pour que l'embrayage colle au départ
 const LACHE_EMBRAYAGE := 3.3             # m/s : en dessous, sans gaz, le moteur ne retient plus (12 km/h)
 const FREIN_MOTEUR := 0.7                # m/s² gaz coupé
 const ROULEMENT := 0.030                 # frottement des pneus et des roulements, part du poids (estimé)
@@ -23,7 +22,6 @@ const AIR_BOULE := 0.27                  # pilote baissé
 # Freins : la limite est l'adhérence, et le poids passe sur l'avant quand on freine
 const PART_AVANT := 0.42                 # part du poids sur la roue avant à l'arrêt (estimé)
 const HAUTEUR_POIDS := 0.60              # m, centre de gravité avec le pilote (estimé)
-const SERRAGE := 0.9                     # le pilote reste juste sous le blocage
 const DUREE_SERRAGE := 0.25              # s : on serre doucement, puis fort (manuel, page 5-4)
 const POUSSEE_PIEDS := 1.5               # m/s² en marche arrière
 # Virages
@@ -44,6 +42,7 @@ var frein: bool:           # les deux ensemble, comme le demande le manuel
 		frein_arriere = v
 var moteur_tourne := false # sans moteur, le gaz ne fait rien
 var recul := false
+var sur_banc := false      # au garage : les roues tournent, la moto reste sur place
 var boule := false         # le joueur veut se baisser
 var direction := 0.0       # -1 (droite) .. +1 (gauche)
 
@@ -63,7 +62,7 @@ func _physics_process(dt: float) -> void:
 	braquage = move_toward(braquage, direction, 4.0 * dt)
 
 	part_boule = move_toward(part_boule, 1.0 if boule and boule_possible() else 0.0, dt / DUREE_BOULE)
-	_changer_vitesse(dt)
+	avancer_vitesse(dt)
 
 	# Plus on va vite, moins le guidon tourne.
 	var angle_guidon := braquage * lerpf(reglages.guidon_lent, reglages.guidon_rapide,
@@ -74,12 +73,13 @@ func _physics_process(dt: float) -> void:
 	cap += vitesse_lacet * dt
 
 	rotation.y = cap
-	var avant := position
-	_avancer(Vector3(-sin(cap), 0.0, -cos(cap)) * vitesse * dt)
-	distance += avant.distance_to(position)
+	if not sur_banc:
+		var avant := position
+		_avancer(Vector3(-sin(cap), 0.0, -cos(cap)) * vitesse * dt)
+		distance += avant.distance_to(position)
 
 	vitesse_changee.emit(vitesse)
-	var equilibre := _equilibre(dt)
+	var equilibre := 0.0 if sur_banc else _equilibre(dt)
 	guidon_tourne.emit(angle_guidon + equilibre * 1.6)
 	distance_changee.emit(distance)
 	inclinaison_changee.emit(inclinaison + equilibre)
@@ -111,7 +111,7 @@ func plafond() -> float:
 
 
 ## Toutes les forces, divisées par le poids total. « recul » freine d'abord, puis le pilote pousse avec les pieds.
-func _changer_vitesse(dt: float) -> void:
+func avancer_vitesse(dt: float) -> void:
 	var poids := reglages.poids + reglages.poids_pilote
 	serrage.x = move_toward(serrage.x, 1.0 if frein_avant or (recul and vitesse > 0.0) else 0.0, dt / DUREE_SERRAGE)
 	serrage.y = move_toward(serrage.y, 1.0 if frein_arriere or (recul and vitesse > 0.0) else 0.0, dt / DUREE_SERRAGE)
@@ -134,7 +134,7 @@ func _changer_vitesse(dt: float) -> void:
 ## plus vite, c'est la puissance du moteur qui limite.
 func _force_moteur(dt: float) -> float:
 	var tire := moteur_tourne and gaz > 0.0 and not recul
-	embrayage = move_toward(embrayage, 1.0 if tire or vitesse > LACHE_EMBRAYAGE else 0.0, dt / PRISE_EMBRAYAGE)
+	embrayage = move_toward(embrayage, 1.0 if tire or vitesse > LACHE_EMBRAYAGE else 0.0, dt / reglages.prise_embrayage)
 	if not tire:
 		return 0.0
 	var limite := plafond()
@@ -152,7 +152,7 @@ func freinage() -> float:
 	var ensemble := mu * G
 	var x := serrage.x
 	var y := serrage.y
-	return SERRAGE * (avant_seul * x * (1.0 - y) + arriere_seul * y * (1.0 - x) + ensemble * x * y)
+	return reglages.serrage * (avant_seul * x * (1.0 - y) + arriere_seul * y * (1.0 - x) + ensemble * x * y)
 
 
 ## Lentement, le guidon fait tourner. Vite, c'est l'inclinaison : la moto se couche, puis elle tourne.

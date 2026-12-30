@@ -6,6 +6,7 @@ const FOND := Color("1b1517")
 const PANNEAU := Color("2a2022")
 const ROSE := Color("c2385f")
 const VERT := Color("7fc4a0")
+const ROUGE := Color("f0705f")            # une valeur qui baisse
 const TEXTE := Color("f6efe6")
 const TEXTE_DOUX := Color("bfb2a8")
 

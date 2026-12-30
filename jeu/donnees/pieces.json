@@ -1,0 +1,634 @@
+{
+ "version": 1,
+ "note": "Pièces d'origine : manuel et photos. Améliorations : valeurs de jeu, pas des mesures.",
+ "categories": [
+  "moteur",
+  "transmission",
+  "échappement",
+  "freins",
+  "suspension",
+  "roues",
+  "carénages",
+  "électricité"
+ ],
+ "pieces": [
+  {
+   "id": "piston",
+   "nom": "Piston",
+   "categorie": "moteur",
+   "fiche": "Il monte et descend dans le cylindre. L'explosion le pousse, et c'est ce qui fait avancer la moto.",
+   "origine": "59 mm de large",
+   "source": "manuel, page 9-1",
+   "objet_3d": null
+  },
+  {
+   "id": "cylindre",
+   "nom": "Cylindre",
+   "categorie": "moteur",
+   "fiche": "Le tube où glisse le piston. Sa largeur et la course du piston donnent la cylindrée.",
+   "origine": "149 cm³, course 54,5 mm",
+   "source": "manuel, page 9-1",
+   "objet_3d": "Moteur"
+  },
+  {
+   "id": "culasse",
+   "nom": "Culasse",
+   "categorie": "moteur",
+   "fiche": "Le couvercle du cylindre. L'air et l'essence y entrent, les gaz brûlés en sortent.",
+   "origine": "compression 10,4 (manuel 2017) ou 10,6 (manuel 2015)",
+   "source": "manuel, page 9-1 ; manuel 2015, page 9-2",
+   "objet_3d": "Moteur"
+  },
+  {
+   "id": "vilebrequin",
+   "nom": "Vilebrequin",
+   "categorie": "moteur",
+   "fiche": "Il change le va-et-vient du piston en rotation.",
+   "origine": "inconnu",
+   "source": "inconnu",
+   "objet_3d": null
+  },
+  {
+   "id": "papillon",
+   "nom": "Injection et papillon",
+   "categorie": "moteur",
+   "fiche": "Quand tu tires le gaz, le papillon s'ouvre et l'injection envoie l'essence.",
+   "origine": "injection ; taille inconnue",
+   "source": "manuel, page PDF 75",
+   "objet_3d": "Admission"
+  },
+  {
+   "id": "filtre_air",
+   "nom": "Filtre à air",
+   "categorie": "moteur",
+   "fiche": "Il arrête la poussière avant le moteur.",
+   "origine": "en papier",
+   "source": "manuel, page PDF 58",
+   "objet_3d": "Admission"
+  },
+  {
+   "id": "bougie",
+   "nom": "Bougie",
+   "categorie": "moteur",
+   "fiche": "Elle fait l'étincelle qui allume l'essence.",
+   "origine": "type CR8E, écart 0,7 à 0,8 mm",
+   "source": "manuel, page 9-1",
+   "objet_3d": null
+  },
+  {
+   "id": "huile",
+   "nom": "Huile moteur",
+   "categorie": "moteur",
+   "fiche": "Elle graisse et refroidit les pièces qui frottent.",
+   "origine": "0,9 litre",
+   "source": "manuel, page 9-1",
+   "objet_3d": null
+  },
+  {
+   "id": "ventilateur",
+   "nom": "Ventilateur",
+   "categorie": "moteur",
+   "fiche": "Il souffle de l'air pour refroidir le moteur.",
+   "origine": "inconnu",
+   "source": "photos de Michel",
+   "objet_3d": "Moteur"
+  },
+  {
+   "id": "variateur",
+   "nom": "Variateur",
+   "categorie": "transmission",
+   "fiche": "Il change le rapport tout seul : court au départ, long quand tu vas vite.",
+   "origine": "automatique (CVT)",
+   "source": "manuel, page 9-1",
+   "objet_3d": "Transmission"
+  },
+  {
+   "id": "galets",
+   "nom": "Galets du variateur",
+   "categorie": "transmission",
+   "fiche": "Petits rouleaux qui poussent le variateur. Leur poids change le caractère de la moto.",
+   "origine": "inconnu",
+   "source": "inconnu",
+   "objet_3d": null
+  },
+  {
+   "id": "courroie",
+   "nom": "Courroie",
+   "categorie": "transmission",
+   "fiche": "Elle porte la force du variateur vers la roue arrière.",
+   "origine": "taille inconnue",
+   "source": "manuel 2015, page 7-2",
+   "objet_3d": null
+  },
+  {
+   "id": "embrayage",
+   "nom": "Embrayage",
+   "categorie": "transmission",
+   "fiche": "Il colle tout seul quand le moteur monte en tours, et la moto part.",
+   "origine": "à sec, centrifuge",
+   "source": "manuel, page 9-1",
+   "objet_3d": null
+  },
+  {
+   "id": "engrenages",
+   "nom": "Engrenages de la roue",
+   "categorie": "transmission",
+   "fiche": "Ils ralentissent la rotation et donnent de la force à la roue.",
+   "origine": "120 ml d'huile ; rapport inconnu",
+   "source": "manuel, page 9-1",
+   "objet_3d": "Transmission"
+  },
+  {
+   "id": "pot",
+   "nom": "Pot d'échappement",
+   "categorie": "échappement",
+   "fiche": "Il sort les gaz et baisse le bruit.",
+   "origine": "inconnu",
+   "source": "photos de Michel",
+   "objet_3d": "Echappement"
+  },
+  {
+   "id": "collecteur",
+   "nom": "Tuyau d'échappement",
+   "categorie": "échappement",
+   "fiche": "Il relie le moteur au pot.",
+   "origine": "inconnu",
+   "source": "photos de Michel",
+   "objet_3d": "Echappement"
+  },
+  {
+   "id": "sonde",
+   "nom": "Sonde à oxygène",
+   "categorie": "échappement",
+   "fiche": "Elle mesure les gaz pour régler l'injection.",
+   "origine": "inconnu",
+   "source": "manuel, page PDF 72",
+   "objet_3d": null
+  },
+  {
+   "id": "disque_avant",
+   "nom": "Disque et étrier avant",
+   "categorie": "freins",
+   "fiche": "L'étrier serre le disque et ralentit la roue avant.",
+   "origine": "inconnu",
+   "source": "photos de Michel",
+   "objet_3d": "RoueAvant"
+  },
+  {
+   "id": "plaquettes",
+   "nom": "Plaquettes de frein",
+   "categorie": "freins",
+   "fiche": "Elles frottent sur le disque et s'usent. Une marque dit quand les changer.",
+   "origine": "inconnu",
+   "source": "manuel, page PDF 52",
+   "objet_3d": null
+  },
+  {
+   "id": "frein_arriere",
+   "nom": "Frein arrière",
+   "categorie": "freins",
+   "fiche": "Moins fort que l'avant, il garde la moto stable.",
+   "origine": "inconnu",
+   "source": "photos de Michel",
+   "objet_3d": "RoueArriere"
+  },
+  {
+   "id": "liquide_frein",
+   "nom": "Liquide de frein",
+   "categorie": "freins",
+   "fiche": "Il porte la force de ta main jusqu'à l'étrier.",
+   "origine": "inconnu",
+   "source": "manuel, page PDF 53",
+   "objet_3d": null
+  },
+  {
+   "id": "fourche",
+   "nom": "Fourche avant",
+   "categorie": "suspension",
+   "fiche": "Elle tient la roue avant et avale les bosses.",
+   "origine": "inconnu",
+   "source": "photos de Michel",
+   "objet_3d": "FourcheBasse"
+  },
+  {
+   "id": "amortisseurs",
+   "nom": "Amortisseurs arrière",
+   "categorie": "suspension",
+   "fiche": "Un ressort de chaque côté pour garder la roue au sol.",
+   "origine": "inconnu",
+   "source": "photos de Michel",
+   "objet_3d": "Ressorts"
+  },
+  {
+   "id": "pneu_avant",
+   "nom": "Pneu avant",
+   "categorie": "roues",
+   "fiche": "Il dirige et freine.",
+   "origine": "110/70-12, 25 psi",
+   "source": "manuel, page 9-1 et page PDF 55",
+   "objet_3d": "RoueAvant"
+  },
+  {
+   "id": "pneu_arriere",
+   "nom": "Pneu arrière",
+   "categorie": "roues",
+   "fiche": "Il pousse la moto.",
+   "origine": "120/70-12, 28 psi (130/70-12 lu sur les photos)",
+   "source": "manuel, page 9-1, page PDF 55 et photos de Michel",
+   "objet_3d": "RoueArriere"
+  },
+  {
+   "id": "jantes",
+   "nom": "Jantes",
+   "categorie": "roues",
+   "fiche": "Elles portent les pneus. Plus légères, la moto change mieux de vitesse.",
+   "origine": "12 pouces ; poids inconnu",
+   "source": "manuel, page 9-1",
+   "objet_3d": "RoueAvant"
+  },
+  {
+   "id": "face_avant",
+   "nom": "Face avant et tablier",
+   "categorie": "carénages",
+   "fiche": "Ils coupent le vent et protègent les jambes.",
+   "origine": "rouge",
+   "source": "photos de Michel",
+   "objet_3d": "Carenages"
+  },
+  {
+   "id": "flancs",
+   "nom": "Flancs et arrière",
+   "categorie": "carénages",
+   "fiche": "La coque autour de la selle.",
+   "origine": "rouge et noir",
+   "source": "photos de Michel",
+   "objet_3d": "Carenages"
+  },
+  {
+   "id": "selle",
+   "nom": "Selle",
+   "categorie": "carénages",
+   "fiche": "La place du pilote et du passager. Le coffre à casque est dessous.",
+   "origine": "deux places",
+   "source": "photos de Michel",
+   "objet_3d": "Selle"
+  },
+  {
+   "id": "retroviseurs",
+   "nom": "Rétroviseurs",
+   "categorie": "carénages",
+   "fiche": "Pour voir derrière.",
+   "origine": "inconnu",
+   "source": "photos de Michel",
+   "objet_3d": "Direction"
+  },
+  {
+   "id": "batterie",
+   "nom": "Batterie",
+   "categorie": "électricité",
+   "fiche": "Elle donne le courant au démarreur.",
+   "origine": "12 V, 9 Ah",
+   "source": "manuel, page 9-1",
+   "objet_3d": null
+  },
+  {
+   "id": "feux",
+   "nom": "Phare et feux",
+   "categorie": "électricité",
+   "fiche": "Pour voir et être vu.",
+   "origine": "inconnu",
+   "source": "manuel et photos de Michel",
+   "objet_3d": "Carenages"
+  }
+ ],
+ "ameliorations": [
+  {
+   "id": "piston_63",
+   "piece": "piston",
+   "nom": "Piston 63 mm (kit 170)",
+   "fiche": "Cylindre plus large : 170 cm³ au lieu de 149. Il boit un peu plus.",
+   "km": 20,
+   "demande": [],
+   "effets": {
+    "puissance": 14,
+    "poussee": 14,
+    "conso": 10,
+    "cylindree": 21
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "culasse_sport",
+   "piece": "culasse",
+   "nom": "Culasse sport",
+   "fiche": "Le moteur respire mieux en haut.",
+   "km": 35,
+   "demande": [
+    "piston_63"
+   ],
+   "effets": {
+    "puissance": 4
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "papillon_large",
+   "piece": "papillon",
+   "nom": "Papillon large",
+   "fiche": "Plus d'air et plus d'essence.",
+   "km": 35,
+   "demande": [
+    "piston_63"
+   ],
+   "effets": {
+    "puissance": 3,
+    "conso": 4
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "filtre_sport",
+   "piece": "filtre_air",
+   "nom": "Filtre sport",
+   "fiche": "L'air passe plus facilement.",
+   "km": 5,
+   "demande": [],
+   "effets": {
+    "puissance": 2
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "variateur_sport",
+   "piece": "variateur",
+   "nom": "Variateur sport",
+   "fiche": "Le moteur reste mieux dans ses bons tours.",
+   "km": 10,
+   "demande": [],
+   "effets": {
+    "poussee": 8
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "galets_legers",
+   "piece": "galets",
+   "nom": "Galets légers",
+   "fiche": "Départ plus vif, mais un peu moins de vitesse.",
+   "km": 2,
+   "demande": [],
+   "effets": {
+    "poussee": 6,
+    "vitesse": -3
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "galets_lourds",
+   "piece": "galets",
+   "nom": "Galets lourds",
+   "fiche": "Plus de vitesse, mais départ plus mou.",
+   "km": 2,
+   "demande": [],
+   "effets": {
+    "poussee": -6,
+    "vitesse": 3
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "embrayage_sport",
+   "piece": "embrayage",
+   "nom": "Embrayage sport",
+   "fiche": "Il colle plus vite au départ.",
+   "km": 10,
+   "demande": [],
+   "effets": {
+    "depart": -0.15
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "engrenages_longs",
+   "piece": "engrenages",
+   "nom": "Engrenages longs",
+   "fiche": "Pour la vitesse, sur une longue route.",
+   "km": 35,
+   "demande": [
+    "piston_63"
+   ],
+   "effets": {
+    "vitesse": 5,
+    "poussee": -6
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "pot_sport",
+   "piece": "pot",
+   "nom": "Pot sport",
+   "fiche": "Plus léger, avec un son plus grave.",
+   "km": 10,
+   "demande": [],
+   "effets": {
+    "puissance": 4,
+    "poids": -1.5,
+    "grave": 7
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "disque_large",
+   "piece": "disque_avant",
+   "nom": "Grand disque avant",
+   "fiche": "Il freine plus fort.",
+   "km": 20,
+   "demande": [],
+   "effets": {
+    "freinage": 3
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "plaquettes_sport",
+   "piece": "plaquettes",
+   "nom": "Plaquettes sport",
+   "fiche": "Elles mordent mieux.",
+   "km": 5,
+   "demande": [],
+   "effets": {
+    "freinage": 3
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "fourche_ferme",
+   "piece": "fourche",
+   "nom": "Fourche ferme",
+   "fiche": "L'avant plonge moins au freinage.",
+   "km": 10,
+   "demande": [],
+   "effets": {
+    "plongee": -30
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "amortisseurs_sport",
+   "piece": "amortisseurs",
+   "nom": "Amortisseurs sport",
+   "fiche": "La moto peut pencher un peu plus.",
+   "km": 20,
+   "demande": [],
+   "effets": {
+    "angle": 2
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "pneus_tendres",
+   "piece": "pneu_arriere",
+   "nom": "Pneus tendres (avant et arrière)",
+   "fiche": "Ils collent mieux, mais roulent un peu moins vite.",
+   "km": 10,
+   "demande": [],
+   "effets": {
+    "adherence": 6,
+    "vitesse": -1
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "jantes_legeres",
+   "piece": "jantes",
+   "nom": "Jantes légères",
+   "fiche": "Moins de poids sur les roues.",
+   "km": 20,
+   "demande": [],
+   "effets": {
+    "poids": -2
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "carenages_legers",
+   "piece": "flancs",
+   "nom": "Carénages légers",
+   "fiche": "Coque plus fine.",
+   "km": 35,
+   "demande": [],
+   "effets": {
+    "poids": -3
+   },
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "selle_solo",
+   "piece": "selle",
+   "nom": "Selle une place",
+   "fiche": "Plus légère, pour rouler seul.",
+   "km": 20,
+   "demande": [],
+   "effets": {
+    "poids": -1.5
+   },
+   "source": "valeur de jeu"
+  }
+ ],
+ "couleurs": [
+  {
+   "id": "rouge",
+   "nom": "Rouge d'origine",
+   "couleur": "#a01226",
+   "source": "photos de Michel"
+  },
+  {
+   "id": "noir",
+   "nom": "Noir brillant",
+   "couleur": "#121214",
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "blanc",
+   "nom": "Blanc",
+   "couleur": "#e6e6e2",
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "bleu",
+   "nom": "Bleu nuit",
+   "couleur": "#17305f",
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "vert",
+   "nom": "Vert",
+   "couleur": "#1f6b45",
+   "source": "valeur de jeu"
+  },
+  {
+   "id": "jaune",
+   "nom": "Jaune",
+   "couleur": "#e0a91c",
+   "source": "valeur de jeu"
+  }
+ ],
+ "entretien": [
+  {
+   "piece": "huile",
+   "action": "changer",
+   "premier_km": 300,
+   "tous_les_km": 1000,
+   "source": "manuel, pages PDF 50 et 59"
+  },
+  {
+   "piece": "filtre_air",
+   "action": "regarder",
+   "premier_km": null,
+   "tous_les_km": 2000,
+   "source": "manuel, page PDF 58"
+  },
+  {
+   "piece": "filtre_air",
+   "action": "changer",
+   "premier_km": null,
+   "tous_les_km": 5000,
+   "source": "manuel, page PDF 58"
+  },
+  {
+   "piece": "engrenages",
+   "action": "changer l'huile",
+   "premier_km": 300,
+   "tous_les_km": 3000,
+   "source": "manuel, page PDF 62"
+  },
+  {
+   "piece": "liquide_frein",
+   "action": "changer",
+   "premier_km": null,
+   "tous_les_km": 10000,
+   "source": "manuel, page PDF 53"
+  },
+  {
+   "piece": "bougie",
+   "action": "changer",
+   "premier_km": null,
+   "tous_les_km": 10000,
+   "source": "manuel 2015, page 7-2"
+  },
+  {
+   "piece": "courroie",
+   "action": "regarder",
+   "premier_km": 2000,
+   "tous_les_km": 5000,
+   "source": "manuel 2015, page 7-2"
+  },
+  {
+   "piece": "variateur",
+   "action": "changer le filtre",
+   "premier_km": null,
+   "tous_les_km": 5000,
+   "source": "manuel 2015, page 7-6"
+  }
+ ]
+}

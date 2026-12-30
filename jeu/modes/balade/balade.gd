@@ -107,6 +107,7 @@ func _creer_moto() -> void:
 	moto = SCENE_MOTO.instantiate()
 	if _dans_la_cour():
 		moto.reglages = REGLAGES_COUR
+	moto.reglages = Ameliorations.appliquer(moto.reglages, ReglagesJoueur.actuels().pieces_montees)
 	moto.vitesse_changee.connect(compteur.afficher_vitesse)
 	moto.distance_changee.connect(compteur.afficher_distance)
 	moto.distance_changee.connect(_montrer_total)
@@ -117,6 +118,7 @@ func _creer_moto() -> void:
 	klaxon = moto.get_node("Klaxon")
 	(moto.get_node("Effets") as EffetsScooter).zones = zones_de_terre
 	visuel.reservoir = moto.reglages.reservoir
+	visuel.mouvements.plongee = moto.reglages.plongee
 	_placer_au_depart()
 
 

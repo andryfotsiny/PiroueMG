@@ -29,3 +29,7 @@ donnees/traite/colmap/
 
 # Donnees privees (position GPS, images de la maison) : ne jamais les publier
 donnees/
+# Exception : la liste des pieces du garage ne contient rien de prive
+!jeu/donnees/
+jeu/donnees/*
+!jeu/donnees/pieces.json

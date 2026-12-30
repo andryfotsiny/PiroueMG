@@ -209,3 +209,14 @@
     Plus de touche qui serre les deux : il faut appuyer sur les deux en même temps. Au clavier : S, flèche bas ou X pour l'arrière, Espace ou
     N pour l'avant. Même pour un gaucher, l'arrière reste à gauche. Une ancienne touche FREIN déjà placée devient le frein du même côté.
     Tant que le frein avant n'est pas déplacé à la main, il reste en face du frein arrière, comme dans un miroir.
+96. **Garage avant la route de 1 km** (choix de Michel). Une amélioration remplace une pièce précise et change les réglages de la conduite
+    (force, poids, freins...), jamais la vitesse directement. Piston de 63 mm : 170 cm³, de 86 à 90 km/h, 0 à 60 de 6,4 à 5,5 s.
+97. **Banc d'essai** : le vrai scooter du jeu roule sur place, avec la même conduite que sur la route. Les barres « avant et après » font le
+    même calcul d'un coup : les chiffres sont donc identiques. On peut essayer une pièce fermée, mais pas la monter.
+98. **La cour reste limitée à 22 km/h**, même avec un piston de 63 : seuls le départ, le poids et les freins y changent.
+99. **Les pièces s'ouvrent avec les kilomètres roulés**, sans argent. Seuls les kilomètres en balade comptent, pas ceux du banc.
+100. **Écran du garage** d'après une capture choisie par Michel (jeu de moto) : scooter en grand, nom de la pièce à gauche, performances et
+    fiche technique à droite, familles et cartes en bas. Seule la disposition est reprise : ni image, ni marque, ni argent. Les dessins des
+    cartes sont faits par le code (`dessins_pieces.gd`). Pendant un essai, les cartes laissent la place au compteur.
+101. **Garage mesuré sur le S22**, tous les effets allumés : 62 images/s à l'arrêt, 58 pendant un essai plein gaz, aucune image perdue.
+    Balade en mode Normal, 3 fois chaque version en alternance : 59,8 en moyenne avant, 59,8 après.

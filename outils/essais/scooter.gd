@@ -135,7 +135,7 @@ func _rouler(gaz: float, av: bool, ar: bool, v0: float, duree: float) -> Array:
 	var m=MotoPhysique.new(); m.reglages=load("res://moto/physique/moto_simple.tres"); m.moteur_tourne=true; m.vitesse=v0; m.gaz=gaz; m.frein_avant=av; m.frein_arriere=ar
 	var t=0.0; var d=0.0; var a40=0.0
 	while t<duree and (v0==0.0 or m.vitesse>0.0):
-		m._changer_vitesse(1.0/60); t+=1.0/60; d+=m.vitesse/60
+		m.avancer_vitesse(1.0/60); t+=1.0/60; d+=m.vitesse/60
 		if a40==0.0 and m.vitesse*3.6>=40: a40=t
 	var r=[a40,d,m.vitesse*3.6]; m.free(); return r
 

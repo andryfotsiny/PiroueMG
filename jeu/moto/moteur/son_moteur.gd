@@ -20,6 +20,7 @@ var _numeros: Array[int] = []            # une voix par boucle
 var _force := 0.0
 
 @onready var _moteur: MoteurScooter = get_node("../Moteur")
+@onready var _moto: MotoPhysique = get_parent()
 
 
 func _ready() -> void:
@@ -48,10 +49,11 @@ func _process(dt: float) -> void:
 		voulue = 0.0
 	_force = lerpf(_force, voulue, 1.0 - exp(-10.0 * dt))
 	var parts := melange(tours)
+	var grave := _moto.reglages.grave        # pot sport : les quatre boucles restent ensemble
 	var lecture := get_stream_playback() as AudioStreamPlaybackPolyphonic
 	for i in TOURS.size():
 		lecture.set_stream_volume(_numeros[i], linear_to_db(maxf(parts[i] * _force, 0.0001)))
-		lecture.set_stream_pitch_scale(_numeros[i], maxf(tours / TOURS[i], 0.01))
+		lecture.set_stream_pitch_scale(_numeros[i], maxf(tours / TOURS[i] * grave, 0.01))
 
 
 ## Force de chaque boucle pour ces tours. La somme des carrés vaut 1 : le volume ne saute pas.

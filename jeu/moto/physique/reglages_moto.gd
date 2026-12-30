@@ -18,3 +18,11 @@ extends Resource
 @export var tours_ralenti := 2000.0      ## tours par minute, moto arrêtée (mesurés sur le son du vrai)
 @export var tours_max := 9000.0          ## tours par minute (estimé)
 @export var reservoir := 6.0             ## litres (manuel du G6)
+@export var vitesse_bridee := false      ## vitesse_max est une limite du lieu : les pièces du garage n'y changent rien
+@export var cylindree := 149.0           ## cm³ (manuel), affichée au garage
+# Changés par les pièces du garage (moto/pieces/ameliorations.gd)
+@export var prise_embrayage := 0.55      ## s pour que l'embrayage colle au départ (estimé)
+@export var serrage := 0.9               ## force des freins : 1 = les roues se bloquent
+@export var plongee := 1.0               ## l'avant descend au freinage : 1 = fourche d'origine
+@export var consommation := 1.0          ## 1 = moteur d'origine
+@export var grave := 1.0                 ## hauteur du son : moins de 1 = plus grave

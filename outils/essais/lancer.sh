@@ -10,10 +10,11 @@ essai trajet trajet.gd "${sans[@]}" & essai scooter scooter.gd --headless &
 python3 -m unittest discover -s outils/tests > "$ESSAIS/python.txt" 2>&1 &
 wait
 essai menus menus.gd --resolution 1544x720 & essai conduite conduite.gd & wait
+essai garage garage.gd --resolution 1544x720
 cat "$ESSAIS"/murs?.txt | python3 "$ici/sorties.py"
 echo "Python : $(tail -1 "$ESSAIS/python.txt")"
 echo "Trajet : $(grep 'pos 16' "$ESSAIS/trajet.txt")"
-for n in scooter menus conduite; do echo "$n : $(grep -c '^OK' "$ESSAIS/$n.txt") OK, $(grep -c ECHEC "$ESSAIS/$n.txt") échec(s)"; grep ECHEC "$ESSAIS/$n.txt"; done
+for n in scooter menus conduite garage; do echo "$n : $(grep -c '^OK' "$ESSAIS/$n.txt") OK, $(grep -c ECHEC "$ESSAIS/$n.txt") échec(s)"; grep ECHEC "$ESSAIS/$n.txt"; done
 # Un essai qui coupe le jeu pendant que le moteur sonne laisse « resources still in use » : sans gravité.
 grep -E "ERROR" "$ESSAIS"/*.txt | grep -v "resources still in use at exit" | sed 's/^/Erreur dans /'
 true

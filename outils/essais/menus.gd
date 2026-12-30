@@ -23,7 +23,7 @@ func suite():
 	print("ecran ",root.get_visible_rect().size); await img("n1.png")
 	await clic(m.cartes["COURSE"]); ok("COURSE ne lance rien",current_scene==m and m._page==null)
 	await clic(m.cartes["RANDONNÉE"]); ok("RANDONNEE ne lance rien",current_scene==m and m._page==null)
-	await clic(m.cartes["GARAGE"]); await clic(m.cartes["MULTIJOUEUR"]); ok("GARAGE, MULTI ne lancent rien",m._page==null)
+	await clic(m.cartes["MULTIJOUEUR"]); ok("MULTI ne lance rien",m._page==null); ok("GARAGE ouvert",not m.cartes["GARAGE"].disabled)
 	await clic(m.cartes["OPTIONS"]); ok("page options",m._page is PageOptions)
 	await img("n2.png"); await clic(bt(m._page,"Régler les graphismes")); var gr=m._page._graphismes; ok("page graphismes",gr!=null and r.mode_graphique==1 and root.msaa_3d==1)
 	await clic(gr._modes[2]); var tous=true; for n in r.EFFETS: tous=tous and r.effet(n) and gr._effets[n].text.ends_with("OUI")

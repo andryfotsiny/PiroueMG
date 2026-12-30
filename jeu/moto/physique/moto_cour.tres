@@ -10,3 +10,4 @@ guidon_lent = 0.6
 guidon_rapide = 0.25
 inclinaison_max_deg = 38.0
 part_moteur = 0.7
+vitesse_bridee = true

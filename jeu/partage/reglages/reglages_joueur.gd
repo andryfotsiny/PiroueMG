@@ -41,6 +41,7 @@ const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourn
 @export var nom_pilote := NOM_PILOTE
 @export var distance_totale := 0.0               # mètres, toutes les balades ensemble
 @export var essence := 6.0                       # litres dans le réservoir
+@export var pieces_montees: Array[String] = []   # améliorations choisies au garage
 
 static var _actuels: ReglagesJoueur
 
