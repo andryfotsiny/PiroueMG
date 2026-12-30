@@ -11,6 +11,7 @@ const TEXTURES := "res://monde/decor/lieu/textures"
 ## nom -> [mètres couverts par la texture, rugosité, force du relief]
 const MATIERES := {
 	"beton": [4.0, 0.95, 1.0],
+	"beton_rouge": [4.0, 0.95, 1.0],
 	"peinture": [3.0, 0.85, 0.7],
 	"carreaux_bleus": [1.4, 0.45, 0.8],
 	"carreaux_clairs": [1.4, 0.45, 0.8],
@@ -36,7 +37,7 @@ func construire(chemin: String) -> void:
 		var sol: Dictionary = lieu["sols"][i]
 		var haut := 0.004 * (i + 1)          # écarts de quelques mm : évite que deux sols clignotent
 		m.matiere = sol["matiere"]
-		m.prisme(_contour(sol["contour"]), 0.0, haut, Color(sol["couleur"]), false)
+		m.prisme(_contour(sol["contour"]), 0.0, haut, Color.WHITE if sol["matiere"] == "beton_rouge" else Color(sol["couleur"]), false)
 	for mur: Dictionary in lieu["murs"]:
 		m.dessiner = not mur.has("modele")          # fait dans Blender : on garde seulement ce qui arrête la moto
 		_mur(m, mur)

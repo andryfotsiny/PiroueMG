@@ -444,7 +444,7 @@ def etapes():
 def matieres():
     for nom, c, metal, rugueux in (("peinture", "e0e0e0", 0, .95), ("bois", "d8d8d8", 0, .8), ("bois_ecaille", "e0e0e0", 0, .85), ("tole_unie", "e0e0e0", .1, .6),
                                    ("verre", "ffffff", .0, .12), ("metal", "ffffff", .5, .45), ("uni", "ffffff", 0, .9), ("beton", "e0e0e0", 0, .95),
-                                   ("carreaux_clairs", "ffffff", 0, .5), ("carreaux_blancs", "ffffff", 0, .5)):
+                                   ("carreaux_clairs", "ffffff", 0, .5), ("carreaux_blancs", "ffffff", 0, .5), ("carreaux_bleus", "ffffff", 0, .5), ("porte_ecaillee", "ffffff", 0, .85)):
         m = matiere(nom, c, metal, rugueux)
         arbre = m.node_tree
         fin = arbre.nodes["Principled BSDF"]

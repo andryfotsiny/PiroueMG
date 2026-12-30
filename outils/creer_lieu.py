@@ -136,6 +136,8 @@ SOLS = [
         (-1.55, 11.00), (-7.85, 11.25), (-8.40, 6.00), (-9.60, 5.30), (-10.60, 1.20), (-11.75, 0.70)]},
     {"nom": "Béton rouge du passage", "couleur": SOL_ROUGE, "revetement": "beton", "contour": [
         (1.45, -9.60), (2.45, -9.60), (5.75, -2.50), (6.75, -0.05), (4.55, 0.05), (1.20, -8.40)]},
+    {"nom": "Béton sous l'abri", "couleur": BETON, "revetement": "beton", "contour": [
+        (5.75, -2.50), (6.85, -2.95), (8.35, 1.75), (6.75, -0.05)]},
     {"nom": "Béton du fond du passage", "couleur": BETON, "revetement": "beton", "contour": [
         (0.30, -9.95), (2.05, -11.00), (2.45, -9.60), (1.45, -9.60), (1.20, -8.40), (0.70, -9.00)]},
 ]
@@ -386,9 +388,6 @@ COULURES += [{"nom": "Moisissure de la maison B", "a": B1, "b": B2, "debut": t, 
              for t, l, b, h in ((0.95, 0.95, 1.75, 2.75), (2.75, 0.70, 2.05, 2.75), (6.75, 0.90, 1.95, 2.70),
                                 (5.30, 0.62, 1.50, 2.35))]
 
-COULURES.append({"nom": "Porte à la peinture écaillée", "a": (1.00, -8.80), "b": (5.40, 2.20), "debut": 8.44,
-                 "largeur": 0.82, "bas": 0.25, "haut": 1.85, "texture": "ecaille", "source": "video",
-                 "precision": "estimé"})
 # Taches au sol, relevées sur deux images : 4 coins (x, y)
 TACHES = [{"nom": "Béton cassé", "texture": "beton_casse", "contour": [(-7.9, 7.4), (-4.1, 7.0), (-4.1, 4.7), (-7.9, 4.5)],
            "source": "video", "precision": "estimé"},
@@ -402,7 +401,7 @@ def matieres(lieu):
                 "Bordure de la maison B": "carreaux_clairs", "Porche, sol": "carreaux_clairs", "Bordure du porche": "carreaux_rouges"}
     fins = ("Pointe", "Barre", "Balustr", "Fil", "Tuyau", "Main courante", "Fenêtre", "Rambarde", "Portillon")
     for e in lieu["sols"]:
-        e["matiere"] = "beton"
+        e["matiere"] = "beton_rouge" if e["nom"] == "Béton rouge du passage" else "beton"
     for e in lieu["murs"]:
         e["matiere"] = "uni" if e["couleur"] == NOIR else "bois" if "porte du fond" in e["nom"] else "peinture"
     for e in lieu["volumes"] + lieu["voisins"]:
@@ -474,20 +473,27 @@ def plan_svg(lieu):
 # Ce que outils/blender/creer_facade.py redessine : le jeu n'en garde que la forme qui arrête la moto.
 MODELES = {"maison_b": ("Maison B, long mur", "Bordure de la maison B", "Auvent de la porte 1", "Auvent de la porte 2"),
            "maison_b_pignon": ("Maison B, pignon", "Pignon de la maison B, haut", "Balcon de la maison B", "Rambarde du balcon B",
-                               "Boule du balcon B", "Escalier, marche", "Mur de l'escalier", "Porte en planches")}
+                               "Boule du balcon B", "Escalier, marche", "Mur de l'escalier", "Porte en planches"),
+           "maison_a_passage": ("Maison A, côté passage", "Dalle au-dessus des portes", "Banquette carrelée", "Marche des portes",
+                                "Banquette du passage"),
+           "passage": ("Muret rouge", "Dessus du muret", "Pilastre du muret", "Abri,", "Toit de l'abri", "Table,", "Poteau à linge",
+                       "Barre à linge", "Fil à linge", "Mur du fond du passage", "Deuxième porte du fond", "Pilier gris du fond",
+                       "Bas rouge du mur du fond", "Auvent du fond")}
 
 
 def marquer_modeles(lieu):
     lieu["modeles"] = list(MODELES)
     for modele, noms in MODELES.items():
         for e in lieu["murs"] + lieu["volumes"] + lieu["toits"] + lieu["boules"]:
-            if e["nom"] in noms:
+            if e["nom"].startswith(noms):
                 e["modele"] = modele
     # noms partagés : pan du toit côté cour puis pan arrière ; linteaux du pignon (2) puis de la façade
     for nom, groupe, modeles in (("Toit de la maison B", "toits", ("maison_b", "maison_b_pignon")),
-                                 ("Rebord de fenêtre", "volumes", ("maison_b_pignon", "maison_b_pignon", "maison_b"))):
+                                 ("Rebord de fenêtre", "volumes", ("maison_b_pignon", "maison_b_pignon", "maison_b")),
+                                 ("Tuyau de descente", "volumes", (None, None, "maison_a_passage"))):
         for e, modele in zip([e for e in lieu[groupe] if e["nom"] == nom], modeles, strict=True):
-            e["modele"] = modele
+            if modele:
+                e["modele"] = modele
 
 
 def main():

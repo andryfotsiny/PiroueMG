@@ -173,3 +173,12 @@
 85. **Maison B mesurée sur le S22**, moto arrêtée face à la maison : 62 images/s avant et après la refonte, en Normal, en mode 2 et le
     soir, aucune image perdue. Puce graphique en Normal : 75 % à 377 MHz avant, 82 % à 329 MHz après (elle peut monter à 818 MHz).
     En roulant dans le passage : 61 images/s. Attention : deux exports Android lancés en même temps se mélangent, les faire l'un après l'autre.
+86. **Passage refait dans Blender** (`outils/blender/creer_passage.py`) en deux modèles : `maison_a_passage.glb` (mur, volets, portes,
+    dalle, bancs, tuyaux) et `passage.glb` (muret, abri, table, poteaux à linge, mur du fond). Places et tailles viennent toujours de
+    `lieu.json` : la conduite ne change pas. Les battants ouverts ne sont que du dessin, ils n'arrêtent pas la moto. Ils sont plus courts
+    que dans la vidéo, pour rester au-dessus de la marche. Le sol rouge a sa propre image, rose et usée.
+    Sur le PC, dans le passage (3 mesures, PC occupé, donc peu précises) : 43 à 122 images/s avant, 98 à 138 après.
+    245 000 triangles affichés au lieu de 205 000.
+87. **Passage mesuré sur le S22**, moto arrêtée au départ, face au passage : 62 images/s avant et après, en Normal et en mode 2, 62 le soir
+    (après seulement), aucune image perdue. Puce graphique en Normal : 70 % avant, 78 % après, à la même vitesse de 285 MHz
+    (elle peut monter à 818 MHz). En roulant : 60 images/s, puce à 72 % en moyenne.

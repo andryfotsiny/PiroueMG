@@ -1,9 +1,9 @@
-"""Ouvre Blender et montre la construction de la maison B, pièce par pièce, avec une phrase d'explication.
+"""Ouvre Blender et montre la construction de la cour, pièce par pièce, avec une phrase d'explication.
 
-    blender --factory-startup --python outils/blender/regarder.py -- --partie facade|pignon [--captures dossier] [--vite]
+    blender --factory-startup --python outils/blender/regarder.py -- --partie facade|pignon|portes|passage [--captures dossier] [--vite]
 
 Il n'y a rien à toucher. À la fin, le modèle reste ouvert : on peut tourner autour avec la molette appuyée.
-Ce fichier n'enregistre rien dans le jeu : ce sont creer_facade.py et creer_pignon.py qui créent les modèles.
+Ce fichier n'enregistre rien dans le jeu : ce sont les fichiers creer_*.py qui créent les modèles.
 """
 import sys
 from pathlib import Path
@@ -14,13 +14,16 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
 import creer_facade as facade
+import creer_passage as passage
 import creer_pignon as pignon
 import formes
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 CAPTURES = Path(ARGS[ARGS.index("--captures") + 1]) if "--captures" in ARGS else None
 VITE = "--vite" in ARGS
-PARTIE = pignon if "pignon" in ARGS else facade
+PARTIES = {"facade": (facade, facade.etapes), "pignon": (pignon, pignon.etapes),
+           "portes": (passage, passage.etapes_portes), "passage": (passage, passage.etapes_passage)}
+MODULE, ETAPES = PARTIES[ARGS[ARGS.index("--partie") + 1] if "--partie" in ARGS else "facade"]
 IMAGE = 0.04                             # s entre deux mouvements
 POSE = 1.0 if VITE else 5.0              # s d'arrêt à la fin d'une étape
 APPARITION = 0.5 if VITE else 4.0        # s pour faire apparaître toutes les pièces d'une étape
@@ -83,12 +86,12 @@ def deroulement():
     espace.overlay.show_floor = espace.overlay.show_axis_x = espace.overlay.show_axis_y = False
     espace.overlay.show_cursor = espace.overlay.show_relationship_lines = espace.overlay.show_extras = False
     espace.clip_end = 200
-    toutes = PARTIE.etapes()
+    toutes = ETAPES()
     total = 0
     for i, (titre, texte, faire, point, distance) in enumerate(toutes, 1):
         ecran.update(titre=f"{i} / {len(toutes)}   {titre}", texte=texte)
-        if PARTIE is pignon:
-            pignon.choisir_mur(i - 1)
+        if hasattr(MODULE, "choisir_mur"):
+            MODULE.choisir_mur(i - 1)
         for _ in range(8 if VITE else 28):
             viser(r3d, point, distance, 0.14)
             yield IMAGE

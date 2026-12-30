@@ -152,6 +152,31 @@ def bois_ecaille():
     relief("bois_ecaille", 0.5 * fibres + 0.8 * reste, 0.5)
 
 
+def porte_ecaillee():
+    """1 m × 1 m, en couleur : vieille peinture violette qui part en longues plaques blanches."""
+    t = 256
+    fibres = nuages(t, 36, 1.2, (12.0, 0.8), 2)
+    peint = (0.95 + 0.05 * fibres)[..., None] * couleur("#5d4347")
+    nu = gris(0.70 + 0.05 * fibres, (1.0, 0.98, 0.98))
+    parti = np.clip((nuages(t, 37, 1.3, (3.0, 0.7), 4) + 0.3 * fibres - 0.85) * 6, 0, 1)
+    png("porte_ecaillee", peint * (1 - parti[..., None]) + nu * parti[..., None])
+    relief("porte_ecaillee", 0.5 * fibres - 0.8 * parti, 0.5)
+
+
+def beton_rouge():
+    """4 m × 4 m, en couleur : peinture rouge usée sur le béton du passage, rose par endroits, partie par plaques."""
+    t = 512
+    n = nuages(t, 75, 1.7, grossier=2)
+    grain = nuages(t, 76, 0.6)
+    use = np.clip((nuages(t, 77, 1.6, grossier=3) + 0.25 * grain - 0.55) * 1.3, 0, 0.85)[..., None]
+    peint = (0.96 + 0.05 * n + 0.03 * grain)[..., None] * couleur("#af9791")
+    nu = (0.95 + 0.05 * grain)[..., None] * couleur("#aaa69d")
+    _, bord = cellules(t, 4, 78, desordre=0.9, deforme=(9 * nuages(t, 79, 1.6), 9 * nuages(t, 80, 1.6)))
+    fente = np.clip(1 - bord / 1.1, 0, 1) * (nuages(t, 86, 1.6) > 0.3)
+    png("beton_rouge", (peint * (1 - use) + nu * use) * (1 - 0.45 * fente[..., None]))
+    relief("beton_rouge", 0.5 * grain - 0.5 * use[..., 0] - 2.0 * fente, 0.5)
+
+
 def tole():
     """0,8 m × 0,8 m : 10 ondulations, qui descendent le long de la pente."""
     t = 256
@@ -253,6 +278,8 @@ if __name__ == "__main__":
     carreaux("carreaux_blancs", CARREAUX_BLANCS, 27)
     bois()
     bois_ecaille()
+    porte_ecaillee()
+    beton_rouge()
     tole()
     coulure()
     moisi()

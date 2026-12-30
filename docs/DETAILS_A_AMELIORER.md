@@ -72,6 +72,10 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 - Fissures, taches et carreaux : même style que les vrais, mais pas à la même place.
 - Sol de la grande cour : béton cassé et sable placés d'après 2 images, forme approximative.
 - Traces rouges du passage : absentes (elles dépendent de l'eau).
+- Passage (Blender) : battants des portes plus courts que dans la vidéo ; intérieurs laissés noirs ; supports de la dalle, épaisseurs et
+  poutres de l'abri estimés à l'œil. Absents car on peut les déplacer : bidons, seau, pots, bâton contre la porte. Tuyau vert absent.
+- Mur du fond du passage : le bas rouge à droite de la porte est presque caché par le pilier gris, alors qu'il se voit bien dans la vidéo.
+  La place du pilier est à vérifier avec une photo.
 - Maison B, long mur : coulures, moisissures, fissures et éclats placés à l'œil d'après les photos (estimé).
 - Maison B, escalier : dans la vidéo, la première marche semble dépasser plus devant le mur que sur le plan. À mesurer au mètre.
 - Maison B, mur gris à gauche des marches et arrière de la maison : peu ou pas visibles, laissés simples et gris.

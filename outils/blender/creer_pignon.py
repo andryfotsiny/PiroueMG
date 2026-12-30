@@ -85,17 +85,17 @@ def vers_nous(o):
 
 
 # --- Les volets et la petite fenêtre ---------------------------------------------------------------------------
-def battant(t0, t1, h0, h1, d, panneaux):
+def battant(t0, t1, h0, h1, d, panneaux, mat="bois", cadre=BRUN_BOIS, plein=BRUN_BOIS_CLAIR, dos="35231f"):
     """Volet en bois : un cadre et des panneaux en relief."""
     c = min(.055, (t1 - t0) * .22)
-    r = [boite("Fond de volet", t0, t1, h0, h1, d - .03, d - .012, "bois", "35231f", 0)]
+    r = [boite("Fond de volet", t0, t1, h0, h1, d - .03, d - .012, mat, dos, 0)]
     for a, b in ((t0, t0 + c), (t1 - c, t1)):
-        r.append(boite("Montant de volet", a, b, h0, h1, d - .012, d + .010, "bois", BRUN_BOIS, .003, varie=.15))
+        r.append(boite("Montant de volet", a, b, h0, h1, d - .012, d + .010, mat, cadre, .003, varie=.15))
     pas = (h1 - h0 - c) / panneaux
     for i in range(panneaux + 1):
-        r.append(boite("Traverse de volet", t0 + c, t1 - c, h0 + pas * i, h0 + pas * i + c, d - .012, d + .009, "bois", BRUN_BOIS, .003, varie=.15, couche=True))
+        r.append(boite("Traverse de volet", t0 + c, t1 - c, h0 + pas * i, h0 + pas * i + c, d - .012, d + .009, mat, cadre, .003, varie=.15, couche=True))
     for i in range(panneaux):
-        r.append(f.panneau(t0 + c, t1 - c, h0 + pas * i + c, h0 + pas * (i + 1), d - .010, .018, "bois", BRUN_BOIS_CLAIR))
+        r.append(f.panneau(t0 + c, t1 - c, h0 + pas * i + c, h0 + pas * (i + 1), d - .010, .018, mat, plein))
     return r
 
 

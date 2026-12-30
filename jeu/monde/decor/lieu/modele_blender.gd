@@ -9,6 +9,8 @@ const TEXTUREES := {
 	"peinture": [3.0, 0.85, 1.0],
 	"carreaux_clairs": [1.4, 0.45, 0.8],
 	"carreaux_blancs": [1.4, 0.45, 0.8],
+	"carreaux_bleus": [1.4, 0.45, 0.8],
+	"porte_ecaillee": [1.0, 0.8, 1.0],
 	"bois": [1.0, 0.7, 0.8],
 	"bois_ecaille": [1.0, 0.8, 1.0],
 }
