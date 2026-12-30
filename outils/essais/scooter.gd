@@ -89,13 +89,14 @@ func _pilote(b) -> void:
 	var p=b.visuel.pilote; var m=b.moto; var att=func(s): await create_timer(s).timeout
 	var pire=func(): var e=0.0; for n in p._membres.membres: e=maxf(e,p.ecart(n)); return e
 	b._placer_au_depart(); await att.call(1.0); _dire(p._pieds[0]==1.0 and p._pieds[1]==0.0,"a l'arret, un seul pied au sol"); _dire(pire.call()<.005,"arret : mains et pieds a leur place")
-	Input.action_press("boule"); await att.call(.3); _dire(m.part_boule==0.0,"pas de boule a l'arret"); Input.action_release("boule")
+	b._sur_appui("boule"); await att.call(.3); _dire(m.part_boule==0.0 and not b.boutons.boule,"pas de boule a l'arret")
 	Input.action_press("gaz"); var e=0.0
 	for i in 36: await att.call(.05); e=maxf(e,pire.call())
 	_dire(p._pieds[0]==0.0 and e<.005,"en roulant, les deux pieds sur le plancher"); _dire(p.force("gaz")>.8,"gaz : le buste recule")
-	var limite=m.plafond(); Input.action_press("boule"); await att.call(.8); _dire(m.part_boule==1.0 and m.plafond()>limite*1.05,"boule : un peu plus vite"); _dire(pire.call()<.02,"boule : les mains tiennent")
+	var limite=m.plafond(); b._sur_appui("boule"); await att.call(.8); _dire(b.boutons.boule and m.part_boule==1.0 and m.plafond()>limite*1.05,"boule : un peu plus vite"); _dire(pire.call()<.02,"boule : les mains tiennent")
+	b._sur_appui("boule"); await att.call(.8); _dire(m.part_boule==0.0 and not b.boutons.boule,"boule : un deuxieme clic, il se releve"); b._sur_appui("boule"); await att.call(.8)
 	_deux_freins(true); await att.call(.3); _dire(m.part_boule<.6 and p.force("frein")>.8,"frein : il se releve")
-	for a in ["gaz","boule"]: Input.action_release(a)
+	Input.action_release("gaz")
 	await att.call(1.5); _deux_freins(false); Input.action_press("recul"); await att.call(.8); e=0.0; var leve=[false,false]
 	for i in 30:
 		await att.call(.05); e=maxf(e,pire.call())

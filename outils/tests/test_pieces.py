@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import creer_pieces as p
 
-EFFETS = {"puissance", "poussee", "vitesse", "freinage", "adherence", "conso", "poids", "depart", "angle", "plongee", "grave", "cylindree"}
+EFFETS = {"puissance", "poussee", "vitesse", "freinage", "adherence", "conso", "poids", "depart", "angle", "plongee", "grave", "cylindree", "bas", "haut", "bruit", "gros"}
 
 
 class Pieces(unittest.TestCase):
@@ -29,6 +29,19 @@ class Pieces(unittest.TestCase):
                 self.assertTrue(x["source"] == p.INCONNU or "manuel" in x["source"] or "photos" in x["source"])
                 if x["source"] == p.INCONNU:
                     self.assertEqual(x["origine"], p.INCONNU)
+
+    def test_echappements(self):
+        e = p.ECHAPPEMENTS
+        vraies = ("kymco", "hkr", "jm", "sc project", "akrapov", "yoshimura", "malossi", "polini", "ncy", "naraku")
+        self.assertEqual([c["mm"] for c in e["calibres"]], [26, 28, 29, 32, 35])
+        for m in e["modeles"]:
+            with self.subTest(m["id"]):
+                self.assertFalse(any(v in (m["marque"] + m["modele"]).lower() for v in vraies))
+                self.assertTrue(set(m["matieres"]) <= set(e["matieres"]))
+                self.assertTrue(set(m["effets"]) <= EFFETS)
+                self.assertIn(m["etiquette"], p.ETIQUETTES[2:])      # inventé : jamais « confirmé »
+                self.assertEqual(m["source"], p.DESSIN)
+                self.assertNotIn(":", m["id"])
 
     def test_cylindree_du_manuel(self):
         self.assertAlmostEqual(p.cylindree(59), 149, delta=0.5)

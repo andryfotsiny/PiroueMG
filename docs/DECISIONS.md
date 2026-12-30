@@ -115,7 +115,7 @@
     cette version, et il fallait aussi orienter la main sur la poignée. Le principe est le même (deux os).
 60. **Les gestes sont calculés**, pas animés à l'avance : chaque geste a une force de 0 à 1 et ils se mélangent. Le pilote lit
     ce que fait la moto, il ne commande rien.
-61. **BOULE** (touche B, à maintenir) : 6 % de vitesse en plus, estimé. Impossible sous 5 km/h, en reculant ou en freinant.
+61. **BOULE** (touche B, un clic pour se baisser, un clic pour se relever ; voir 118) : 6 % de vitesse en plus, estimé. Impossible sous 5 km/h, en reculant ou en freinant.
 62. **Cadence fixe sur Android** (`swappy_mode=0` dans `project.godot`). En automatique, Godot pouvait descendre à 15
     images par seconde et y rester, alors que la carte graphique travaillait à 18 %. Mesuré sur le S22, qualité Haute, en
     roulant, avec le nouveau pilote : 60 images/s le jour, 58 le soir avec les feux.
@@ -220,3 +220,53 @@
     cartes sont faits par le code (`dessins_pieces.gd`). Pendant un essai, les cartes laissent la place au compteur.
 101. **Garage mesuré sur le S22**, tous les effets allumés : 62 images/s à l'arrêt, 58 pendant un essai plein gaz, aucune image perdue.
     Balade en mode Normal, 3 fois chaque version en alternance : 59,8 en moyenne avant, 59,8 après.
+102. **Au banc, le gaz est tenu par le joueur** (demande de Michel), avec la même touche GAZ qu'en balade, à la place choisie dans les options.
+    Sans appui : ralenti. Le chronomètre 0 à 60 part quand la roue part, et repart à zéro après chaque arrêt complet. Les barres
+    « avant et après » restent calculées plein gaz.
+103. **Atelier mécanique avant la peinture** : 6 lots, un à la fois. Examen et plan du lot 1 dans `ATELIER.md`.
+104. **Pas d'argent dans le jeu** pour le moment (choix de Michel) : les pièces s'ouvrent avec les kilomètres.
+105. **Courbe de couple estimée** (`courbe_moteur.gd`) : 10,8 N·m à 6500 tours, lu sur un seul site, avec la forme d'un petit moteur
+    4 temps ordinaire. Elle donne 10,9 ch au plus ; le même site annonce 14 ch, donc à vérifier. Le scooter d'origine roule comme avant
+    (86 km/h, 0 à 60 en 6,4 s) : la conduite n'utilise que ce qu'une pièce **change** à la courbe, en bas (départ) ou en haut (vitesse).
+    Aucune pièce ne le fait encore : ce sera le travail des échappements (étape 1B).
+106. **Mesures en direct au banc** : couple, puissance, accélération, consommation, température, état du moteur. Toutes estimées.
+    « Trop chaud » est seulement un message : la chaleur n'abîme encore rien.
+107. **Le premier son du jeu, calculé, servira aux gros calibres** (idée de Michel). Recette remise dans `outils/creer_son_gros_calibre.py`,
+    aux mêmes régimes que le vrai son du G6. Il entrera dans le jeu à l'étape 1C, avec les échappements en 3D.
+108. **Catalogue d'échappements** : 3 modèles de marques inventées, plus l'origine. Un échappement choisi s'écrit en un seul mot
+    (`pot:modèle:calibre:tuyau:matière:chicane`) : il se range avec les autres pièces, et le reste du garage n'a pas changé.
+    Ajouter un modèle = une ligne dans `outils/creer_pieces.py`, l'écran le montre tout seul.
+109. **Effet du calibre, valeur de jeu** : le bon calibre est 26 mm pour 149 cm³ (estimé) et grandit avec la racine de la cylindrée.
+    Plus gros : on perd en bas, on gagne en haut, puis de moins en moins. Le 35 mm demande le piston de 63.
+110. **Le « Pot sport » est devenu le « Rond long »** de Vorona Sport. Un scooter qui l'avait le garde, avec le nouveau nom.
+111. **Trois montages gardés** dans la famille « Montages ». Remplacer un montage demande un deuxième appui. « Revenir à l'origine » enlève
+    toutes les pièces, mais ne touche pas aux montages gardés.
+112. **Les échappements ont leur propre fichier 3D** (`echappements.glb`). Le modèle du scooter n'a pas changé : son pot est caché et remplacé.
+    Les cotes viennent de `pieces.json`, donc la 3D et la fiche disent la même chose. Les couleurs des matières sont données par le jeu.
+113. **Le pot regardé flotte à côté du scooter**, et la caméra passe du côté droit. « Monter » ou « Essayer » démonte d'abord l'ancien.
+114. **Le son mélange le vrai G6 et le son calculé des gros calibres** : 0 % avec le pot d'origine, 100 % avec le plus gros tuyau sans chicane.
+    Les explosions des huit boucles sont calées ensemble, sinon elles se gomment. Les parts sont estimées.
+115. **Bruit des pots limité à 3,5 dB de plus** dans les haut-parleurs, même si la fiche annonce plus : au-delà, le son grésille.
+116. **Mode test** (demande de Michel) : toutes les pièces sont ouvertes et gratuites (`MODE_TEST` dans `ameliorations.gd`). Les kilomètres
+    demandés restent écrits dans `pieces.json` pour plus tard. Une pièce impossible à monter reste grisée, avec la raison.
+117. **Chaque pièce compte ses kilomètres**, montée ou en test, seulement en roulant (pas au banc). Un échappement garde les siens quand on
+    change ses options. Pas d'usure. « Fiabilité réduite » est seulement écrit sur la fiche.
+118. **BOULE : un clic pour se baisser, un autre pour se relever.** Il se relève pendant le freinage, puis se rebaisse. À l'arrêt complet, la touche s'éteint.
+119. **« Essayer » part rouler dans la cour** avec le montage, sans le monter pour de bon. Le banc reste, sur le bouton « Banc d'essai ».
+    L'essai finit au retour au garage ou au menu.
+120. **Fenêtre « Mon matériel »**, la même au garage, au banc et en roulant : ce qui est monté (vert) et ce qui est en test (rose).
+121. **Le limiteur n'est pas dans le variateur.** Sur ce genre de moteur, c'est le boîtier électronique qui coupe quand le moteur tourne trop vite ;
+    le variateur et les galets changent le rapport. Rien trouvé sur le vrai G6 : son limiteur reste inconnu. La pièce « Sans limiteur »
+    donne 6 % de vitesse en plus (valeur de jeu) et enlève aussi la petite limite de 22 km/h de la cour, qui est un choix du jeu.
+122. **Piste d'essai droite et plate** (menu COURSE) : 500 ou 300 m, puis 100 m pour freiner et un petit mur au bout. Goudron de 7 m. Elle est
+    inventée d'après les mesures demandées par Michel. Ce n'est pas le relevé d'une vraie route, et aucun point GPS n'a servi.
+123. **La course réutilise la balade** (`course.gd` hérite de `balade.gd`) : même scooter, mêmes touches, même matériel. Seuls le lieu, la caméra et
+    les reflets changent. Sur la piste, le scooter a sa vraie vitesse, sans la limite de la cour.
+124. **« Essayer » part maintenant sur la piste.** La cour reste dans BALADE. (Remplace le lieu de la décision 119.)
+125. **Une route légère** : tout le goudron et ses lignes sont un seul dessin. Deux petites images (goudron, terre) se répètent. Le numéro d'une
+    borne disparaît à 180 m. Une seule photo de reflets pour toute la piste.
+126. **Le temps part quand le scooter bouge**, pas au feu vert. La réaction du pilote est comptée à part. Avancer de plus de 10 cm au rouge
+    est un faux départ : le scooter revient tout seul à la ligne.
+127. **L'origine est calculée** avec la même physique que le jeu (`ChronoCourse.calculer`) : gaz à fond, pilote assis, tout droit. Un essai vérifie
+    qu'une vraie course avec le scooter d'origine donne le même temps. Le freinage est comparé en partant de la même vitesse.
+128. **Frein arrière serré à l'arrêt : la roue reste bloquée**, même plein gaz. On peut donc donner du gaz au rouge, puis lâcher le frein au vert.

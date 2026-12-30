@@ -69,6 +69,8 @@ Repère : 60 images/s sur le S22. Mesuré avec environ 220 000 à 245 000 triang
 | Deux gros calculs d'ombre Blender en même temps | Un seul à la fois. `--rapide` pour les essais |
 | Images/s mesurées sur un PC occupé | Alterner avant et après, 3 fois. Le PC peut faire croire à une grosse baisse : le vrai résultat vient du S22 |
 | Une seule mesure en roulant sur le S22 | Elle varie de 1 à 2 images/s : alterner les deux versions, 3 fois |
+| Images neuves ajoutées sans « mipmaps » (petites copies pour le loin) | Le sol scintille au loin : mettre `mipmaps/generate=true` et `compress/mode=2` dans le `.import` |
+| Un essai rate une fois sur quatre quand le PC est chargé | Fenêtres d'essai fermées au vrai clavier (`unfocusable`), et attentes qui comptent aussi les images |
 | Un point GPS ou une photo de la maison sur GitHub | Vérifier avant chaque envoi. `donnees/` et `build/` ne partent jamais |
 
 ## 5. Ordre de travail pour chaque morceau

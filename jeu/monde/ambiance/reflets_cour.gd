@@ -18,17 +18,22 @@ func installer(chemin: PackedVector3Array) -> void:
 		if dernier != Vector3.INF and p.distance_to(dernier) < ECART:
 			continue
 		dernier = p
-		var sonde := ReflectionProbe.new()
-		sonde.size = TAILLE
-		sonde.blend_distance = 2.0
-		sonde.update_mode = ReflectionProbe.UPDATE_ONCE
-		sonde.cull_mask = DECOR
-		sonde.reflection_mask = SCOOTER
-		sonde.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
-		sonde.max_distance = 60.0
-		add_child(sonde)
-		sonde.position = p + Vector3(0, HAUTEUR, 0)
-		_sondes.append(sonde)
+		installer_seule(p, TAILLE)
+
+
+## Une seule photo, pour un lieu ouvert ou un petit endroit.
+func installer_seule(lieu: Vector3, taille: Vector3) -> void:
+	var sonde := ReflectionProbe.new()
+	sonde.size = taille
+	sonde.blend_distance = 2.0
+	sonde.update_mode = ReflectionProbe.UPDATE_ONCE
+	sonde.cull_mask = DECOR
+	sonde.reflection_mask = SCOOTER
+	sonde.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+	sonde.max_distance = 60.0
+	add_child(sonde)
+	sonde.position = lieu + Vector3(0, HAUTEUR, 0)
+	_sondes.append(sonde)
 
 
 func allumer(oui: bool) -> void:

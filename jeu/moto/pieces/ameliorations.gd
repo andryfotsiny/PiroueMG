@@ -3,6 +3,7 @@ class_name Ameliorations
 ## Elles changent les réglages, jamais la vitesse directement : c'est la conduite qui calcule le résultat.
 
 const FICHIER := "res://donnees/pieces.json"
+const MODE_TEST := true                   # tout est ouvert et gratuit ; faux : les pièces s'ouvrent avec les kilomètres
 const SERRAGE_MAX := 0.98                # le pilote reste toujours sous le blocage des roues
 
 static var _donnees := {}
@@ -15,6 +16,8 @@ static func donnees() -> Dictionary:
 
 
 static func trouver(id: String) -> Dictionary:
+	if Echappements.est_un(id):
+		return Echappements.amelioration(id)
 	for a: Dictionary in donnees()["ameliorations"]:
 		if a["id"] == id:
 			return a
@@ -28,11 +31,27 @@ static func categorie(a: Dictionary) -> String:
 	return ""
 
 
+static func famille(id: String) -> String:
+	return Echappements.CATEGORIE if Echappements.est_un(id) else categorie(trouver(id))
+
+
+## Le nom sous lequel on compte les kilomètres. Un échappement reste le même quand on change ses options.
+static func meme_piece(id: String) -> String:
+	return Echappements.de_base(id) if Echappements.est_un(id) else id
+
+
+## Le moteur monte plus haut, et la petite limite de vitesse de la cour ne compte plus.
+static func sans_limiteur(montees: Array[String]) -> bool:
+	return montees.any(func(id: String) -> bool: return trouver(id).get("sans_limiteur", false))
+
+
 static func de_la_categorie(nom: String) -> Array[Dictionary]:
 	var liste: Array[Dictionary] = []
 	for a: Dictionary in donnees()["ameliorations"]:
 		if categorie(a) == nom:
 			liste.append(a)
+	if nom == Echappements.CATEGORIE:
+		liste.append_array(Echappements.tous())
 	return liste
 
 
@@ -43,6 +62,8 @@ static func monter(montees: Array[String], id: String) -> Array[String]:
 	for autre: String in montees:
 		if trouver(autre).get("piece", "") == a["piece"]:
 			resultat.erase(autre)
+	if id == Echappements.ORIGINE:       # rien à ajouter : le pot d'origine est déjà sur le scooter
+		return resultat
 	for demandee: String in a["demande"]:
 		if demandee not in resultat:
 			resultat = monter(resultat, demandee)
@@ -60,10 +81,21 @@ static func enlever(montees: Array[String], id: String) -> Array[String]:
 	return resultat
 
 
+## Les réglages d'une ancienne version du jeu : le « Pot sport » est devenu un échappement, le reste d'inconnu s'en va.
+static func nettoyer(montees: Array[String]) -> Array[String]:
+	var resultat: Array[String] = []
+	for id: String in montees:
+		if id == "pot_sport":
+			id = Echappements.ANCIEN_POT_SPORT
+		if not trouver(id).is_empty():
+			resultat.append(id)
+	return resultat
+
+
 ## Ce qui empêche de monter la pièce, ou rien.
 static func manque(montees: Array[String], id: String, metres: float) -> String:
 	var a := trouver(id)
-	if metres < a["km"] * 1000.0:
+	if not MODE_TEST and metres < a["km"] * 1000.0:
 		return "Il faut %d km roulés" % int(a["km"])
 	for demandee: String in a["demande"]:
 		if demandee not in montees:
@@ -75,16 +107,25 @@ static func manque(montees: Array[String], id: String, metres: float) -> String:
 static func appliquer(base: ReglagesMoto, montees: Array[String]) -> ReglagesMoto:
 	var r := base.duplicate() as ReglagesMoto
 	var total := {}
+	var pot := ""
 	for id: String in montees:
-		var effets: Dictionary = trouver(id).get("effets", {})
-		for nom: String in effets:
-			total[nom] = total.get(nom, 0.0) + effets[nom]
+		if Echappements.est_un(id):
+			pot = id
+		else:
+			_ajouter(total, trouver(id).get("effets", {}))
+	r.cylindree += total.get("cylindree", 0.0)
+	if pot != "":                        # en dernier : le bon calibre dépend de la cylindrée
+		_ajouter(total, Echappements.effets(pot, r.cylindree))
 	var part := func(nom: String) -> float: return 1.0 + total.get(nom, 0.0) / 100.0
 	r.puissance *= part.call("puissance")
+	r.couple_max *= part.call("puissance")
+	r.force_en_bas *= part.call("bas")
+	r.force_en_haut *= part.call("haut")
 	r.poussee_max *= part.call("poussee")
 	if not r.vitesse_bridee:             # l'air freine de plus en plus fort : la pointe suit la racine cubique de la puissance
-		r.vitesse_max *= pow(part.call("puissance"), 1.0 / 3.0) * part.call("vitesse")
-	r.cylindree += total.get("cylindree", 0.0)
+		r.vitesse_max *= pow(part.call("puissance") * part.call("haut"), 1.0 / 3.0) * part.call("vitesse")
+	r.gros_son = clampf(r.gros_son + total.get("gros", 0.0) / 100.0, 0.0, 1.0)
+	r.bruit_db += total.get("bruit", 0.0)
 	r.poids += total.get("poids", 0.0)
 	r.adherence *= part.call("adherence")
 	r.serrage = minf(r.serrage * part.call("freinage"), SERRAGE_MAX)
@@ -96,16 +137,32 @@ static func appliquer(base: ReglagesMoto, montees: Array[String]) -> ReglagesMot
 	return r
 
 
+static func _ajouter(total: Dictionary, effets: Dictionary) -> void:
+	for nom: String in effets:
+		total[nom] = total.get(nom, 0.0) + effets[nom]
+
+
+## L'ordre des pièces ne compte pas.
+static func memes(a: Array[String], b: Array[String]) -> bool:
+	return a.size() == b.size() and a.all(func(id: String) -> bool: return id in b)
+
+
 ## Les effets que les barres ne montrent pas, en mots.
 static func autres_effets(a: Dictionary) -> String:
 	var e: Dictionary = a["effets"]
 	var mots: Array[String] = []
 	if e.has("poids"):
-		mots.append(("%.1f kg" % e["poids"]).replace(".", ",").replace("-", "−"))
+		mots.append(("%.1f kg" % e["poids"]).replace(".", ","))
 	if e.has("conso"):
 		mots.append("essence +%d %%" % int(e["conso"]))
 	if e.has("angle"):
 		mots.append("penche de %d° en plus" % int(e["angle"]))
 	if e.has("plongee"):
 		mots.append("plonge %d %% moins" % int(-e["plongee"]))
-	return ", ".join(mots)
+	if e.has("bas"):
+		mots.append("force en bas %+d %%, en haut %+d %%" % [roundi(e["bas"]), roundi(e["haut"])])
+	if e.has("bruit"):
+		mots.append("bruit %+d dB" % roundi(e["bruit"]))
+	if a.get("fragile", false):
+		mots.append("fiabilité réduite (estimé)")
+	return ", ".join(mots).replace("-", "−")

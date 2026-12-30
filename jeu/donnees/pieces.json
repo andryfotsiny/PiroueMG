@@ -76,6 +76,15 @@
    "objet_3d": null
   },
   {
+   "id": "boitier",
+   "nom": "Boîtier électronique",
+   "categorie": "moteur",
+   "fiche": "Il commande l'injection et l'étincelle. C'est lui qui coupe le moteur quand il tourne trop vite.",
+   "origine": "inconnu",
+   "source": "inconnu",
+   "objet_3d": null
+  },
+  {
    "id": "huile",
    "nom": "Huile moteur",
    "categorie": "moteur",
@@ -315,7 +324,9 @@
     "conso": 10,
     "cylindree": 21
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": true,
+   "sans_limiteur": false
   },
   {
    "id": "culasse_sport",
@@ -329,7 +340,9 @@
    "effets": {
     "puissance": 4
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": true,
+   "sans_limiteur": false
   },
   {
    "id": "papillon_large",
@@ -344,7 +357,24 @@
     "puissance": 3,
     "conso": 4
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
+  },
+  {
+   "id": "boitier_libre",
+   "piece": "boitier",
+   "nom": "Sans limiteur (boîtier)",
+   "fiche": "Le moteur n'est plus coupé. La cour n'a plus sa petite limite : attention aux murs !",
+   "km": 20,
+   "demande": [],
+   "effets": {
+    "vitesse": 6,
+    "conso": 3
+   },
+   "source": "valeur de jeu",
+   "fragile": true,
+   "sans_limiteur": true
   },
   {
    "id": "filtre_sport",
@@ -356,7 +386,9 @@
    "effets": {
     "puissance": 2
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   },
   {
    "id": "variateur_sport",
@@ -368,7 +400,9 @@
    "effets": {
     "poussee": 8
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   },
   {
    "id": "galets_legers",
@@ -381,7 +415,9 @@
     "poussee": 6,
     "vitesse": -3
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   },
   {
    "id": "galets_lourds",
@@ -394,7 +430,9 @@
     "poussee": -6,
     "vitesse": 3
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   },
   {
    "id": "embrayage_sport",
@@ -406,7 +444,9 @@
    "effets": {
     "depart": -0.15
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   },
   {
    "id": "engrenages_longs",
@@ -421,21 +461,9 @@
     "vitesse": 5,
     "poussee": -6
    },
-   "source": "valeur de jeu"
-  },
-  {
-   "id": "pot_sport",
-   "piece": "pot",
-   "nom": "Pot sport",
-   "fiche": "Plus léger, avec un son plus grave.",
-   "km": 10,
-   "demande": [],
-   "effets": {
-    "puissance": 4,
-    "poids": -1.5,
-    "grave": 7
-   },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   },
   {
    "id": "disque_large",
@@ -447,7 +475,9 @@
    "effets": {
     "freinage": 3
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   },
   {
    "id": "plaquettes_sport",
@@ -459,7 +489,9 @@
    "effets": {
     "freinage": 3
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   },
   {
    "id": "fourche_ferme",
@@ -471,7 +503,9 @@
    "effets": {
     "plongee": -30
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   },
   {
    "id": "amortisseurs_sport",
@@ -483,7 +517,9 @@
    "effets": {
     "angle": 2
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   },
   {
    "id": "pneus_tendres",
@@ -496,7 +532,9 @@
     "adherence": 6,
     "vitesse": -1
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   },
   {
    "id": "jantes_legeres",
@@ -508,7 +546,9 @@
    "effets": {
     "poids": -2
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   },
   {
    "id": "carenages_legers",
@@ -520,7 +560,9 @@
    "effets": {
     "poids": -3
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   },
   {
    "id": "selle_solo",
@@ -532,9 +574,202 @@
    "effets": {
     "poids": -1.5
    },
-   "source": "valeur de jeu"
+   "source": "valeur de jeu",
+   "fragile": false,
+   "sans_limiteur": false
   }
  ],
+ "echappements": {
+  "origine": {
+   "id": "origine",
+   "marque": "Origine",
+   "modele": "",
+   "fiche": "Le pot de ton scooter, avec son vrai son.",
+   "km": 0,
+   "forme": "origine",
+   "etiquette": "origine confirmée",
+   "source": "photos de Michel"
+  },
+  "modeles": [
+   {
+    "id": "fosa_noir",
+    "marque": "Fosa Performance",
+    "modele": "Ligne noire",
+    "fiche": "Ligne courte et noire, silencieux ovale.",
+    "km": 3,
+    "forme": "ovale",
+    "matieres": [
+     "acier",
+     "aluminium",
+     "carbone"
+    ],
+    "chicane_amovible": false,
+    "silencieux": [
+     260,
+     95
+    ],
+    "sortie": [
+     30,
+     30
+    ],
+    "effets": {
+     "puissance": 2,
+     "poids": -1.0,
+     "grave": 1,
+     "bruit": 2,
+     "gros": 30
+    },
+    "etiquette": "générique, pour la démonstration",
+    "source": "dessin du jeu"
+   },
+   {
+    "id": "vorona_rond",
+    "marque": "Vorona Sport",
+    "modele": "Rond long",
+    "fiche": "Silencieux rond et long, le plus calme.",
+    "km": 8,
+    "forme": "rond",
+    "matieres": [
+     "inox",
+     "acier",
+     "titane"
+    ],
+    "chicane_amovible": true,
+    "silencieux": [
+     340,
+     100
+    ],
+    "sortie": [
+     28,
+     45
+    ],
+    "effets": {
+     "puissance": 2,
+     "poids": -1.0,
+     "grave": 4,
+     "bruit": 1,
+     "gros": 10
+    },
+    "etiquette": "générique, pour la démonstration",
+    "source": "dessin du jeu"
+   },
+   {
+    "id": "tsiory_bleu",
+    "marque": "Tsiory Tech",
+    "modele": "Hexa bleu",
+    "fiche": "Silencieux court à six faces, reflets bleus.",
+    "km": 20,
+    "forme": "hexagonal",
+    "matieres": [
+     "titane",
+     "inox"
+    ],
+    "chicane_amovible": true,
+    "silencieux": [
+     280,
+     110
+    ],
+    "sortie": [
+     30,
+     50
+    ],
+    "effets": {
+     "puissance": 3,
+     "poids": -1.0,
+     "grave": 2,
+     "bruit": 2,
+     "gros": 45
+    },
+    "etiquette": "générique, pour la démonstration",
+    "source": "dessin du jeu"
+   }
+  ],
+  "calibres": [
+   {
+    "mm": 26
+   },
+   {
+    "mm": 28
+   },
+   {
+    "mm": 29
+   },
+   {
+    "mm": 32
+   },
+   {
+    "mm": 35,
+    "demande": "piston_63"
+   }
+  ],
+  "tuyaux": {
+   "court": {
+    "nom": "Court",
+    "mm": 420,
+    "effets": {
+     "bas": -1,
+     "haut": 1
+    }
+   },
+   "long": {
+    "nom": "Long",
+    "mm": 520,
+    "effets": {
+     "bas": 1.5,
+     "haut": -1,
+     "poids": 0.2
+    }
+   }
+  },
+  "matieres": {
+   "acier": {
+    "nom": "Acier",
+    "poids": 0.4
+   },
+   "inox": {
+    "nom": "Inox",
+    "poids": 0.0
+   },
+   "aluminium": {
+    "nom": "Alu",
+    "poids": -0.4
+   },
+   "titane": {
+    "nom": "Titane",
+    "poids": -0.7
+   },
+   "carbone": {
+    "nom": "Carbone",
+    "poids": -0.8
+   }
+  },
+  "sans_chicane": {
+   "bas": -1.5,
+   "haut": 1.5,
+   "bruit": 4,
+   "gros": 25
+  },
+  "paroi_mm": 1.5,
+  "bon_calibre": {
+   "mm": 26,
+   "cylindree": 149
+  },
+  "par_mm": {
+   "trop_bas": -1.2,
+   "trop_haut": 1.7,
+   "trop_haut_carre": -0.17,
+   "manque_bas": 0.5,
+   "manque_haut": -1.5,
+   "grave": 0.6,
+   "gros": 8
+  },
+  "etiquettes": [
+   "origine confirmée",
+   "adaptable, compatible confirmée",
+   "préparation à vérifier",
+   "générique, pour la démonstration"
+  ]
+ },
  "couleurs": [
   {
    "id": "rouge",

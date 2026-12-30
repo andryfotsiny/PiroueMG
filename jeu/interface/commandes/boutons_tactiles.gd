@@ -7,7 +7,7 @@ extends Control
 signal appui(action: String)                    # boutons à un seul coup
 
 const EN_HAUT := ["vue", "libre", "pause", "frein_arriere", "frein_avant"]     # ne changent pas de côté pour un gaucher
-const PAR_APPUI := ["vue", "libre", "pause", "cligno_gauche", "cligno_droit", "moteur", "feux", "phare"]    # un doigt qui glisse dessus ne les déclenche pas
+const PAR_APPUI := ["vue", "libre", "pause", "cligno_gauche", "cligno_droit", "moteur", "feux", "phare", "boule"]    # un doigt qui glisse dessus ne les déclenche pas
 const GLISSIERES := ["volant", "gaz"]           # le doigt posé dessus les garde, même s'il déborde
 const REPOS_VOLANT := 0.06                      # petit jeu au milieu du volant
 const DOUCEUR_VOLANT := 1.5                     # plus grand = plus fin près du milieu
@@ -43,6 +43,11 @@ var boule_possible := false:                    # grisé à l'arrêt et en march
 		if v != boule_possible:
 			boule_possible = v
 			queue_redraw()
+var boule := false:                             # un clic : baissé, un autre : assis
+	set(v):
+		if v != boule:
+			boule = v
+			queue_redraw()
 var plein_phare := false:
 	set(v):
 		plein_phare = v
@@ -53,6 +58,8 @@ var moteur_tourne := false:
 		if v != moteur_tourne:
 			moteur_tourne = v
 			queue_redraw()
+var seulement: Array[String] = []               # au garage : ces touches-là, les autres disparaissent
+var eviter := Rect2()                           # au garage : la touche se pousse pour ne pas cacher ce panneau
 var edition := false                            # page « Placer les touches » : on dessine, sans commander
 var choisie := "":                              # en édition, la touche entourée de jaune
 	set(v):
@@ -117,7 +124,15 @@ func _rectangles() -> Dictionary:
 		rects["cligno_droit"] = r
 		if rects["frein_avant"].intersects(rects["boule"]):     # BOULE est passée dessous
 			rects["frein_avant"].position = Vector2(droite - u * 0.51 - h * 0.03, haut_freins)
-	return _personnaliser(rects, reglages)
+	rects = _personnaliser(rects, reglages)
+	for nom: String in rects.keys():
+		if not seulement.is_empty() and nom not in seulement:
+			rects.erase(nom)
+		elif eviter.has_area() and eviter.intersects(rects[nom]):
+			rects[nom].position.y = minf(eviter.end.y + 6.0, size.y - rects[nom].size.y)
+			if eviter.intersects(rects[nom]):
+				rects[nom].position.x = eviter.position.x - rects[nom].size.x - 6.0
+	return rects
 
 
 ## Applique les places et les tailles choisies par le joueur. Une touche reste toujours entière à l'écran.
@@ -257,7 +272,7 @@ func _draw() -> void:
 	var rects := _rectangles()
 	for nom: String in rects:
 		var r: Rect2 = rects[nom]
-		var tenu := doigts.values().has(nom) or (edition and nom == choisie)
+		var tenu := (doigts.values().has(nom) and nom != "boule") or (nom == "boule" and boule) or (edition and nom == choisie)
 		_plaque(r, r.size.y / 2.0 if nom == "volant" else r.size.x * 0.16, JAUNE if tenu else BORD)
 		var couleur := JAUNE if tenu else CLAIR
 		match nom:

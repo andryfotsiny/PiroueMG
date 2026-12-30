@@ -42,14 +42,17 @@ Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `
 | `outils/tests/` | tests Python |
 | `jeu/modes/balade/` | scène de départ : assemble tout, caméra, pilote automatique d'essai |
 | `jeu/monde/route/` | lecture de `route.json` et dessin de la route |
+| `jeu/modes/course/` | piste d'essai : hérite de la balade ; feu de départ, chrono (`chrono.gd`, sans écran) et fiche de résultats |
+| `jeu/monde/piste/` | la piste droite, ses mesures (`reglages_piste.gd`) et ses deux matières |
 | `jeu/monde/terrain/` | sol (plat pour l'instant) |
 | `jeu/monde/decor/lieu/` | construit la cour (dessin et collisions) à partir de `lieu.json` |
 | `jeu/monde/ambiance/` | ciel, brouillard, soleil, jour ou soir, photos de la cour pour les reflets |
 | `jeu/moto/physique/` | mouvement, réglages (`moto_simple.tres`) et chronomètre du banc (`banc_essai.gd`) |
 | `jeu/moto/pieces/` | améliorations : lit `donnees/pieces.json` et change une copie des réglages |
-| `jeu/garage/` | le garage : scooter sur le banc, page des améliorations |
+| `jeu/garage/` | le garage : scooter sur le banc, page des améliorations, courbe du moteur en direct |
+| `jeu/interface/materiel/` | la fenêtre « Mon matériel », commune au garage et à la route |
 | `jeu/moto/moteur/` | tours du moteur, essence, son du moteur et klaxon |
-| `jeu/moto/visuel/` | dessin de la moto, suspension, béquille, écran de son compteur, feux, matières, rétroviseurs, fumée, poussière et ombre sous les roues |
+| `jeu/moto/visuel/` | dessin de la moto, échappement choisi (`echappement_visuel.gd`), suspension, béquille, écran de son compteur, feux, matières, rétroviseurs, fumée, poussière et ombre sous les roues |
 | `jeu/moto/pilote/` | le pilote : corps, gestes, mains et pieds |
 | `jeu/interface/commandes/` | volant à glisser, barre de gaz, frein arrière et frein avant, démarreur, téléphone penché, clavier ; page pour placer les touches |
 | `jeu/interface/compteur/` | vitesse, distance, images par seconde |
@@ -58,7 +61,7 @@ Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `
 | `jeu/interface/menus/` | menu principal, options, pilote, galerie |
 | `outils/essais/` | essais automatiques du jeu : `GODOT=chemin outils/essais/lancer.sh` |
 | `outils/photos/` | convertit les photos `.heic` du téléphone en `.jpg` |
-| `outils/blender/` | construit le scooter, le pilote, les deux maisons, le passage, le garage et les murs de la cour. Pièces communes : `pieces.py`, règles : `GUIDE_DECOR.md` : `blender --background --python outils/blender/creer_moto.py` |
+| `outils/blender/` | construit le scooter, ses échappements, le pilote, les deux maisons, le passage, le garage et les murs de la cour. Pièces communes : `pieces.py`, règles : `GUIDE_DECOR.md` : `blender --background --python outils/blender/creer_moto.py` |
 | `jeu/partage/reglages/` | choix du joueur, gardés dans le téléphone |
 | `jeu/partage/materiaux/` | matières communes |
 
@@ -79,6 +82,7 @@ Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `
 ```
 python3 outils/creer_lieu.py                     # refaire la cour (lieu.json, route.json, plan)
 .venv/bin/python outils/creer_textures.py        # refaire les matières et les nuages
+.venv/bin/python outils/creer_textures_piste.py  # refaire le goudron et la terre de la piste
 python3 outils/creer_route.py                    # route d'essai du prototype, remplace le parcours
 python3 -m unittest discover -s outils/tests     # lancer les tests
 ```

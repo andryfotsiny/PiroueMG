@@ -101,7 +101,14 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 
 - Garage : effets des améliorations inventés pour le jeu, sauf la cylindrée du piston de 63 mm (calculée). Salle inventée et simple (béton et peinture
   de la cour, tapis, rouleaux) : l'intérieur du vrai garage n'a pas été photographié. Puissance à la roue estimée.
-  Les pièces montées ne se voient pas encore sur le scooter.
+  Parmi les pièces montées, seul l'échappement se voit sur le scooter.
 
 ## Photos
 Aucune demande pour l'instant : on construit d'abord avec la vidéo.
+- Atelier, étape 1A : courbe de couple, température et consommation estimées, sans mesure sur le vrai G6. Une touche GAZ très agrandie peut
+  couvrir le bas des mesures en direct.
+- Atelier, étape 1B : cotes et effets des échappements inventés pour le jeu. Calibre, bride, entraxe et patte du vrai G6 : inconnus.
+- Atelier, étape 1C : forme des 3 pots, bride, écrous, patte et chemin du tuyau estimés. Mélange entre le vrai son et le son calculé réglé
+  par le calcul, sans enregistrement d'un vrai gros échappement. Le mouvement de montage est simple : pas de vis à défaire (lot 5).
+- Piste d'essai : couleurs du goudron, de la terre et du sol estimées. Portiques, bornes et mur du fond inventés. Pas encore de paysage.
+  Temps, vitesses et freinages : valeurs du jeu, sans mesure sur le vrai G6. Images/s sur le S22 : 61,5 de nuit, 0 perdue ; de jour, pas encore mesurées.

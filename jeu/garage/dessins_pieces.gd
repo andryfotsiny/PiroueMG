@@ -31,6 +31,12 @@ static func dessiner(c: CanvasItem, piece: String, centre: Vector2, echelle := 1
 			_rond(c, 0, 0, 23, CREUX)
 			c.draw_line(Vector2(-16, 16), Vector2(16, -16), GRIS, 7, true)
 			_rond(c, 0, 0, 4, CLAIR)
+		"boitier":
+			_boite(c, -32, -22, 64, 44, SOMBRE)
+			_boite(c, -26, -16, 52, 32, GRIS)
+			for i in 5:
+				_boite(c, -22 + i * 10, 22, 5, 11, CLAIR)
+			c.draw_polyline([Vector2(-16, 8), Vector2(-4, 8), Vector2(2, -8), Vector2(16, -8)], CREUX, 4, true)
 		"filtre_air":
 			c.draw_colored_polygon([Vector2(-18, -28), Vector2(18, -28), Vector2(30, 24), Vector2(-30, 24)], CLAIR)
 			for i in 6:
@@ -61,7 +67,29 @@ static func dessiner(c: CanvasItem, piece: String, centre: Vector2, echelle := 1
 		"engrenages":
 			_roue_dentee(c, Vector2(-14, 8), 24, 14, CLAIR)
 			_roue_dentee(c, Vector2(21, -17), 14, 9, GRIS)
-		"pot":
+		"pot_rond", "pot_hexagonal", "pot_ovale":
+			var corps := GRIS if piece == "pot_rond" else SOMBRE if piece == "pot_ovale" else Color("5d7fb5")
+			echelle *= 1.25
+			c.draw_set_transform(centre, 0.0, Vector2.ONE * echelle)
+			c.draw_polyline([Vector2(-40, 28), Vector2(-26, 28), Vector2(-12, 14)], CLAIR, 7, true)
+			c.draw_set_transform(centre, -0.45, Vector2.ONE * echelle)
+			var demi := 11.0 if piece == "pot_ovale" else 13.0
+			var bout := 40.0 if piece == "pot_rond" else 28.0
+			if piece == "pot_hexagonal":
+				c.draw_colored_polygon([Vector2(-20, 0), Vector2(-12, -demi), Vector2(bout, -demi), Vector2(bout, demi), Vector2(-12, demi)], corps)
+				c.draw_line(Vector2(-14, 0), Vector2(bout, 0), CLAIR, 2, true)
+			else:
+				_rond(c, -10, 0, demi, corps)
+				_boite(c, -10, -demi, bout + 10, demi * 2, corps)
+			_boite(c, bout - 5, -demi - 1, 6, demi * 2 + 2, CLAIR if piece != "pot_ovale" else GRIS)
+			_boite(c, 4, -demi, 4, demi * 2, CLAIR)
+		"montage":
+			_boite(c, -24, -32, 48, 64, CLAIR)
+			_boite(c, -10, -38, 20, 11, GRIS)
+			for y: float in [-16.0, 0.0, 16.0]:
+				_boite(c, -17, y, 7, 7, StyleMenu.VERT)
+				_boite(c, -5, y + 1, 22, 5, SOMBRE)
+		"pot", "pot_origine":
 			c.draw_polyline([Vector2(-40, 26), Vector2(-24, 26), Vector2(-10, 12)], GRIS, 8, true)
 			c.draw_set_transform(centre, -0.35, Vector2.ONE * echelle)
 			_boite(c, -14, -8, 50, 24, CLAIR)

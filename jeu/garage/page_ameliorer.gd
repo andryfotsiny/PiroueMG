@@ -5,14 +5,20 @@ extends Control
 ## La page ne touche pas à la moto : elle demande un essai, ou annonce que le montage a changé.
 
 signal essai_demande(montage: Array[String], nom: String)
+signal depart_demande(montage: Array[String], piece: String)      # partir rouler avec ce montage
 signal arret_demande
 signal montage_change
+signal piece_regardee(id: String)        # vide : rien à montrer à côté du scooter
 signal quitter
 
 const LARGEUR_TITRE := 430.0
+const MONTAGES := "montages"             # la dernière famille : les scooters gardés
+const NOMBRE_MONTAGES := 3
+const GARDER := "Garder ce montage"
 
 var choisie := ""
 var cartes := {}                         # amélioration -> carte
+var materiel := ListeMateriel.new()
 var performances := PanneauPerformances.new()
 var resultat := StyleMenu.etiquette("", 22, StyleMenu.VERT)
 
@@ -29,7 +35,13 @@ var _nom := StyleMenu.etiquette("", 44, StyleMenu.TEXTE, true)
 var _texte := StyleMenu.etiquette("", 21)
 var _essayer: Button
 var _monter: Button
-var _mon_scooter: Button
+var _autre: Button                       # échappement : ses cotes ; montage : le garder
+var _options := ChoixEchappement.new()
+var _cotes := FicheCotes.new()
+var _numero := 0                         # montage choisi : 0 = scooter d'origine
+var _banc: Button
+var _voir_materiel: Button
+var _en_test: Array[String] = []         # le montage au banc, pendant l'essai
 var _arreter: Button
 var _nom_essai := StyleMenu.etiquette("", 32, StyleMenu.TEXTE, true)
 var _vitesse := StyleMenu.etiquette("0", 150, StyleMenu.TEXTE, true)
@@ -72,8 +84,17 @@ func _ready() -> void:
 	for boite: Node in find_children("*", "Container", true, false):
 		if boite != performances:                    # le doigt traverse et tourne autour du scooter
 			(boite as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(materiel)
+	materiel.choisi.connect(func(_bouton: String) -> void: _garder_essai())
 	montrer_essai(false)
 	choisir_famille(_familles.keys()[0])
+
+
+## Retour d'un essai sur la route : la page se rouvre sur la pièce essayée.
+func rouvrir(id: String) -> void:
+	if not Ameliorations.trouver(id).is_empty():
+		choisir_famille(Ameliorations.famille(id))
+		choisir(id)
 
 
 ## Un voile sombre à gauche et en bas : le texte reste lisible devant le décor.
@@ -111,14 +132,19 @@ func _creer_fiche() -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_fiche_piece.add_child(l)
 	_nom.add_theme_constant_override("line_spacing", -8)
+	_fiche_piece.add_child(_options)
+	_fiche_piece.move_child(_options, resultat.get_index())
+	_options.change.connect(choisir)
+	_options.refuse.connect(_annoncer)
 	var boutons := HBoxContainer.new()
 	boutons.add_theme_constant_override("separation", 12)
 	_fiche_piece.add_child(boutons)
 	_monter = _bouton("", _changer_montage)
 	_monter.add_theme_stylebox_override("normal", StyleMenu.boite(StyleMenu.ROSE, 14))
 	_monter.add_theme_stylebox_override("hover", StyleMenu.boite(StyleMenu.ROSE, 14))
-	_essayer = _bouton("Essayer", _demander_essai)
-	for b: Button in [_monter, _essayer]:
+	_essayer = _bouton("Essayer", func() -> void: depart_demande.emit(_montage_regarde(), "" if _categorie == MONTAGES else choisie))
+	_autre = _bouton("", _faire_autre)
+	for b: Button in [_monter, _essayer, _autre]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		boutons.add_child(b)
 
@@ -140,14 +166,17 @@ func _creer_droite() -> Control:
 	droite.add_theme_constant_override("separation", 8)
 	var tete := HBoxContainer.new()
 	droite.add_child(tete)
-	var km := StyleMenu.etiquette("%s roulés" % ReglagesJoueur.texte_distance(_reglages.distance_totale), 21)
+	tete.add_theme_constant_override("separation", 8)
+	var km := StyleMenu.etiquette("%s" % ReglagesJoueur.texte_distance(_reglages.distance_totale), 19)
 	km.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tete.add_child(km)
-	tete.add_child(_bouton("Retour", func() -> void: quitter.emit(), 130))
+	_voir_materiel = _bouton("Matériel", montrer_materiel, 128)
+	tete.add_child(_voir_materiel)
+	tete.add_child(_bouton("Retour", func() -> void: quitter.emit(), 100))
 	droite.add_child(performances)
-	_mon_scooter = _bouton("Essayer mon scooter", func() -> void:
-		essai_demande.emit(_reglages.pieces_montees, "Mon scooter"))
-	droite.add_child(_mon_scooter)
+	droite.add_child(_cotes)
+	_banc = _bouton("Banc d'essai", _demander_essai)
+	droite.add_child(_banc)
 	return droite
 
 
@@ -158,8 +187,8 @@ func _creer_bas() -> void:
 	familles.add_theme_constant_override("separation", 4)
 	_bas.add_child(familles)
 	var groupe := ButtonGroup.new()
-	for nom: String in Ameliorations.donnees()["categories"]:
-		if Ameliorations.de_la_categorie(nom).is_empty():
+	for nom: String in Ameliorations.donnees()["categories"] + [MONTAGES]:
+		if nom != MONTAGES and Ameliorations.de_la_categorie(nom).is_empty():
 			continue
 		var b := _bouton(nom.capitalize(), choisir_famille.bind(nom))
 		b.custom_minimum_size.y = 50
@@ -203,57 +232,206 @@ func _fleche(sens: int) -> Button:
 
 func choisir_famille(nom: String) -> void:
 	_categorie = nom
-	(_familles[nom] as Button).set_pressed_no_signal(true)
+	for autre: String in _familles:                  # sans signal, Godot n'éteint pas les autres tout seul
+		(_familles[autre] as Button).set_pressed_no_signal(autre == nom)
 	for ancienne: Node in _rangee.get_children():
 		_rangee.remove_child(ancienne)
 		ancienne.queue_free()
 	cartes.clear()
+	if nom == MONTAGES:
+		for i in NOMBRE_MONTAGES + 1:
+			_ajouter_carte(str(i), {"piece": "montage", "nom": _nom_montage(i)}, _choisir_montage.bind(i))
+		_choisir_montage(0)
+		return
 	for a: Dictionary in Ameliorations.de_la_categorie(nom):
-		var carte := CartePiece.new(a)
-		carte.pressed.connect(choisir.bind(a["id"]))
-		_rangee.add_child(carte)
-		cartes[a["id"]] = carte
-	choisir(cartes.keys()[0])
+		_ajouter_carte(a["id"], a, _toucher_carte.bind(a["id"]))
+	_toucher_carte(cartes.keys()[0])
+
+
+func _ajouter_carte(id: String, a: Dictionary, action: Callable) -> void:
+	var carte := CartePiece.new(a)
+	carte.pressed.connect(action)
+	_rangee.add_child(carte)
+	cartes[id] = carte
+
+
+## Un échappement déjà monté s'ouvre avec les options choisies, pas avec celles du carton.
+func _toucher_carte(id: String) -> void:
+	for montee: String in _reglages.pieces_montees:
+		if Echappements.est_un(montee) and Echappements.de_base(montee) == id:
+			id = montee
+	choisir(id)
 
 
 func choisir(id: String) -> void:
 	choisie = id
-	resultat.text = ""
-	resultat.visible = false
 	_actualiser()
+	_annoncer("")
+
+
+func _annoncer(texte: String) -> void:
+	resultat.text = texte
+	resultat.visible = texte != ""
+	_texte.visible = texte == "" or not _options.visible     # les options prennent de la place : l'un ou l'autre
+
+
+func cotes_visibles() -> bool:
+	return _cotes.visible
+
+
+## Les cotes prennent la place des performances.
+func _montrer_cotes(oui: bool) -> void:
+	_cotes.visible = oui
+	performances.visible = not oui
+	_banc.visible = not oui and _bas.visible
 
 
 func _actualiser() -> void:
+	if _categorie == MONTAGES:
+		_actualiser_montage()
+		return
+	_actualiser_piece()
+
+
+func _actualiser_piece() -> void:
 	var montees := _reglages.pieces_montees
 	for id: String in cartes:
-		var km: float = Ameliorations.trouver(id)["km"]
-		var ferme := _reglages.distance_totale < km * 1000.0
-		(cartes[id] as CartePiece).montrer(id == choisie, id in montees, "%d km" % int(km) if ferme else "")
-	var a := Ameliorations.trouver(choisie)
+		var raison := Ameliorations.manque(montees, id, _reglages.distance_totale)
+		(cartes[id] as CartePiece).montrer(id == _carte_de(choisie), _est_montee(id), "" if raison == "" else raison.get_slice(" roul", 0).trim_prefix("Il faut ") if "km" in raison else "bloquée")
+	var apres := Ameliorations.appliquer(_base, Ameliorations.monter(montees, choisie))
+	var pot := Echappements.est_un(choisie)
+	var a := Echappements.amelioration(choisie, apres.cylindree) if pot else Ameliorations.trouver(choisie)
+	piece_regardee.emit(choisie if pot else "")
+	_options.montrer(choisie if pot else "", montees)
+	_autre.visible = pot
+	_autre.text = "Cotes"
+	_montrer_cotes(_cotes.visible and pot)
+	if pot:
+		_cotes.montrer(a["nom"], Echappements.cotes(choisie), a["etiquette"])
 	var autres := Ameliorations.autres_effets(a)
-	_famille.text = _categorie.capitalize()
-	_nom.text = a["nom"]
+	_famille.text = _categorie.capitalize() + (" · " + a["marque"] if a.has("marque") and a["marque"] != a["carte"] else "") + " · " + ReglagesJoueur.texte_distance(_reglages.distance_piece(choisie))
+	_nom.text = a["carte"] if pot else a["nom"]
 	_texte.text = a["fiche"] + ("" if autres == "" else " Effet : %s." % autres)
-	var deja := choisie in montees
+	var deja := choisie in montees or (choisie == Echappements.ORIGINE and _est_montee(choisie))
 	var manque := "" if deja else Ameliorations.manque(montees, choisie, _reglages.distance_totale)
 	_monter.text = "Enlever" if deja else "Monter"
 	_monter.disabled = manque != ""
+	_essayer.disabled = manque != ""
+	_banc.disabled = manque != ""
+	if choisie == Echappements.ORIGINE:
+		_monter.text = "Monté" if deja else "Remettre"
+		_monter.disabled = deja
 	if manque != "":
 		_texte.text += "\n%s pour la monter." % manque if "km" in manque else "\n%s." % manque
 	performances.montrer(Ameliorations.appliquer(_base, Ameliorations.enlever(montees, choisie)),
-			Ameliorations.appliquer(_base, Ameliorations.monter(montees, choisie)))
+			apres)
+
+
+## La carte d'un échappement est celle de son modèle, quelles que soient ses options.
+func _carte_de(id: String) -> String:
+	return Echappements.de_base(id) if Echappements.est_un(id) else id
+
+
+func _est_montee(carte: String) -> bool:
+	var montees := _reglages.pieces_montees
+	if carte == Echappements.ORIGINE:
+		return not montees.any(Echappements.est_un)
+	return montees.any(func(id: String) -> bool: return _carte_de(id) == carte)
+
+
+func _nom_montage(i: int) -> String:
+	return "Montage %d" % i if i > 0 else "Origine"
+
+
+func _choisir_montage(i: int) -> void:
+	_numero = i
+	_actualiser()
+	_annoncer("")
+
+
+## Un montage gardé, comparé au scooter d'origine. Vide, il montre le scooter comme il est maintenant.
+func _actualiser_montage() -> void:
+	var montees := _reglages.pieces_montees
+	var garde := _numero == 0 or _reglages.montages.has(_numero)
+	var pieces := _reglages.montage(_numero) if garde else montees
+	for i in cartes.size():
+		var plein := i == 0 or _reglages.montages.has(i)
+		(cartes[str(i)] as CartePiece).montrer(i == _numero, plein and Ameliorations.memes(_reglages.montage(i), montees), "" if plein else "vide")
+	piece_regardee.emit("")
+	_options.montrer("", montees)
+	_montrer_cotes(false)
+	_famille.text = "Montages"
+	_nom.text = _nom_montage(_numero)
+	var noms := pieces.map(func(id: String) -> String: return Ameliorations.trouver(id)["nom"].get_slice(" (", 0))
+	_texte.text = "Aucune pièce changée : le scooter comme il sort du magasin." if noms.is_empty() else ", ".join(noms) + "."
+	if not garde:
+		_texte.text = "Vide. « Garder ici » garde ton scooter comme il est maintenant."
+	_monter.text = "Revenir à l'origine" if _numero == 0 else "Monter"
+	_monter.disabled = not garde or Ameliorations.memes(pieces, montees)
+	_essayer.disabled = false
+	_banc.disabled = false
+	_autre.visible = _numero > 0
+	_autre.text = "Garder ici"
+	performances.montrer(_base, Ameliorations.appliquer(_base, pieces))
+
+
+## Le troisième bouton. Remplacer un montage déjà gardé demande un deuxième appui.
+func _faire_autre() -> void:
+	if _categorie != MONTAGES:
+		_montrer_cotes(not _cotes.visible)
+		return
+	if _reglages.montages.has(_numero) and _autre.text != "Remplacer ?":
+		_autre.text = "Remplacer ?"
+		return
+	_reglages.montages[_numero] = _reglages.pieces_montees.duplicate()
+	_reglages.enregistrer()
+	_actualiser()
+	_annoncer("Gardé dans %s." % _nom_montage(_numero))
+
+
+## Mon scooter, avec la pièce ou le montage regardé.
+func _montage_regarde() -> Array[String]:
+	if _categorie == MONTAGES:
+		return _reglages.montage(_numero) if _numero == 0 or _reglages.montages.has(_numero) else _reglages.pieces_montees
+	return Ameliorations.monter(_reglages.pieces_montees, choisie)
 
 
 func _demander_essai() -> void:
-	essai_demande.emit(Ameliorations.monter(_reglages.pieces_montees, choisie), Ameliorations.trouver(choisie)["nom"])
+	_en_test = _montage_regarde()
+	var nom: String = _nom_montage(_numero) if _categorie == MONTAGES else Ameliorations.trouver(choisie)["nom"]
+	essai_demande.emit(_en_test, "Mon scooter" if Ameliorations.memes(_en_test, _reglages.pieces_montees) else nom)
+
+
+## Au repos, la pièce regardée n'est pas encore sur le scooter : la liste montre seulement ce qui est monté.
+func montrer_materiel() -> void:
+	var montees := _reglages.pieces_montees
+	var pieces := _en_test if _compteur.visible else montees
+	var boutons: Array[String] = []
+	if not Ameliorations.memes(pieces, montees):
+		boutons.append(GARDER)
+	materiel.ouvrir(pieces, montees, boutons)
+
+
+func _garder_essai() -> void:
+	_reglages.pieces_montees = _en_test.duplicate()
+	_reglages.enregistrer()
 
 
 func _changer_montage() -> void:
 	var montees := _reglages.pieces_montees
-	_reglages.pieces_montees = Ameliorations.enlever(montees, choisie) if choisie in montees \
-			else Ameliorations.monter(montees, choisie)
+	var parties: Array[String] = []
+	if _categorie == MONTAGES:
+		_reglages.pieces_montees = _reglages.montage(_numero)
+	elif choisie in montees:
+		_reglages.pieces_montees = Ameliorations.enlever(montees, choisie)
+		for id: String in montees:
+			if id != choisie and id not in _reglages.pieces_montees:
+				parties.append(Ameliorations.trouver(id)["nom"])
+	else:
+		_reglages.pieces_montees = Ameliorations.monter(montees, choisie)
 	_reglages.enregistrer()
 	_actualiser()
+	_annoncer("" if parties.is_empty() else "Enlevé aussi : %s." % ", ".join(parties))
 	montage_change.emit()
 
 
@@ -262,12 +440,15 @@ func montrer_essai(oui: bool, nom := "") -> void:
 	_nom_essai.text = nom
 	_compteur.visible = oui
 	_fiche_piece.visible = not oui
-	resultat.visible = resultat.text != ""
-	_mon_scooter.visible = not oui
+	_annoncer(resultat.text)
 	_bas.visible = not oui
+	if not oui and choisie != "" and is_inside_tree() and not cartes.is_empty():      # le montage a pu être gardé pendant l'essai
+		_actualiser()
+	_montrer_cotes(false)
+	performances.raccourcir(oui)
 
 
-func montrer_compteur(kmh: float, tours: float, secondes: float, freine: bool) -> void:
+func montrer_compteur(kmh: float, tours: float, conseil: String, freine: bool) -> void:
 	_vitesse.text = str(roundi(kmh))
-	_detail.text = "km/h     %d tours\n%s s" % [roundi(tours / 50.0) * 50, ("%.1f" % secondes).replace(".", ",")]
+	_detail.text = "km/h     %d tours\n%s" % [roundi(tours / 50.0) * 50, conseil]
 	_arreter.disabled = freine

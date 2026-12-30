@@ -56,6 +56,10 @@ func afficher_aide(texte: String) -> void:
 	_aide.text = texte
 
 
+func afficher_lieu(nom: String) -> void:
+	_nature.text = nom
+
+
 func afficher_nature(est_reel: bool, source: String) -> void:
 	if not est_reel:
 		_nature.text = "ROUTE INVENTÉE (pas du GPS)"

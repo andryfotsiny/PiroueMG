@@ -2,6 +2,7 @@ extends SceneTree
 # vrais appuis : VUE, GAZ + virage, pause, bouton « Revenir au départ »
 var b; var t:=0.0; var e:=0; var p0; var S := OS.get_environment("ESSAIS") + "/"
 func _initialize():
+	root.unfocusable=true; root.mouse_passthrough=true          # le vrai clavier et la vraie souris ne touchent pas l'essai
 	b=load("res://modes/balade/balade.tscn").instantiate(); root.add_child(b)
 	create_timer(0.5,true).timeout.connect(suite)
 func doigt(i,nom,on):
@@ -16,7 +17,9 @@ func geste(i,on,p,drag=false):       # vue libre : passe par toute la chaine du 
 	if not drag: ev.pressed=on
 	root.push_input(ev)
 func img(n): await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(S+n)
-func att(s): await create_timer(s,true).timeout
+func att(s):          # le temps, plus deux images : un PC charge ne perd plus un appui
+	await create_timer(s,true).timeout
+	for i in 2: await process_frame
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func touche(k):
 	for on in [true,false]:

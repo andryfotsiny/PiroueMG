@@ -41,7 +41,15 @@ const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourn
 @export var nom_pilote := NOM_PILOTE
 @export var distance_totale := 0.0               # mètres, toutes les balades ensemble
 @export var essence := 6.0                       # litres dans le réservoir
+@export var longueur_piste := 500                # m : 300 ou 500, choisi sur la piste
 @export var pieces_montees: Array[String] = []   # améliorations choisies au garage
+@export var metres_pieces: Dictionary[String, float] = {}      # mètres faits par chaque pièce, montée ou en test
+@export var montages: Dictionary[int, Array] = {}       # montages gardés : numéro -> pièces
+
+# L'essai sur la route : ce montage remplace le vrai jusqu'au retour au garage ou au menu. Jamais enregistré.
+var en_essai := false
+var pieces_essai: Array[String] = []
+var piece_regardee := ""                         # le garage se rouvre sur elle
 
 static var _actuels: ReglagesJoueur
 
@@ -53,6 +61,7 @@ static func actuels() -> ReglagesJoueur:
 		if _actuels == null:                     # premier lancement, ou fichier abîmé
 			_actuels = ReglagesJoueur.new()
 		_actuels.separer_freins()
+		_actuels.pieces_montees = Ameliorations.nettoyer(_actuels.pieces_montees)
 	return _actuels
 
 
@@ -66,6 +75,38 @@ func separer_freins() -> void:
 			tailles[nom] = tailles["frein"]
 	places.erase("frein")
 	tailles.erase("frein")
+
+
+func commencer_essai(pieces: Array[String], piece: String) -> void:
+	pieces_essai = pieces.duplicate()
+	piece_regardee = piece
+	en_essai = true
+
+
+## Le scooter comme il roule en ce moment.
+func pieces_en_route() -> Array[String]:
+	return pieces_essai if en_essai else pieces_montees
+
+
+func distance_piece(id: String) -> float:
+	return metres_pieces.get(Ameliorations.meme_piece(id), 0.0)
+
+
+## Ajoute des mètres au scooter et à chaque pièce qui a roulé. Le pot d'origine compte aussi.
+func compter(metres: float) -> void:
+	distance_totale += metres
+	var pieces := pieces_en_route().duplicate()
+	if Echappements.monte(pieces) == Echappements.ORIGINE:
+		pieces.append(Echappements.ORIGINE)
+	for id: String in pieces:
+		metres_pieces[Ameliorations.meme_piece(id)] = distance_piece(id) + metres
+
+
+## Les pièces d'un montage gardé (1 à 3). Le numéro 0 est le scooter d'origine.
+func montage(numero: int) -> Array[String]:
+	var pieces: Array[String] = []
+	pieces.assign(montages.get(numero, []))
+	return Ameliorations.nettoyer(pieces)
 
 
 func enregistrer() -> void:

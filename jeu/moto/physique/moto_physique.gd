@@ -117,6 +117,8 @@ func avancer_vitesse(dt: float) -> void:
 	serrage.y = move_toward(serrage.y, 1.0 if frein_arriere or (recul and vitesse > 0.0) else 0.0, dt / DUREE_SERRAGE)
 	var retient := freinage()
 	var pousse := _force_moteur(dt) / poids
+	if vitesse == 0.0 and frein_arriere:         # ce frein bloque la roue du moteur : l'embrayage patine, rien n'avance
+		pousse = 0.0
 	if vitesse <= 0.0 and recul and not frein:
 		vitesse = maxf(vitesse - POUSSEE_PIEDS * dt, -reglages.vitesse_recul)
 		return
@@ -140,6 +142,7 @@ func _force_moteur(dt: float) -> float:
 	var limite := plafond()
 	var reste := clampf((limite - vitesse) / (0.06 * limite), 0.0, 1.0)
 	var force := minf(reglages.poussee_max, reglages.puissance / maxf(vitesse, 0.1))
+	force *= CourbeMoteur.facteur(reglages, CourbeMoteur.tours_en_roulant(vitesse, gaz, limite))
 	return force * gaz * reglages.part_moteur * reste * embrayage * embrayage
 
 

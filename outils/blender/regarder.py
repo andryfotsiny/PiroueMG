@@ -1,6 +1,6 @@
-"""Ouvre Blender et montre la construction de la cour, pièce par pièce, avec une phrase d'explication.
+"""Ouvre Blender et montre la construction de la cour ou des échappements, pièce par pièce, avec une phrase d'explication.
 
-    blender --factory-startup --python outils/blender/regarder.py -- --partie facade|pignon|portes|passage|maison|garage|murs [--captures dossier] [--vite]
+    blender --factory-startup --python outils/blender/regarder.py -- --partie facade|pignon|portes|passage|maison|garage|murs|echappement [--captures dossier] [--vite]
 
 Il n'y a rien à toucher. À la fin, le modèle reste ouvert : on peut tourner autour avec la molette appuyée.
 Ce fichier n'enregistre rien dans le jeu : ce sont les fichiers creer_*.py qui créent les modèles.
@@ -13,6 +13,7 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
+import creer_echappements as echappements
 import creer_facade as facade
 import creer_garage as garage
 import creer_maison_a as maison_a
@@ -24,7 +25,7 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 CAPTURES = Path(ARGS[ARGS.index("--captures") + 1]) if "--captures" in ARGS else None
 VITE = "--vite" in ARGS
 PARTIES = {"garage": (garage, garage.etapes_garage), "murs": (garage, garage.etapes_murs), "maison": (maison_a, maison_a.etapes), "facade": (facade, facade.etapes), "pignon": (pignon, pignon.etapes),
-           "portes": (passage, passage.etapes_portes), "passage": (passage, passage.etapes_passage)}
+           "portes": (passage, passage.etapes_portes), "passage": (passage, passage.etapes_passage), "echappement": (echappements, echappements.etapes)}
 MODULE, ETAPES = PARTIES[ARGS[ARGS.index("--partie") + 1] if "--partie" in ARGS else "facade"]
 IMAGE = 0.04                             # s entre deux mouvements
 POSE = 1.0 if VITE else 5.0              # s d'arrêt à la fin d'une étape
@@ -72,9 +73,13 @@ def dessiner():
 
 def viser(r3d, point, distance, part):
     """Rapproche la vue du point regardé, sans à-coup."""
-    vers = Vector((facade.N.x, facade.N.y, 0)) + Vector((facade.U.x, facade.U.y, 0)) * -0.35 + Vector((0, 0, 0.12))
+    if hasattr(MODULE, "REGARD"):            # le scooter a son propre repère, pas celui de la cour
+        vers, cible = formes.b(MODULE.REGARD), formes.b(Vector(point))
+    else:
+        cible = formes.b(facade.place(point))
+        vers = Vector((facade.N.x, facade.N.y, 0)) + Vector((facade.U.x, facade.U.y, 0)) * -0.35 + Vector((0, 0, 0.12))
     r3d.view_perspective = "PERSP"
-    r3d.view_location = r3d.view_location.lerp(formes.b(facade.place(point)), part)
+    r3d.view_location = r3d.view_location.lerp(cible, part)
     r3d.view_rotation = r3d.view_rotation.slerp(vers.normalized().to_track_quat("Z", "Y"), part)
     r3d.view_distance += (distance - r3d.view_distance) * part
 
@@ -115,14 +120,14 @@ def deroulement():
                 bpy.ops.screen.screenshot(filepath=str(CAPTURES / f"etape_{i:02d}.png"))
     ecran.update(titre="C'est fini", texte=f"{total} triangles. Pour tourner autour : appuie sur la molette et bouge la souris.")
     for _ in range(60):
-        viser(r3d, point, 9.5, 0.08)
+        viser(r3d, point, getattr(MODULE, "RECUL_FIN", 9.5), 0.08)
         yield IMAGE
     print("REGARDER : fini", flush=True)
 
 
 def lancer():
     facade.vider()
-    facade.matieres()
+    (MODULE if hasattr(MODULE, "REGARD") else facade).matieres()
     suite = deroulement()
 
     def pas():

@@ -10,6 +10,9 @@ const WATTS_PAR_CHEVAL := 735.5
 
 var _barres: Array[BarreComparaison] = []
 var _fiche: Array[Label] = []
+var _technique: Array[Control] = []      # le bas du panneau : au repos ...
+var _direct: Array[Control] = []         # ... et pendant un essai
+var _mesures: Array[Label] = []
 
 
 func _init() -> void:
@@ -26,20 +29,45 @@ func _ready() -> void:
 		var barre := BarreComparaison.new(nom)
 		_barres.append(barre)
 		colonne.add_child(barre)
-	colonne.add_child(StyleMenu.etiquette("FICHE TECHNIQUE", 21))
+	_technique = _creer_cases(colonne, "FICHE TECHNIQUE", ["Cylindrée", "Poids", "Puissance (roue)", "Moteur"], _fiche)
+	_direct = _creer_cases(colonne, "EN DIRECT (estimé)",
+			["Couple", "Puissance (moteur)", "Accélération", "Consommation", "Température", "État du moteur"], _mesures)
+	raccourcir(false)
+
+
+## Un titre et des cases sur deux colonnes. Les valeurs à remplir vont dans « valeurs ».
+func _creer_cases(colonne: Control, texte: String, noms: Array[String], valeurs: Array[Label]) -> Array[Control]:
+	var titre := StyleMenu.etiquette(texte, 21)
+	colonne.add_child(titre)
 	var grille := GridContainer.new()
 	grille.columns = 2
 	grille.add_theme_constant_override("h_separation", 12)
+	grille.add_theme_constant_override("v_separation", 2)
 	colonne.add_child(grille)
-	for nom: String in ["Cylindrée", "Poids", "Puissance (roue)", "Moteur"]:
+	for nom: String in noms:
 		var case := VBoxContainer.new()
 		case.add_theme_constant_override("separation", -4)
 		case.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		case.add_child(StyleMenu.etiquette(nom, 16, StyleMenu.TEXTE_DOUX))
 		var valeur := StyleMenu.etiquette("1 cylindre, 4 temps", 17)
 		case.add_child(valeur)
-		_fiche.append(valeur)
+		valeurs.append(valeur)
 		grille.add_child(case)
+	return [titre, grille]
+
+
+## Pendant un essai, les mesures en direct prennent la place de la fiche technique.
+func raccourcir(oui: bool) -> void:
+	for partie: Control in _technique:
+		partie.visible = not oui
+	for partie: Control in _direct:
+		partie.visible = oui
+
+
+func montrer_direct(textes: Array[String], trop_chaud: bool) -> void:
+	for i in textes.size():
+		_mesures[i].text = textes[i].replace(".", ",").replace("-", "−")
+	_mesures[-1].add_theme_color_override("font_color", StyleMenu.ROSE if trop_chaud else StyleMenu.TEXTE)
 
 
 func montrer(avant: ReglagesMoto, apres: ReglagesMoto) -> void:

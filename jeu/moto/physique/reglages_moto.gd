@@ -25,4 +25,9 @@ extends Resource
 @export var serrage := 0.9               ## force des freins : 1 = les roues se bloquent
 @export var plongee := 1.0               ## l'avant descend au freinage : 1 = fourche d'origine
 @export var consommation := 1.0          ## 1 = moteur d'origine
+@export var couple_max := 10.8           ## N·m au moteur (lu sur un seul site, à confirmer)
+@export var force_en_bas := 1.0          ## force à bas régime, au départ : 1 = moteur d'origine
+@export var force_en_haut := 1.0         ## force à haut régime, à grande vitesse : 1 = moteur d'origine
+@export var bruit_db := 0.0              ## son plus fort que celui d'origine, en décibels
+@export var gros_son := 0.0              ## 0 = le vrai son du G6, 1 = le son calculé des gros calibres
 @export var grave := 1.0                 ## hauteur du son : moins de 1 = plus grave

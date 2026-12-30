@@ -1,8 +1,11 @@
 extends SceneTree
 var S := OS.get_environment("ESSAIS") + "/"
 func _initialize():
+	root.unfocusable=true; root.mouse_passthrough=true          # le vrai clavier et la vraie souris ne touchent pas l'essai
 	change_scene_to_file("res://interface/menus/menu_principal.tscn"); create_timer(.6,true).timeout.connect(suite)
-func att(s): await create_timer(s,true).timeout
+func att(s):          # le temps, plus deux images : un PC charge ne perd plus un appui
+	await create_timer(s,true).timeout
+	for i in 2: await process_frame
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func img(n): await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(S+n)
 func clic(c):          # vrai toucher : doigt -> souris emulee, comme sur Android
@@ -21,7 +24,7 @@ func bt(n,t):
 func suite():
 	var m=current_scene; var r=ReglagesJoueur.actuels()
 	print("ecran ",root.get_visible_rect().size); await img("n1.png")
-	await clic(m.cartes["COURSE"]); ok("COURSE ne lance rien",current_scene==m and m._page==null)
+	ok("COURSE ouverte",not m.cartes["COURSE"].disabled)
 	await clic(m.cartes["RANDONNÉE"]); ok("RANDONNEE ne lance rien",current_scene==m and m._page==null)
 	await clic(m.cartes["MULTIJOUEUR"]); ok("MULTI ne lance rien",m._page==null); ok("GARAGE ouvert",not m.cartes["GARAGE"].disabled)
 	await clic(m.cartes["OPTIONS"]); ok("page options",m._page is PageOptions)
@@ -48,7 +51,11 @@ func suite():
 	await clic(m.cartes["PILOTE"]); m._page.find_children("*","LineEdit",true,false)[0].text="Essai"; m._page.find_children("*","LineEdit",true,false)[0].text_changed.emit("Essai"); await img("n3.png")
 	m._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.1); ok("retour telephone ferme la page",m._page==null and m.cartes["PILOTE"].sous_titre=="Essai")
 	await clic(m.cartes["GALERIE"]); await clic(bt(m._page,">")); ok("galerie",m._page._place==1); await img("n4.png"); await clic(bt(m._page,"Retour"))
-	await clic(m.cartes["BALADE"]); await att(1.5); var b=current_scene; ok("balade lancee",b!=null and b.get("moto")!=null)
+	await clic(m.cartes["BALADE"])
+	for i in 150:          # le chargement prend le temps qu'il faut, 15 s au plus
+		if current_scene!=null and current_scene.get("moto")!=null: break
+		await att(.1)
+	await att(1.0); var b=current_scene; ok("balade lancee",b!=null and b.get("moto")!=null)
 	var R=b.boutons._rectangles(); ok("gaz a gauche",R["gaz"].position.x<200 and R["recul"].end.x<=R["volant"].position.x)
 	var dedans=true
 	for k in R:

@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 SORTIE = Path(__file__).resolve().parents[1] / "jeu/moto/moteur/sons"
+COURSE = SORTIE.parents[2] / "modes/course/sons"
 HZ = 32000
 NOTE = 420                                 # battements par seconde
 RESONANCES = [(1250, 380, 1.0), (2600, 600, 0.8), (3900, 900, 0.35)]      # Hz, largeur, force
@@ -57,8 +58,15 @@ def souffle(duree, bandes, graine, grains=0, tenue=0.002):
     return son
 
 
-def ecrire(nom, son):
-    with wave.open(str(SORTIE / f"{nom}.wav"), "wb") as f:
+def bip(frequence, duree):
+    """Le signal du feu de départ : une note simple, qui commence et finit en douceur."""
+    t = np.arange(int(duree * HZ)) / HZ
+    bords = np.clip(np.minimum(t, duree - t) / 0.01, 0, 1)
+    return 0.5 * bords * (np.sin(2 * np.pi * frequence * t) + 0.25 * np.sin(4 * np.pi * frequence * t)) / 1.25
+
+
+def ecrire(nom, son, dossier=SORTIE):
+    with wave.open(str(dossier / f"{nom}.wav"), "wb") as f:
         f.setnchannels(1)
         f.setsampwidth(2)
         f.setframerate(HZ)
@@ -72,3 +80,5 @@ if __name__ == "__main__":
     ecrire("clignotant_clac", clic([(1500, 0.007), (2500, 0.004), (650, 0.010)], 0.07, 0.38, 2))
     ecrire("pneus", souffle(5.0, [(170, 1.0, 1.0), (650, 0.9, 0.45), (1800, 0.8, 0.12)], 3, grains=350))
     ecrire("freins", souffle(3.0, [(1300, 0.7, 0.5), (2600, 0.6, 1.0), (450, 0.8, 0.25)], 4, tenue=0.0005))
+    ecrire("bip_rouge", bip(620, 0.18), COURSE)
+    ecrire("bip_vert", bip(1240, 0.55), COURSE)

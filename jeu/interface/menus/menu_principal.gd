@@ -3,6 +3,7 @@ extends Control
 ## Les cartes montrent des photos choisies par Michel (voir docs/CREDITS.md), la galerie des images du jeu.
 
 const BALADE := "res://modes/balade/balade.tscn"
+const COURSE := "res://modes/course/course.tscn"
 const GARAGE := "res://garage/garage.tscn"
 const IMAGE_BALADE := preload("res://interface/menus/images/cartes/balade.webp")
 const IMAGE_RANDONNEE := preload("res://interface/menus/images/cartes/randonnee.webp")
@@ -23,6 +24,7 @@ var _page: PanneauMenu
 
 
 func _ready() -> void:
+	ReglagesJoueur.actuels().en_essai = false      # l'essai sur la route est fini
 	ReglagesJoueur.actuels().appliquer(get_viewport())
 	get_tree().quit_on_go_back = false          # « retour » ferme d'abord la page ouverte
 	var fond := ColorRect.new()
@@ -68,7 +70,8 @@ func _grandes_cartes() -> Control:
 	var haut := _boite(HBoxContainer.new())
 	droite.add_child(haut)
 	_ajouter(haut, CarteMenu.creer("RANDONNÉE", IMAGE_RANDONNEE, 30, true))
-	_ajouter(haut, CarteMenu.creer("COURSE", IMAGE_COURSE, 30, true))
+	var course := _ajouter(haut, CarteMenu.creer("COURSE", IMAGE_COURSE, 30), _aller.bind("COURSE", COURSE))
+	course.sous_titre = "Piste d'essai droite"
 	var bas := _boite(HBoxContainer.new())
 	droite.add_child(bas)
 	var garage := _ajouter(bas, CarteMenu.creer("GARAGE", IMAGE_GARAGE, 30), _aller.bind("GARAGE", GARAGE))

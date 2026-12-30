@@ -1,5 +1,6 @@
 extends Node3D
 ## Mode balade : assemble la route, le décor, la moto et l'interface.
+## Le mode course en hérite (modes/course/course.gd) et change seulement le lieu.
 ##
 ## Options de test (godot --path jeu res://modes/balade/balade.tscn -- ...) :
 ##   --demo               pilote automatique
@@ -13,9 +14,13 @@ extends Node3D
 const ROUTE_JSON := "res://donnees/route.json"
 const MENU := "res://interface/menus/menu_principal.tscn"
 const LIEU_JSON := "res://donnees/lieu.json"
+const GARAGE := "res://garage/garage.tscn"
+const REGLAGES_LIBRES := preload("res://moto/physique/moto_simple.tres")
 const REGLAGES_COUR := preload("res://moto/physique/moto_cour.tres")
 const POINT_DEPART_COUR := 5       # 2,5 m après le début : la caméra a la place derrière la moto
 const CHAMP_VIDEO := 44.8          # angle vertical de la vidéo, en degrés
+const GARDER := "Garder ce montage"
+const RETOUR_GARAGE := "Retour au garage"
 const SCENE_MOTO := preload("res://moto/moto.tscn")
 
 var route: DonneesRoute
@@ -28,6 +33,7 @@ var terrain: TerrainPlat
 var compteur: Compteur
 var boutons: BoutonsTactiles
 var menu: MenuPause
+var materiel: ListeMateriel     # la fenêtre du matériel, pendant un essai
 var vue_libre: VueLibre
 var reflets := RefletsCour.new()
 var zones_de_terre: Array[Dictionary] = []
@@ -38,19 +44,51 @@ var _temps := 0.0
 var _capture := ""
 var _apres := 6.0
 var _pose_fixe := false
+var _boule := false             # touche BOULE : un clic pour se baisser, un clic pour se relever
 var _distance_gardee := 0.0     # part de la distance déjà ajoutée au total du pilote
 
 
 func _ready() -> void:
 	ActionsClavier.installer()
 	ReglagesJoueur.actuels().appliquer(get_viewport())
-	route = DonneesRoute.charger(ROUTE_JSON)
+	route = _charger_route()
 
 	var ambiance := Ambiance.new()
 	add_child(ambiance)
 	ReglagesJoueur.actuels().changed.connect(_appliquer_choix.bind(ambiance))
 	terrain = TerrainPlat.new()
 	add_child(terrain)
+	_creer_monde()
+
+	compteur = Compteur.new()
+	add_child(compteur)
+	boutons = BoutonsTactiles.new()
+	compteur.add_child(boutons)
+	boutons.appui.connect(_sur_appui)
+	_creer_menu()
+	if ReglagesJoueur.actuels().en_essai:
+		_creer_materiel()
+	_creer_vue_libre()
+
+	_creer_moto()
+	add_child(reflets)
+	_installer_reflets()
+	_appliquer_choix(ambiance)
+	camera = CameraSuivi.new()
+	_regler_camera()
+	add_child(camera)
+	vue_libre.tourner.connect(camera.tourner_librement)
+	vue_libre.zoomer.connect(camera.zoomer)
+	vue_libre.paysage_choisi.connect(camera.regarder_paysage)
+	camera.suivre(moto, 1.0)
+	_lire_options()
+
+
+func _charger_route() -> DonneesRoute:
+	return DonneesRoute.charger(ROUTE_JSON)
+
+
+func _creer_monde() -> void:
 	if _dans_la_cour():
 		var lieu := Lieu3D.new()
 		add_child(lieu)
@@ -61,30 +99,21 @@ func _ready() -> void:
 		add_child(route_3d)
 		route_3d.construire(route)
 
-	compteur = Compteur.new()
-	add_child(compteur)
-	boutons = BoutonsTactiles.new()
-	compteur.add_child(boutons)
-	boutons.appui.connect(_sur_appui)
-	_creer_menu()
-	_creer_vue_libre()
 
-	_creer_moto()
-	add_child(reflets)
-	reflets.installer(route.points)
-	_appliquer_choix(ambiance)
-	camera = CameraSuivi.new()
+func _regler_camera() -> void:
 	if _dans_la_cour():
 		# Comme les photos de Michel : à 3,4 m derrière, téléphone tenu à 2,05 m de haut.
 		camera.distance = 3.4
 		camera.hauteur = 2.05
 		camera.champ_arriere = 60.0
-	add_child(camera)
-	vue_libre.tourner.connect(camera.tourner_librement)
-	vue_libre.zoomer.connect(camera.zoomer)
-	vue_libre.paysage_choisi.connect(camera.regarder_paysage)
-	camera.suivre(moto, 1.0)
-	_lire_options()
+
+
+func _installer_reflets() -> void:
+	reflets.installer(route.points)
+
+
+func _afficher_lieu() -> void:
+	compteur.afficher_nature(route.reel[_indice_route], route.source)
 
 
 ## Jour ou soir, et effets du menu Graphismes. Appelé à chaque changement dans les options.
@@ -104,10 +133,10 @@ func _dans_la_cour() -> bool:
 
 
 func _creer_moto() -> void:
+	var pieces := ReglagesJoueur.actuels().pieces_en_route()
 	moto = SCENE_MOTO.instantiate()
-	if _dans_la_cour():
-		moto.reglages = REGLAGES_COUR
-	moto.reglages = Ameliorations.appliquer(moto.reglages, ReglagesJoueur.actuels().pieces_montees)
+	moto.reglages = Ameliorations.appliquer(_reglages_du_lieu(pieces), pieces)
+	(moto.get_node("Visuel") as MotoVisuel).echappement.montrer(Echappements.monte(pieces))
 	moto.vitesse_changee.connect(compteur.afficher_vitesse)
 	moto.distance_changee.connect(compteur.afficher_distance)
 	moto.distance_changee.connect(_montrer_total)
@@ -122,7 +151,19 @@ func _creer_moto() -> void:
 	_placer_au_depart()
 
 
+## La cour a une petite limite de vitesse. Sans limiteur, le scooter y garde toute sa force.
+func _reglages_du_lieu(pieces: Array[String]) -> ReglagesMoto:
+	if not _dans_la_cour():
+		return REGLAGES_LIBRES
+	if not Ameliorations.sans_limiteur(pieces):
+		return REGLAGES_COUR
+	var libres := REGLAGES_LIBRES.duplicate() as ReglagesMoto
+	libres.guidon_lent = REGLAGES_COUR.guidon_lent          # la cour est étroite : le guidon tourne autant
+	return libres
+
+
 func _placer_au_depart() -> void:
+	_boule = false
 	_garder_distance()
 	_distance_gardee = 0.0
 	var depart := POINT_DEPART_COUR if _dans_la_cour() else 0
@@ -146,6 +187,38 @@ func _creer_menu() -> void:
 	get_tree().quit_on_go_back = false          # le bouton « retour » du téléphone met en pause
 
 
+## Pendant un essai : un bouton en haut, et la liste de ce qui est sur le scooter.
+func _creer_materiel() -> void:
+	var r := ReglagesJoueur.actuels()
+	var ouvrir := StyleMenu.bouton("ESSAI : MATÉRIEL (%d)" % r.pieces_essai.size(), _montrer_materiel, 236)
+	ouvrir.position = Vector2(238, 20)
+	ouvrir.custom_minimum_size.y = 56
+	ouvrir.add_theme_font_size_override("font_size", 19)
+	for etat: String in ["normal", "hover"]:
+		ouvrir.add_theme_stylebox_override(etat, StyleMenu.boite(Color(StyleMenu.ROSE, 0.85), 10))
+	compteur.add_child(ouvrir)
+	materiel = ListeMateriel.new()
+	add_child(materiel)
+	materiel.fermee.connect(func() -> void: get_tree().paused = false)
+	materiel.choisi.connect(func(bouton: String) -> void:
+		if bouton == GARDER:
+			r.pieces_montees = r.pieces_essai.duplicate()
+			r.enregistrer()
+		else:
+			get_tree().change_scene_to_file(GARAGE))
+
+
+func _montrer_materiel() -> void:
+	var r := ReglagesJoueur.actuels()
+	boutons.relacher()
+	_garder_distance()
+	get_tree().paused = true
+	var choix: Array[String] = [RETOUR_GARAGE]
+	if not Ameliorations.memes(r.pieces_essai, r.pieces_montees):
+		choix.push_front(GARDER)
+	materiel.ouvrir(r.pieces_essai, r.pieces_montees, choix)
+
+
 func _mettre_en_pause(oui: bool) -> void:
 	boutons.relacher()
 	menu.visible = oui
@@ -164,7 +237,7 @@ func _garder_distance() -> void:
 	if pilote != null or moteur == null:
 		return
 	ReglagesJoueur.actuels().essence = moteur.essence
-	ReglagesJoueur.actuels().distance_totale += maxf(moto.distance - _distance_gardee, 0.0)
+	ReglagesJoueur.actuels().compter(maxf(moto.distance - _distance_gardee, 0.0))
 	_distance_gardee = moto.distance
 	ReglagesJoueur.actuels().enregistrer()
 
@@ -172,6 +245,8 @@ func _garder_distance() -> void:
 func _sur_appui(action: String) -> void:
 	if action == "vue":
 		_changer_de_vue()
+	elif action == "boule":
+		_boule = not _boule and moto.boule_possible()
 	elif action == "libre":
 		_regarder_librement(true)
 	elif action == "cligno_gauche":
@@ -217,6 +292,7 @@ func _creer_vue_libre() -> void:
 
 ## Vue libre : seulement regarder. Les commandes disparaissent et la moto freine jusqu'à l'arrêt.
 func _regarder_librement(oui: bool) -> void:
+	_boule = false
 	boutons.relacher()
 	boutons.set_process_input(not oui)
 	compteur.visible = not oui
@@ -235,15 +311,22 @@ func _changer_de_vue() -> void:
 	camera.suivre(moto, 1.0)
 
 
+## La fenêtre ouverte devant le jeu arrêté, ou rien. Le bouton « retour » la ferme.
+func _fenetre_ouverte() -> CanvasLayer:
+	return materiel if materiel != null and materiel.visible else null
+
+
 func _notification(quoi: int) -> void:
 	if menu == null:
 		return
 	if quoi == NOTIFICATION_WM_GO_BACK_REQUEST and BoutonRetour.est_un_nouvel_appui():
-		if camera.libre and not get_tree().paused:
+		if _fenetre_ouverte() != null:
+			_fenetre_ouverte().call("fermer")
+		elif camera.libre and not get_tree().paused:
 			_regarder_librement(false)
 		elif not menu.fermer_options():
 			_mettre_en_pause(not get_tree().paused)
-	elif quoi == NOTIFICATION_APPLICATION_PAUSED:          # appel reçu, écran éteint...
+	elif quoi == NOTIFICATION_APPLICATION_PAUSED and _fenetre_ouverte() == null:          # appel reçu, écran éteint...
 		_mettre_en_pause(true)
 
 
@@ -289,7 +372,10 @@ func _physics_process(_dt: float) -> void:
 		moto.frein_arriere = camera.libre or Input.is_action_pressed("frein_arriere")
 		moto.recul = Input.is_action_pressed("recul") and not camera.libre
 		moto.direction = _direction_voulue()
-		moto.boule = Input.is_action_pressed("boule") and not camera.libre
+		if moto.vitesse <= 0.0:                  # arrêté : il se rassoit, et la touche s'éteint
+			_boule = false
+		moto.boule = _boule
+		boutons.boule = _boule
 	visuel.commander(moto.gaz, moto.serrage, moto.recul)
 	# En vue libre la moto freine seule : le feu stop s'éteint quand elle est arrêtée.
 	visuel.freiner(moto.frein and (not camera.libre or absf(moto.vitesse) > 0.1))
@@ -311,7 +397,7 @@ func _process(dt: float) -> void:
 		camera.suivre(moto, 1.0 - exp(-3.0 * dt))
 	terrain.suivre(moto.position)
 	_indice_route = route.plus_proche(moto.position, _indice_route - 5, _indice_route + 40)
-	compteur.afficher_nature(route.reel[_indice_route], route.source)
+	_afficher_lieu()
 
 	if _capture != "" and _temps >= _apres:
 		var fichier := _capture

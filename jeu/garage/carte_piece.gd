@@ -14,8 +14,8 @@ var _choisie := false
 
 
 func _init(amelioration: Dictionary) -> void:
-	_piece = amelioration["piece"]
-	_nom = (amelioration["nom"] as String).get_slice(" (", 0)      # la précision entre parenthèses est dans le titre
+	_piece = amelioration.get("dessin", amelioration["piece"])
+	_nom = (amelioration.get("carte", amelioration["nom"]) as String).get_slice(" (", 0)      # la précision entre parenthèses est dans le titre
 	flat = true
 	focus_mode = Control.FOCUS_NONE
 	custom_minimum_size = Vector2(LARGEUR, HAUTEUR)

@@ -1,6 +1,6 @@
 # Le GARAGE
 
-Liste validée par Michel le 30 décembre 2026. **Fait :** étapes 1 et 2 (améliorer et banc d'essai). La liste est dans `jeu/donnees/pieces.json`, écrite par `outils/creer_pieces.py`.
+Liste validée par Michel le 30 décembre 2026. **Fait :** étapes 1 et 2 (améliorer et banc d'essai). La suite est dans `ATELIER.md`. La liste est dans `jeu/donnees/pieces.json`, écrite par `outils/creer_pieces.py`.
 
 ## 1. Ce que disent les sources
 
@@ -27,6 +27,8 @@ Liste validée par Michel le 30 décembre 2026. **Fait :** étapes 1 et 2 (amél
 
 ## 3. Les 18 améliorations (valeurs de jeu, pas des mesures)
 
+**Mode test : pour le moment, tout est ouvert.** La colonne « Ouverte à » servira plus tard.
+
 Calculé avec les mêmes forces que le jeu, plein gaz, pilote assis. Une seule amélioration à la fois.
 
 | Amélioration | Remplace | Ouverte à | Vitesse maximale | 0 à 60 km/h | Arrêt depuis 50 km/h |
@@ -41,7 +43,8 @@ Calculé avec les mêmes forces que le jeu, plein gaz, pilote assis. Une seule a
 | Galets lourds | galets du variateur | 2 km | 88 km/h | 6,6 s | 13,1 m |
 | Embrayage sport | embrayage | 10 km | 86 km/h | 6,3 s | 13,1 m |
 | Engrenages longs | engrenages de la roue | 35 km | 90 km/h | 6,6 s | 13,1 m |
-| Pot sport | pot d'échappement | 10 km | 87 km/h | 6,2 s | 13,1 m |
+| Sans limiteur (boîtier) | boîtier électronique | 20 km | 90 km/h | 6,4 s | 13,1 m |
+| ~~Pot sport~~ | remplacé par 3 échappements au choix, voir `ATELIER.md` | | | | |
 | Grand disque avant | disque et étrier avant | 20 km | 86 km/h | 6,4 s | 12,8 m |
 | Plaquettes sport | plaquettes de frein | 5 km | 86 km/h | 6,4 s | 12,8 m |
 | Fourche ferme | fourche avant | 10 km | 86 km/h | 6,4 s | 13,1 m |
