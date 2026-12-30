@@ -1,9 +1,10 @@
 class_name PageOptions
 extends PanneauMenu
-## Options : qualité graphique, son, commandes. Chaque choix est appliqué et gardé tout de suite.
+## Options : graphismes, son, commandes. Chaque choix est appliqué et gardé tout de suite.
 
 var _reglages := ReglagesJoueur.actuels()
 var _placement: PlacerTouches
+var _graphismes: PageGraphismes
 
 
 func _init() -> void:
@@ -11,8 +12,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	ajouter_ligne("Qualité graphique", _choix(["Basse", "Moyenne", "Haute"], _reglages.qualite,
-			func(i: int) -> void: _reglages.qualite = i as ReglagesJoueur.Qualite))
+	ajouter_ligne("Graphismes", StyleMenu.bouton("Régler les graphismes", _ouvrir_graphismes))
 	ajouter_ligne("Moment", _choix(["Jour", "Soir"], int(_reglages.soir),
 			func(i: int) -> void: _reglages.soir = i == 1))
 	ajouter_ligne("Son", _curseur_du_son())
@@ -28,8 +28,13 @@ func _ready() -> void:
 			func(i: int) -> void: _reglages.sensibilite = i as ReglagesJoueur.Sensibilite))
 	contenu.add_theme_constant_override("separation", 8)           # 7 lignes : il faut que tout tienne
 	contenu.add_child(StyleMenu.etiquette(
-			"Gyroscope : penche le téléphone comme un volant. Si le jeu ralentit, choisis « Basse ».",
+			"Gyroscope : penche le téléphone comme un volant. Si le jeu ralentit, ouvre « Graphismes ».",
 			22, StyleMenu.TEXTE_DOUX))
+
+
+func _ouvrir_graphismes() -> void:
+	_graphismes = PageGraphismes.new()
+	add_child(_graphismes)
 
 
 func _placer_les_touches() -> void:
@@ -37,10 +42,12 @@ func _placer_les_touches() -> void:
 	add_child(_placement)
 
 
-## Le bouton « retour » ferme d'abord la page des touches, puis les options.
+## Le bouton « retour » ferme d'abord la page des touches ou des graphismes, puis les options.
 func fermer() -> void:
 	if is_instance_valid(_placement) and not _placement.is_queued_for_deletion():
 		_placement.fermer()
+	elif is_instance_valid(_graphismes) and not _graphismes.is_queued_for_deletion():
+		_graphismes.fermer()
 	else:
 		super()
 

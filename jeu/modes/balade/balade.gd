@@ -29,6 +29,7 @@ var compteur: Compteur
 var boutons: BoutonsTactiles
 var menu: MenuPause
 var vue_libre: VueLibre
+var reflets := RefletsCour.new()
 var pilote: PiloteAuto          # null = c'est le joueur qui conduit
 
 var _indice_route := 0
@@ -46,7 +47,7 @@ func _ready() -> void:
 
 	var ambiance := Ambiance.new()
 	add_child(ambiance)
-	ReglagesJoueur.actuels().changed.connect(_choisir_moment.bind(ambiance))
+	ReglagesJoueur.actuels().changed.connect(_appliquer_choix.bind(ambiance))
 	terrain = TerrainPlat.new()
 	add_child(terrain)
 	if _dans_la_cour():
@@ -67,7 +68,9 @@ func _ready() -> void:
 	_creer_vue_libre()
 
 	_creer_moto()
-	_choisir_moment(ambiance)
+	add_child(reflets)
+	reflets.installer(route.points)
+	_appliquer_choix(ambiance)
 	camera = CameraSuivi.new()
 	if _dans_la_cour():
 		# Comme les photos de Michel : à 3,4 m derrière, téléphone tenu à 2,05 m de haut.
@@ -82,9 +85,15 @@ func _ready() -> void:
 	_lire_options()
 
 
-func _choisir_moment(ambiance: Ambiance) -> void:
-	ambiance.choisir_soir(ReglagesJoueur.actuels().soir)
-	visuel.choisir_soir(ReglagesJoueur.actuels().soir)
+## Jour ou soir, et effets du menu Graphismes. Appelé à chaque changement dans les options.
+func _appliquer_choix(ambiance: Ambiance) -> void:
+	var r := ReglagesJoueur.actuels()
+	ambiance.choisir_soir(r.soir)
+	ambiance.choisir_effets(r.effet("ombres"), r.effet("lueurs"))
+	visuel.choisir_soir(r.soir)
+	visuel.choisir_reflets(r.effet("reflets"), r.effet("retroviseurs"))
+	reflets.allumer(r.effet("reflets"))
+	reflets.refaire()
 
 
 func _dans_la_cour() -> bool:

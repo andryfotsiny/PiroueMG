@@ -536,6 +536,7 @@ def direction():
         def retro(k, z):
             return [(s * (0.278 + x * k * 1.15), 1.222 + y * k * 1.3, -0.405 + z - 0.05 * x) for x, y in forme]
         p.append(peau("retro", [retro(0.55, -0.030), retro(0.95, -0.018), retro(1.0, 0.0), retro(0.97, 0.006)], "plastique", 1, vives={i: 0.7 for i in range(6)}))
+        p.append(plaque("bord_glace", retro(0.99, 0.0055), 0.002, "plastique", 0))     # le tour noir, visible tout autour
         p.append(plaque("glace", retro(0.86, 0.0085), 0.002, "miroir", 0))
     return p, basse
 

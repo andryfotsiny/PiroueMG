@@ -28,6 +28,8 @@ var pilote := Pilote.new()
 
 var ecran := EcranCompteur.new()   # l'image du compteur
 var feux := FeuxScooter.new()
+var aspect := AspectScooter.new()
+var retroviseurs := Retroviseurs.new()
 var reservoir := 6.0               # litres
 var _tours := 0.0
 var _essence := 6.0
@@ -51,6 +53,10 @@ func _ready() -> void:
 	_poser_ecran()
 	add_child(feux)
 	feux.installer([modele.get_node("Carenages"), _direction])
+	aspect.installer(modele, _direction)
+	add_child(retroviseurs)
+	retroviseurs.installer(_direction)
+	RefletsCour.ranger(modele)
 	tourner_guidon(0.0)
 
 
@@ -166,7 +172,14 @@ func se_baisser(part: float) -> void:
 	pilote.boule = smoothstep(0.0, 1.0, part)
 
 
+## Menu Graphismes : peinture et métal qui brillent, et vraies images dans les rétroviseurs.
+func choisir_reflets(reflets: bool, vivants: bool) -> void:
+	aspect.choisir_reflets(reflets)
+	retroviseurs.actif = vivants
+
+
 func vue_guidon(active: bool) -> void:
+	retroviseurs.vue_guidon = active
 	pilote.vue_guidon(active)
 
 

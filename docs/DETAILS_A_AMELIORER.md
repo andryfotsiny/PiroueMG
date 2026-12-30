@@ -62,6 +62,8 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 - Conduite : poids du pilote (65 kg), force et puissance à la roue, frottements, adhérence des pneus et place du centre de
   gravité estimés. Le manuel donne le poids, pas la puissance ; un site annonce 14 ch et 10,8 N·m, non confirmé.
   À corriger avec le poids de Michel et un vrai temps de 0 à 40 km/h.
+- Aspect du scooter : brillance, métal et vernis réglés à l'œil d'après les photos. Rayures, saleté et usure absentes.
+- Rétroviseurs : angle de vue estimé, le bras du pilote n'y apparaît pas. Lueur des lampes : effet encore discret.
 - Vibration au ralenti : force réglée à l'œil.
 - Casque : visière dessinée fumée et opaque, car le pilote n'a pas de visage derrière. La vraie est claire. Le levier
   de gauche, la sangle et les rayures manquent. La marque GIKE est visible : à décider avant toute publication.

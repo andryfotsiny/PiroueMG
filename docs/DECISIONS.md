@@ -137,3 +137,15 @@
     Mesuré sur le S22 avec la nouvelle conduite, qualité Haute, en roulant : 61 images/s le jour, 58 le soir (avant : 60 et 58).
 70. **Bruit des pneus et des freins** (`son_roues.gd`) : deux boucles fabriquées par calcul (`outils/creer_sons.py`). Les pneus
     suivent la vitesse, les freins suivent les leviers. Le moteur reste le plus fort. Pas de grincement : on ne l'a pas entendu.
+71. **Page GRAPHISMES** : trois modes (tout éteint, normal, tout allumé) et sept effets à régler un par un. Toucher un effet
+    passe en « au choix ». NORMAL reprend l'ancienne qualité « Haute », avec les reflets. Elle remplace Basse / Moyenne / Haute.
+72. **Reflets par photos de la cour** (`reflets_cour.gd`) : sur téléphone, Godot n'a ni reflets d'écran ni ombres de contact.
+    Des sondes prennent la cour une seule fois, tous les 4 m. Seuls le scooter et le casque les reflètent.
+73. **Matières du scooter** (`aspect_scooter.gd`) : rouge métallisé sous vernis, plastique mat, métal, vitre bombée devant le
+    phare. Reflets éteints, on revient aux matières simples du modèle Blender.
+74. **Rétroviseurs vivants** : une petite caméra par glace, dessinées une fois sur deux, seulement en vue guidon. Le scooter et
+    le pilote n'y sont pas dessinés.
+75. **Poids des effets, mesuré sur le S22** (travail de la carte graphique en plus, effet seul, vue guidon) : image nette 58 %,
+    reflets 19 %, lueurs 8 %, ombres 7 %, rétroviseurs et relief 5 %, bords lisses 3 %. Tout allumé, en roulant : 61 images/s
+    le jour et 59 le soir vu de derrière ; 59 le jour et 57 le soir en vue guidon. Tout éteint : 62.
+    Mode NORMAL avec les reflets : 60 le jour, 59 le soir.

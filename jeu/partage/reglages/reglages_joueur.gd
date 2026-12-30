@@ -2,19 +2,28 @@ class_name ReglagesJoueur
 extends Resource
 ## Les choix du joueur, gardés dans le téléphone d'une partie à l'autre.
 
-enum Qualite { BASSE, MOYENNE, HAUTE }
+enum Mode { ETEINT, NORMAL, TOUT, AU_CHOIX }
 enum Taille { PETITS, NORMAUX, GRANDS }
 enum Sensibilite { DOUCE, NORMALE, VIVE }
 
 const FICHIER := "user://reglages.tres"
 const NOM_PILOTE := "Pilote"
-const NETTETE := [0.7, 1.0, 1.0]                 # part de la taille de l'écran calculée en 3D
-const LISSAGE := [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X]
-const OMBRES := [1024, 2048, 2048]               # finesse des ombres, en points
+const NETTETE_BASSE := 0.7                       # part de la taille de l'écran calculée en 3D, image nette éteinte
+const EFFETS := {                                # effet -> nom dans le menu, poids mesuré sur le S22
+	"ombres": ["Ombres du soleil", "léger"],
+	"reflets": ["Reflets du scooter", "moyen"],
+	"retroviseurs": ["Rétroviseurs vivants", "léger"],
+	"lueurs": ["Lueur des lampes", "léger"],
+	"relief": ["Relief des murs", "léger"],
+	"lissage": ["Bords lisses", "léger"],
+	"nettete": ["Image nette", "lourd"],
+}
+const EFFETS_NORMAUX := ["ombres", "reflets", "relief", "lissage", "nettete"]
 const ECHELLE_BOUTONS := [0.85, 1.0, 1.3]
 const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourner à fond
 
-@export var qualite := Qualite.MOYENNE
+@export var mode_graphique := Mode.NORMAL
+@export var effets: Dictionary[String, bool] = {}       # seulement pour le mode AU_CHOIX
 @export_range(0.0, 1.0) var volume := 0.8
 @export var taille_boutons := Taille.NORMAUX
 @export var gaucher := false                     # gaz à gauche, direction à droite
@@ -49,11 +58,35 @@ func enregistrer() -> void:
 
 
 func appliquer(ecran: Viewport) -> void:
-	ecran.scaling_3d_scale = NETTETE[qualite]
-	ecran.msaa_3d = LISSAGE[qualite]
-	RenderingServer.directional_shadow_atlas_set_size(OMBRES[qualite], true)
+	ecran.scaling_3d_scale = 1.0 if effet("nettete") else NETTETE_BASSE
+	ecran.msaa_3d = Viewport.MSAA_2X if effet("lissage") else Viewport.MSAA_DISABLED
+	Materiaux.choisir_relief(effet("relief"))
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
 	AudioServer.set_bus_mute(0, volume <= 0.0)
+
+
+func effet(nom: String) -> bool:
+	match mode_graphique:
+		Mode.ETEINT: return false
+		Mode.TOUT: return true
+		Mode.NORMAL: return nom in EFFETS_NORMAUX
+	return effets.get(nom, nom in EFFETS_NORMAUX)
+
+
+func choisir_mode(mode: int) -> void:
+	mode_graphique = mode as Mode
+	emit_changed()
+
+
+## Les autres effets gardent leur état, et le mode devient « au choix ».
+func changer_effet(nom: String, oui: bool) -> void:
+	var etats: Dictionary[String, bool] = {}
+	for autre: String in EFFETS:
+		etats[autre] = effet(autre)
+	etats[nom] = oui
+	effets = etats
+	mode_graphique = Mode.AU_CHOIX
+	emit_changed()
 
 
 func echelle_boutons() -> float:

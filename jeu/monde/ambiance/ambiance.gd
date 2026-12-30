@@ -20,6 +20,12 @@ var _soleil := DirectionalLight3D.new()
 var _env := Environment.new()
 
 
+## Ombres du soleil et lueur autour des lampes, selon le menu Graphismes.
+func choisir_effets(ombres: bool, lueurs: bool) -> void:
+	_soleil.shadow_enabled = ombres
+	_env.glow_enabled = lueurs
+
+
 func choisir_soir(oui: bool) -> void:
 	var c: Dictionary = SOIR if oui else JOUR
 	_ciel.sky_top_color = c["haut"]
@@ -44,6 +50,10 @@ func _ready() -> void:
 	env.fog_enabled = true
 	env.fog_sky_affect = 0.0          # sinon le brouillard cache les nuages
 	env.fog_density = 0.0008
+	env.glow_intensity = 1.1
+	env.glow_strength = 1.15
+	env.glow_hdr_threshold = 0.9
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	var monde := WorldEnvironment.new()
 	monde.environment = env
 	add_child(monde)

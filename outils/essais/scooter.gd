@@ -10,6 +10,7 @@ func _initialize():
 	print("OK   " if v.ecran.valeur("vitesse")==roundi(b.moto.vitesse*3.6) and v.ecran.valeur("vitesse")>0 else "ECHEC ","compteur ",v.ecran.valeur("vitesse"))
 	Input.action_release("gaz"); await _pilote(b); await _mouvements(b)
 	_conduite_reelle(); await _freins(b)
+	await _graphismes(b)
 	await _compteur(b); quit()
 
 
@@ -155,3 +156,15 @@ func _freins(b) -> void:
 	var m=b.visuel.mouvements; var h=[]
 	for i in 20: await process_frame; h.append(m._groupe.position.y)
 	_dire(h.max()-h.min()>.0006 and h.max()-h.min()<.004,"le moteur tremble au ralenti (%.1f mm)"%((h.max()-h.min())*1000)); b._placer_au_depart()
+
+
+func _graphismes(b) -> void:
+	var r=ReglagesJoueur.actuels(); var v=b.visuel; var rouge
+	for m in v.aspect._matieres: if m.resource_name=="rouge": rouge=m
+	_dire(rouge.clearcoat_enabled and b.reflets.visible and not r.effet("retroviseurs"),"mode normal : avec les reflets")
+	r.choisir_mode(ReglagesJoueur.Mode.TOUT); await process_frame
+	_dire(rouge.clearcoat_enabled and b.reflets.visible and v.aspect._verre.visible and b.reflets._sondes.size()>4,"tout : vernis, vitre et %d reflets"%b.reflets._sondes.size())
+	var S=v.retroviseurs; var pris=func(): return S._direction.get_surface_override_material(S._surface)!=null
+	_dire(not pris.call(),"vue arriere : retroviseurs au repos"); v.vue_guidon(true); await process_frame; await process_frame; _dire(pris.call(),"vue guidon : retroviseurs vivants")
+	r.changer_effet("retroviseurs",false); await process_frame; await process_frame; _dire(not pris.call() and r.effet("reflets") and r.mode_graphique==3,"un effet eteint, les autres restent"); v.vue_guidon(false)
+	r.choisir_mode(ReglagesJoueur.Mode.ETEINT); await process_frame; _dire(not rouge.clearcoat_enabled and is_equal_approx(rouge.roughness,.26),"tout eteint : matieres du modele"); r.choisir_mode(ReglagesJoueur.Mode.NORMAL)

@@ -35,3 +35,5 @@ renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
 lights_and_shadows/directional_shadow/size.mobile=2048
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=2
+reflections/reflection_atlas/reflection_size.mobile=128
+reflections/reflection_atlas/reflection_count=12
