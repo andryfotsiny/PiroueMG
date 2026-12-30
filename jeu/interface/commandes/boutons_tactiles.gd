@@ -6,7 +6,7 @@ extends Control
 
 signal appui(action: String)                    # boutons à un seul coup
 
-const EN_HAUT := ["vue", "libre", "pause"]      # ne changent pas de côté pour un gaucher
+const EN_HAUT := ["vue", "libre", "pause", "frein_arriere", "frein_avant"]     # ne changent pas de côté pour un gaucher
 const PAR_APPUI := ["vue", "libre", "pause", "cligno_gauche", "cligno_droit", "moteur", "feux", "phare"]    # un doigt qui glisse dessus ne les déclenche pas
 const GLISSIERES := ["volant", "gaz"]           # le doigt posé dessus les garde, même s'il déborde
 const REPOS_VOLANT := 0.06                      # petit jeu au milieu du volant
@@ -88,6 +88,9 @@ func _rectangles() -> Dictionary:
 	var gauche := h * 0.08
 	var droite := size.x - h * 0.06
 	var bas := h * 0.95
+	# Comme sur le vrai guidon : levier gauche = frein arrière, levier droit = frein avant.
+	var haut_freins := bas - u * 0.635 - h * 0.02           # juste au-dessus de BOULE
+	var frein := Vector2(u * 0.15, u * 0.17)
 	var rects := {
 		"pause": Rect2(droite - u * 0.09, 62.0, u * 0.09, u * 0.09),
 		"libre": Rect2(droite - u * 0.205, 62.0, u * 0.09, u * 0.09),
@@ -100,10 +103,10 @@ func _rectangles() -> Dictionary:
 		"feux": Rect2(gauche + u * 0.02, bas - u * 0.365, u * 0.18, u * 0.08),
 		"phare": Rect2(gauche + u * 0.22, bas - u * 0.365, u * 0.18, u * 0.08),
 		"gaz": Rect2(droite - u * 0.14, bas - u * 0.29, u * 0.14, u * 0.29),
-		"frein": Rect2(droite - u * 0.315, bas - u * 0.17, u * 0.15, u * 0.17),
-		"frein_arriere": Rect2(droite - u * 0.465, bas - u * 0.225, u * 0.125, u * 0.085),
+		"frein_arriere": Rect2(Vector2(h * 0.33, haut_freins), frein),
+		"frein_avant": Rect2(Vector2(size.x - h * 0.33 - frein.x, maxf(haut_freins, 62.0 + u * 0.09 + h * 0.02)), frein),
 		"moteur": Rect2(droite - u * 0.315, bas - u * 0.28, u * 0.15, u * 0.085),
-		"recul": Rect2(droite - u * 0.465, bas - u * 0.11, u * 0.125, u * 0.11),
+		"recul": Rect2(droite - u * 0.315, bas - u * 0.11, u * 0.15, u * 0.11),
 	}
 	if reglages.gaucher:                                    # comme dans un miroir, sauf les boutons du haut
 		for nom: String in rects:
@@ -112,6 +115,8 @@ func _rectangles() -> Dictionary:
 		var r: Rect2 = rects["cligno_gauche"]               # la flèche gauche reste à gauche
 		rects["cligno_gauche"] = rects["cligno_droit"]
 		rects["cligno_droit"] = r
+		if rects["frein_avant"].intersects(rects["boule"]):     # BOULE est passée dessous
+			rects["frein_avant"].position = Vector2(droite - u * 0.51 - h * 0.03, haut_freins)
 	return _personnaliser(rects, reglages)
 
 
@@ -125,6 +130,9 @@ func _personnaliser(rects: Dictionary, reglages: ReglagesJoueur) -> Dictionary:
 		var milieu: Vector2 = reglages.places[nom] * size if reglages.places.has(nom) else r.get_center()
 		milieu = milieu.clamp(taille / 2.0, size - taille / 2.0)
 		rects[nom] = Rect2(milieu - taille / 2.0, taille)
+	if reglages.places.has("frein_arriere") and not reglages.places.has("frein_avant"):
+		var ar: Vector2 = rects["frein_arriere"].get_center()           # le frein avant reste en face, comme dans un miroir
+		rects["frein_avant"].position = Vector2(size.x - ar.x, ar.y) - rects["frein_avant"].size / 2.0
 	return rects
 
 
@@ -269,15 +277,14 @@ func _draw() -> void:
 			"feux": _texte(["FEUX : NON", "POSITION", "PHARE"][feux], r, 0.36, CLAIR if feux == FeuxScooter.Feux.ETEINTS else VERT)
 			"phare": _texte("PLEIN" if plein_phare else "CODE", r, 0.36, BLEU if plein_phare else CLAIR)
 			"vue": _texte("VUE", r, 0.36, couleur)
-			"frein_arriere": _texte("FREIN AR.", r, 0.30, couleur)
 			"recul": _texte("ARRIÈRE", r, 0.26, couleur)
-			"frein":
+			"frein_arriere", "frein_avant":
 				var pedale := Rect2(r.position + r.size * Vector2(0.17, 0.16), r.size * Vector2(0.66, 0.42))
 				_plaque(pedale, pedale.size.y * 0.2, couleur, Color.TRANSPARENT)
 				for i in 3:
 					var y := pedale.position.y + pedale.size.y * (0.28 + 0.22 * i)
 					draw_line(Vector2(pedale.position.x + pedale.size.x * 0.2, y), Vector2(pedale.end.x - pedale.size.x * 0.2, y), couleur, 2.5, true)
-				_texte("FREIN", Rect2(r.position + Vector2(0, r.size.y * 0.62), Vector2(r.size.x, r.size.y * 0.32)), 0.62, couleur)
+				_texte("FREIN AR." if nom == "frein_arriere" else "FREIN AV.", Rect2(r.position + Vector2(0, r.size.y * 0.62), Vector2(r.size.x, r.size.y * 0.32)), 0.62, couleur)
 
 
 func _plaque(r: Rect2, arrondi: float, bord: Color, fond := FOND) -> void:

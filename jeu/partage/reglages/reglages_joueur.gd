@@ -51,7 +51,20 @@ static func actuels() -> ReglagesJoueur:
 			_actuels = ResourceLoader.load(FICHIER) as ReglagesJoueur
 		if _actuels == null:                     # premier lancement, ou fichier abîmé
 			_actuels = ReglagesJoueur.new()
+		_actuels.separer_freins()
 	return _actuels
+
+
+## Avant, une seule touche FREIN serrait les deux. Sa place choisie va au frein du même côté de l'écran.
+func separer_freins() -> void:
+	if places.has("frein"):
+		var nom := "frein_arriere" if places["frein"].x < 0.5 else "frein_avant"
+		places.erase("frein_arriere")                # l'ancien petit bouton FREIN AR. était en bas à droite
+		places[nom] = places["frein"]
+		if tailles.has("frein"):
+			tailles[nom] = tailles["frein"]
+	places.erase("frein")
+	tailles.erase("frein")
 
 
 func enregistrer() -> void:

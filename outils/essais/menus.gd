@@ -35,12 +35,12 @@ func suite():
 	await clic(bt(m._page,"Grands")); await clic(bt(m._page,"À gauche")); ok("commandes",r.taille_boutons==2 and r.gaucher)
 	await clic(bt(m._page,"Gyroscope")); await clic(bt(m._page,"Vive")); ok("gyroscope",r.gyroscope and r.sensibilite==2); await img("n2b.png")
 	await clic(bt(m._page,"Placer les touches")); var pl=m._page._placement; var T=pl.touches; await img("n7.png")
-	var r0=T.rectangle("frein"); await glisser(r0.get_center(),r0.get_center()+Vector2(180,-260)); var r1=T.rectangle("frein")
-	ok("touche deplacee",(r1.get_center()-r0.get_center()).distance_to(Vector2(180,-260))<2.0 and T.choisie=="frein" and T.doigts.is_empty())
-	await clic(bt(pl,"Plus grand")); await clic(bt(pl,"Plus grand")); ok("touche agrandie",T.rectangle("frein").size.x>r1.size.x*1.2)
+	var r0=T.rectangle("recul"); await glisser(r0.get_center(),r0.get_center()+Vector2(180,-260)); var r1=T.rectangle("recul")
+	ok("touche deplacee",(r1.get_center()-r0.get_center()).distance_to(Vector2(180,-260))<2.0 and T.choisie=="recul" and T.doigts.is_empty())
+	await clic(bt(pl,"Plus grand")); await clic(bt(pl,"Plus grand")); ok("touche agrandie",T.rectangle("recul").size.x>r1.size.x*1.2)
 	await glisser(T.rectangle("recul").get_center(),Vector2(5000,5000)); ok("jamais hors de l'ecran",Rect2(Vector2.ZERO,T.size).grow(.5).encloses(T.rectangle("recul"))); await img("n8.png")
-	var x=T.rectangle("frein").get_center().x; BoutonsTactiles.choisir_cote(r,false); ok("changer de cote garde les places",absf(T.rectangle("frein").get_center().x-(T.size.x-x))<1.0); BoutonsTactiles.choisir_cote(r,true)
-	var g=ResourceLoader.load(ReglagesJoueur.FICHIER,"",ResourceLoader.CACHE_MODE_IGNORE); ok("places gardees",g.places.has("frein") and g.tailles["frein"]>1.2)
+	var x=T.rectangle("recul").get_center().x; BoutonsTactiles.choisir_cote(r,false); ok("changer de cote garde les places",absf(T.rectangle("recul").get_center().x-(T.size.x-x))<1.0); BoutonsTactiles.choisir_cote(r,true)
+	var g=ResourceLoader.load(ReglagesJoueur.FICHIER,"",ResourceLoader.CACHE_MODE_IGNORE); ok("places gardees",g.places.has("recul") and g.tailles["recul"]>1.2)
 	await glisser(T.rectangle("vue").get_center(),T.rectangle("pause").get_center()); ok("touches collees : prevenu",pl._aide.text==PlacerTouches.COLLEES)
 	m._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.1); ok("retour ferme seulement les touches",m._page!=null and not is_instance_valid(pl)); await att(.4)
 	await clic(bt(m._page,"Placer les touches")); pl=m._page._placement; await clic(bt(pl,"Tout remettre")); ok("tout remettre",r.places.is_empty() and r.tailles.is_empty() and not pl.touches.collees()); await clic(bt(pl,"Terminé"))
@@ -49,15 +49,38 @@ func suite():
 	m._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.1); ok("retour telephone ferme la page",m._page==null and m.cartes["PILOTE"].sous_titre=="Essai")
 	await clic(m.cartes["GALERIE"]); await clic(bt(m._page,">")); ok("galerie",m._page._place==1); await img("n4.png"); await clic(bt(m._page,"Retour"))
 	await clic(m.cartes["BALADE"]); await att(1.5); var b=current_scene; ok("balade lancee",b!=null and b.get("moto")!=null)
-	var R=b.boutons._rectangles(); ok("gaz a gauche",R["gaz"].position.x<200 and R["frein"].end.x<=R["volant"].position.x)
+	var R=b.boutons._rectangles(); ok("gaz a gauche",R["gaz"].position.x<200 and R["recul"].end.x<=R["volant"].position.x)
 	var dedans=true
 	for k in R:
 		dedans=dedans and root.get_visible_rect().encloses(R[k])
 		for q in R: if q!=k and R[k].intersects(R[q]): dedans=false; print(k,q)
 	ok("boutons dans l'ecran, sans se toucher",dedans)
+	await freins(b)
 	b._sur_appui("moteur"); await att(.7)
 	Input.action_press("gaz"); await att(2.0); Input.action_release("gaz"); await img("n5.png")
 	b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); ok("retour double = pause",paused); b._mettre_en_pause(true); await att(.1); await img("n6.png"); ok("distance gardee %.1f"%r.distance_totale,absf(r.distance_totale-b.moto.distance)<.01)
 	await clic(bt(b.menu,"Menu principal")); await att(.4); ok("retour au menu",current_scene.get("cartes")!=null and not paused)
 	var f=ResourceLoader.load(ReglagesJoueur.FICHIER,"",ResourceLoader.CACHE_MODE_IGNORE); ok("fichier garde",f.nom_pilote=="Essai" and f.mode_graphique==3 and f.effets["ombres"] and not f.effets["reflets"] and f.gaucher and f.gyroscope and f.sensibilite==2 and f.distance_totale>1)
 	await clic(current_scene.cartes["BALADE"]); await att(1.2); ok("2e balade",current_scene.get("moto")!=null and not paused); quit()
+
+func doigt(i,p,on):
+	var ev=InputEventScreenTouch.new(); ev.index=i; ev.pressed=on; ev.position=p; root.push_input(ev); await att(.08)
+func freins(b):          # deux leviers separes : un doigt chacun, comme sur le vrai guidon
+	var T=b.boutons; var m=b.moto; var ar=T.rectangle("frein_arriere").get_center(); var av=T.rectangle("frein_avant").get_center()
+	await doigt(1,ar,true); ok("frein gauche : arriere seul",m.frein_arriere and not m.frein_avant)
+	await doigt(2,av,true); ok("deux doigts : les deux freins",m.frein_arriere and m.frein_avant)
+	await doigt(1,ar,false); ok("frein droit : avant seul",m.frein_avant and not m.frein_arriere)
+	await doigt(2,av,false); ok("freins laches",not m.frein)
+	var r=ReglagesJoueur.actuels(); var t0=r.taille_boutons; var g0=r.gaucher; var bien=true
+	for cote in [false,true]:
+		for t in 3:
+			r.gaucher=cote; r.taille_boutons=t; var R=T._rectangles()
+			var mal=T.collees() or R["frein_arriere"].end.x>T.size.x*.5 or R["frein_avant"].position.x<T.size.x*.5 or R["frein_avant"].end.y>T.size.y*.6
+			for k in R: mal=mal or not root.get_visible_rect().encloses(R[k])
+			if mal: print("mal place : gaucher ",cote," taille ",t); bien=false
+	r.gaucher=false; r.taille_boutons=1
+	var miroir=func(): var a=T.rectangle("frein_arriere").get_center(); var c=T.rectangle("frein_avant").get_center(); return absf(a.x+c.x-T.size.x)<1.0 and absf(a.y-c.y)<1.0
+	ok("frein avant en face du frein arriere",miroir.call()); r.places["frein_arriere"]=Vector2(.2,.3); ok("en face aussi quand l'arriere est deplace",miroir.call()); r.places.erase("frein_arriere")
+	r.taille_boutons=t0; r.gaucher=g0; ok("freins en haut, arriere a gauche, avant a droite",bien)
+	var v=ReglagesJoueur.new(); v.places["frein"]=Vector2(.2,.3); v.tailles["frein"]=1.12; v.separer_freins()
+	ok("ancien FREIN a gauche : devient l'arriere",v.places=={"frein_arriere":Vector2(.2,.3)} and v.tailles=={"frein_arriere":1.12})

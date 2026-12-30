@@ -283,9 +283,8 @@ func _physics_process(_dt: float) -> void:
 		pilote.conduire(moto, route)
 	else:
 		moto.gaz = Input.get_action_strength("gaz") if not camera.libre else 0.0
-		var deux := Input.is_action_pressed("frein") or camera.libre
-		moto.frein_avant = deux or Input.is_action_pressed("frein_avant")
-		moto.frein_arriere = deux or Input.is_action_pressed("frein_arriere")
+		moto.frein_avant = camera.libre or Input.is_action_pressed("frein_avant")
+		moto.frein_arriere = camera.libre or Input.is_action_pressed("frein_arriere")
 		moto.recul = Input.is_action_pressed("recul") and not camera.libre
 		moto.direction = _direction_voulue()
 		moto.boule = Input.is_action_pressed("boule") and not camera.libre

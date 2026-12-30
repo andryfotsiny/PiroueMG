@@ -47,7 +47,7 @@ Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `
 | `jeu/moto/moteur/` | tours du moteur, essence, son du moteur et klaxon |
 | `jeu/moto/visuel/` | dessin de la moto, suspension, béquille, écran de son compteur, feux, matières, rétroviseurs, fumée, poussière et ombre sous les roues |
 | `jeu/moto/pilote/` | le pilote : corps, gestes, mains et pieds |
-| `jeu/interface/commandes/` | volant à glisser, barre de gaz, frein, démarreur, téléphone penché, clavier ; page pour placer les touches |
+| `jeu/interface/commandes/` | volant à glisser, barre de gaz, frein arrière et frein avant, démarreur, téléphone penché, clavier ; page pour placer les touches |
 | `jeu/interface/compteur/` | vitesse, distance, images par seconde |
 | `jeu/interface/vue_libre/` | gestes et boutons de la vue libre (regarder autour du scooter, ou le paysage) |
 | `jeu/interface/pause/` | menu de pause |

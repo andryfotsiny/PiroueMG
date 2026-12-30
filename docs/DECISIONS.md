@@ -128,7 +128,7 @@
 66. **Conduite par les forces** (`moto_physique.gd`) : 128 kg (manuel) plus le pilote. L'embrayage colle en une demi-seconde,
     la courroie pousse fort, puis la puissance du moteur et l'air limitent la vitesse. Mesuré en calcul : 0 à 40 km/h en
     3,8 s, environ 85 km/h en pointe. Dans la cour, le moteur donne 70 % de sa force et s'arrête à 21 km/h.
-67. **Deux freins.** FREIN serre les deux, comme le demande le manuel (page 5-4). FREIN AR. (touche X) serre l'arrière seul,
+67. **Deux freins.** (Touches changées : voir 95.) FREIN serre les deux, comme le demande le manuel (page 5-4). FREIN AR. (touche X) serre l'arrière seul,
     N l'avant seul au clavier. À 50 km/h : 13 m avec les deux, 17 m avec l'avant, 25 m avec l'arrière. Les roues ne se
     bloquent pas et la moto ne tombe pas.
 68. **Virages** : lentement, le guidon fait tourner ; vite, la moto se couche d'abord, puis elle tourne. Sous 15 km/h elle se
@@ -205,3 +205,7 @@
     soir, aucune image perdue. La puce graphique travaille un peu plus : 85 % avant, 92 % après, à 285 MHz (maximum 818 MHz).
     En roulant dans le passage, 3 fois chaque version en alternance : 58,7 en moyenne avant, 58,9 après. C'est un peu moins que les 60 du
     test précédent, pour les deux versions. Téléphone plus chaud (37 à 39 °C) : cause possible, pas vérifiée.
+95. **Un frein de chaque côté** (demande de Michel), comme sur le vrai guidon : FREIN AR. en haut à gauche, FREIN AV. en haut à droite.
+    Plus de touche qui serre les deux : il faut appuyer sur les deux en même temps. Au clavier : S, flèche bas ou X pour l'arrière, Espace ou
+    N pour l'avant. Même pour un gaucher, l'arrière reste à gauche. Une ancienne touche FREIN déjà placée devient le frein du même côté.
+    Tant que le frein avant n'est pas déplacé à la main, il reste en face du frein arrière, comme dans un miroir.

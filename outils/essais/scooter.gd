@@ -43,11 +43,11 @@ func _compteur(b) -> void:
 		bon=bon and absf(somme-1.0)<.001
 	_dire(bon and SonMoteur.melange(3000.0)[1]>.999 and SonMoteur.melange(7200.0)[3]>.999,"melange des sons regulier")
 	# frein + gaz : les tours montent, la moto ne bouge pas
-	b._placer_au_depart(); Input.action_press("frein"); Input.action_press("gaz"); await create_timer(1.2).timeout
+	b._placer_au_depart(); _deux_freins(true); Input.action_press("gaz"); await create_timer(1.2).timeout
 	_dire(m.tours>5000.0 and b.moto.vitesse==0.0 and b.moto.distance<.01,"frein + gaz : %d tours, %.1f m/s"%[m.tours,b.moto.vitesse])
-	Input.action_release("frein"); await create_timer(.5).timeout; _dire(b.moto.vitesse>.5,"frein lache : elle part")
+	_deux_freins(false); await create_timer(.5).timeout; _dire(b.moto.vitesse>.5,"frein lache : elle part")
 	b._sur_appui("moteur"); _dire(m.allume,"on ne coupe pas en roulant")
-	Input.action_release("gaz"); Input.action_press("frein"); await create_timer(.8).timeout; Input.action_release("frein")
+	Input.action_release("gaz"); _deux_freins(true); await create_timer(.8).timeout; _deux_freins(false)
 	b._sur_appui("moteur"); await create_timer(1.5).timeout; _dire(not m.allume and m.tours<50.0 and e.valeur("moteur"),"moteur coupe, voyant allume")
 	Input.action_press("gaz"); await create_timer(.5).timeout; _dire(b.moto.vitesse==0.0,"moteur coupe : le gaz ne fait rien"); Input.action_release("gaz")
 	b._sur_appui("moteur"); await create_timer(1.5).timeout; _dire(m.allume and m.tours>1900.0,"il redemarre")
@@ -65,8 +65,8 @@ func _feux(b) -> void:
 	_dire(F._matieres.size()==FeuxScooter.LAMPES.size(),"toutes les lampes sont dans le modele")
 	await a.call(); _dire(F.force("feu")==0.0 and F.force("ampoule")==0.0,"feux eteints au depart")
 	b._sur_appui("feux"); await a.call(); _dire(F.force("feu")>0.0 and F.force("feu_position")>0.0 and F.force("ampoule")==0.0,"position : devant et derriere, sans phare")
-	var doux=F.force("feu_stop"); Input.action_press("frein"); await a.call(); _dire(F.force("feu_stop")>doux*2.0,"le stop brille plus que le feu arriere")
-	Input.action_release("frein"); await a.call(); _dire(F.force("feu_stop")==doux,"frein lache : stop eteint")
+	var doux=F.force("feu_stop"); _deux_freins(true); await a.call(); _dire(F.force("feu_stop")>doux*2.0,"le stop brille plus que le feu arriere")
+	_deux_freins(false); await a.call(); _dire(F.force("feu_stop")==doux,"frein lache : stop eteint")
 	b._sur_appui("feux"); await a.call(); var code=F.force("ampoule"); _dire(code>0.0 and not e.valeur("phare"),"code, voyant bleu eteint")
 	b._sur_appui("phare"); await a.call(); _dire(F.force("ampoule")>code and e.valeur("phare"),"plein phare, voyant bleu allume")
 	var r=ReglagesJoueur.actuels(); r.soir=true; await a.call(); _dire(F._faisceau.visible,"le soir, le phare eclaire la cour")
@@ -81,7 +81,7 @@ func _feux(b) -> void:
 	var bat=[0]; b.visuel.clignotant_battu.connect(func(_a): bat[0]+=1); b._sur_appui("cligno_droit"); await create_timer(1.5).timeout; b._sur_appui("cligno_droit"); await a.call(); var fin=bat[0]; await create_timer(.8).timeout
 	_dire(fin>=4 and fin<=6 and bat[0]==fin,"le clignotant fait clic-clac, puis se tait : %d"%fin)
 	b._sur_appui("moteur"); await create_timer(1.5).timeout; _dire(F.force("ampoule")==0.0 and F.force("feu")==0.0,"moteur coupe : feux eteints")
-	Input.action_press("frein"); await a.call(); _dire(F.force("feu_stop")==1.0,"le stop marche sans moteur"); Input.action_release("frein")
+	_deux_freins(true); await a.call(); _dire(F.force("feu_stop")==1.0,"le stop marche sans moteur"); _deux_freins(false)
 	b._sur_appui("moteur"); await create_timer(1.5).timeout; b._sur_appui("feux"); await a.call(); _dire(F.feux==0,"troisieme position : eteint")
 
 
@@ -94,9 +94,9 @@ func _pilote(b) -> void:
 	for i in 36: await att.call(.05); e=maxf(e,pire.call())
 	_dire(p._pieds[0]==0.0 and e<.005,"en roulant, les deux pieds sur le plancher"); _dire(p.force("gaz")>.8,"gaz : le buste recule")
 	var limite=m.plafond(); Input.action_press("boule"); await att.call(.8); _dire(m.part_boule==1.0 and m.plafond()>limite*1.05,"boule : un peu plus vite"); _dire(pire.call()<.02,"boule : les mains tiennent")
-	Input.action_press("frein"); await att.call(.3); _dire(m.part_boule<.6 and p.force("frein")>.8,"frein : il se releve")
+	_deux_freins(true); await att.call(.3); _dire(m.part_boule<.6 and p.force("frein")>.8,"frein : il se releve")
 	for a in ["gaz","boule"]: Input.action_release(a)
-	await att.call(1.5); Input.action_release("frein"); Input.action_press("recul"); await att.call(.8); e=0.0; var leve=[false,false]
+	await att.call(1.5); _deux_freins(false); Input.action_press("recul"); await att.call(.8); e=0.0; var leve=[false,false]
 	for i in 30:
 		await att.call(.05); e=maxf(e,pire.call())
 		for k in 2: leve[k]=leve[k] or p._membres.membres["jambe"+["_l","_r"][k]].cible.y>.10
@@ -120,9 +120,9 @@ func _mouvements(b) -> void:
 	var chemin=b.moto.distance; await process_frame; await process_frame; await process_frame; chemin=b.moto.distance-chemin
 	for k in 2: tours[k]=(tours[k].inverse()*v._roues[k].basis).get_rotation_quaternion().get_angle()
 	_dire(haut>.005,"gaz : l'arriere s'assoit de %d mm"%(haut*1000)); _dire(absf(tours[1]/tours[0]-.243/.229)<.02,"chaque roue tourne selon sa taille")
-	Input.action_release("gaz"); Input.action_press("frein"); var bas=0.0
+	Input.action_release("gaz"); _deux_freins(true); var bas=0.0
 	for i in 12: await att.call(.05); bas=maxf(bas,m.avant); e=maxf(e,ecart.call())
-	Input.action_release("frein"); _dire(bas>.015,"frein : l'avant plonge de %d mm"%(bas*1000)); _dire(e<.006,"les roues restent au sol (%.1f mm)"%(e*1000))
+	_deux_freins(false); _dire(bas>.015,"frein : l'avant plonge de %d mm"%(bas*1000)); _dire(e<.006,"les roues restent au sol (%.1f mm)"%(e*1000))
 	await att.call(1.2); _dire(absf(m.avant)<.004 and absf(m.arriere)<.004,"a l'arret, la suspension se calme")
 	b.moteur.couper(); await att.call(4.0); _dire(m.bequille==1.0 and v.rotation.z>deg_to_rad(4.5),"moteur coupe : pose sur la bequille")
 	var t=m._laterale.global_transform*(m.BEQUILLE_PLIEE.normalized()*.235); _dire(absf(t.y-b.moto.global_position.y)<.012,"la bequille touche le sol (%.0f mm)"%((t.y-b.moto.global_position.y)*1000))
@@ -145,6 +145,11 @@ func _conduite_reelle() -> void:
 	_dire(deux>11.0 and deux<16.0 and deux<av-2.0 and av<ar-4.0,"arret a 50 km/h : deux %.0f m, avant %.0f m, arriere %.0f m"%[deux,av,ar])
 	_dire(_rouler(1.0,true,true,0.0,2.0)[2]==0.0,"plein gaz, freins serres : elle ne bouge pas")
 
+func _deux_freins(oui: bool) -> void:
+	for f in ["frein_arriere","frein_avant"]:
+		if oui: Input.action_press(f)
+		else: Input.action_release(f)
+
 func _freins(b) -> void:
 	var R=b.moto.get_node("SonRoues")
 	var att=func(s): await create_timer(s).timeout
@@ -152,7 +157,7 @@ func _freins(b) -> void:
 	b._placer_au_depart(); Input.action_press("gaz"); await att.call(.2); _dire(R.playing and R.force_freins==0.0,"sans freiner, pas de bruit de frein"); await att.call(.8); _dire(R.force_pneus>.05,"on entend les pneus")
 	Input.action_release("gaz"); Input.action_press("frein_arriere"); await att.call(.3); _dire(R.force_freins>.05,"on entend le frein")
 	_dire(b.moto.serrage==Vector2(0,1) and F.force("feu_stop")==1.0,"frein arriere seul, avec le stop"); _dire(p.force("main_l")>.8 and p.force("main_r")<.1,"seule la main gauche serre")
-	Input.action_release("frein_arriere"); await att.call(.4); Input.action_press("frein"); await att.call(.35); _dire(b.moto.serrage==Vector2.ONE and p.force("main_r")>.8,"FREIN serre les deux"); await att.call(.8); _dire(R.force_freins==0.0 and R.force_pneus==0.0,"a l'arret, plus de bruit de roues"); Input.action_release("frein"); await att.call(.5)
+	Input.action_release("frein_arriere"); await att.call(.4); _deux_freins(true); await att.call(.35); _dire(b.moto.serrage==Vector2.ONE and p.force("main_r")>.8,"les deux freins ensemble"); await att.call(.8); _dire(R.force_freins==0.0 and R.force_pneus==0.0,"a l'arret, plus de bruit de roues"); _deux_freins(false); await att.call(.5)
 	var m=b.visuel.mouvements; var h=[]
 	for i in 20: await process_frame; h.append(m._groupe.position.y)
 	_dire(h.max()-h.min()>.0006 and h.max()-h.min()<.004,"le moteur tremble au ralenti (%.1f mm)"%((h.max()-h.min())*1000)); b._placer_au_depart()
