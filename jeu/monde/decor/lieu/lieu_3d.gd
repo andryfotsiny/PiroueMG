@@ -20,7 +20,10 @@ const MATIERES := {
 	"claustra": [0.517, 0.9, 1.0],
 	"balustres": [0.517, 0.9, 1.0],
 }
+const TERRE := {"sable": 1.0, "beton_casse": 0.3}     # taches qui font de la poussière, et leur force (estimé)
 const TEINTE_VITRE := Color(0.45, 0.5, 0.52)
+
+var zones_de_terre: Array[Dictionary] = []            # {"contour": (x, z) dans le jeu, "force"}
 
 
 func construire(chemin: String) -> void:
@@ -218,6 +221,11 @@ func _tache(t: Dictionary) -> void:
 		st.set_uv(uv[i])
 		st.add_vertex(MaillageColore.vers_godot(coins[i].x, coins[i].y, 0.024))
 	add_child(_transparent(st.commit(), t["texture"]))
+	if TERRE.has(t["texture"]):
+		var contour := PackedVector2Array()
+		for p: Vector2 in coins:
+			contour.append(Vector2(p.x, -p.y))
+		zones_de_terre.append({"contour": contour, "force": TERRE[t["texture"]]})
 
 
 func _transparent(forme: Mesh, texture: String) -> MeshInstance3D:

@@ -182,6 +182,9 @@ func _avancer(deplacement: Vector3) -> void:
 		return
 	var normale := choc.get_normal()
 	normale.y = 0.0
+	if normale.length() < 0.01:           # touché par-dessus ou par-dessous : pas de mur à longer
+		position.y = 0.0
+		return
 	normale = normale.normalized()
 	var de_face := absf(deplacement.normalized().dot(normale))
 	vitesse *= 1.0 - de_face

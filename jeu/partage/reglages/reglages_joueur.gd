@@ -14,11 +14,14 @@ const EFFETS := {                                # effet -> nom dans le menu, po
 	"reflets": ["Reflets du scooter", "moyen"],
 	"retroviseurs": ["Rétroviseurs vivants", "léger"],
 	"lueurs": ["Lueur des lampes", "léger"],
+	"fumee": ["Fumée du pot", "léger"],             # ces trois-là : estimé, pas encore mesuré
+	"poussiere": ["Poussière sur le sable", "léger"],
+	"contact": ["Ombre sous les roues", "léger"],
 	"relief": ["Relief des murs", "léger"],
 	"lissage": ["Bords lisses", "léger"],
 	"nettete": ["Image nette", "lourd"],
 }
-const EFFETS_NORMAUX := ["ombres", "reflets", "relief", "lissage", "nettete"]
+const EFFETS_NORMAUX := ["ombres", "reflets", "fumee", "poussiere", "contact", "relief", "lissage", "nettete"]
 const ECHELLE_BOUTONS := [0.85, 1.0, 1.3]
 const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourner à fond
 

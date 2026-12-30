@@ -1,0 +1,146 @@
+class_name EffetsScooter
+extends Node3D
+## Les petits détails autour du scooter : fumée du pot, poussière sur le sable, ombre sous les roues.
+## Il regarde la moto et le moteur, et ne change rien à la conduite.
+
+const HAUTEUR_OMBRE := 0.027             # m : juste au-dessus du sable
+const ROUE_ARRIERE := Vector3(0, 0.05, 0.66)
+const DUREE_DEPART := 2.5                # s : le pot fume plus juste après le démarrage (estimé)
+const TOURS_MINI := 1000.0
+# Transparence de la fumée : ralenti, plein gaz, démarrage. Très légère (estimé : aucune image du vrai pot qui fume).
+const FUMEE := [0.10, 0.17, 0.38]
+const FUMEE_JOUR := Color(0.86, 0.87, 0.90)
+const POUSSIERE_JOUR := Color(0.76, 0.66, 0.52)
+const PART_SOIR := 0.22                  # le soir, fumée et poussière sont sombres elles aussi
+const BAISSE := 0.35                     # par seconde
+const VITESSE_POUSSIERE := Vector2(0.8, 3.5)       # m/s : début, puis le plus fort
+
+var zones: Array[Dictionary] = []        # {"contour": PackedVector2Array (x, z), "force": 0..1}
+var force_fumee := 0.0
+var force_poussiere := 0.0
+
+var _fumee := CPUParticles3D.new()
+var _poussiere := CPUParticles3D.new()
+var _ombre := MeshInstance3D.new()
+var _avec_fumee := true
+var _avec_poussiere := true
+var _soir := false
+var _tourne_depuis := 0.0
+
+@onready var _moto: MotoPhysique = get_parent()
+@onready var _moteur: MoteurScooter = get_node("../Moteur")
+@onready var _visuel: MotoVisuel = get_node("../Visuel")
+
+
+func _ready() -> void:
+	_preparer(_fumee, 30, 1.6, Vector2(0.05, 0.50))
+	_fumee.spread = 14.0
+	_fumee.gravity = Vector3(0, 0.22, 0)
+	_fumee.initial_velocity_min = 0.6
+	_fumee.initial_velocity_max = 1.2
+	_preparer(_poussiere, 60, 1.1, Vector2(0.16, 0.60))
+	_poussiere.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_poussiere.emission_sphere_radius = 0.06
+	_poussiere.direction = Vector3(0, 0.7, 1)
+	_poussiere.spread = 32.0
+	_poussiere.gravity = Vector3(0, -0.15, 0)
+	_poussiere.initial_velocity_min = 0.6
+	_poussiere.initial_velocity_max = 1.5
+	var plan := PlaneMesh.new()
+	plan.size = Vector2(0.80, 2.4)
+	_ombre.mesh = plan
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://moto/visuel/ombre_roues.gdshader")
+	m.render_priority = 1                # dessinée après le sable
+	_ombre.material_override = m
+	_ombre.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ombre.position.y = HAUTEUR_OMBRE
+	add_child(_ombre)
+
+
+func choisir_effets(fumee: bool, poussiere: bool, ombre: bool, soir: bool) -> void:
+	_avec_fumee = fumee
+	_avec_poussiere = poussiere
+	_ombre.visible = ombre
+	_soir = soir
+
+
+func _process(dt: float) -> void:
+	_tourne_depuis = _tourne_depuis + dt if _moteur.tours > TOURS_MINI else 0.0
+	force_fumee = 0.0
+	if _avec_fumee and _tourne_depuis > 0.0:
+		force_fumee = lerpf(FUMEE[0], FUMEE[1], _moteur.gaz_utile())
+		force_fumee = maxf(force_fumee, FUMEE[2] * (1.0 - _tourne_depuis / DUREE_DEPART))
+	var sortie := _visuel.sortie_du_pot()
+	_fumee.global_transform = sortie
+	_regler(_fumee, force_fumee, FUMEE_JOUR, dt)
+
+	var roue := _moto.global_transform * ROUE_ARRIERE
+	force_poussiere = 0.0
+	if _avec_poussiere:
+		force_poussiere = _terre_sous(roue) * smoothstep(VITESSE_POUSSIERE.x, VITESSE_POUSSIERE.y, absf(_moto.vitesse))
+	_poussiere.global_transform = Transform3D(_moto.global_basis, roue)
+	_regler(_poussiere, force_poussiere * 0.6, POUSSIERE_JOUR, dt)
+
+
+## 0 sur le béton, 1 sur le sable.
+func _terre_sous(lieu: Vector3) -> float:
+	var force := 0.0
+	for zone: Dictionary in zones:
+		if Geometry2D.is_point_in_polygon(Vector2(lieu.x, lieu.z), zone["contour"]):
+			force = maxf(force, zone["force"])
+	return force
+
+
+func _regler(nuage: CPUParticles3D, transparence: float, couleur: Color, dt: float) -> void:
+	# La couleur vaut pour tout le nuage : elle baisse doucement, sinon ce qui flotte disparaît d'un coup.
+	nuage.emitting = transparence > 0.01
+	transparence = maxf(transparence, nuage.color.a - BAISSE * dt)
+	nuage.color = Color(couleur * PART_SOIR if _soir else couleur, transparence)
+
+
+## Petits ronds flous qui grossissent et s'effacent. Ils restent sur place quand le scooter avance.
+func _preparer(nuage: CPUParticles3D, nombre: int, duree: float, tailles: Vector2) -> void:
+	nuage.amount = nombre
+	nuage.lifetime = duree
+	nuage.emitting = false
+	nuage.color = Color(1, 1, 1, 0)
+	nuage.local_coords = false
+	nuage.direction = Vector3(0, 0.25, 1)
+	nuage.damping_min = 0.5
+	nuage.damping_max = 0.9
+	nuage.scale_amount_min = 0.8
+	nuage.scale_amount_max = 1.2
+	var grossit := Curve.new()
+	grossit.add_point(Vector2(0, tailles.x / tailles.y))
+	grossit.add_point(Vector2(1, 1))
+	nuage.scale_amount_curve = grossit
+	var efface := Gradient.new()
+	efface.set_color(0, Color(1, 1, 1, 0.75))
+	efface.set_color(1, Color(1, 1, 1, 0))
+	efface.add_point(0.35, Color(1, 1, 1, 0.5))
+	nuage.color_ramp = efface
+	var rond := Gradient.new()
+	rond.set_color(0, Color.WHITE)
+	rond.set_color(1, Color(1, 1, 1, 0))
+	rond.add_point(0.4, Color(1, 1, 1, 0.45))
+	var image := GradientTexture2D.new()
+	image.gradient = rond
+	image.width = 64
+	image.height = 64
+	image.fill = GradientTexture2D.FILL_RADIAL
+	image.fill_from = Vector2(0.5, 0.5)
+	image.fill_to = Vector2(1.0, 0.5)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = image
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
+	var carre := QuadMesh.new()
+	carre.size = Vector2.ONE * tailles.y
+	carre.material = m
+	nuage.mesh = carre
+	nuage.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(nuage)

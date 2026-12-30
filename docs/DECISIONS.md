@@ -149,3 +149,7 @@
     reflets 19 %, lueurs 8 %, ombres 7 %, rétroviseurs et relief 5 %, bords lisses 3 %. Tout allumé, en roulant : 61 images/s
     le jour et 59 le soir vu de derrière ; 59 le jour et 57 le soir en vue guidon. Tout éteint : 62.
     Mode NORMAL avec les reflets : 60 le jour, 59 le soir.
+76. **Fumée et poussière** : petits ronds flous (CPUParticles3D), 30 et 60 au plus. La fumée est plus forte 2,5 s après le démarrage.
+    La poussière dépend de la tache au sol sous la roue arrière (`lieu.json`) et de la vitesse. La physique les ignore.
+77. **Ombre sous les roues** : un petit dessin plat posé au sol, sombre sous chaque pneu. L'ombre du soleil est aussi plus nette.
+78. **Contact par-dessus ou par-dessous** : la moto ne cherche plus à longer un mur qui n'existe pas. Cela remplissait le journal d'erreurs.

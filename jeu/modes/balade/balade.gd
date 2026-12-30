@@ -30,6 +30,7 @@ var boutons: BoutonsTactiles
 var menu: MenuPause
 var vue_libre: VueLibre
 var reflets := RefletsCour.new()
+var zones_de_terre: Array[Dictionary] = []
 var pilote: PiloteAuto          # null = c'est le joueur qui conduit
 
 var _indice_route := 0
@@ -54,6 +55,7 @@ func _ready() -> void:
 		var lieu := Lieu3D.new()
 		add_child(lieu)
 		lieu.construire(LIEU_JSON)
+		zones_de_terre = lieu.zones_de_terre
 	else:
 		var route_3d := Route3D.new()
 		add_child(route_3d)
@@ -92,6 +94,7 @@ func _appliquer_choix(ambiance: Ambiance) -> void:
 	ambiance.choisir_effets(r.effet("ombres"), r.effet("lueurs"))
 	visuel.choisir_soir(r.soir)
 	visuel.choisir_reflets(r.effet("reflets"), r.effet("retroviseurs"))
+	(moto.get_node("Effets") as EffetsScooter).choisir_effets(r.effet("fumee"), r.effet("poussiere"), r.effet("contact"), r.soir)
 	reflets.allumer(r.effet("reflets"))
 	reflets.refaire()
 
@@ -112,6 +115,7 @@ func _creer_moto() -> void:
 	moteur.essence = minf(ReglagesJoueur.actuels().essence, moto.reglages.reservoir)
 	visuel = moto.get_node("Visuel")
 	klaxon = moto.get_node("Klaxon")
+	(moto.get_node("Effets") as EffetsScooter).zones = zones_de_terre
 	visuel.reservoir = moto.reglages.reservoir
 	_placer_au_depart()
 

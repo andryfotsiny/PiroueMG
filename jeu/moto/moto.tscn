@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://moto/physique/moto_physique.gd" id="1"]
 [ext_resource type="Resource" path="res://moto/physique/moto_simple.tres" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://moto/moteur/klaxon.gd" id="6"]
 [ext_resource type="Script" path="res://moto/moteur/son_clignotant.gd" id="7"]
 [ext_resource type="Script" path="res://moto/moteur/son_roues.gd" id="8"]
+[ext_resource type="Script" path="res://moto/visuel/effets_scooter.gd" id="9"]
 
 [sub_resource type="CapsuleShape3D" id="forme"]
 radius = 0.32
@@ -43,6 +44,9 @@ script = ExtResource("7")
 [node name="SonRoues" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 script = ExtResource("8")
+
+[node name="Effets" type="Node3D" parent="."]
+script = ExtResource("9")
 
 [connection signal="vitesse_changee" from="." to="Visuel" method="rouler"]
 [connection signal="inclinaison_changee" from="." to="Visuel" method="pencher"]

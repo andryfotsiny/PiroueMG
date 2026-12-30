@@ -35,6 +35,8 @@ var _tours := 0.0
 var _essence := 6.0
 var _total := 0.0
 var _matiere_ecran: StandardMaterial3D
+var _pot: MeshInstance3D
+var _bout_du_pot := Vector3.ZERO
 var _etat_feux: Array = []         # pour ne rien refaire quand rien ne change
 var _temps_clignotant := 0.0
 var _allume_depuis := 0.0
@@ -57,6 +59,7 @@ func _ready() -> void:
 	add_child(retroviseurs)
 	retroviseurs.installer(_direction)
 	RefletsCour.ranger(modele)
+	_chercher_le_pot(modele.get_node("GroupeMoteur/Echappement"))
 	tourner_guidon(0.0)
 
 
@@ -176,6 +179,21 @@ func se_baisser(part: float) -> void:
 func choisir_reflets(reflets: bool, vivants: bool) -> void:
 	aspect.choisir_reflets(reflets)
 	retroviseurs.actif = vivants
+
+
+## Le trou du pot est la seule pièce noire brillante de l'échappement.
+func _chercher_le_pot(pot: MeshInstance3D) -> void:
+	_pot = pot
+	for i in pot.mesh.get_surface_count():
+		if pot.mesh.surface_get_material(i).resource_name == "noir_brillant":
+			var points: PackedVector3Array = pot.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+			for p: Vector3 in points:
+				_bout_du_pot += p / points.size()
+
+
+## Là où sort la fumée. L'arrière du scooter est vers +z.
+func sortie_du_pot() -> Transform3D:
+	return Transform3D(global_basis, _pot.global_transform * _bout_du_pot)
 
 
 func vue_guidon(active: bool) -> void:

@@ -11,7 +11,7 @@ func _initialize():
 	Input.action_release("gaz"); await _pilote(b); await _mouvements(b)
 	_conduite_reelle(); await _freins(b)
 	await _graphismes(b)
-	await _compteur(b); quit()
+	await _details(b); await _compteur(b); quit()
 
 
 func _dire(bon: bool, texte: String) -> void:
@@ -156,6 +156,23 @@ func _freins(b) -> void:
 	var m=b.visuel.mouvements; var h=[]
 	for i in 20: await process_frame; h.append(m._groupe.position.y)
 	_dire(h.max()-h.min()>.0006 and h.max()-h.min()<.004,"le moteur tremble au ralenti (%.1f mm)"%((h.max()-h.min())*1000)); b._placer_au_depart()
+
+
+func _details(b) -> void:
+	var e=b.moto.get_node("Effets"); var r=ReglagesJoueur.actuels(); r.choisir_mode(ReglagesJoueur.Mode.NORMAL)
+	b._placer_au_depart(); b.moteur.couper(); await create_timer(1.0).timeout
+	_dire(e.force_fumee==0.0 and not e._fumee.emitting,"moteur coupe : pas de fumee")
+	b.moteur.demarrer(); var haut=0.0
+	for i in 30: await create_timer(.05).timeout; haut=maxf(haut,e.force_fumee)
+	await create_timer(3.0).timeout
+	_dire(haut>e.force_fumee+.05 and e.force_fumee>0.0,"fumee %.2f au demarrage, %.2f au ralenti"%[haut,e.force_fumee])
+	_dire(e.force_poussiere==0.0 and e._ombre.visible,"sur le beton : pas de poussiere, ombre visible")
+	b.moto.placer(Vector3(-5.6,0,-6.4),0.0); Input.action_press("gaz"); haut=0.0
+	for i in 40: await create_timer(.05).timeout; haut=maxf(haut,e.force_poussiere)
+	_dire(haut>.4,"sur le sable : poussiere %.2f"%haut)
+	r.changer_effet("poussiere",false); r.changer_effet("fumee",false); r.changer_effet("contact",false); await process_frame; await process_frame
+	_dire(e.force_poussiere==0.0 and e.force_fumee==0.0 and not e._ombre.visible,"trois boutons : tout s'eteint")
+	Input.action_release("gaz"); r.choisir_mode(ReglagesJoueur.Mode.NORMAL); b._placer_au_depart(); b.moteur.couper(); b.moteur.demarrer()
 
 
 func _graphismes(b) -> void:

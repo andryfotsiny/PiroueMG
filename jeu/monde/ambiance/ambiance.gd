@@ -63,7 +63,7 @@ func _ready() -> void:
 	# Une seule carte d'ombres : la cour est petite, deux coûtaient plus cher sans être plus belles.
 	soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	soleil.directional_shadow_max_distance = 24.0
-	soleil.shadow_blur = 1.6
+	soleil.shadow_blur = 0.9          # ombre nette : le soleil est haut et le ciel clair
 	soleil.shadow_enabled = true
 	soleil.light_color = Color(1.0, 0.98, 0.95)
 	soleil.light_energy = 0.85
