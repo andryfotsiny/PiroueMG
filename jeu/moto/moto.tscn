@@ -19,5 +19,6 @@ shape = SubResource("forme")
 [node name="Visuel" type="Node3D" parent="."]
 script = ExtResource("3")
 
+[connection signal="vitesse_changee" from="." to="Visuel" method="rouler"]
 [connection signal="inclinaison_changee" from="." to="Visuel" method="pencher"]
 [connection signal="guidon_tourne" from="." to="Visuel" method="tourner_guidon"]

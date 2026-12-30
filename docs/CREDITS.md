@@ -19,3 +19,6 @@ Photos recadrées et réduites, plaques floutées. Fichiers dans `jeu/interface/
 | GARAGE | Bharat Singh | Unsplash, photo DZMqqHYWfko |
 | MULTIJOUEUR | Nitin Rajput | Unsplash, photo 2XUo6MX2N7w |
 | COURSE | auteur à retrouver | Unsplash, selon Michel (fichier `menu1.jpg`) |
+
+## Outil 3D
+Blender 5.3.1 (blender.org), gratuit, licence GPL. Il sert à construire le scooter et n'est pas dans le jeu.

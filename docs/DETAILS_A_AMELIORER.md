@@ -26,7 +26,9 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 
 - Voisins (maison rouge, maison à balcon, immeuble gris, maison du portail) : coins recoupés entre la vidéo
   et les photos, à quelques dizaines de cm près. Leur arrière est inventé en volume simple.
-- Scooter : formes et couleurs d'après les photos de dos. L'avant n'a pas été photographié.
+- Scooter (Blender) : arrière d'après les photos de dos. Avant, côtés, phare, compteur et moteur **estimés** :
+  photos de face, des 2 côtés et du compteur attendues.
+- La moto garée dans la vidéo n'est pas le G6 : ne pas s'en servir comme modèle.
 - 30 images/s vues une fois devant le garage. Remesuré ensuite au même endroit : 60 pendant 1 minute, aucune
   image perdue. Non reproduit : à surveiller, surtout quand le téléphone chauffe.
 

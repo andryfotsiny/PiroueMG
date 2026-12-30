@@ -62,3 +62,7 @@
     2 portes et 2 fenêtres de plus sous le porche, petite fenêtre haute dans le passage.
 34. **Bouton « retour » du téléphone** : Android l'annonce deux fois. `bouton_retour.gd` ne garde que la première,
     sinon le jeu se fermait depuis Options et la pause s'annulait.
+35. **Scooter et pilote faits dans Blender** (`outils/blender/creer_moto.py`), aux dimensions du G6. Le script
+    fabrique `scooter_g6.glb` : on corrige le script, jamais le fichier. Rien n'est copié d'un autre modèle 3D.
+36. **Une pièce = un objet** (carénages, selle, moteur, transmission, amortisseurs, échappement...), pour pouvoir
+    les cacher plus tard dans le GARAGE (idée de Michel).

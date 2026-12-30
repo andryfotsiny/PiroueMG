@@ -47,6 +47,7 @@ Créé par `outils/creer_lieu.py`, lu par `jeu/monde/decor/lieu/lieu_3d.gd`.
 | `jeu/interface/` | boutons tactiles, clavier, compteur |
 | `jeu/interface/pause/` | menu de pause |
 | `jeu/interface/menus/` | menu principal, options, pilote, galerie |
+| `outils/blender/` | construit le scooter et le pilote : `blender --background --python outils/blender/creer_moto.py` |
 | `jeu/partage/reglages/` | choix du joueur, gardés dans le téléphone |
 | `jeu/partage/materiaux/` | matières communes |
 
