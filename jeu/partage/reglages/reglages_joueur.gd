@@ -14,7 +14,7 @@ const EFFETS := {                                # effet -> nom dans le menu, po
 	"reflets": ["Reflets du scooter", "moyen"],
 	"retroviseurs": ["Rétroviseurs vivants", "léger"],
 	"lueurs": ["Lueur des lampes", "léger"],
-	"fumee": ["Fumée du pot", "léger"],             # ces trois-là : estimé, pas encore mesuré
+	"fumee": ["Fumée du pot", "léger"],             # ces trois-là : mesurés ensemble
 	"poussiere": ["Poussière sur le sable", "léger"],
 	"contact": ["Ombre sous les roues", "léger"],
 	"relief": ["Relief des murs", "léger"],

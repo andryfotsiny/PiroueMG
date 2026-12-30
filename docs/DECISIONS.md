@@ -156,3 +156,5 @@
 79. **Moteur de contact Jolt**, fourni avec Godot, à la place de celui par défaut. Contre les murs, le calcul de la moto passe
     de 0,42 à 0,06 ms par image en moyenne sur le PC, et de 3,9 à 0,4 ms au pire. Sur 149 essais contre les murs, 142 finissent
     au même endroit à 10 cm près ; le plus grand écart est de 58 cm, après 12 s à frotter en reculant.
+80. **Fumée, poussière, ombre et murs, mesurés sur le S22** (mode Normal) : 61 images/s le jour et 61 le soir, 61 avec la poussière
+    forcée tout le temps. Poussé de face contre un mur : 62, avec l'ancien moteur de contact comme avec Jolt.
