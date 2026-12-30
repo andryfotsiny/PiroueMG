@@ -16,6 +16,7 @@ import numpy as np
 SORTIE = Path(__file__).resolve().parent.parent / "jeu/monde/decor/lieu/textures"
 CARREAUX_BLEUS = ["#5f78ab", "#6f9186", "#93795a", "#a08a6c", "#b9bdb8", "#3b3e42", "#8b7f74", "#7f9a92"]
 CARREAUX_ROUGES = ["#8f5a4a", "#a8705c", "#cfc6bc", "#7a4a3e", "#b79a86", "#d6d2ca", "#6b4a42"]
+CARREAUX_BLANCS = ["#dcdedd", "#cfd3d3", "#e4e4e0", "#c3c8c9", "#d8d3c6"]
 CARREAUX_CLAIRS = ["#2c2d30", "#cfcdc6", "#c4a56a", "#a78c66", "#d8d6d0", "#4a4744", "#b7ad9c"]
 
 
@@ -140,6 +141,17 @@ def bois():
     relief("bois", 0.6 * fibres, 0.5)
 
 
+def bois_ecaille():
+    """1 m × 1 m, en couleur : peinture rouge partie par plaques sur du bois gris clair. Fibres verticales."""
+    t = 256
+    fibres = nuages(t, 33, 1.2, (12.0, 0.8), 2)
+    nu = gris(0.68 + 0.06 * fibres + 0.04 * nuages(t, 35, 1.0), (1.0, 0.97, 0.94))
+    peint = (0.92 + 0.05 * fibres)[..., None] * couleur("#8a4442")
+    reste = np.clip((nuages(t, 34, 1.2, (2.2, 0.8), 5) + 0.35 * fibres - 0.95) * 4, 0, 1)
+    png("bois_ecaille", nu * (1 - reste[..., None]) + peint * reste[..., None])
+    relief("bois_ecaille", 0.5 * fibres + 0.8 * reste, 0.5)
+
+
 def tole():
     """0,8 m × 0,8 m : 10 ondulations, qui descendent le long de la pente."""
     t = 256
@@ -156,6 +168,17 @@ def coulure():
     force = np.clip(1.15 - np.abs(x) * (1.15 + 0.6 * y), 0, 1) * np.clip((1 - y) * 2.0, 0, 1) * np.clip(y * 12, 0, 1)
     alpha = np.clip(force * (1.15 + 0.30 * nuages(t, 51, 1.3, (5.0, 0.7), 2) + 0.15 * nuages(t, 52, 1.0)), 0, 0.85)
     png("coulure", np.concatenate([np.ones((t, t, 3)) * couleur("#2e2c26"), alpha[..., None]], -1))
+
+
+def moisi():
+    """Moisissure sur le crépi : points noirs serrés au milieu, jaune-vert autour, bords perdus."""
+    t = 256
+    r = np.hypot(*np.meshgrid(np.linspace(-1, 1, t), np.linspace(-1, 1, t)))
+    fond = np.clip(1.0 - r ** 1.6 + 0.30 * nuages(t, 53, 1.5, grossier=3), 0, 1) * np.clip((1 - r) * 5, 0, 1)
+    points = np.clip((nuages(t, 54, 0.9, grossier=6) + 1.6 * fond - 1.0) * 1.2, 0, 1) * fond
+    noir, jaune = couleur("#2b2a22"), couleur("#8a7a45")
+    alpha = np.clip(0.30 * fond + 0.62 * points, 0, 0.85)
+    png("moisi", np.concatenate([jaune + (noir - jaune) * np.clip(points * 1.8, 0, 1)[..., None], alpha[..., None]], -1))
 
 
 def beton_casse():
@@ -227,9 +250,12 @@ if __name__ == "__main__":
     carreaux("carreaux_bleus", CARREAUX_BLEUS, 21)
     carreaux("carreaux_clairs", CARREAUX_CLAIRS, 25)
     carreaux("carreaux_rouges", CARREAUX_ROUGES, 29)
+    carreaux("carreaux_blancs", CARREAUX_BLANCS, 27)
     bois()
+    bois_ecaille()
     tole()
     coulure()
+    moisi()
     beton_casse()
     sable()
     ecaille()

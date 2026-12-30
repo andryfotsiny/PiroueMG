@@ -5,10 +5,10 @@ extends Node3D
 
 const HAUTEUR_OMBRE := 0.027             # m : juste au-dessus du sable
 const ROUE_ARRIERE := Vector3(0, 0.05, 0.66)
-const DUREE_DEPART := 2.5                # s : le pot fume plus juste après le démarrage (estimé)
+const DUREE_DEPART := 1.2                # s : petite vapeur juste après le démarrage, puis plus rien (moteur 4 temps)
 const TOURS_MINI := 1000.0
 # Transparence de la fumée : ralenti, plein gaz, démarrage. Très légère (estimé : aucune image du vrai pot qui fume).
-const FUMEE := [0.10, 0.17, 0.38]
+const FUMEE := [0.0, 0.0, 0.12]
 const FUMEE_JOUR := Color(0.86, 0.87, 0.90)
 const POUSSIERE_JOUR := Color(0.76, 0.66, 0.52)
 const PART_SOIR := 0.22                  # le soir, fumée et poussière sont sombres elles aussi
@@ -33,7 +33,7 @@ var _tourne_depuis := 0.0
 
 
 func _ready() -> void:
-	_preparer(_fumee, 30, 1.6, Vector2(0.05, 0.50))
+	_preparer(_fumee, 14, 0.8, Vector2(0.04, 0.22))
 	_fumee.spread = 14.0
 	_fumee.gravity = Vector3(0, 0.22, 0)
 	_fumee.initial_velocity_min = 0.6

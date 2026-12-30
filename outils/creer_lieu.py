@@ -64,9 +64,9 @@ MURS = [
         ouverture("volet", 2.56, 0.28, 1.14, 1.78, BOIS)]),
     mur("Maison B, long mur", (-2.39, 7.45), (5.95, 5.70), 3.35, CREME, (1.36, BRUN), ouvertures=[
         ouverture("porte", 1.78, 0.82, 0.0, 1.8, BOIS),
-        ouverture("fenetre", 4.91, 0.52, 1.36, 1.9, BRUN),
-        ouverture("porte", 5.81, 1.05, 0.0, 1.8, BOIS),
-        ouverture("fenetre", 7.70, 0.40, 1.4, 1.87, BRUN)]),
+        ouverture("fenetre", 4.636, 0.53, 1.36, 1.909, BRUN),
+        ouverture("porte", 5.873, 0.927, 0.0, 1.8, BOIS),
+        ouverture("fenetre", 7.336, 0.50, 1.309, 1.845, BRUN)]),
     # Maison A
     mur("Maison A, côté cour", (5.40, 2.20), (-1.62, 4.72), 5.2, CREME, (0.95, BRUN), ouvertures=[
         ouverture("porte", 4.40, 0.80, 0.1, 1.9, BOIS)]),
@@ -187,6 +187,7 @@ VOLUMES = [
     volume("Table, pied 1", [(6.80, 0.10), (6.90, 0.30), (7.62, -0.02), (7.52, -0.22)], 0.57, "#8a5a50"),
     volume("Table, pied 2", [(7.20, 1.10), (7.30, 1.30), (7.95, 1.00), (7.85, 0.80)], 0.57, BETON),
     volume("Mur de l'escalier", [(6.72, 5.25), (6.86, 5.21), (7.56, 8.17), (7.42, 8.20)], 2.6, BETON),
+    volume("Porte en planches", bande(B1, B2, 9.51, 10.05, 0.05, 0.09), 1.80, BOIS),
 ]
 # Piliers bicolores de l'abri
 for i, t in enumerate((0.0, 2.05), 1):
@@ -261,8 +262,8 @@ TOITS = (
                                             (-1.85, 9.20, 2.90)], CREME),
         pan("Pignon de la maison B, haut", [(-1.85, 9.20, 2.90), (-1.85, 9.20, 4.35), (-1.55, 11.0, 3.35),
                                             (-1.55, 11.0, 2.90)], CREME),
-        pan("Toit de la maison B", [(-2.65, 7.20, 3.25), (6.10, 5.36, 3.25), (6.45, 7.50, 4.38), (-2.30, 9.30, 4.38)], TOLE),
-        pan("Toit de la maison B", [(-2.30, 9.30, 4.38), (6.45, 7.50, 4.38), (6.80, 9.60, 3.25), (-1.95, 11.4, 3.25)], TOLE),
+        pan("Toit de la maison B", [(-2.89, 7.25, 3.25), (6.10, 5.36, 3.25), (6.45, 7.50, 4.38), (-2.86, 9.42, 4.38)], TOLE),
+        pan("Toit de la maison B", [(-2.86, 9.42, 4.38), (6.45, 7.50, 4.38), (6.80, 9.60, 3.25), (-2.19, 11.45, 3.25)], TOLE),
         pan("Toit de l'abri", [(5.45, -2.75), (6.68, -0.10), (7.80, -0.62), (6.60, -3.25)], TOLE),
         pan("Auvent du fond", [(1.55, -10.65, 1.85), (0.85, -10.22, 1.85), (1.03, -9.92, 1.60), (1.73, -10.35, 1.60)], "#c9c6c4"),
     ])
@@ -378,7 +379,12 @@ def agrandir(e):
 # Traînées noires d'humidité bien visibles sur la maison B : (distance sur le mur, largeur, bas, haut)
 COULURES = [{"nom": "Coulure de la maison B", "a": B1, "b": B2, "debut": t, "largeur": l, "bas": b, "haut": h,
              "texture": "coulure", "source": "video", "precision": "estimé"}
-            for t, l, b, h in ((1.15, 0.75, 1.75, 2.45), (3.95, 0.35, 1.40, 3.20), (7.05, 0.40, 1.95, 3.25))]
+            for t, l, b, h in ((3.95, 0.35, 1.40, 3.20), (7.04, 0.16, 1.55, 2.14))]
+# Moisissures autour des bouts des petits toits et près de la porte 2 (photos du 30 décembre 2026)
+COULURES += [{"nom": "Moisissure de la maison B", "a": B1, "b": B2, "debut": t, "largeur": l, "bas": b, "haut": h,
+              "texture": "moisi", "source": "photo", "precision": "estimé"}
+             for t, l, b, h in ((0.95, 0.95, 1.75, 2.75), (2.75, 0.70, 2.05, 2.75), (6.75, 0.90, 1.95, 2.70),
+                                (5.30, 0.62, 1.50, 2.35))]
 
 COULURES.append({"nom": "Porte à la peinture écaillée", "a": (1.00, -8.80), "b": (5.40, 2.20), "debut": 8.44,
                  "largeur": 0.82, "bas": 0.25, "haut": 1.85, "texture": "ecaille", "source": "video",
@@ -465,6 +471,25 @@ def plan_svg(lieu):
     return "\n".join(s)
 
 
+# Ce que outils/blender/creer_facade.py redessine : le jeu n'en garde que la forme qui arrête la moto.
+MODELES = {"maison_b": ("Maison B, long mur", "Bordure de la maison B", "Auvent de la porte 1", "Auvent de la porte 2"),
+           "maison_b_pignon": ("Maison B, pignon", "Pignon de la maison B, haut", "Balcon de la maison B", "Rambarde du balcon B",
+                               "Boule du balcon B", "Escalier, marche", "Mur de l'escalier", "Porte en planches")}
+
+
+def marquer_modeles(lieu):
+    lieu["modeles"] = list(MODELES)
+    for modele, noms in MODELES.items():
+        for e in lieu["murs"] + lieu["volumes"] + lieu["toits"] + lieu["boules"]:
+            if e["nom"] in noms:
+                e["modele"] = modele
+    # noms partagés : pan du toit côté cour puis pan arrière ; linteaux du pignon (2) puis de la façade
+    for nom, groupe, modeles in (("Toit de la maison B", "toits", ("maison_b", "maison_b_pignon")),
+                                 ("Rebord de fenêtre", "volumes", ("maison_b_pignon", "maison_b_pignon", "maison_b"))):
+        for e, modele in zip([e for e in lieu[groupe] if e["nom"] == nom], modeles, strict=True):
+            e["modele"] = modele
+
+
 def main():
     lieu = {"description": "Cour de Michel. x = est, y = nord, en mètres, sol plat.",
             "echelle": "photos avec le scooter Kymco G6 et une personne de 1,68 m (cour agrandie de 10 %)",
@@ -474,6 +499,7 @@ def main():
             "coulures": [agrandir(v) for v in COULURES], "taches": [agrandir(v) for v in TACHES],
             "limites": [agrandir(v) for v in LIMITES]}
     matieres(lieu)
+    marquer_modeles(lieu)
     (RACINE / "jeu/donnees/lieu.json").write_text(json.dumps(lieu, indent=1, ensure_ascii=False), encoding="utf-8")
     (RACINE / "docs/plan_cour.svg").write_text(plan_svg(lieu), encoding="utf-8")
     trace = [tuple(c * CORRECTION_ECHELLE for c in q) for q in PARCOURS]

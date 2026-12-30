@@ -23,6 +23,7 @@ Le format est vérifié par `outils/format_route.py`. Pour la cour, la source es
 **`jeu/donnees/lieu.json`** : murs, portes, volumes, voisins, couleurs.
 Chaque élément dit d'où il vient (`source`) et sa `precision` (mesuré, estimé, inconnu).
 Créé par `outils/creer_lieu.py`, lu par `jeu/monde/decor/lieu/lieu_3d.gd`.
+Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `modele_blender.gd`, dans le même dossier.
 
 ## Repères
 - JSON : x = est, y = nord, z = hauteur.
@@ -53,7 +54,7 @@ Créé par `outils/creer_lieu.py`, lu par `jeu/monde/decor/lieu/lieu_3d.gd`.
 | `jeu/interface/menus/` | menu principal, options, pilote, galerie |
 | `outils/essais/` | essais automatiques du jeu : `GODOT=chemin outils/essais/lancer.sh` |
 | `outils/photos/` | convertit les photos `.heic` du téléphone en `.jpg` |
-| `outils/blender/` | construit le scooter et le pilote : `blender --background --python outils/blender/creer_moto.py` |
+| `outils/blender/` | construit le scooter, le pilote et la maison B : `blender --background --python outils/blender/creer_moto.py` |
 | `jeu/partage/reglages/` | choix du joueur, gardés dans le téléphone |
 | `jeu/partage/materiaux/` | matières communes |
 

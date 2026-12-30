@@ -319,7 +319,8 @@
    ],
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Maison B, long mur",
@@ -350,17 +351,17 @@
     },
     {
      "type": "fenetre",
-     "debut": 5.401,
-     "largeur": 0.572,
+     "debut": 5.0996,
+     "largeur": 0.583,
      "bas": 1.496,
-     "haut": 2.09,
+     "haut": 2.0999,
      "couleur": "#3d322e",
      "precision": "estimé"
     },
     {
      "type": "porte",
-     "debut": 6.391,
-     "largeur": 1.155,
+     "debut": 6.4603,
+     "largeur": 1.0197,
      "bas": 0.0,
      "haut": 1.98,
      "couleur": "#6b4644",
@@ -368,17 +369,18 @@
     },
     {
      "type": "fenetre",
-     "debut": 8.47,
-     "largeur": 0.44,
-     "bas": 1.54,
-     "haut": 2.057,
+     "debut": 8.0696,
+     "largeur": 0.55,
+     "bas": 1.4399,
+     "haut": 2.0295,
      "couleur": "#3d322e",
      "precision": "estimé"
     }
    ],
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "maison_b"
   },
   {
    "nom": "Maison A, côté cour",
@@ -1488,7 +1490,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Rambarde du balcon B",
@@ -1516,7 +1519,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Bordure de la maison B",
@@ -1545,7 +1549,8 @@
    "source": "video",
    "precision": "estimé",
    "matiere": "peinture",
-   "matiere_dessus": "carreaux_clairs"
+   "matiere_dessus": "carreaux_clairs",
+   "modele": "maison_b"
   },
   {
    "nom": "Banquette carrelée",
@@ -1939,7 +1944,37 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "beton"
+   "matiere": "beton",
+   "modele": "maison_b_pignon"
+  },
+  {
+   "nom": "Porte en planches",
+   "contour": [
+    [
+     7.5977,
+     5.9928
+    ],
+    [
+     8.1796,
+     5.8707
+    ],
+    [
+     8.1697,
+     5.8278
+    ],
+    [
+     7.5889,
+     5.9499
+    ]
+   ],
+   "bas": 0.0,
+   "haut": 1.98,
+   "couleur": "#6b4644",
+   "groupe": "objet",
+   "source": "video",
+   "precision": "estimé",
+   "matiere": "peinture",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Abri, pilier 1, bas",
@@ -3031,7 +3066,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Rebord de fenêtre",
@@ -3059,7 +3095,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Rebord de fenêtre",
@@ -3087,7 +3124,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "maison_b"
   },
   {
    "nom": "Balustrade, bas",
@@ -3704,7 +3742,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "beton"
+   "matiere": "beton",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Escalier, marche",
@@ -3732,7 +3771,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "beton"
+   "matiere": "beton",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Escalier, marche",
@@ -3760,7 +3800,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "beton"
+   "matiere": "beton",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Escalier, marche",
@@ -3788,7 +3829,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "beton"
+   "matiere": "beton",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Escalier, marche",
@@ -3816,7 +3858,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "beton"
+   "matiere": "beton",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Escalier, marche",
@@ -3844,7 +3887,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "beton"
+   "matiere": "beton",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Escalier, marche",
@@ -3872,7 +3916,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "beton"
+   "matiere": "beton",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Escalier, marche",
@@ -3900,7 +3945,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "beton"
+   "matiere": "beton",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Escalier, marche",
@@ -3928,7 +3974,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "beton"
+   "matiere": "beton",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Escalier, marche",
@@ -3956,7 +4003,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "beton"
+   "matiere": "beton",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Pilier du mur beige",
@@ -5306,7 +5354,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "tole"
+   "matiere": "tole",
+   "modele": "maison_b"
   },
   {
    "nom": "Auvent de la porte 1",
@@ -5336,7 +5385,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "tole"
+   "matiere": "tole",
+   "modele": "maison_b"
   },
   {
    "nom": "Auvent de la porte 2",
@@ -5366,7 +5416,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "tole"
+   "matiere": "tole",
+   "modele": "maison_b"
   },
   {
    "nom": "Auvent de la porte 2",
@@ -5396,7 +5447,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "tole"
+   "matiere": "tole",
+   "modele": "maison_b"
   },
   {
    "nom": "Toit de la niche 1",
@@ -5546,7 +5598,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Pignon de la maison B, haut",
@@ -5576,14 +5629,15 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Toit de la maison B",
    "points": [
     [
-     -2.915,
-     7.92,
+     -3.179,
+     7.975,
      3.575
     ],
     [
@@ -5597,8 +5651,8 @@
      4.818
     ],
     [
-     -2.53,
-     10.23,
+     -3.146,
+     10.362,
      4.818
     ]
    ],
@@ -5606,14 +5660,15 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "tole"
+   "matiere": "tole",
+   "modele": "maison_b"
   },
   {
    "nom": "Toit de la maison B",
    "points": [
     [
-     -2.53,
-     10.23,
+     -3.146,
+     10.362,
      4.818
     ],
     [
@@ -5627,8 +5682,8 @@
      3.575
     ],
     [
-     -2.145,
-     12.54,
+     -2.409,
+     12.595,
      3.575
     ]
    ],
@@ -5636,7 +5691,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "tole"
+   "matiere": "tole",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Toit de l'abri",
@@ -6004,7 +6060,8 @@
    ],
    "rayon": 0.132,
    "couleur": "#dcdcda",
-   "groupe": "objet"
+   "groupe": "objet",
+   "modele": "maison_b_pignon"
   },
   {
    "nom": "Grand arbre",
@@ -6040,24 +6097,6 @@
     6.545,
     6.27
    ],
-   "debut": 1.265,
-   "largeur": 0.825,
-   "bas": 1.925,
-   "haut": 2.695,
-   "texture": "coulure",
-   "source": "video",
-   "precision": "estimé"
-  },
-  {
-   "nom": "Coulure de la maison B",
-   "a": [
-    -2.629,
-    8.195
-   ],
-   "b": [
-    6.545,
-    6.27
-   ],
    "debut": 4.345,
    "largeur": 0.385,
    "bas": 1.54,
@@ -6076,12 +6115,84 @@
     6.545,
     6.27
    ],
-   "debut": 7.755,
-   "largeur": 0.44,
-   "bas": 2.145,
-   "haut": 3.575,
+   "debut": 7.744,
+   "largeur": 0.176,
+   "bas": 1.705,
+   "haut": 2.354,
    "texture": "coulure",
    "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Moisissure de la maison B",
+   "a": [
+    -2.629,
+    8.195
+   ],
+   "b": [
+    6.545,
+    6.27
+   ],
+   "debut": 1.045,
+   "largeur": 1.045,
+   "bas": 1.925,
+   "haut": 3.025,
+   "texture": "moisi",
+   "source": "photo",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Moisissure de la maison B",
+   "a": [
+    -2.629,
+    8.195
+   ],
+   "b": [
+    6.545,
+    6.27
+   ],
+   "debut": 3.025,
+   "largeur": 0.77,
+   "bas": 2.255,
+   "haut": 3.025,
+   "texture": "moisi",
+   "source": "photo",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Moisissure de la maison B",
+   "a": [
+    -2.629,
+    8.195
+   ],
+   "b": [
+    6.545,
+    6.27
+   ],
+   "debut": 7.425,
+   "largeur": 0.99,
+   "bas": 2.145,
+   "haut": 2.97,
+   "texture": "moisi",
+   "source": "photo",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Moisissure de la maison B",
+   "a": [
+    -2.629,
+    8.195
+   ],
+   "b": [
+    6.545,
+    6.27
+   ],
+   "debut": 5.83,
+   "largeur": 0.682,
+   "bas": 1.65,
+   "haut": 2.585,
+   "texture": "moisi",
+   "source": "photo",
    "precision": "estimé"
   },
   {
@@ -6187,5 +6298,9 @@
     6.6
    ]
   }
+ ],
+ "modeles": [
+  "maison_b",
+  "maison_b_pignon"
  ]
 }

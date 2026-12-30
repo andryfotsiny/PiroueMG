@@ -72,12 +72,17 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 - Fissures, taches et carreaux : même style que les vrais, mais pas à la même place.
 - Sol de la grande cour : béton cassé et sable placés d'après 2 images, forme approximative.
 - Traces rouges du passage : absentes (elles dépendent de l'eau).
-- Coulures noires de la maison B : 3 placées à l'estime, les autres manquent.
+- Maison B, long mur : coulures, moisissures, fissures et éclats placés à l'œil d'après les photos (estimé).
+- Maison B, escalier : dans la vidéo, la première marche semble dépasser plus devant le mur que sur le plan. À mesurer au mètre.
+- Maison B, mur gris à gauche des marches et arrière de la maison : peu ou pas visibles, laissés simples et gris.
+- Maison B, porte du balcon : largeur et 2e battant estimés. Les objets posés au pied du mur vert ne sont pas dans le jeu.
+- Maison B, porte 1 : même modèle de porte que la porte 2, à sa largeur. Pas de photo de près : serrure, gonds et couleur estimés.
+- Maison B, plafond du petit toit de la porte 1 : copié sur celui de la porte 2 (la vidéo montre les mêmes lattes).
 - Peinture écaillée : une seule porte. Éclats blancs du bas brun : absents.
 - S22, étape 6 : 3 minutes à 60 images/s, aucune image perdue sur 10 902. Carte graphique entre 61 et 69 %
   (78 % à l'étape 5, mais pas au même endroit), batterie stable à 37 °C.
 
-- Fumée du pot : couleur et force estimées, aucune image du vrai pot qui fume.
+- Fumée du pot : seulement une petite vapeur au démarrage (Michel : un 4 temps ne fume pas). Force estimée.
 - Poussière : seulement sur le sable, et un peu sur le béton cassé. Force estimée.
 
 - Vue guidon : tableau de bord sans cadran, rétroviseurs sans reflet. Pas de photo du vrai.

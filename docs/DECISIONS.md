@@ -158,3 +158,18 @@
     au même endroit à 10 cm près ; le plus grand écart est de 58 cm, après 12 s à frotter en reculant.
 80. **Fumée, poussière, ombre et murs, mesurés sur le S22** (mode Normal) : 61 images/s le jour et 61 le soir, 61 avec la poussière
     forcée tout le temps. Poussé de face contre un mur : 62, avec l'ancien moteur de contact comme avec Jolt.
+81. **Presque plus de fumée** : le G6 est un 4 temps. Une petite vapeur 1,2 s au démarrage, puis rien, même avec le gaz.
+82. **La cour se refait dans Blender, un morceau à la fois.** Premier morceau : le long mur de la maison B
+    (`outils/blender/creer_facade.py` → `maison_b.glb`). Dans `lieu.json`, les éléments remplacés portent `modele` : le jeu ne les
+    dessine plus, mais ils arrêtent toujours la moto. Les creux sombres (joints, dessous des toits) sont calculés une fois dans
+    Blender et gardés dans une image. Sur le PC, même vue : 164 images/s avant, 154 après.
+83. **Regarder la construction** : `outils/blender/regarder.py` ouvre Blender et monte la façade pièce par pièce, avec une phrase
+    par étape. Il ne change rien dans le jeu.
+84. **Reste de la maison B refait** (`outils/blender/creer_pignon.py` → `maison_b_pignon.glb`) : mur vert, volets, étage, balcon, toit,
+    escalier. Les tailles du pignon sont mesurées sur une image de la vidéo, en retrouvant la place de la caméra. Les marches gardent
+    leur place sur le plan. Une porte en planches est ajoutée à droite de l'escalier ; elle arrête la moto.
+    Sur le PC, face au pignon (4 mesures, PC occupé, donc peu précises) : 128 à 163 images/s avant la refonte de la maison B,
+    96 à 129 après. 103 000 triangles affichés au lieu de 23 000.
+85. **Maison B mesurée sur le S22**, moto arrêtée face à la maison : 62 images/s avant et après la refonte, en Normal, en mode 2 et le
+    soir, aucune image perdue. Puce graphique en Normal : 75 % à 377 MHz avant, 82 % à 329 MHz après (elle peut monter à 818 MHz).
+    En roulant dans le passage : 61 images/s. Attention : deux exports Android lancés en même temps se mélangent, les faire l'un après l'autre.

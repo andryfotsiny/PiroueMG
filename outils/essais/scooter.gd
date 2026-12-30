@@ -165,7 +165,7 @@ func _details(b) -> void:
 	b.moteur.demarrer(); var haut=0.0
 	for i in 30: await create_timer(.05).timeout; haut=maxf(haut,e.force_fumee)
 	await create_timer(3.0).timeout
-	_dire(haut>e.force_fumee+.05 and e.force_fumee>0.0,"fumee %.2f au demarrage, %.2f au ralenti"%[haut,e.force_fumee])
+	_dire(haut>.03 and haut<.15 and e.force_fumee==0.0,"fumee %.2f au demarrage, %.2f au ralenti"%[haut,e.force_fumee])
 	_dire(e.force_poussiere==0.0 and e._ombre.visible,"sur le beton : pas de poussiere, ombre visible")
 	b.moto.placer(Vector3(-5.6,0,-6.4),0.0); Input.action_press("gaz"); haut=0.0
 	for i in 40: await create_timer(.05).timeout; haut=maxf(haut,e.force_poussiere)

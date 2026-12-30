@@ -5,6 +5,7 @@ extends RefCounted
 
 var matiere := "uni"                     # matière des prochaines formes
 var matiere_dessus := ""                 # autre matière pour le dessus des prismes (carreaux, par exemple)
+var dessiner := true                     # faux : la forme arrête la moto mais ne se voit pas
 var _outils := {}                        # matière -> SurfaceTool
 var _st: SurfaceTool
 var _solides := PackedVector3Array()     # triangles qui arrêtent la moto
@@ -40,12 +41,13 @@ func triangle(a: Vector3, b: Vector3, c: Vector3, normale: Vector3, couleur: Col
 		var t := b
 		b = c
 		c = t
-	_choisir(matiere)
-	for p: Vector3 in [a, b, c]:
-		_st.set_color(couleur)
-		_st.set_normal(normale)
-		_st.set_uv(_uv(p, normale))
-		_st.add_vertex(p)
+	if dessiner:
+		_choisir(matiere)
+		for p: Vector3 in [a, b, c]:
+			_st.set_color(couleur)
+			_st.set_normal(normale)
+			_st.set_uv(_uv(p, normale))
+			_st.add_vertex(p)
 	if solide:
 		_solides.append_array([a, b, c])
 

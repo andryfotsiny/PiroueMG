@@ -49,6 +49,16 @@ class Lieu(unittest.TestCase):
             creer_lieu.CORRECTION_ECHELLE = ancien
 
 
+class Modeles(unittest.TestCase):
+    def test_chaque_modele_existe_et_remplace_quelque_chose(self):
+        lieu = json.loads((creer_lieu.RACINE / "jeu/donnees/lieu.json").read_text(encoding="utf-8"))
+        for nom in lieu["modeles"]:
+            self.assertTrue((creer_lieu.RACINE / f"jeu/monde/decor/lieu/{nom}.glb").exists(), nom)
+            self.assertTrue((creer_lieu.RACINE / f"jeu/monde/decor/lieu/textures/{nom}_ombre.png").exists(), nom)
+            remplaces = [e for g in ("murs", "volumes", "toits") for e in lieu[g] if e.get("modele") == nom]
+            self.assertGreater(len(remplaces), 1, nom)
+
+
 class Matieres(unittest.TestCase):
     def test_chaque_element_a_une_matiere_qui_existe(self):
         lieu = json.loads((creer_lieu.RACINE / "jeu/donnees/lieu.json").read_text(encoding="utf-8"))

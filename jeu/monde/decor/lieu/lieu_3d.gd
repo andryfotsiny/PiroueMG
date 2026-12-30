@@ -38,14 +38,17 @@ func construire(chemin: String) -> void:
 		m.matiere = sol["matiere"]
 		m.prisme(_contour(sol["contour"]), 0.0, haut, Color(sol["couleur"]), false)
 	for mur: Dictionary in lieu["murs"]:
+		m.dessiner = not mur.has("modele")          # fait dans Blender : on garde seulement ce qui arrête la moto
 		_mur(m, mur)
 	for v: Dictionary in lieu["volumes"] + lieu["voisins"]:
 		var solide: bool = v["groupe"] != "voisin" and v["bas"] < HAUTEUR_SOLIDE
+		m.dessiner = not v.has("modele")
 		m.matiere = v["matiere"]
 		m.matiere_dessus = v.get("matiere_dessus", "")
 		m.prisme(_contour(v["contour"]), v["bas"], v["haut"], Color(v["couleur"]), solide)
 	m.matiere_dessus = ""
 	for t: Dictionary in lieu["toits"]:
+		m.dessiner = not t.has("modele")
 		m.matiere = t["matiere"]
 		_toit(m, t)
 
@@ -59,6 +62,9 @@ func construire(chemin: String) -> void:
 	dessin.mesh = m.maillage(matieres)
 	add_child(dessin)
 
+	for nom: String in lieu["modeles"]:
+		add_child(ModeleBlender.poser(nom))
+
 	var corps := StaticBody3D.new()
 	var forme := CollisionShape3D.new()
 	forme.shape = m.forme_collision()
@@ -68,7 +74,8 @@ func construire(chemin: String) -> void:
 	add_child(corps)
 
 	for b: Dictionary in lieu["boules"]:
-		_boule(b)
+		if not b.has("modele"):
+			_boule(b)
 	for c: Dictionary in lieu["coulures"]:
 		_coulure(c)
 	for t: Dictionary in lieu["taches"]:
