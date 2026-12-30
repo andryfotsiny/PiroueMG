@@ -135,3 +135,5 @@
     balance un peu : c'est visuel, le chemin ne change pas.
 69. **Ralenti** : tremblement d'environ 1 mm, visuel. Il est ralenti exprès, un écran ne peut pas montrer le vrai rythme.
     Mesuré sur le S22 avec la nouvelle conduite, qualité Haute, en roulant : 61 images/s le jour, 58 le soir (avant : 60 et 58).
+70. **Bruit des pneus et des freins** (`son_roues.gd`) : deux boucles fabriquées par calcul (`outils/creer_sons.py`). Les pneus
+    suivent la vitesse, les freins suivent les leviers. Le moteur reste le plus fort. Pas de grincement : on ne l'a pas entendu.

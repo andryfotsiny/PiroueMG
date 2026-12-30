@@ -1,9 +1,11 @@
-"""Fabrique par calcul le klaxon et le clignotant. Ce ne sont PAS les vrais sons du G6 : à remplacer par un enregistrement.
+"""Fabrique par calcul le klaxon, le clignotant, les pneus et les freins. Ce ne sont PAS les vrais sons du G6 : à remplacer par un enregistrement.
 Usage : .venv/bin/python outils/creer_sons.py
 
 Klaxon : une membrane qui bat, environ 420 fois par seconde (estimé, valeur courante pour un klaxon de scooter),
          avec beaucoup d'harmoniques et la résonance du pavillon. Boucle de 1 s : un nombre entier de battements.
 Clignotant : le « clic » du relais qui se ferme, puis le « clac » plus grave quand il s'ouvre.
+Pneus : un souffle grave, plus de petits grains de béton. Boucle de 5 s.
+Freins : les plaquettes qui frottent sur le disque, un souffle plus aigu. Boucle de 3 s. Pas de grincement ajouté.
 """
 import wave
 from pathlib import Path
@@ -39,6 +41,22 @@ def clic(frequences, duree, force, graine):
     return force * son / np.abs(son).max()
 
 
+def souffle(duree, bandes, graine, grains=0, tenue=0.002):
+    """Bruit qui boucle sans raccord. bandes : (Hz, largeur en octaves, force). grains : petits chocs par seconde."""
+    n = int(HZ * duree)
+    alea = np.random.default_rng(graine)
+    source = alea.normal(size=n) * 0.05
+    if grains:
+        ou = alea.integers(0, n, int(grains * duree))
+        source[ou] += alea.normal(size=ou.size) * alea.random(ou.size) ** 3 * 4
+    f = np.maximum(np.fft.rfftfreq(n, 1 / HZ), 1)
+    filtre = sum(g * np.exp(-(np.log2(f / c) / l) ** 2) for c, l, g in bandes)
+    filtre = filtre / (1 + 1j * f * 2 * np.pi * tenue / 8)
+    son = np.fft.irfft(np.fft.rfft(source) * filtre, n)
+    son = np.tanh(son / np.sqrt(np.mean(son ** 2)) * 0.15)
+    return son
+
+
 def ecrire(nom, son):
     with wave.open(str(SORTIE / f"{nom}.wav"), "wb") as f:
         f.setnchannels(1)
@@ -52,3 +70,5 @@ if __name__ == "__main__":
     ecrire("klaxon", klaxon())
     ecrire("clignotant_clic", clic([(2100, 0.006), (3400, 0.004), (900, 0.008)], 0.06, 0.45, 1))
     ecrire("clignotant_clac", clic([(1500, 0.007), (2500, 0.004), (650, 0.010)], 0.07, 0.38, 2))
+    ecrire("pneus", souffle(5.0, [(170, 1.0, 1.0), (650, 0.9, 0.45), (1800, 0.8, 0.12)], 3, grains=350))
+    ecrire("freins", souffle(3.0, [(1300, 0.7, 0.5), (2600, 0.6, 1.0), (450, 0.8, 0.25)], 4, tenue=0.0005))

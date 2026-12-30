@@ -145,11 +145,13 @@ func _conduite_reelle() -> void:
 	_dire(_rouler(1.0,true,true,0.0,2.0)[2]==0.0,"plein gaz, freins serres : elle ne bouge pas")
 
 func _freins(b) -> void:
+	var R=b.moto.get_node("SonRoues")
 	var att=func(s): await create_timer(s).timeout
 	var p=b.visuel.pilote; var F=b.visuel.feux
-	b._placer_au_depart(); Input.action_press("gaz"); await att.call(1.0); Input.action_release("gaz"); Input.action_press("frein_arriere"); await att.call(.3)
+	b._placer_au_depart(); Input.action_press("gaz"); await att.call(.2); _dire(R.playing and R.force_freins==0.0,"sans freiner, pas de bruit de frein"); await att.call(.8); _dire(R.force_pneus>.05,"on entend les pneus")
+	Input.action_release("gaz"); Input.action_press("frein_arriere"); await att.call(.3); _dire(R.force_freins>.05,"on entend le frein")
 	_dire(b.moto.serrage==Vector2(0,1) and F.force("feu_stop")==1.0,"frein arriere seul, avec le stop"); _dire(p.force("main_l")>.8 and p.force("main_r")<.1,"seule la main gauche serre")
-	Input.action_release("frein_arriere"); await att.call(.4); Input.action_press("frein"); await att.call(.35); _dire(b.moto.serrage==Vector2.ONE and p.force("main_r")>.8,"FREIN serre les deux"); Input.action_release("frein"); await att.call(.5)
+	Input.action_release("frein_arriere"); await att.call(.4); Input.action_press("frein"); await att.call(.35); _dire(b.moto.serrage==Vector2.ONE and p.force("main_r")>.8,"FREIN serre les deux"); await att.call(.8); _dire(R.force_freins==0.0 and R.force_pneus==0.0,"a l'arret, plus de bruit de roues"); Input.action_release("frein"); await att.call(.5)
 	var m=b.visuel.mouvements; var h=[]
 	for i in 20: await process_frame; h.append(m._groupe.position.y)
 	_dire(h.max()-h.min()>.0006 and h.max()-h.min()<.004,"le moteur tremble au ralenti (%.1f mm)"%((h.max()-h.min())*1000)); b._placer_au_depart()

@@ -45,8 +45,8 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 - Le feu arrière et les clignotants n'éclairent ni le sol ni les murs, seulement une lueur autour d'eux.
 - Mode soir : ciel et lumière estimés, aucune vidéo de la cour à cette heure. Pas de lampe allumée aux maisons.
 - Son du moteur : enregistré à l'arrêt, sur WhatsApp. Entre 3000 et 5000 tours, le vrai son vient de moments où le gaz
-  était lâché. Klaxon et clignotant fabriqués par calcul,
-  note estimée. Pas encore de son pour les pneus, le vent, les freins et les chocs.
+  était lâché. Klaxon, clignotant, pneus et freins fabriqués par calcul,
+  note estimée. Pas encore de son pour le vent et les chocs.
 - Pneu arrière : 130/70-12 lu sur le scooter de Michel, 120/70-12 dans le manuel. À vérifier sur le pneu.
 - Les noms KYMCO, G6 et NISK sont des marques : à revoir avant toute publication du jeu.
 - La moto garée dans la vidéo n'est pas le G6 : ne pas s'en servir comme modèle.
