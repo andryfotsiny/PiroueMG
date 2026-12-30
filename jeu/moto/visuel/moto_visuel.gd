@@ -58,6 +58,7 @@ func _process(dt: float) -> void:
 	for i in _roues.size():
 		_roues[i].rotate_x(-_vitesse / RAYONS[i] * dt)
 	mouvements.moteur_coupe = _tours < TOURS_MOTEUR_COUPE and not pilote.recul
+	mouvements.tours = _tours
 	mouvements.avancer(_vitesse, dt)
 	pilote.bequille = mouvements.appui_bequille()
 	pilote.vitesse = _vitesse
@@ -153,10 +154,10 @@ func tourner_guidon(radians: float) -> void:
 	pilote.braquage = radians
 
 
-## Ce que fait le pilote : le gaz de 0 à 1, le frein, et les pieds qui poussent en marche arrière.
-func commander(gaz: float, frein: bool, recul: bool) -> void:
+## Ce que fait le pilote : le gaz et les leviers (avant, arrière) de 0 à 1, et les pieds qui poussent en marche arrière.
+func commander(gaz: float, leviers: Vector2, recul: bool) -> void:
 	pilote.gaz = gaz
-	pilote.frein = frein
+	pilote.leviers = leviers
 	pilote.recul = recul
 
 

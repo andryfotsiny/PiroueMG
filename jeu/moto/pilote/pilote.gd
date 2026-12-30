@@ -32,7 +32,7 @@ const DOIGTS_FREIN := [-20.0, 32.0, 36.0]             # ... puis serrés
 # Ce que fait la moto, écrit de l'extérieur
 var vitesse := 0.0
 var gaz := 0.0
-var frein := false
+var leviers := Vector2.ZERO                          # frein avant (main droite), frein arrière (main gauche)
 var recul := false
 var boule := 0.0                                     # 0 assis, 1 couché derrière le guidon
 var braquage := 0.0                                  # radians, + = gauche
@@ -40,7 +40,7 @@ var inclinaison := 0.0                               # radians, + = gauche
 var bequille := 0.0                                  # 1 : le scooter repose sur sa béquille
 var guidon := Transform3D.IDENTITY
 
-var _g := {"gaz": 0.0, "frein": 0.0, "arret": 1.0, "recul": 0.0, "virage": 0.0}
+var _g := {"gaz": 0.0, "frein": 0.0, "arret": 1.0, "recul": 0.0, "virage": 0.0, "main_l": 0.0, "main_r": 0.0}
 var _pieds: Array[float] = [1.0, 0.0]                # 0 sur le plancher, 1 au sol
 var _pas := 0.0                                      # mètres reculés
 var _temps := 0.0
@@ -90,7 +90,9 @@ func _process(dt: float) -> void:
 	_arrete = absf(vitesse) < (0.7 if _arrete else 0.35)
 	var pousse := recul and vitesse <= 0.05 or vitesse < -0.05
 	_vers("gaz", gaz if vitesse > 0.3 else 0.0, 5.0, dt)
-	_vers("frein", 1.0 if frein else 0.0, 9.0, dt)
+	_vers("frein", clampf(leviers.x + 0.4 * leviers.y, 0.0, 1.0), 9.0, dt)
+	_vers("main_r", 1.0 if leviers.x > 0.0 else 0.0, 9.0, dt)
+	_vers("main_l", 1.0 if leviers.y > 0.0 else 0.0, 9.0, dt)
 	_vers("arret", 1.0 if _arrete or pousse else 0.0, 4.0, dt)
 	_vers("recul", 1.0 if pousse else 0.0, 4.5, dt)
 	_vers("virage", clampf(inclinaison + braquage * 0.35, -0.7, 0.7), 5.0, dt)
@@ -128,7 +130,10 @@ func _poser_buste() -> void:
 
 	# Le dos : total réparti sur trois os
 	var avant := 18.0 - 6.0 * accelere + 9.0 * freine + 44.0 * boule - 4.0 * arret + 0.5 * souffle
-	var tourne := Basis(Vector3.UP, virage * 0.12 + deg_to_rad(11.0) * arriere)
+	# En reculant il se tourne vers la gauche, sauf si le guidon éloigne la poignée gauche : il suit alors le guidon.
+	var loin := clampf(-braquage / 0.6, 0.0, 1.0) * arriere
+	avant += 9.0 * loin
+	var tourne := Basis(Vector3.UP, virage * 0.12 + deg_to_rad(11.0 * arriere - 24.0 * loin))
 	for os_: String in ["spine_01", "spine_02", "spine_03"]:
 		_tourner(os_, tourne * _avant(avant / 3.0))
 	for c: String in ["_l", "_r"]:                                    # les épaules montent un peu en respirant
@@ -192,10 +197,10 @@ func _etudier_main(c: String) -> Dictionary:
 
 
 func _poser_mains() -> void:
-	var freine: float = _g["frein"]
 	for c: String in ["_l", "_r"]:
 		var s := -1.0 if c == "_l" else 1.0
 		var main: Dictionary = _mains[c]
+		var freine: float = _g["main" + c]
 		var tourne := guidon.basis
 		if s > 0.0:                                                     # la poignée de gaz tourne avec le poignet
 			tourne = tourne * Basis(Vector3.RIGHT, deg_to_rad(POIGNET_GAZ) * gaz)

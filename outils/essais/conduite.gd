@@ -76,7 +76,7 @@ func suite():
 	b.vue_libre._paysage.button_pressed=true; b.vue_libre._paysage.pressed.emit(); await att(.1); ok("paysage",b.camera.paysage)
 	geste(0,true,Vector2(300,300)); geste(0,true,Vector2(700,380),true); await att(.1); await img("w4.png"); geste(0,false,Vector2.ZERO)
 	b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.3); ok("retour telephone = fin de la vue libre",not b.camera.libre and not paused and b.compteur.visible)
-	pose(0,"gaz",true,.5,.95); await att(.3); ok("on repart",b.moto.vitesse>.2); pose(0,"gaz",false,.5,.5)
+	pose(0,"gaz",true,.5,.95); await att(.6); ok("on repart",b.moto.vitesse>.2); pose(0,"gaz",false,.5,.5)
 	# options depuis la pause
 	b._mettre_en_pause(true); b.menu.ouvrir_options.emit(); await att(.3); await img("w5.png"); ok("options dans la pause",is_instance_valid(b.menu._options))
 	b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.1); ok("retour ferme les options",paused and not is_instance_valid(b.menu._options))

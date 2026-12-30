@@ -59,6 +59,10 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 
 - Suspension : course, dureté, pivot du moteur et petites bosses du béton estimés. Le manuel lu ne les donne pas.
 - Béquille latérale : angle ouvert et penché du scooter (5 degrés) estimés.
+- Conduite : poids du pilote (65 kg), force et puissance à la roue, frottements, adhérence des pneus et place du centre de
+  gravité estimés. Le manuel donne le poids, pas la puissance ; un site annonce 14 ch et 10,8 N·m, non confirmé.
+  À corriger avec le poids de Michel et un vrai temps de 0 à 40 km/h.
+- Vibration au ralenti : force réglée à l'œil.
 - Casque : visière dessinée fumée et opaque, car le pilote n'a pas de visage derrière. La vraie est claire. Le levier
   de gauche, la sangle et les rayures manquent. La marque GIKE est visible : à décider avant toute publication.
 

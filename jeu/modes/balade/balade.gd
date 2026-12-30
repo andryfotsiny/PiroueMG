@@ -270,11 +270,13 @@ func _physics_process(_dt: float) -> void:
 		pilote.conduire(moto, route)
 	else:
 		moto.gaz = Input.get_action_strength("gaz") if not camera.libre else 0.0
-		moto.frein = Input.is_action_pressed("frein") or camera.libre
+		var deux := Input.is_action_pressed("frein") or camera.libre
+		moto.frein_avant = deux or Input.is_action_pressed("frein_avant")
+		moto.frein_arriere = deux or Input.is_action_pressed("frein_arriere")
 		moto.recul = Input.is_action_pressed("recul") and not camera.libre
 		moto.direction = _direction_voulue()
 		moto.boule = Input.is_action_pressed("boule") and not camera.libre
-	visuel.commander(moto.gaz, moto.frein, moto.recul)
+	visuel.commander(moto.gaz, moto.serrage, moto.recul)
 	# En vue libre la moto freine seule : le feu stop s'éteint quand elle est arrêtée.
 	visuel.freiner(moto.frein and (not camera.libre or absf(moto.vitesse) > 0.1))
 

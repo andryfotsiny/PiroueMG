@@ -52,7 +52,7 @@ func suite():
 		for q in R: if q!=k and R[k].intersects(R[q]): dedans=false; print(k,q)
 	ok("boutons dans l'ecran, sans se toucher",dedans)
 	b._sur_appui("moteur"); await att(.7)
-	Input.action_press("gaz"); await att(1.2); Input.action_release("gaz"); await img("n5.png")
+	Input.action_press("gaz"); await att(2.0); Input.action_release("gaz"); await img("n5.png")
 	b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); ok("retour double = pause",paused); b._mettre_en_pause(true); await att(.1); await img("n6.png"); ok("distance gardee %.1f"%r.distance_totale,absf(r.distance_totale-b.moto.distance)<.01)
 	await clic(bt(b.menu,"Menu principal")); await att(.4); ok("retour au menu",current_scene.get("cartes")!=null and not paused)
 	var f=ResourceLoader.load(ReglagesJoueur.FICHIER,"",ResourceLoader.CACHE_MODE_IGNORE); ok("fichier garde",f.nom_pilote=="Essai" and f.qualite==0 and f.gaucher and f.gyroscope and f.sensibilite==2 and f.distance_totale>1)

@@ -125,3 +125,13 @@
     reculant. Pas de bouton en plus. La béquille centrale est une pièce à part, repliée : elle servira au GARAGE.
 65. **Casque de Michel** (`outils/blender/casque.py`) : forme et dessins relevés sur ses 6 photos. Le décor est une image
     calculée par le script ; les photos ne sont ni dans le jeu ni sur GitHub.
+66. **Conduite par les forces** (`moto_physique.gd`) : 128 kg (manuel) plus le pilote. L'embrayage colle en une demi-seconde,
+    la courroie pousse fort, puis la puissance du moteur et l'air limitent la vitesse. Mesuré en calcul : 0 à 40 km/h en
+    3,8 s, environ 85 km/h en pointe. Dans la cour, le moteur donne 70 % de sa force et s'arrête à 21 km/h.
+67. **Deux freins.** FREIN serre les deux, comme le demande le manuel (page 5-4). FREIN AR. (touche X) serre l'arrière seul,
+    N l'avant seul au clavier. À 50 km/h : 13 m avec les deux, 17 m avec l'avant, 25 m avec l'arrière. Les roues ne se
+    bloquent pas et la moto ne tombe pas.
+68. **Virages** : lentement, le guidon fait tourner ; vite, la moto se couche d'abord, puis elle tourne. Sous 15 km/h elle se
+    balance un peu : c'est visuel, le chemin ne change pas.
+69. **Ralenti** : tremblement d'environ 1 mm, visuel. Il est ralenti exprès, un écran ne peut pas montrer le vrai rythme.
+    Mesuré sur le S22 avec la nouvelle conduite, qualité Haute, en roulant : 61 images/s le jour, 58 le soir (avant : 60 et 58).

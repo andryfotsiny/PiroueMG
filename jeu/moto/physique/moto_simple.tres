@@ -5,9 +5,6 @@
 [resource]
 script = ExtResource("1")
 vitesse_max = 25.0
-acceleration = 9.0
-freinage = 18.0
-frottement = 0.15
 empattement = 1.26
 guidon_lent = 0.5
 guidon_rapide = 0.03

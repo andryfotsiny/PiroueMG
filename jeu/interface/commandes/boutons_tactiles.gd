@@ -101,6 +101,7 @@ func _rectangles() -> Dictionary:
 		"phare": Rect2(gauche + u * 0.22, bas - u * 0.365, u * 0.18, u * 0.08),
 		"gaz": Rect2(droite - u * 0.14, bas - u * 0.29, u * 0.14, u * 0.29),
 		"frein": Rect2(droite - u * 0.315, bas - u * 0.17, u * 0.15, u * 0.17),
+		"frein_arriere": Rect2(droite - u * 0.465, bas - u * 0.225, u * 0.125, u * 0.085),
 		"moteur": Rect2(droite - u * 0.315, bas - u * 0.28, u * 0.15, u * 0.085),
 		"recul": Rect2(droite - u * 0.465, bas - u * 0.11, u * 0.125, u * 0.11),
 	}
@@ -268,6 +269,7 @@ func _draw() -> void:
 			"feux": _texte(["FEUX : NON", "POSITION", "PHARE"][feux], r, 0.36, CLAIR if feux == FeuxScooter.Feux.ETEINTS else VERT)
 			"phare": _texte("PLEIN" if plein_phare else "CODE", r, 0.36, BLEU if plein_phare else CLAIR)
 			"vue": _texte("VUE", r, 0.36, couleur)
+			"frein_arriere": _texte("FREIN AR.", r, 0.30, couleur)
 			"recul": _texte("ARRIÈRE", r, 0.26, couleur)
 			"frein":
 				var pedale := Rect2(r.position + r.size * Vector2(0.17, 0.16), r.size * Vector2(0.66, 0.42))

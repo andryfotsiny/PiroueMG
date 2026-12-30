@@ -21,6 +21,7 @@ const COURSE_ARRIERE := Vector2(-0.018, 0.045)
 const PLONGEE := 0.0050                              # m d'écrasement avant par m/s² de freinage
 const ASSISE := 0.0032                               # m d'écrasement arrière par m/s² d'accélération
 const FORCE_MAX := 9.0                               # m/s²
+const VIBRATION := 0.0009                            # m, moteur au ralenti (estimé)
 const DEFAUTS_SOL := 0.004                           # m : petites bosses du béton
 
 const BEQUILLE_PLIEE := Vector3(-0.015, -0.004, -0.215)
@@ -28,6 +29,7 @@ const BEQUILLE_POSEE := Vector3(-0.400, -0.669, -0.626)
 const DUREE_BEQUILLE := 0.45
 const ATTENTE_BEQUILLE := 0.5                        # s, moteur coupé et arrêté
 
+var tours := 0.0                                      # tours par minute, pour la vibration
 var moteur_coupe := true
 var bequille := 1.0                                  # 0 pliée, 1 posée
 var avant := 0.0                                     # m d'écrasement, + = la carrosserie descend
@@ -49,6 +51,7 @@ var _force := 0.0
 var _chemin := 0.0
 var _arret := ATTENTE_BEQUILLE
 var _sol := FastNoiseLite.new()
+var _temps := 0.0
 
 
 func installer(modele: Node3D) -> void:
@@ -86,7 +89,9 @@ func avancer(vitesse: float, dt: float) -> void:
 		_hauteurs += _elans * dt / 4.0
 	avant = clampf(sol.x - _hauteurs.x, COURSE_AVANT.x, COURSE_AVANT.y)
 	arriere = clampf(sol.y - _hauteurs.y, COURSE_ARRIERE.x, COURSE_ARRIERE.y)
+	_temps += dt
 	_placer(sol)
+	_vibrer()
 
 
 func _placer(sol: Vector2) -> void:
@@ -111,6 +116,18 @@ func _placer(sol: Vector2) -> void:
 	var n := repos.normalized()
 	var k := long.length() / repos.length() - 1.0
 	_ressorts.basis = sens * Basis(Vector3.RIGHT + n * n.x * k, Vector3.UP + n * n.y * k, Vector3.BACK + n * n.z * k)
+
+
+## Au ralenti, le gros cylindre secoue tout ; ça se calme quand les tours montent. Un écran ne peut pas montrer
+## 33 secousses par seconde : on montre un tremblement plus lent et très petit.
+func _vibrer() -> void:
+	var force := smoothstep(150.0, 1500.0, tours) * lerpf(1.0, 0.25, smoothstep(2200.0, 4000.0, tours))
+	var a := sin(_temps * TAU * 13.0) * force
+	var c := sin(_temps * TAU * 17.3 + 0.7) * force
+	_groupe.position = PIVOT_MOTEUR + Vector3(0.0004 * c, VIBRATION * a, 0.0)
+	_modele.position.x = VIBRATION * 0.4 * c
+	_modele.position.y += VIBRATION * 0.5 * a
+	_modele.rotation.z = deg_to_rad(0.07) * c
 
 
 func _bouger_bequille(vitesse: float, dt: float) -> void:

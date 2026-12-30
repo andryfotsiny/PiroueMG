@@ -4,11 +4,12 @@ func _initialize():
 	var b=load("res://modes/balade/balade.tscn").instantiate(); root.add_child(b)
 	await create_timer(.4).timeout
 	b.moteur.demarrer(); await create_timer(.7).timeout; var v=b.moto.get_node("Visuel"); var r=v._roues[0]; var d=v._direction
-	var a0=r.basis.y; Input.action_press("gaz"); await create_timer(.25).timeout; var a1=r.basis.y
+	var a0=r.basis.y; Input.action_press("gaz"); await create_timer(.45).timeout; var a1=r.basis.y
 	print("OK   " if a1.z<a0.z-.001 else "ECHEC ","la roue tourne vers l'avant")
 	await create_timer(1.0).timeout
 	print("OK   " if v.ecran.valeur("vitesse")==roundi(b.moto.vitesse*3.6) and v.ecran.valeur("vitesse")>0 else "ECHEC ","compteur ",v.ecran.valeur("vitesse"))
 	Input.action_release("gaz"); await _pilote(b); await _mouvements(b)
+	_conduite_reelle(); await _freins(b)
 	await _compteur(b); quit()
 
 
@@ -89,7 +90,7 @@ func _pilote(b) -> void:
 	b._placer_au_depart(); await att.call(1.0); _dire(p._pieds[0]==1.0 and p._pieds[1]==0.0,"a l'arret, un seul pied au sol"); _dire(pire.call()<.005,"arret : mains et pieds a leur place")
 	Input.action_press("boule"); await att.call(.3); _dire(m.part_boule==0.0,"pas de boule a l'arret"); Input.action_release("boule")
 	Input.action_press("gaz"); var e=0.0
-	for i in 22: await att.call(.05); e=maxf(e,pire.call())
+	for i in 36: await att.call(.05); e=maxf(e,pire.call())
 	_dire(p._pieds[0]==0.0 and e<.005,"en roulant, les deux pieds sur le plancher"); _dire(p.force("gaz")>.8,"gaz : le buste recule")
 	var limite=m.plafond(); Input.action_press("boule"); await att.call(.8); _dire(m.part_boule==1.0 and m.plafond()>limite*1.05,"boule : un peu plus vite"); _dire(pire.call()<.02,"boule : les mains tiennent")
 	Input.action_press("frein"); await att.call(.3); _dire(m.part_boule<.6 and p.force("frein")>.8,"frein : il se releve")
@@ -103,7 +104,9 @@ func _pilote(b) -> void:
 	e=0.0
 	for angle in [-.6,-.3,.3,.6]:
 		b.moto.set_physics_process(false); b.visuel.tourner_guidon(angle); await att.call(.1); e=maxf(e,maxf(p.ecart("bras_l"),p.ecart("bras_r")))
-	b.moto.set_physics_process(true); _dire(e<.02,"guidon braque a fond : les mains tiennent (%d mm)"%(e*1000)); b._placer_au_depart()
+	b.moto.set_physics_process(true); b._placer_au_depart(); Input.action_press("recul"); Input.action_press("droite")
+	for i in 20: await att.call(.05); e=maxf(e,maxf(p.ecart("bras_l"),p.ecart("bras_r")))
+	Input.action_release("recul"); Input.action_release("droite"); _dire(e<.02,"guidon braque a fond, meme en reculant : les mains tiennent (%d mm)"%(e*1000)); b._placer_au_depart()
 
 
 func _mouvements(b) -> void:
@@ -115,7 +118,7 @@ func _mouvements(b) -> void:
 	var tours=[]; for k in 2: tours.append(v._roues[k].basis)
 	var chemin=b.moto.distance; await process_frame; await process_frame; await process_frame; chemin=b.moto.distance-chemin
 	for k in 2: tours[k]=(tours[k].inverse()*v._roues[k].basis).get_rotation_quaternion().get_angle()
-	_dire(haut>.008,"gaz : l'arriere s'assoit de %d mm"%(haut*1000)); _dire(absf(tours[1]/tours[0]-.243/.229)<.02,"chaque roue tourne selon sa taille")
+	_dire(haut>.005,"gaz : l'arriere s'assoit de %d mm"%(haut*1000)); _dire(absf(tours[1]/tours[0]-.243/.229)<.02,"chaque roue tourne selon sa taille")
 	Input.action_release("gaz"); Input.action_press("frein"); var bas=0.0
 	for i in 12: await att.call(.05); bas=maxf(bas,m.avant); e=maxf(e,ecart.call())
 	Input.action_release("frein"); _dire(bas>.015,"frein : l'avant plonge de %d mm"%(bas*1000)); _dire(e<.006,"les roues restent au sol (%.1f mm)"%(e*1000))
@@ -124,3 +127,29 @@ func _mouvements(b) -> void:
 	var t=m._laterale.global_transform*(m.BEQUILLE_PLIEE.normalized()*.235); _dire(absf(t.y-b.moto.global_position.y)<.012,"la bequille touche le sol (%.0f mm)"%((t.y-b.moto.global_position.y)*1000))
 	Input.action_press("recul"); await att.call(.6); _dire(m.bequille==0.0,"recul : la bequille se plie"); Input.action_release("recul"); await att.call(.4)
 	b.moteur.demarrer(); await att.call(.8); b._placer_au_depart(); await att.call(.5); _dire(m.bequille==0.0,"moteur rallume : bequille pliee")
+
+
+# chiffres de la conduite, sans murs, en temps simule
+func _rouler(gaz: float, av: bool, ar: bool, v0: float, duree: float) -> Array:
+	var m=MotoPhysique.new(); m.reglages=load("res://moto/physique/moto_simple.tres"); m.moteur_tourne=true; m.vitesse=v0; m.gaz=gaz; m.frein_avant=av; m.frein_arriere=ar
+	var t=0.0; var d=0.0; var a40=0.0
+	while t<duree and (v0==0.0 or m.vitesse>0.0):
+		m._changer_vitesse(1.0/60); t+=1.0/60; d+=m.vitesse/60
+		if a40==0.0 and m.vitesse*3.6>=40: a40=t
+	var r=[a40,d,m.vitesse*3.6]; m.free(); return r
+
+func _conduite_reelle() -> void:
+	var r=_rouler(1.0,false,false,0.0,40.0); _dire(r[0]>3.0 and r[0]<5.0,"0 a 40 km/h en %.1f s"%r[0]); _dire(r[2]>78.0 and r[2]<92.0,"vitesse de pointe %d km/h"%r[2])
+	var v=50/3.6; var deux=_rouler(0,true,true,v,30)[1]; var av=_rouler(0,true,false,v,30)[1]; var ar=_rouler(0,false,true,v,30)[1]
+	_dire(deux>11.0 and deux<16.0 and deux<av-2.0 and av<ar-4.0,"arret a 50 km/h : deux %.0f m, avant %.0f m, arriere %.0f m"%[deux,av,ar])
+	_dire(_rouler(1.0,true,true,0.0,2.0)[2]==0.0,"plein gaz, freins serres : elle ne bouge pas")
+
+func _freins(b) -> void:
+	var att=func(s): await create_timer(s).timeout
+	var p=b.visuel.pilote; var F=b.visuel.feux
+	b._placer_au_depart(); Input.action_press("gaz"); await att.call(1.0); Input.action_release("gaz"); Input.action_press("frein_arriere"); await att.call(.3)
+	_dire(b.moto.serrage==Vector2(0,1) and F.force("feu_stop")==1.0,"frein arriere seul, avec le stop"); _dire(p.force("main_l")>.8 and p.force("main_r")<.1,"seule la main gauche serre")
+	Input.action_release("frein_arriere"); await att.call(.4); Input.action_press("frein"); await att.call(.35); _dire(b.moto.serrage==Vector2.ONE and p.force("main_r")>.8,"FREIN serre les deux"); Input.action_release("frein"); await att.call(.5)
+	var m=b.visuel.mouvements; var h=[]
+	for i in 20: await process_frame; h.append(m._groupe.position.y)
+	_dire(h.max()-h.min()>.0006 and h.max()-h.min()<.004,"le moteur tremble au ralenti (%.1f mm)"%((h.max()-h.min())*1000)); b._placer_au_depart()
