@@ -114,5 +114,7 @@ Aucune demande pour l'instant : on construit d'abord avec la vidéo.
   Paysage : plantes, maisons, collines et montagne inventées ; tailles, distances et couleurs estimées. On traverse les arbres.
   Temps, vitesses et freinages : valeurs du jeu, sans mesure sur le vrai G6. Images/s sur le S22 : piste nue, de nuit : 61,5. Avec le paysage, de jour, tous les effets allumés : 56,1 (un seul passage, 0 perdue). Objectif 60 pas encore atteint.
 - **RN7** : largeur (7 m), lignes peintes, terre du bord, parapets, piles des ponts et couleurs du sol estimés. Hauteurs d'un satellite, à 30 m
-  près : la bosse au km 0,2 est à vérifier. Pas encore de maisons, d'arbres ni d'eau. Une trace GPS et des vidéos corrigeront la route.
+  près : la bosse au km 0,2 est à vérifier. Décor estimé : maisons de 5 sortes, arbres,
+  buissons ; aucune photo de la RN7. Pylônes, arrêt de bus et 7 bâtiments trop près de la route : pas dessinés. Largeur des ruisseaux estimée,
+  bord de l'eau un peu en escalier vu d'en haut, et le ruisseau du km 0,97 s'arrête juste avant le pont. Une trace GPS et des vidéos corrigeront la route.
   Images par seconde sur le S22 : pas encore mesurées.

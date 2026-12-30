@@ -282,3 +282,9 @@
 134. **La moto suit le sol** grâce à une fonction donnée par le lieu (`hauteur_du_sol`). Sans fonction, tout est plat : la cour et la piste ne
     changent pas. En montée le poids retient, en descente il pousse. À l'arrêt en montée, le pilote pose les pieds.
 135. **BALADE et COURSE ouvrent le choix de la carte** : petit dessin vu du ciel, longueur, et profil pour la RN7.
+136. **Décor de la RN7 placé par OpenStreetMap** : 900 bâtiments avec leur vraie longueur, largeur et direction, bois, rizières, cultures, rivières
+    et petites routes. Estimés : sorte, hauteur et couleur des maisons, place de chaque arbre, buissons du bord, herbe. C'est écrit à l'écran.
+137. **Les photos de paysage de Michel ne viennent pas de la RN7** : elles donnent seulement des couleurs (murs clairs, terre rouge). Aucune n'est
+    placée, copiée dans le jeu ni envoyée sur GitHub.
+138. **Le décor voyage avec le morceau de sol qui le porte.** Vrais arbres jusqu'à 90 m, images plates ensuite. Rizières, bois et villages sont des
+    couleurs du sol : aucun dessin en plus. Les maisons arrêtent la moto, pas les arbres.

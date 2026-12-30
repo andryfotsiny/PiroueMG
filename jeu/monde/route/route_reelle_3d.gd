@@ -3,7 +3,7 @@ extends Node3D
 ## Dessine la RN7. La route et le sol proche sont coupés en morceaux, créés autour du scooter et enlevés derrière lui.
 ##
 ## Le calcul d'un morceau se fait à côté du jeu (WorkerThreadPool) : l'image ne s'arrête pas quand un morceau arrive.
-## L'horizon et les ponts sont toujours là : un seul dessin chacun. Largeur, lignes, ponts et couleurs : estimés.
+## Le décor (decor_route.gd) arrive avec le morceau de sol qui le porte. L'horizon et les ponts sont toujours là : un seul dessin chacun. Largeur, lignes, ponts et couleurs : estimés.
 
 const TRONCON := 80                      # points de route par morceau (240 m)
 const CASES := 25                        # cases de relief par morceau (250 m)
@@ -53,6 +53,7 @@ class Lot:
 
 
 var route: RouteReelle
+var decor: DecorRoute                    # null = route nue (option --sans-decor)
 var _morceaux: Dictionary[Vector3i, MeshInstance3D] = {}   # (0, n, 0) = route ; (1, colonne, ligne) = relief
 var _centres: Dictionary[Vector3i, Vector3] = {}
 var _taches: Dictionary[Vector3i, int] = {}
@@ -75,6 +76,10 @@ func construire(r: RouteReelle, autour: Vector3) -> void:
 	for l in ceili((route.relief.lignes - 1) / float(CASES)):
 		for c in ceili((route.relief.colonnes - 1) / float(CASES)):
 			_centres[Vector3i(1, c, l)] = route.relief.lieu(c * CASES + CASES / 2, l * CASES + CASES / 2)
+	if decor != null:
+		decor.preparer(route)
+		for n in ceili((route.points.size() - 1) / float(DecorRoute.POINTS_HERBE)):
+			_centres[Vector3i(2, n, 0)] = route.points[mini(n * DecorRoute.POINTS_HERBE + DecorRoute.POINTS_HERBE / 2, route.points.size() - 1)]
 	var fond := _poser([_calculer_grille(route.horizon, 0, 0, route.horizon.colonnes - 1, route.horizon.lignes - 1)], [_sol])
 	fond.name = "Horizon"
 	for p: Vector2i in route.ponts:
@@ -98,14 +103,14 @@ func suivre(centre: Vector3) -> void:
 			_recevoir(cle)
 			break                                  # un seul par image
 	var proche := Vector3i(-1, 0, 0)
-	var d_min := VOIR
+	var d_min := INF
 	for cle: Vector3i in _centres:
 		var d := Vector2(_centres[cle].x - centre.x, _centres[cle].z - centre.z).length()
 		if _morceaux.has(cle):
-			if d > OUBLIER:
+			if d > (OUBLIER if cle.x < 2 else DecorRoute.OUBLIER_HERBE):
 				_morceaux[cle].queue_free()
 				_morceaux.erase(cle)
-		elif d < d_min and not _taches.has(cle):
+		elif d < d_min and d < (VOIR if cle.x < 2 else DecorRoute.VOIR_HERBE) and not _taches.has(cle):
 			d_min = d
 			proche = cle
 	if proche.x >= 0 and _taches.size() < A_LA_FOIS:
@@ -125,12 +130,16 @@ func _exit_tree() -> void:
 ## Tourne à côté du jeu : ne touche à aucun objet affiché.
 func _calculer(cle: Vector3i) -> void:
 	var t: Array
-	if cle.x == 0:
+	if cle.x == 2:
+		t = decor.calculer_herbe(cle.y)
+	elif cle.x == 0:
 		t = _calculer_route(cle.y * TRONCON, mini((cle.y + 1) * TRONCON, route.points.size() - 1))
 	else:
 		var c := cle.y * CASES
 		var l := cle.z * CASES
 		t = [_calculer_grille(route.relief, c, l, mini(c + CASES, route.relief.colonnes - 1), mini(l + CASES, route.relief.lignes - 1))]
+		if decor != null:
+			t.append(decor.calculer(cle.y, cle.z))
 	_verrou.lock()
 	_finis[cle] = t
 	_verrou.unlock()
@@ -141,7 +150,16 @@ func _recevoir(cle: Vector3i) -> void:
 	var t: Array = _finis[cle]
 	_finis.erase(cle)
 	_verrou.unlock()
+	if cle.x == 2:
+		var herbe := MeshInstance3D.new()
+		add_child(herbe)
+		decor.poser_herbe(herbe, t)
+		_morceaux[cle] = herbe
+		return
+	var ajouts: Dictionary = t.pop_back() if cle.x == 1 and decor != null else {}
 	_morceaux[cle] = _poser(t, [_goudron, _terre] if cle.x == 0 else [_sol])
+	if not ajouts.is_empty():
+		decor.poser(_morceaux[cle], ajouts)
 
 
 func _poser(tableaux: Array, matieres: Array) -> MeshInstance3D:
@@ -161,17 +179,20 @@ func _calculer_grille(g: RouteReelle.Grille, c0: int, l0: int, c1: int, l1: int)
 	t.resize(Mesh.ARRAY_MAX)
 	var sommets := PackedVector3Array()
 	var normales := PackedVector3Array()
+	var couleurs := PackedColorArray()
 	var indices := PackedInt32Array()
 	var large := c1 - c0 + 1
 	for l in range(l0, l1 + 1):
 		for c in range(c0, c1 + 1):
 			sommets.append(g.lieu(c, l))
 			normales.append(g.pente(c, l))
+			couleurs.append(g.couleur(c, l))
 			if c < c1 and l < l1:
 				var n := (l - l0) * large + c - c0
 				indices.append_array([n, n + large + 1, n + 1, n, n + large, n + large + 1])
 	t[Mesh.ARRAY_VERTEX] = sommets
 	t[Mesh.ARRAY_NORMAL] = normales
+	t[Mesh.ARRAY_COLOR] = couleurs
 	t[Mesh.ARRAY_INDEX] = indices
 	return t
 

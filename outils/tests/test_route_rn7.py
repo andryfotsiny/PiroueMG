@@ -13,6 +13,11 @@ class RouteRn7(unittest.TestCase):
     def test_pas_de_position_gps(self):
         self.assertIsNone(re.search(r"-21\.[345]\d{2,}|47\.[012]\d{2,}|latitude|longitude", self.texte))
 
+    def test_decor_sans_gps_ni_nom(self):
+        texte = open("jeu/donnees/route_rn7_decor.json", encoding="utf-8").read()
+        self.assertIsNone(re.search(r"-21\.[345]\d{2,}|latitude|longitude|name", texte))
+        self.assertIn("OpenStreetMap", texte)
+
     def test_sources(self):
         self.assertIn("OpenStreetMap", self.r["credit"])
         self.assertIn("Copernicus", self.r["credit_altitude"])

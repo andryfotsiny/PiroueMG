@@ -8,9 +8,12 @@ import json
 import math
 
 import numpy as np
+from decor_route import Decor
 from route_osm import LONGUEUR, MAILLE, NORD_DU_MORCEAU, altitude, chaine, charger, extraire, metres
 
 SORTIE = "jeu/donnees/route_rn7.json"
+DECOR = "jeu/donnees/route_rn7_decor.json"
+CASES = 25            # cases de 10 m par morceau de sol, comme dans route_reelle_3d.gd
 PAS = 3.0             # m entre deux points : un trait de la ligne du milieu
 MARGE = 90.0          # m de route avant le départ et après l'arrivée
 ARRONDI = 9.0         # m : adoucit les coins du tracé
@@ -64,8 +67,10 @@ def preparer():
         d = np.hypot(X[j][:, None] - Q[:, 0], Y[j][:, None] - Q[:, 1]); I[j] = d.argmin(1); D[j] = d.min(1)
     t = np.clip((D - PLATEAU) / (PENTE - PLATEAU), 0, 1); t = t * t * (3 - 2 * t)
     F = (h[I] - SOUS_ROUTE) * (1 - t) + G * t
+    sur_pont = np.zeros(F.shape, bool)
     for s0, s1 in ponts:
-        sous = (s[I] > s0 + 1) & (s[I] < s1 - 1) & (D < PENTE); F[sous] = np.minimum(G, h[I] - 2.5)[sous]
+        sous = (s[I] > s0 + 1) & (s[I] < s1 - 1) & (D < PENTE); F[sous] = np.minimum(G, h[I] - 2.5)[sous]; sur_pont |= sous
+    decor = Decor(el, lambda a, b: metres(a, b, o), Q, xs, ys, D, sur_pont); F = decor.tout(F, G)
     lx, ly = np.arange(HORIZON[0], HORIZON[1] + 1, LARGE), np.arange(HORIZON[2], HORIZON[3] + 1, LARGE); H = grille(z2, o, lx, ly)
     for j, y in enumerate(ly):          # sous la grille fine, l'horizon passe toujours plus bas
         for i, x in enumerate(lx):
@@ -80,7 +85,10 @@ def preparer():
         "revetement": "goudron", "largeur": LARGEUR, "largeur_precision": "estimée", "hauteur_ponts": "estimée",
         "pas": PAS, "depart": ind(0), "arrivee": ind(LONGUEUR), "ponts": [[ind(a), ind(b)] for a, b in ponts],
         "points": [[round(float(a), 2), round(float(b), 2), round(float(c - zero), 3)] for (a, b), c in zip(Q, h)],
-        "relief": pose(xs, ys, FINE, F), "horizon": pose(lx, ly, LARGE, H)}, open(SORTIE, "w"), ensure_ascii=False, separators=(",", ":"))
+        "relief": pose(xs, ys, FINE, F) | {"sols": "".join(map(str, decor.sol.ravel()))}, "horizon": pose(lx, ly, LARGE, H)}, open(SORTIE, "w"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"credit": "© les contributeurs d'OpenStreetMap", "estime": "sorte et hauteur des maisons, place de chaque arbre, buissons, largeur des chemins et des ruisseaux",
+               "morceaux": decor.ranger(CASES, zero)}, open(DECOR, "w"), ensure_ascii=False, separators=(",", ":"))
+    print(dict(decor.compte), "cases d'eau", len(decor.cases), "chemins", sum(len(v[2]) for v in decor.voies))
     pas = np.hypot(*np.diff(Q, axis=0).T); cap = np.unwrap(np.arctan2(*np.diff(Q, axis=0).T[::-1])); courbe = abs(np.diff(cap)) / PAS
     print("points %d, écart au tracé %.2f m au plus, longueur %.0f m, virage le plus serré %.0f m de rayon" % (len(Q), ecart, pas[ind(0):ind(LONGUEUR)].sum(), 1 / courbe.max()))
     print("pente %.1f à %.1f %%, hauteur %.1f à %.1f m ; relief %s, horizon %s, monts jusqu'à %.0f m" % (np.diff(h).min() / PAS * 100, np.diff(h).max() / PAS * 100, h.min() - zero, h.max() - zero, G.shape, H.shape, H.max() - zero))

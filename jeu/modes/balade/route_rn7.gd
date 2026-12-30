@@ -1,6 +1,6 @@
 extends "res://modes/balade/balade.gd"
 ## Balade sur la vraie route : 5 km de RN7, d'Ampopoka vers Ambalakely. Tout ce qui roule vient de la balade.
-## Option de test en plus : --depart=km
+## Options de test en plus : --depart=km, --sans-decor
 
 const TROP_LOIN := 150.0                 # m : au-delà, le scooter revient sur la route
 const VUE_LOIN := 13000.0                # m : on voit les montagnes
@@ -21,6 +21,8 @@ func _creer_monde() -> void:
 	ambiance.choisir_brume(BRUME)
 	route_3d = RouteReelle3D.new()
 	add_child(route_3d)
+	if not "--sans-decor" in OS.get_cmdline_user_args():      # pour mesurer ce que le décor coûte
+		route_3d.decor = DecorRoute.new()
 	route_3d.construire(rn7, route.points[_point_de_depart()])
 	for cote: float in [-1.0, 1.0]:
 		var pres := PackedVector2Array()

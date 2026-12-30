@@ -12,6 +12,16 @@ func suite():
 	for i in R.points.size():
 		for c in [-3.5,-1.75,0.0,1.75,3.5]: pire=minf(pire,R.points[i].y-R.relief.hauteur(R.points[i]+R.droites[i]*c))
 	print("sol sous le goudron : %.3f m au moins"%pire); ok("le sol ne perce jamais la route",pire>.02)
+	# décor : rien sur la route, les maisons arrêtent la moto
+	var D=b.route_3d.decor._morceaux; var mal=0; var maisons=0; var arbres=0; var pres=null
+	for k in D:
+		var a=D[k]["arbres"]; var h=D[k]["maisons"]
+		for i in range(0,a.size(),4): arbres+=1; mal+=int(R.eloignement(Vector3(a[i+1],0,-float(a[i+2])))<7.0)
+		for i in range(0,h.size(),9):
+			maisons+=1; var p=Vector3(h[i+1],0,-float(h[i+2])); mal+=int(R.eloignement(p)<4.2+minf(h[i+3],h[i+4])/2.0-.5)
+			if pres==null and p.distance_to(m.position)<200 and R.eloignement(p)<25: pres=p
+	print("%d maisons, %d arbres"%[maisons,arbres]); ok("rien sur la route",mal==0 and maisons>800 and arbres>1500)
+	pres.y=R.relief.hauteur(pres)+1.0; var i0=R._chercher(pres,0,R.points.size()); var tir=PhysicsRayQueryParameters3D.create(R.points[i0]+Vector3(0,1,0),pres); ok("les maisons arrêtent la moto",not b.get_world_3d().direct_space_state.intersect_ray(tir).is_empty())
 	# pentes : la plus raide montée et la même en descente
 	var raide=0; var pmax=0.0
 	for i in range(R.depart,R.arrivee-60):

@@ -86,7 +86,7 @@ static func matiere_du_sol() -> ShaderMaterial:
 
 
 func _herbe(bord: float) -> void:
-	var touffe := _touffe()
+	var brins := touffe()
 	var z := AVANT
 	while z > -FOND:
 		for cote: float in [-1.0, 1.0]:
@@ -99,7 +99,7 @@ func _herbe(bord: float) -> void:
 				var base := Basis(Vector3.UP, _hasard.randf() * TAU).scaled(Vector3(taille, taille * _hasard.randf_range(0.8, 1.3), taille))
 				lieux.append(Transform3D(base, Vector3(x, 0.0, -MORCEAU_HERBE * (_hasard.randf() - 0.5))))
 				couleurs.append(PAILLE[_hasard.randi() % PAILLE.size()])
-			var morceau := repeter(touffe, lieux, couleurs)
+			var morceau := repeter(brins, lieux, couleurs)
 			morceau.position.z = z - MORCEAU_HERBE / 2.0
 			morceau.visibility_range_end = HERBE_VISIBLE
 			add_child(morceau)
@@ -107,15 +107,17 @@ func _herbe(bord: float) -> void:
 
 
 ## Douze brins qui s'ouvrent vers le dehors. UV.y : 0 au pied, 1 au bout.
-func _touffe() -> ArrayMesh:
+static func touffe() -> ArrayMesh:
+	var hasard := RandomNumberGenerator.new()
+	hasard.seed = 12
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 12:
-		var a := TAU * i / 12.0 + _hasard.randf_range(-0.3, 0.3)
+		var a := TAU * i / 12.0 + hasard.randf_range(-0.3, 0.3)
 		var dehors := Vector3(cos(a), 0, sin(a))
 		var cote := Vector3(-dehors.z, 0, dehors.x) * 0.019
-		var pied := dehors * _hasard.randf_range(0.03, 0.2)
-		var bout := pied + dehors * _hasard.randf_range(0.06, 0.22) + Vector3.UP * _hasard.randf_range(0.28, 0.55)
+		var pied := dehors * hasard.randf_range(0.03, 0.2)
+		var bout := pied + dehors * hasard.randf_range(0.06, 0.22) + Vector3.UP * hasard.randf_range(0.28, 0.55)
 		for p: Array in [[pied - cote, 0.0], [bout, 1.0], [pied + cote, 0.0]]:
 			st.set_uv(Vector2(0.0, p[1]))
 			st.set_normal(Vector3.UP)
@@ -207,7 +209,7 @@ func _plantes(bord: float) -> void:
 		images.visibility_range_begin = ARBRES_EN_3D
 		add_child(images)
 		z -= MORCEAU_ARBRES
-	_ombres(ombres)
+	add_child(repeter(tache(), ombres))
 	var lointains: Array[Array] = []
 	for i in 620:
 		var cote := -1.0 if _hasard.randf() < 0.5 else 1.0
@@ -237,19 +239,25 @@ func _ajouter_plante(par_plante: Array[Array], sorte: int, x: float, z: float) -
 		par_plante[sorte].append(_lieu(x, z))
 
 
-## « plats » : [numéro de la plante, lieu]. Un seul dessin pour toutes.
-func _images_plates(plats: Array[Array], milieu: Vector3) -> MultiMeshInstance3D:
+## Une plante lointaine : un carré avec son image. « cacher_pres » : m, voir loin.gdshader.
+static func image_plate(cacher_pres := 0.0) -> QuadMesh:
 	var carre := QuadMesh.new()
 	carre.center_offset = Vector3(0, 0.5, 0)
 	var matiere := ShaderMaterial.new()
 	matiere.shader = load(DOSSIER + "/loin.gdshader")
 	matiere.set_shader_parameter("planche", load(DOSSIER + "/textures/arbres_loin.png"))
 	carre.material = matiere
+	matiere.set_shader_parameter("cacher_pres", cacher_pres)
+	return carre
+
+
+## « plats » : [numéro de la plante, lieu]. Un seul dessin pour toutes.
+func _images_plates(plats: Array[Array], milieu: Vector3) -> MultiMeshInstance3D:
 	var m := MultiMesh.new()
 	m.transform_format = MultiMesh.TRANSFORM_3D
 	m.use_colors = true
 	m.use_custom_data = true
-	m.mesh = carre
+	m.mesh = image_plate()
 	m.instance_count = plats.size()
 	for i in plats.size():
 		var sorte: int = plats[i][0]
@@ -265,7 +273,7 @@ func _images_plates(plats: Array[Array], milieu: Vector3) -> MultiMeshInstance3D
 
 
 ## Une tache sombre sous chaque plante proche : le soleil est presque au-dessus. Bien moins cher qu'une vraie ombre.
-func _ombres(lieux: Array[Transform3D]) -> void:
+static func tache() -> PlaneMesh:
 	var degrade := Gradient.new()
 	degrade.set_color(0, Color(0.10, 0.07, 0.03, 0.5))
 	degrade.set_color(1, Color(0.10, 0.07, 0.03, 0.0))
@@ -280,7 +288,7 @@ func _ombres(lieux: Array[Transform3D]) -> void:
 	var rond := PlaneMesh.new()
 	rond.size = Vector2.ONE
 	rond.material = matiere
-	add_child(repeter(rond, lieux))
+	return rond
 
 
 func _horizon() -> void:

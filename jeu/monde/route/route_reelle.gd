@@ -17,6 +17,7 @@ class Grille:
 	var colonnes := 0
 	var lignes := 0
 	var hauteurs := PackedFloat32Array()
+	var sols := PackedByteArray()        # 0 herbe, 1 rizière, 2 culture, 3 bois, 4 village ; vide = herbe partout
 
 	func _init(d: Dictionary) -> void:
 		x0 = d["x0"]
@@ -27,9 +28,19 @@ class Grille:
 		hauteurs = PackedFloat32Array(d["cm"])
 		for i in hauteurs.size():
 			hauteurs[i] *= 0.01
+		sols = String(d.get("sols", "")).to_ascii_buffer()
 
 	func noeud(c: int, l: int) -> float:
 		return hauteurs[clampi(l, 0, lignes - 1) * colonnes + clampi(c, 0, colonnes - 1)]
+
+	## Rizière, culture, bois, village : une couleur chacun, lue par relief.gdshader.
+	func couleur(c: int, l: int) -> Color:
+		var s := sols[l * colonnes + c] - 48 if not sols.is_empty() else 0
+		return Color(float(s == 1), float(s == 2), float(s == 3), float(s == 4))
+
+	func sorte(p: Vector3) -> int:
+		var i := roundi((-p.z - y0) / pas) * colonnes + roundi((p.x - x0) / pas)
+		return sols[i] - 48 if i >= 0 and i < sols.size() else 0
 
 	func lieu(c: int, l: int) -> Vector3:
 		return Vector3(x0 + c * pas, noeud(c, l), -(y0 + l * pas))
