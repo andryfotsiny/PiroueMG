@@ -58,6 +58,12 @@ class Modeles(unittest.TestCase):
             remplaces = [e for g in ("murs", "volumes", "toits") for e in lieu[g] if e.get("modele") == nom]
             self.assertGreater(len(remplaces), 1, nom)
 
+    def test_images_d_ombre_legeres(self):
+        for f in (creer_lieu.RACINE / "jeu/monde/decor/lieu/textures").glob("*_ombre.png.import"):
+            reglages = f.read_text(encoding="utf-8")
+            self.assertIn("compress/mode=2", reglages, f.name)
+            self.assertIn("mipmaps/generate=true", reglages, f.name)
+
 
 class Matieres(unittest.TestCase):
     def test_chaque_element_a_une_matiere_qui_existe(self):

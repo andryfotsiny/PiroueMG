@@ -19,9 +19,12 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
   plat, comme demandé.
 
 ## Approximatif dans la 3D (étape 4)
-- Balustrades du porche : motifs dessinés sur un panneau plein, on ne voit pas à travers. Balcons : pleins.
+- Panneaux à jour du porche et du balcon : dessinés sur un panneau plein, on ne voit pas à travers.
 - Portes de la maison A côté passage.
-- Étage et toit de la maison A : à peine visibles dans la vidéo.
+- Étage de la maison A : fenêtre, volet, parabole et bord du toit placés à l'œil. Mur derrière le balcon laissé vide, car on ne
+  le voit pas. Arrière et dessus du toit : simples et inventés, invisibles depuis la cour.
+- Porte de la maison A côté cour : elle est ouverte presque contre le mur, pour ne pas gêner la moto. Dans la vidéo, elle dépasse plus.
+- Porche : nombre de balustres et tailles des boules estimés. Tuyau blanc devant le pilier et ampoule : absents.
 - Immeuble blanc au loin, colline, eucalyptus et ville : pas encore faits.
 
 - Voisins (maison rouge, maison à balcon, immeuble gris, maison du portail) : coins recoupés entre la vidéo

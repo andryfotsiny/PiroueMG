@@ -145,7 +145,7 @@ SOLS = [
 VOLUMES = [
     # Grande cour
     volume("Dessus du garage", bande(GARAGE_A, GARAGE_B, -0.05, 5.80, 0.05, -0.30), 2.70, BLANC_PUR, 2.60),
-    volume("Garage, côté", bande(GARAGE_A, GARAGE_B, 0.0, 0.18, 0.0, 4.0), 2.60, VERT),
+    volume("Garage, côté", bande(GARAGE_A, GARAGE_B, 0.0, 0.18, 0.0, 1.35), 2.60, VERT),
     volume("Muret rose arrondi", [(-8.40, 5.90), (-8.00, 5.95), (-7.75, 6.60), (-7.65, 8.10), (-8.20, 8.10)],
            0.97, ROSE),
     volume("Niche à chien 1", [(-7.75, 8.10), (-6.95, 8.05), (-6.88, 8.80), (-7.68, 8.85)], 0.65, BOIS),
@@ -208,9 +208,9 @@ VOLUMES.append(volume("Barre du portail", bande(PORTAIL_A, PORTAIL_B, 0, 3.46, -
 VOLUMES += [volume("Rebord de fenêtre", bande(a, b, t0, t1, 0.0, 0.14), 2.02, BRUN, 1.94)
             for a, b, t0, t1 in [(P2, P1, 0.09, 0.76), (P2, P1, 2.31, 3.00), (B1, B2, 4.84, 5.55)]]
 # Balustrade du porche : cadre noir, panneaux blancs, portillon à lattes
-VOLUMES += [volume("Balustrade, bas", bande(PORCHE_A, PORCHE_B, 0, 5.4, -0.08, 0.08), 0.25, NOIR),
-            volume("Balustrade, dessus", bande(PORCHE_A, PORCHE_B, 0, 5.4, -0.10, 0.10), 0.80, NOIR, 0.72)]
-VOLUMES.append(volume("Bordure du porche", bande(PORCHE_A, PORCHE_B, -0.1, 5.5, 0.08, 0.42), 0.13, CARREAUX))
+VOLUMES += [volume("Balustrade, bas", bande(PORCHE_A, PORCHE_B, -0.26, 5.4, -0.08, 0.08), 0.25, NOIR),
+            volume("Balustrade, dessus", bande(PORCHE_A, PORCHE_B, -0.26, 5.4, -0.10, 0.10), 0.80, NOIR, 0.72)]
+VOLUMES.append(volume("Bordure du porche", bande(PORCHE_A, PORCHE_B, -0.36, 5.5, 0.08, 0.42), 0.13, CARREAUX))
 for t in (0.0, 0.95, 1.85, 2.65, 3.55, 4.45, 5.28):
     VOLUMES.append(volume("Balustrade, poteau", bande(PORCHE_A, PORCHE_B, t, t + 0.12, -0.08, 0.08), 0.72, NOIR, 0.25))
 for genre, t0, t1 in (("claustra", 0.12, 0.95), ("balustres", 1.07, 1.85), ("balustres", 2.77, 3.55),
@@ -248,7 +248,7 @@ BOULES = [{"nom": n, "centre": c, "rayon": r, "couleur": k, "groupe": g} for n, 
     ("Boule du portail", (-9.55, 4.95, 2.57), 0.13, BLANC, "objet"),
     ("Boule du portillon", (*sur_mur(PORCHE_A, PORCHE_B, 1.91), 0.92), 0.13, BLANC_PUR, "objet"),
     ("Boule du portillon", (*sur_mur(PORCHE_A, PORCHE_B, 2.71), 0.92), 0.13, BLANC_PUR, "objet"),
-    ("Boule de la balustrade", (*sur_mur(PORCHE_A, PORCHE_B, 0.06), 0.92), 0.13, BLANC_PUR, "objet"),
+    ("Boule de la balustrade", (*sur_mur(PORCHE_A, PORCHE_B, -0.13), 0.92), 0.13, BLANC_PUR, "objet"),
     ("Boule du balcon B", (-2.50, 8.72, 2.72), 0.12, BLANC_PUR, "objet"),
     ("Grand arbre", (10.9, 2.35, 1.9), 0.95, FEUILLES, "voisin"),
     ("Grand arbre", (11.0, 2.40, 1.1), 1.15, FEUILLES, "voisin"),
@@ -478,7 +478,10 @@ MODELES = {"maison_b": ("Maison B, long mur", "Bordure de la maison B", "Auvent 
                                 "Banquette du passage"),
            "passage": ("Muret rouge", "Dessus du muret", "Pilastre du muret", "Abri,", "Toit de l'abri", "Table,", "Poteau à linge",
                        "Barre à linge", "Fil à linge", "Mur du fond du passage", "Deuxième porte du fond", "Pilier gris du fond",
-                       "Bas rouge du mur du fond", "Auvent du fond")}
+                       "Bas rouge du mur du fond", "Auvent du fond"),
+           "maison_a": ("Maison A, côté cour", "Maison A, sous le porche", "Porche, sol", "Bordure du porche", "Pilier du porche",
+                        "Bord blanc de l'étage", "Étage", "Balcon de la maison A", "Rambarde du balcon A", "Main courante du balcon A",
+                        "Balustrade", "Panneau ", "Portillon", "Boule du portillon", "Boule de la balustrade")}
 
 
 def marquer_modeles(lieu):
@@ -490,7 +493,7 @@ def marquer_modeles(lieu):
     # noms partagés : pan du toit côté cour puis pan arrière ; linteaux du pignon (2) puis de la façade
     for nom, groupe, modeles in (("Toit de la maison B", "toits", ("maison_b", "maison_b_pignon")),
                                  ("Rebord de fenêtre", "volumes", ("maison_b_pignon", "maison_b_pignon", "maison_b")),
-                                 ("Tuyau de descente", "volumes", (None, None, "maison_a_passage"))):
+                                 ("Tuyau de descente", "volumes", ("maison_a", "maison_a", "maison_a_passage"))):
         for e, modele in zip([e for e in lieu[groupe] if e["nom"] == nom], modeles, strict=True):
             if modele:
                 e["modele"] = modele

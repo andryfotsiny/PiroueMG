@@ -182,3 +182,17 @@
 87. **Passage mesuré sur le S22**, moto arrêtée au départ, face au passage : 62 images/s avant et après, en Normal et en mode 2, 62 le soir
     (après seulement), aucune image perdue. Puce graphique en Normal : 70 % avant, 78 % après, à la même vitesse de 285 MHz
     (elle peut monter à 818 MHz). En roulant : 60 images/s, puce à 72 % en moyenne.
+88. **Boîte de pièces communes** (`outils/blender/pieces.py`) et **guide du décor** (`docs/GUIDE_DECOR.md`), demandés par Michel : réutiliser
+    au lieu de refabriquer, et ne pas répéter les erreurs sur la route de 1 km. Les anciens modèles reconstruits avec ces pièces
+    sont restés identiques.
+89. **Grande maison refaite** (`outils/blender/creer_maison_a.py` → `maison_a.glb`) presque entièrement avec ces pièces. Le mur vert
+    « Garage, côté » coupait le porche en deux et n'est pas dans la vidéo : raccourci de 4,4 m à 1,5 m. La balustrade est allongée de
+    29 cm au nord, pour que sa boule ne soit plus cachée dans le pilier.
+    Sur le PC, face à la maison (3 mesures alternées) : 55 à 68 images/s avant, 42 à 47 après, 219 000 triangles au lieu de 185 000.
+    Mesure peu sûre : PC occupé, la même image prend de 12 à 25 ms selon le moment.
+90. **Images d'ombre compressées**, avec mipmaps, pour tous les modèles : environ 0,7 Mo de mémoire au lieu de 4 chacune. Comparées
+    sur 12 vues : aucune différence visible.
+91. **Grande maison mesurée sur le S22.** À l'arrêt face à la maison : 62 images/s avant et après, en Normal et en mode 2, 62 le soir
+    (après seulement), aucune image perdue. Puce graphique en Normal : 81 % à 319 MHz avant, 80 % à 350 MHz après (maximum 818 MHz).
+    En roulant dans le passage, les deux versions en alternance, 3 fois chacune : 60,1 en moyenne avant, 60,0 après.
+    Une première mesure, seule, donnait 58,9.

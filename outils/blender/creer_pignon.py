@@ -17,6 +17,7 @@ import formes
 from creer_facade import (BRUN, BRUN_ROUGE, CREME, FACE, HAUT_BANDE, HAUT_VERT, LIEU, LIMITE, NOIR, ROUGE_TOIT, boite, finir, place,
                           poutre, tuyau)
 from formes import lisser, modifier, objet
+from pieces import BRUN_BOIS, BRUN_BOIS_CLAIR, battant, carreaux, vers_nous
 
 PIGNON = next(m for m in LIEU["murs"] if m["nom"] == "Maison B, pignon")
 LONG = math.dist(PIGNON["a"], PIGNON["b"])
@@ -24,7 +25,6 @@ BAS_TOIT, FAITE, T_FAITE = 3.62, 4.74, LONG / 2      # dessous du toit
 VOLETS = [(o["debut"], o["debut"] + o["largeur"], o["bas"], o["haut"]) for o in PIGNON["ouvertures"]]
 PORTE_HAUT = (1.13, 1.81, 2.40, 4.22)
 FENETRE_HAUT = (2.69, 3.02, 3.22, 4.05)
-BRUN_BOIS, BRUN_BOIS_CLAIR = "4a3230", "5d3d39"
 BAL0, BAL1, BAL_D = 0.26, 2.74, 0.80                 # balcon : bouts et avancée
 BAL_BAS, BAL_HAUT = 2.18, 3.24
 CIMENT, CIMENT_SALE = "a3a19a", "7d7a74"
@@ -79,26 +79,7 @@ def crepi():
     return r
 
 
-def vers_nous(o):
-    if sum((q.normal * q.area for q in o.data.polygons), Vector()).dot(Vector((f.N.x, f.N.y, 0))) < 0:
-        o.data.flip_normals()
-
-
 # --- Les volets et la petite fenêtre ---------------------------------------------------------------------------
-def battant(t0, t1, h0, h1, d, panneaux, mat="bois", cadre=BRUN_BOIS, plein=BRUN_BOIS_CLAIR, dos="35231f"):
-    """Volet en bois : un cadre et des panneaux en relief."""
-    c = min(.055, (t1 - t0) * .22)
-    r = [boite("Fond de volet", t0, t1, h0, h1, d - .03, d - .012, mat, dos, 0)]
-    for a, b in ((t0, t0 + c), (t1 - c, t1)):
-        r.append(boite("Montant de volet", a, b, h0, h1, d - .012, d + .010, mat, cadre, .003, varie=.15))
-    pas = (h1 - h0 - c) / panneaux
-    for i in range(panneaux + 1):
-        r.append(boite("Traverse de volet", t0 + c, t1 - c, h0 + pas * i, h0 + pas * i + c, d - .012, d + .009, mat, cadre, .003, varie=.15, couche=True))
-    for i in range(panneaux):
-        r.append(f.panneau(t0 + c, t1 - c, h0 + pas * i + c, h0 + pas * (i + 1), d - .010, .018, mat, plein))
-    return r
-
-
 def volets():
     r = []
     for a, b, c, e in VOLETS:
@@ -111,21 +92,6 @@ def volets():
             r.append(boite("Cadre de volet", *q, FACE - .05, FACE + .008, "bois", BRUN_BOIS, .003))
     for a, b in ((.02, .75), (2.54, 3.36)):
         r += f.linteau(a, b, 2.09)
-    return r
-
-
-def carreaux(t0, t1, h0, h1, d, colonnes, rangs):
-    """Fenêtre à petits carreaux : cadre, croisillons et vitre."""
-    c = .035
-    r = [boite("Vitre", t0 + c, t1 - c, h0 + c, h1 - c, d - .008, d - .002, "verre", "3d4a4a", 0)]
-    for q in ((t0, t0 + c, h0, h1), (t1 - c, t1, h0, h1), (t0 + c, t1 - c, h0, h0 + c), (t0 + c, t1 - c, h1 - c, h1)):
-        r.append(boite("Cadre", *q, d - .022, d + .022, "bois", BRUN_BOIS, .004, varie=.15))
-    for i in range(1, colonnes):
-        x = t0 + c + (t1 - t0 - 2 * c) * i / colonnes
-        r.append(boite("Croisillon", x - .011, x + .011, h0 + c, h1 - c, d - .014, d + .014, "bois", BRUN_BOIS, .003))
-    for i in range(1, rangs):
-        y = h0 + c + (h1 - h0 - 2 * c) * i / rangs
-        r.append(boite("Croisillon", t0 + c, t1 - c, y - .011, y + .011, d - .013, d + .013, "bois", BRUN_BOIS, .003))
     return r
 
 
@@ -266,10 +232,9 @@ def toit():
     return r
 
 
-def parabole():
-    """L'antenne parabolique posée au bout du balcon."""
-    c = Vector((BAL0 + .30, 3.62, .62))
-    axe = Vector((-.45, .30, .84)).normalized()
+def parabole(c=(BAL0 + .30, 3.62, .62), axe=(-.45, .30, .84), pied=(BAL0 + .30, 3.22, .72)):
+    """Antenne parabolique : centre, direction visée et bout du pied. Par défaut, celle du balcon."""
+    c, axe = Vector(c), Vector(axe).normalized()
     u = axe.cross(Vector((0, 1, 0))).normalized()
     v = u.cross(axe)
     pts, k = [c - axe * .07], 20
@@ -280,7 +245,7 @@ def parabole():
     modifier(o, "SOLIDIFY", thickness=.006, offset=0)
     tete = c + axe * .42 - v * .10
     return [finir(o, "8f9395"), tuyau("Bras", [c - v * .30, tete], .010, "metal", "6f7274", 6), tuyau("Tete", [tete - axe * .05, tete + axe * .05], .028, "metal", "3a3c3e", 8),
-            tuyau("Pied", [c - axe * .06, c - axe * .10 - Vector((0, .16, 0)), Vector((c.x, 3.22, .72))], .017, "metal", "6f7274", 8)]
+            tuyau("Pied", [c - axe * .06, c - axe * .10 - Vector((0, .16, 0)), Vector(pied)], .017, "metal", "6f7274", 8)]
 
 
 # --- Le côté de l'escalier ---------------------------------------------------------------------------------------

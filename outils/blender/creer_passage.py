@@ -16,10 +16,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 import creer_facade as f
 import formes
 from creer_facade import BRUN, FACE, LIEU, NOIR, boite, finir, place, poutre, tuyau
-from creer_pignon import battant, vers_nous
-from formes import biseau, bruit, lisser, modifier, objet
+from formes import objet
+from pieces import VIOLET, VIOLET_CLAIR, battant, bloc, cadre, chaperon, eclats, mur_perce, ouvert, retrecir, tole
 
-VIOLET, VIOLET_CLAIR = "5b4245", "684c50"
 MUR_ROUGE, MUR_ROUGE_VIF, BLANC_SALE = "683631", "7d4239", "d3d1cb"
 CIMENT, CIMENT_SOMBRE, CREPI_A = "aba79c", "837d74", "d2ccbd"
 MUR_A = next(m for m in LIEU["murs"] if m["nom"] == "Maison A, côté passage")
@@ -58,87 +57,6 @@ def local2(p):
 
 
 # --- Formes communes -------------------------------------------------------------------------------------------
-def bloc(nom, contour, h0, h1, mat, couleur, bord=.008, **k):
-    """Contour vu de dessus (points du plan), monté de h0 à h1."""
-    n = len(contour)
-    pts = [(x, h, -y) for h in (h0, h1) for x, y in contour]
-    o = objet(nom, pts, [tuple(range(n)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], mat)
-    if bord:
-        biseau(o, bord, 1)
-    return finir(o, couleur, **k)
-
-
-def retrecir(contour, m):
-    c = sum((Vector(p) for p in contour), Vector((0, 0))) / len(contour)
-    return [tuple(Vector(p) + (c - Vector(p)).normalized() * m) for p in contour]
-
-
-def mur_perce(nom, vides, t0, t1, haut, limite, couleurs, pas=.30, coins=(False, False)):
-    """Mur en crépi avec de vrais trous. `couleurs` : (bas, haut). `coins` : revient de 11 cm sur le côté, au début et à la fin."""
-    bords = {v for q in vides for v in q}
-    ts = [(t, FACE) for t in f.decoupe([v for q in vides for v in q[:2]], t0, t1, pas)]
-    ts = ([(t0, 0.0)] if coins[0] else []) + ts + ([(t1, 0.0)] if coins[1] else [])
-    hs = f.decoupe([limite, min(2.4, haut)] + [v for q in vides for v in q[2:]], 0.0, haut, pas)
-    n = len(hs)
-
-    def point(t, d, h):
-        if t0 < t < t1 and t not in bords and h not in bords:
-            if h == limite:
-                h += .008 * bruit((t, 3, 0), .14)
-            d += .005 * bruit((t, h, 0), .5)
-        return place((t, h, d))
-    faces = []
-    for i in range(len(ts) - 1):
-        for j in range(n - 1):
-            tm, hm = (ts[i][0] + ts[i + 1][0]) / 2, (hs[j] + hs[j + 1]) / 2
-            if not any(a < tm < b and c < hm < e for a, b, c, e in vides):
-                faces.append((i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1))
-    o = objet(nom, [point(t, d, h) for t, d in ts for h in hs], faces, "peinture", 60)
-    vers_nous(o)
-    r = [finir(o, lambda c, p: couleurs[0] if c[1] < limite else couleurs[1], .08)]
-    for a, b, c, e in vides:
-        for (u, h), (v, g) in (((a, c), (a, e)), ((b, e), (b, c)), ((a, e), (b, e)), ((b, c), (a, c))):
-            if h == g == 0:
-                continue
-            q = objet("Creux", [place(p) for p in ((u, h, FACE), (v, g, FACE), (v, g, -.06), (u, h, -.06))], [(0, 1, 2, 3)], "peinture")
-            r.append(finir(q, couleurs[0] if (h + g) / 2 < limite else couleurs[1]))
-        r.append(boite("Fond sombre", a - .02, b + .02, c - .02, e + .02, -.09, -.055, "uni", NOIR, 0))
-    return r
-
-
-def eclats(nombre, t0, t1, h1, graine, evite=(), couleurs=("cdbfa6", "b9a88f")):
-    r, sortie = random.Random(graine), []
-    while len(sortie) < nombre:
-        t, h = r.uniform(t0, t1), h1 * r.random() ** 1.4
-        if any(a - .1 < t < b + .1 for a, b, *_ in evite):
-            continue
-        taille = r.uniform(.006, .014) if r.random() < .7 else r.uniform(.02, .045)
-        pts = [place((t + taille * r.uniform(.4, 1.1) * math.cos(i * .8976), h + taille * r.uniform(.5, 1.4) * math.sin(i * .8976), FACE + .0085)) for i in range(7)]
-        o = objet("Eclat", pts, [tuple(range(7))], "uni")
-        vers_nous(o)
-        sortie.append(finir(o, r.choice(couleurs)))
-    return sortie
-
-
-def chaperon(nom, a, b, h0, h1, large, dehors=0.0):
-    """Dessus de muret en béton : gros grain, bords mangés. a, b : points du plan. `dehors` : décalage vers la droite de a→b."""
-    a, b = Vector(a), Vector(b)
-    u = (b - a).normalized()
-    cote = Vector((u.y, -u.x))
-    n = max(2, round((b - a).length / .16))
-    anneaux = []
-    for i in range(n + 1):
-        c = a.lerp(b, i / n) + cote * dehors
-        ligne = []
-        for s, h in ((-.5, h0), (-.5, h1 - .015), (-.44, h1), (0, h1 + .004), (.44, h1), (.5, h1 - .015), (.5, h0)):
-            q = c + cote * (s * large + .012 * bruit((c.x, c.y, s * 9 + h * 7), .13))
-            ligne.append((q.x, h + .010 * bruit((c.x, c.y, s * 5 + 3), .17), -q.y))
-        anneaux.append(ligne)
-    o = formes.peau(nom, anneaux, "beton", 0)
-    lisser(o, 50)
-    return finir(o, lambda c, p: "aaa69b" if p[1] > h1 - .008 else "8d8a82", .60)
-
-
 # --- Le mur de la maison A : portes, volets, bancs ---------------------------------------------------------------
 OUV = [(o["debut"], o["debut"] + o["largeur"], o["bas"], o["haut"], o["type"]) for o in MUR_A["ouvertures"]]
 VOLETS_A = [q[:4] for q in OUV if q[4] == "volet"]
@@ -152,21 +70,6 @@ def mur_a():
     a, b, c, e = NICHE                                        # la petite niche n'est pas un trou noir : son fond est clair
     r.append(boite("Fond de la niche", a - .01, b + .01, c - .01, e + .01, -.055, -.03, "peinture", "b3a68c", 0))
     return r + eclats(46, .2, LONG_A - .1, BAS_A, 11, PORTES_A)
-
-
-def ouvert(t, large, h0, h1, sens, **k):
-    """Un battant ouvert à angle droit du mur, gonds en t. `sens` : l'écarte un peu de l'angle droit."""
-    base = f.A.copy(), f.B.copy()
-    pied = f.A + f.U * t + f.N * (FACE + .015)
-    f.repere(pied, pied + (f.N + f.U * sens).normalized())
-    r = battant(0, large, h0, h1, 0, **k)
-    f.repere(*base)
-    return r
-
-
-def cadre(a, b, c, e, couleur=VIOLET):
-    q = [(a, a + .045, c, e), (b - .045, b, c, e), (a + .045, b - .045, e - .045, e)]
-    return [boite("Cadre", *x, 0, FACE + .012, "bois", couleur, .004, varie=.2) for x in q]
 
 
 def volets_a():
@@ -386,15 +289,7 @@ def auvent_fond():
     p = next(t["points"] for t in LIEU["toits"] if t["nom"] == "Auvent du fond")
     q = [Vector((local2(x[:2])[0], x[2], local2(x[:2])[1])) for x in p]
     haut0, haut1, bas1, bas0 = q
-    n, pts = round((haut1 - haut0).length / .076) * 4, []
-    for i in range(n + 1):
-        v = Vector((0, .010 * math.cos(math.pi / 2 * i), 0))
-        pts += [place(haut0.lerp(haut1, i / n) + v), place(bas0.lerp(bas1, i / n) + v)]
-    o = objet("Tole", pts, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)], "tole_unie", 60)
-    if sum((x.normal * x.area for x in o.data.polygons), Vector()).z < 0:
-        o.data.flip_normals()
-    modifier(o, "SOLIDIFY", thickness=.004, offset=0)
-    r = [finir(o, "c9c2bf", .25)]
+    r = [tole("Tole", *q, "c9c2bf", .25)]
     bas = Vector((0, -.05, -.02))
     r.append(poutre("Planche", bas0 + bas, bas1 + bas, .09, .024, "bois", "5f2e2d", .004, varie=.2, couche=True))
     for x, y in ((haut0, bas0), (haut1, bas1)):
