@@ -77,7 +77,7 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 - S22, étape 6 : 3 minutes à 60 images/s, aucune image perdue sur 10 902. Carte graphique entre 61 et 69 %
   (78 % à l'étape 5, mais pas au même endroit), batterie stable à 37 °C.
 
-- Frotter contre un mur coûte cher en calcul : environ 5 ms par image sur le PC (0,6 ms en roulant). À mesurer sur le S22, puis à alléger.
+- Contact avec les murs allégé (Jolt) : mesuré sur le PC seulement, à vérifier sur le S22.
 - Fumée du pot : couleur et force estimées, aucune image du vrai pot qui fume.
 - Poussière : seulement sur le sable, et un peu sur le béton cassé. Force estimée. Poids sur le S22 pas encore mesuré.
 

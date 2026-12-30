@@ -153,3 +153,6 @@
     La poussière dépend de la tache au sol sous la roue arrière (`lieu.json`) et de la vitesse. La physique les ignore.
 77. **Ombre sous les roues** : un petit dessin plat posé au sol, sombre sous chaque pneu. L'ombre du soleil est aussi plus nette.
 78. **Contact par-dessus ou par-dessous** : la moto ne cherche plus à longer un mur qui n'existe pas. Cela remplissait le journal d'erreurs.
+79. **Moteur de contact Jolt**, fourni avec Godot, à la place de celui par défaut. Contre les murs, le calcul de la moto passe
+    de 0,42 à 0,06 ms par image en moyenne sur le PC, et de 3,9 à 0,4 ms au pire. Sur 149 essais contre les murs, 142 finissent
+    au même endroit à 10 cm près ; le plus grand écart est de 58 cm, après 12 s à frotter en reculant.
