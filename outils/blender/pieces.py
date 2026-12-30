@@ -197,7 +197,7 @@ def boule(t, h, d, rayon):
             finir(formes.boule("Boule", place((t, h + .02 + rayon, d)), (rayon,) * 3, "peinture", 14), "e9e6df", .05)]
 
 
-def grille(t0, t1, h0, h1, d, pas=.13):
+def grille(t0, t1, h0, h1, d, pas=.13, couleur="c9c6bb", fil=.008):
     """Grille de fenêtre en losanges, en fil de fer plat."""
     r, large, haut = [], t1 - t0, h1 - h0
     for sens in (1, -1):
@@ -206,7 +206,7 @@ def grille(t0, t1, h0, h1, d, pas=.13):
             a, b = max(0, -x), min(haut, large - x)
             if b - a > .02:
                 p, q = [(t0 + x + v if sens > 0 else t1 - x - v, h0 + v) for v in (a, b)]
-                r.append(poutre("Fil de grille", (*p, d), (*q, d), .008, .004, "uni", "c9c6bb", 0))
+                r.append(poutre("Fil de grille", (*p, d), (*q, d), fil, fil / 2, "uni", couleur, 0))
             x += pas
     return r
 
@@ -255,3 +255,29 @@ def fenetre_a_grille(vide, volet=None, **k):
     a, b, c, e = vide
     r = cadre(a, b, c, e, BRUN_BOIS) + grille(a + .045, b - .045, c, e - .045, FACE - .02)
     return r + (battant(*volet, c, e, FACE + .035, 2, **k) if volet else [])
+
+
+def planches(a, b, h0, h1, nombre, couleurs, epais=.022, t0=0.0, t1=None):
+    """Planches couchées entre deux points du plan, avec un fond sombre derrière. Le dehors est à droite de a vers b."""
+    f.repere(a, b)
+    t1 = (f.B - f.A).length if t1 is None else t1
+    pas, r = (h1 - h0) / nombre, [boite("Fond", t0 + .01, t1 - .01, h0 + .01, h1 - .01, -epais - .01, -epais, "uni", "17120f", 0)]
+    for i in range(nombre):
+        c = couleurs[i % len(couleurs)]
+        r.append(boite("Planche", t0 + .004 * (i % 2), t1 - .005 * (i % 3), h0 + pas * i + .003, h0 + pas * (i + 1) - .004, -epais, .003 * (i % 2), "bois", c, .003,
+                       varie=.35, couche=True))
+    return r
+
+
+def pointes(t0, t1, h0, haut, nombre, arc=0.0, noir="1e1f21"):
+    """Pointes de portail en fer de lance, posées sur le bord h0. `arc` : le milieu monte un peu plus que les bouts."""
+    r = []
+    for i in range(nombre):
+        t = t0 + (t1 - t0) * (i + .5) / nombre
+        h = haut + arc * math.sin(math.pi * (i + .5) / nombre)
+        r.append(boite("Tige", t - .007, t + .007, h0 - .01, h, -.007, .007, "metal", noir, 0))
+        s = .020
+        pts = [(t, h - .01, 0), (t - s, h + .03, 0), (t, h + .03, s * .5), (t + s, h + .03, 0), (t, h + .03, -s * .5), (t, h + .11, 0)]
+        o = objet("Fer de lance", [place(p) for p in pts], [(0, 2, 1), (0, 3, 2), (0, 4, 3), (0, 1, 4), (5, 1, 2), (5, 2, 3), (5, 3, 4), (5, 4, 1)], "metal")
+        r.append(finir(o, noir))
+    return r

@@ -54,7 +54,7 @@ MURS = [
         ouverture("porte_garage", 0.40, 2.10, 0.0, 2.04, NOIR, "estimé"),
         ouverture("porte_garage_grille", 2.84, 2.58, 0.0, 1.94, NOIR, "estimé")]),
     mur("Portail", (-10.60, 1.25), (-9.75, 4.60), 1.45, NOIR, epaisseur=0.06),
-    mur("Petite porte du portail", (-9.45, 5.30), (-8.50, 6.00), 1.45, NOIR, epaisseur=0.06),
+    mur("Petite porte du portail", (-9.45, 5.30), (-8.50, 6.00), 1.80, NOIR, epaisseur=0.06),
     mur("Mur beige", (-8.40, 6.10), (-7.85, 11.30), 3.3, BEIGE, (1.15, ROSE)),
     mur("Mur d'enclos", (-7.85, 11.25), (-1.60, 10.95), 2.3, VERT, (1.2, ROSE)),
     # Maison B
@@ -254,11 +254,19 @@ BOULES = [{"nom": n, "centre": c, "rayon": r, "couleur": k, "groupe": g} for n, 
     ("Grand arbre", (11.0, 2.40, 1.1), 1.15, FEUILLES, "voisin"),
 ]]
 
+def toit_niche(nom, coins, bas, haut, couleur):
+    """Petit toit à deux pentes, faîte du sud au nord : la vidéo montre la porte de la niche côté sud."""
+    so, se, ne, no = coins
+    milieu = lambda p, q: ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, haut)
+    s, n = milieu(so, se), milieu(no, ne)
+    return [pan(nom, [(*se, bas), (*ne, bas), n, s], couleur), pan(nom, [(*so, bas), (*no, bas), n, s], couleur)]
+
+
 TOITS = (
     auvent("Auvent de la porte 1", B1, B2, 2.20, 1.5, 2.10, 2.50, 0.55, TOLE)
     + auvent("Auvent de la porte 2", B1, B2, 6.33, 1.5, 2.10, 2.50, 0.55, TOLE)
-    + auvent("Toit de la niche 1", (-6.95, 8.05), (-6.88, 8.80), 0.37, 0.95, 0.65, 0.95, -0.85, "#a8405a")
-    + auvent("Toit de la niche 2", (-6.80, 9.75), (-6.70, 10.60), 0.43, 1.05, 0.75, 1.10, -0.85, "#8c4a45")
+    + toit_niche("Toit de la niche 1", [(-7.75, 8.10), (-6.95, 8.05), (-6.88, 8.80), (-7.68, 8.85)], 0.65, 0.95, "#a8405a")
+    + toit_niche("Toit de la niche 2", [(-7.60, 9.80), (-6.80, 9.75), (-6.70, 10.60), (-7.50, 10.70)], 0.75, 1.10, "#8c4a45")
     + [
         pan("Pignon de la maison B, haut", [(-2.39, 7.45, 2.90), (-2.39, 7.45, 3.35), (-1.85, 9.20, 4.35),
                                             (-1.85, 9.20, 2.90)], CREME),
@@ -389,9 +397,11 @@ COULURES += [{"nom": "Moisissure de la maison B", "a": B1, "b": B2, "debut": t, 
                                 (5.30, 0.62, 1.50, 2.35))]
 
 # Taches au sol, relevées sur deux images : 4 coins (x, y)
-TACHES = [{"nom": "Béton cassé", "texture": "beton_casse", "contour": [(-7.9, 7.4), (-4.1, 7.0), (-4.1, 4.7), (-7.9, 4.5)],
+TACHES = [{"nom": "Béton cassé", "texture": "beton_casse", "contour": [(-7.7, 7.2), (-3.4, 6.7), (-3.4, 3.4), (-7.7, 3.6)],
            "source": "video", "precision": "estimé"},
           {"nom": "Sable", "texture": "sable", "contour": [(-7.5, 9.8), (-2.6, 9.6), (-3.0, 6.7), (-7.4, 7.0)],
+           "source": "video", "precision": "estimé"},
+          {"nom": "Trait blanc de la petite porte", "texture": "trait_blanc", "contour": [(-9.30, 5.10), (-7.85, 5.95), (-7.30, 4.95), (-8.75, 4.10)],
            "source": "video", "precision": "estimé"}]
 
 
@@ -481,7 +491,11 @@ MODELES = {"maison_b": ("Maison B, long mur", "Bordure de la maison B", "Auvent 
                        "Bas rouge du mur du fond", "Auvent du fond"),
            "maison_a": ("Maison A, côté cour", "Maison A, sous le porche", "Porche, sol", "Bordure du porche", "Pilier du porche",
                         "Bord blanc de l'étage", "Étage", "Balcon de la maison A", "Rambarde du balcon A", "Main courante du balcon A",
-                        "Balustrade", "Panneau ", "Portillon", "Boule du portillon", "Boule de la balustrade")}
+                        "Balustrade", "Panneau ", "Portillon", "Boule du portillon", "Boule de la balustrade"),
+           "garage": ("Garage", "Dessus du garage", "Bac rose", "Tuyau vert", "Portail", "Petite porte du portail", "Pilier gauche du portail",
+                      "Pilier droit du portail", "Pointe du portail", "Barre du portail", "Boule du portail", "Marches de la petite porte"),
+           "murs_cour": ("Mur beige", "Pilier du mur beige", "Muret rose arrondi", "Mur d'enclos", "Dessus du mur d'enclos", "Niche à chien",
+                         "Enclos des niches", "Toit de la niche")}
 
 
 def marquer_modeles(lieu):

@@ -21,9 +21,11 @@ Dans `outils/blender/pieces.py` :
 | Toit en tôle ondulée, bord de toit | `tole`, `elargir` |
 | Tuyau du toit | `descente` |
 | Éclats de peinture | `eclats` |
+| Caisse, cabane ou clôture en planches | `planches` |
+| Pointes de portail en fer de lance | `pointes` |
 
 Dans `creer_facade.py` : `boite`, `poutre`, `tuyau`, `linteau`, `auvent` (petit toit à deux pentes).
-Dans `creer_pignon.py` : `parabole`.
+Dans `creer_pignon.py` : `parabole`. Dans `creer_garage.py` : `vantail` (battant de portail en fer).
 
 Une pièce presque pareille : on ajoute un réglage à celle qui existe, on ne la copie pas.
 
@@ -59,6 +61,10 @@ Repère : 60 images/s sur le S22. Mesuré avec environ 220 000 à 245 000 triang
 | Pièce qui traverse une autre (dalle, boule dans un pilier) | Regarder chaque modèle de près, des deux côtés |
 | Battant ouvert au milieu du chemin | Il n'arrête pas la moto : le garder près du mur ou au-dessus d'une marche |
 | Moto trop grande, cour trop petite | Vérifier l'échelle avec un objet connu : le G6 (1,85 m de long) ou une porte |
+| Mur vu par le bout, mince comme une feuille | Ajouter un retour de mur, noté « estimé » |
+| Toit tourné du mauvais côté | Chercher dans la vidéo de quel côté est la porte, puis placer le faîte |
+| Plaques du sol trop blanches | Sur le sol, les taches restent proches de la couleur du béton : regarder de loin aussi |
+| Comparaison avec la moto placée ailleurs | Avant et après : même caméra, même place de la moto |
 | Deux exports Android en même temps | Ils se mélangent : un seul à la fois |
 | Deux gros calculs d'ombre Blender en même temps | Un seul à la fois. `--rapide` pour les essais |
 | Images/s mesurées sur un PC occupé | Alterner avant et après, 3 fois. Le PC peut faire croire à une grosse baisse : le vrai résultat vient du S22 |

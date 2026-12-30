@@ -54,7 +54,7 @@ Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `
 | `jeu/interface/menus/` | menu principal, options, pilote, galerie |
 | `outils/essais/` | essais automatiques du jeu : `GODOT=chemin outils/essais/lancer.sh` |
 | `outils/photos/` | convertit les photos `.heic` du téléphone en `.jpg` |
-| `outils/blender/` | construit le scooter, le pilote, les deux maisons et le passage. Pièces communes : `pieces.py`, règles : `GUIDE_DECOR.md` : `blender --background --python outils/blender/creer_moto.py` |
+| `outils/blender/` | construit le scooter, le pilote, les deux maisons, le passage, le garage et les murs de la cour. Pièces communes : `pieces.py`, règles : `GUIDE_DECOR.md` : `blender --background --python outils/blender/creer_moto.py` |
 | `jeu/partage/reglages/` | choix du joueur, gardés dans le téléphone |
 | `jeu/partage/materiaux/` | matières communes |
 

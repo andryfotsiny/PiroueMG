@@ -73,7 +73,10 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 
 ## Approximatif dans les matières (étape 5)
 - Fissures, taches et carreaux : même style que les vrais, mais pas à la même place.
-- Sol de la grande cour : béton cassé et sable placés d'après 2 images, forme approximative.
+- Sol de la grande cour : béton cassé, sable et trait blanc placés d'après 2 images, forme approximative.
+- Garage, portail, murs et niches (Blender) : épaisseurs, charnières, cadenas et étoiles de la grille placés à l'œil. Petite porte du
+  portail : 1,98 m dans le jeu, estimée. Retour du mur beige et arrière de son toit : pas visibles, estimés. Robinet et petit carré
+  noir de la grille absents. Absents car on peut les déplacer : lit blanc, paniers, briques, pierres sur l'enclos.
 - Traces rouges du passage : absentes (elles dépendent de l'eau).
 - Passage (Blender) : battants des portes plus courts que dans la vidéo ; intérieurs laissés noirs ; supports de la dalle, épaisseurs et
   poutres de l'abri estimés à l'œil. Absents car on peut les déplacer : bidons, seau, pots, bâton contre la porte. Tuyau vert absent.

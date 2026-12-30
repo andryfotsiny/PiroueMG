@@ -102,11 +102,13 @@ def beton():
     _, bord = cellules(t, 5, 6, deforme=ondule)
     _, fin = cellules(t, 11, 8, deforme=[o * 0.8 for o in ondule])
     present = np.clip(nuages(t, 7, 2.0, grossier=2) * 1.5 + 0.2, 0, 1)      # les fissures s'arrêtent par endroits
-    fissure = np.clip(1.0 - bord / 2.0, 0, 1) * present
+    fissure = np.clip(1.0 - bord / 2.4, 0, 1) * present
     fissure = np.maximum(fissure, 0.6 * np.clip(1.0 - fin / 1.5, 0, 1) * np.clip(nuages(t, 9, 2.0, grossier=2), 0, 1))
-    v = 0.90 + 0.020 * taches + 0.022 * grain + 0.05 * plaques - 0.36 * fissure
+    v = 0.90 + 0.020 * taches + 0.022 * grain + 0.05 * plaques - 0.42 * fissure
     image = gris(v)
-    image[..., 2] -= 0.010 * np.clip(taches, 0, 2)          # un peu de sable jaune
+    zones = nuages(t, 6, 2.0, grossier=1)                   # comme sur la vidéo : béton bleuté par endroits, sable ailleurs
+    image *= 1 - 0.035 * np.clip(zones, 0, 2)[..., None] * np.array([1.0, 0.75, 0.5])
+    image *= 1 - 0.025 * np.clip(-zones, 0, 2)[..., None] * np.array([0.0, 0.5, 1.6])
     png("beton", image)
     relief("beton", 0.10 * grain + 0.12 * taches - 2.2 * fissure + 0.5 * plaques, 0.55)
 
@@ -207,15 +209,32 @@ def moisi():
 
 
 def beton_casse():
-    """Croûte de béton partie par plaques : on voit dessous un béton plus clair ou plus sombre, au bord ombré."""
-    t = 512
-    r = np.hypot(*np.meshgrid(np.linspace(-1, 1, t), np.linspace(-1, 1, t)))
-    fond = nuages(t, 71, 1.5, grossier=5) + 0.5 * nuages(t, 72, 1.0, grossier=20) - 1.1 * r ** 4
-    plaque = np.clip((fond - 0.25) * 9, 0, 1)
-    bord = np.clip(1 - np.abs(fond - 0.25) * 9, 0, 1)
+    """Dessus du béton parti par plaques : plaques claires au bord net et ombré, trous gris et miettes au milieu."""
+    t = 1024
+    y, x = np.mgrid[0:t, 0:t] / t * 2 - 1
+    r = np.hypot(x, y)
+    ondule = [nuages(t, 71, 1.7, grossier=4) * 22, nuages(t, 72, 1.7, grossier=4) * 22]
+    numero, bord = cellules(t, 7, 74, desordre=1.0, deforme=ondule)
+    tirage = hasard(77).random(int(numero.max()) + 1)[numero]
+    garde = tirage > 0.42 + 0.55 * r ** 3                       # moins de plaques vers les bords
+    plaque = np.clip((bord - 9) / 3, 0, 1) * garde
+    ombre = np.clip(np.roll(plaque, (5, 4), (0, 1)) - plaque, 0, 1)    # petite marche : ombre d'un seul côté
+    creux = np.clip((nuages(t, 78, 1.5, grossier=5) - 0.7 - 1.3 * r ** 4) * 5, 0, 1) * (1 - plaque)
+    miettes = np.clip(nuages(t, 79, 0.5, grossier=90) - 2.1, 0, 1) * np.clip(creux + 0.25, 0, 1) * (r < 0.95)
     grain = nuages(t, 73, 0.6)
-    v = 0.55 + 0.05 * grain + 0.06 * nuages(t, 74, 1.6, grossier=4) - 0.30 * bord
-    png("beton_casse", np.concatenate([gris(v, (1.0, 0.98, 0.93)), np.clip(0.70 * plaque + 0.9 * bord, 0, 0.9)[..., None]], -1))
+    v = 0.64 + 0.07 * (tirage - 0.5) + 0.02 * grain
+    v = v * (1 - creux) + (0.50 + 0.07 * grain) * creux - 0.45 * ombre - 0.35 * miettes
+    alpha = np.maximum.reduce([0.50 * plaque, 0.65 * creux, 0.75 * ombre, 0.9 * np.clip(miettes * 2, 0, 1)])
+    png("beton_casse", np.concatenate([gris(v, (1.0, 0.98, 0.93)), alpha[..., None]], -1))
+
+
+def trait_blanc():
+    """Trait de peinture blanche en arc, un peu effacé, devant la petite porte."""
+    t = 256
+    y, x = np.mgrid[0:t, 0:t] / t
+    d = np.abs(np.hypot((x - 1.0) / 0.93, (y - 0.0) / 0.90) - 1.0 - 0.012 * nuages(t, 101, 2.0, grossier=2))
+    use = np.clip(nuages(t, 102, 1.2, grossier=4) * 0.6 + 1.1, 0.15, 1)
+    png("trait_blanc", np.concatenate([gris(0.86 + 0 * x), (np.clip((0.022 - d) * 90, 0, 0.85) * use)[..., None]], -1))
 
 
 def sable():
@@ -286,6 +305,7 @@ if __name__ == "__main__":
     beton_casse()
     sable()
     ecaille()
+    trait_blanc()
     balustres()
     claustra()
     ciel()

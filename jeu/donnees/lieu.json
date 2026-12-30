@@ -211,7 +211,8 @@
    ],
    "source": "video",
    "precision": "mesuré",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Portail",
@@ -230,7 +231,8 @@
    "ouvertures": [],
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Petite porte du portail",
@@ -242,14 +244,15 @@
     -9.35,
     6.6
    ],
-   "hauteur": 1.595,
+   "hauteur": 1.98,
    "epaisseur": 0.066,
    "couleur": "#24262a",
    "bas": null,
    "ouvertures": [],
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Mur beige",
@@ -271,7 +274,8 @@
    "ouvertures": [],
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "murs_cour"
   },
   {
    "nom": "Mur d'enclos",
@@ -293,7 +297,8 @@
    "ouvertures": [],
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "murs_cour"
   },
   {
    "nom": "Maison B, pignon",
@@ -917,7 +922,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Garage, côté",
@@ -945,7 +951,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Muret rose arrondi",
@@ -977,7 +984,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "murs_cour"
   },
   {
    "nom": "Niche à chien 1",
@@ -1005,7 +1013,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "bois"
+   "matiere": "bois",
+   "modele": "murs_cour"
   },
   {
    "nom": "Enclos des niches",
@@ -1033,7 +1042,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "bois"
+   "matiere": "bois",
+   "modele": "murs_cour"
   },
   {
    "nom": "Niche à chien 2",
@@ -1061,7 +1071,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "bois"
+   "matiere": "bois",
+   "modele": "murs_cour"
   },
   {
    "nom": "Dessus du mur d'enclos",
@@ -1089,7 +1100,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "murs_cour"
   },
   {
    "nom": "Marches de la petite porte",
@@ -1117,7 +1129,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Bac rose",
@@ -1145,7 +1158,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Porche, sol",
@@ -2175,7 +2189,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Pilier gauche du portail",
@@ -2203,7 +2218,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Pilier gauche du portail",
@@ -2231,7 +2247,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pilier gauche du portail",
@@ -2259,7 +2276,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Pilier gauche du portail",
@@ -2287,7 +2305,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pilier gauche du portail",
@@ -2315,7 +2334,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Pilier gauche du portail",
@@ -2343,7 +2363,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2371,7 +2392,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2399,7 +2421,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2427,7 +2450,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2455,7 +2479,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2483,7 +2508,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2511,7 +2537,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Pilier droit du portail",
@@ -2539,7 +2566,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2567,7 +2595,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2595,7 +2624,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2623,7 +2653,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2651,7 +2682,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2679,7 +2711,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2707,7 +2740,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2735,7 +2769,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2763,7 +2798,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2791,7 +2827,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2819,7 +2856,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2847,7 +2885,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2875,7 +2914,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2903,7 +2943,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2931,7 +2972,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2959,7 +3001,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -2987,7 +3030,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -3015,7 +3059,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -3043,7 +3088,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Pointe du portail",
@@ -3071,7 +3117,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Barre du portail",
@@ -3099,7 +3146,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Rebord de fenêtre",
@@ -4114,7 +4162,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "peinture"
+   "matiere": "peinture",
+   "modele": "murs_cour"
   },
   {
    "nom": "Poteau à linge 1",
@@ -4432,7 +4481,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Tuyau vert",
@@ -4460,7 +4510,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Tuyau vert",
@@ -4488,7 +4539,8 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "uni"
+   "matiere": "uni",
+   "modele": "garage"
   },
   {
    "nom": "Tuyau de descente",
@@ -5560,23 +5612,23 @@
    "nom": "Toit de la niche 1",
    "points": [
     [
-     -7.656,
-     8.7395,
+     -7.645,
+     8.855,
      0.715
     ],
     [
-     -8.5866,
-     8.8264,
+     -7.568,
+     9.68,
      0.715
     ],
     [
-     -8.5382,
-     9.3467,
+     -8.008,
+     9.7075,
      1.045
     ],
     [
-     -7.6076,
-     9.2598,
+     -8.085,
+     8.8825,
      1.045
     ]
    ],
@@ -5584,59 +5636,61 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "tole"
+   "matiere": "tole",
+   "modele": "murs_cour"
   },
   {
    "nom": "Toit de la niche 1",
    "points": [
     [
-     -7.6076,
-     9.2598,
-     1.045
-    ],
-    [
-     -8.5382,
-     9.3467,
-     1.045
-    ],
-    [
-     -8.4898,
-     9.867,
+     -8.525,
+     8.91,
      0.715
     ],
     [
-     -7.5581,
-     9.7801,
+     -8.448,
+     9.735,
      0.715
+    ],
+    [
+     -8.008,
+     9.7075,
+     1.045
+    ],
+    [
+     -8.085,
+     8.8825,
+     1.045
     ]
    ],
    "couleur": "#a8405a",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "tole"
+   "matiere": "tole",
+   "modele": "murs_cour"
   },
   {
    "nom": "Toit de la niche 2",
    "points": [
     [
-     -7.4921,
-     10.6216,
+     -7.48,
+     10.725,
      0.825
     ],
     [
-     -8.4205,
-     10.7305,
+     -7.37,
+     11.66,
      0.825
     ],
     [
-     -8.3534,
-     11.3036,
+     -7.81,
+     11.715,
      1.21
     ],
     [
-     -7.425,
-     11.1947,
+     -7.92,
+     10.7525,
      1.21
     ]
    ],
@@ -5644,37 +5698,39 @@
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "tole"
+   "matiere": "tole",
+   "modele": "murs_cour"
   },
   {
    "nom": "Toit de la niche 2",
    "points": [
     [
-     -7.425,
-     11.1947,
-     1.21
-    ],
-    [
-     -8.3534,
-     11.3036,
-     1.21
-    ],
-    [
-     -8.2863,
-     11.8778,
+     -8.36,
+     10.78,
      0.825
     ],
     [
-     -7.3568,
-     11.7678,
+     -8.25,
+     11.77,
      0.825
+    ],
+    [
+     -7.81,
+     11.715,
+     1.21
+    ],
+    [
+     -7.92,
+     10.7525,
+     1.21
     ]
    ],
    "couleur": "#8c4a45",
    "groupe": "objet",
    "source": "video",
    "precision": "estimé",
-   "matiere": "tole"
+   "matiere": "tole",
+   "modele": "murs_cour"
   },
   {
    "nom": "Pignon de la maison B, haut",
@@ -6113,7 +6169,8 @@
    ],
    "rayon": 0.143,
    "couleur": "#cdcdcb",
-   "groupe": "objet"
+   "groupe": "objet",
+   "modele": "garage"
   },
   {
    "nom": "Boule du portail",
@@ -6124,7 +6181,8 @@
    ],
    "rayon": 0.143,
    "couleur": "#cdcdcb",
-   "groupe": "objet"
+   "groupe": "objet",
+   "modele": "garage"
   },
   {
    "nom": "Boule du portillon",
@@ -6313,20 +6371,20 @@
    "texture": "beton_casse",
    "contour": [
     [
-     -8.69,
-     8.14
+     -8.47,
+     7.92
     ],
     [
-     -4.51,
-     7.7
+     -3.74,
+     7.37
     ],
     [
-     -4.51,
-     5.17
+     -3.74,
+     3.74
     ],
     [
-     -8.69,
-     4.95
+     -8.47,
+     3.96
     ]
    ],
    "source": "video",
@@ -6351,6 +6409,30 @@
     [
      -8.14,
      7.7
+    ]
+   ],
+   "source": "video",
+   "precision": "estimé"
+  },
+  {
+   "nom": "Trait blanc de la petite porte",
+   "texture": "trait_blanc",
+   "contour": [
+    [
+     -10.23,
+     5.61
+    ],
+    [
+     -8.635,
+     6.545
+    ],
+    [
+     -8.03,
+     5.445
+    ],
+    [
+     -9.625,
+     4.51
     ]
    ],
    "source": "video",
@@ -6397,6 +6479,8 @@
   "maison_b_pignon",
   "maison_a_passage",
   "passage",
-  "maison_a"
+  "maison_a",
+  "garage",
+  "murs_cour"
  ]
 }

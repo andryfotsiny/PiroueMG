@@ -196,3 +196,12 @@
     (après seulement), aucune image perdue. Puce graphique en Normal : 81 % à 319 MHz avant, 80 % à 350 MHz après (maximum 818 MHz).
     En roulant dans le passage, les deux versions en alternance, 3 fois chacune : 60,1 en moyenne avant, 60,0 après.
     Une première mesure, seule, donnait 58,9.
+92. **Fin de la cour dans Blender : garage, portail, murs et niches.** Deux modèles, `garage.glb` (9 900 triangles) et `murs_cour.glb`
+    (11 700), faits surtout avec `pieces.py`. Deux pièces nouvelles : `planches` et `pointes`. Plan corrigé d'après la vidéo : le toit des
+    niches est tourné (porte côté sud) et la petite porte du portail est plus haute (1,80 au lieu de 1,45 avant l'échelle).
+93. **Sol de la cour** : béton bleuté et sableux par endroits, fissures plus marquées, plaques parties, trait blanc devant la petite porte.
+    Presque tout est dans les images qui existaient déjà : une seule tache de plus à dessiner.
+94. **Fin de la cour mesurée sur le S22.** À l'arrêt face au garage et au portail : 62 images/s avant et après, en Normal, en mode 2 et le
+    soir, aucune image perdue. La puce graphique travaille un peu plus : 85 % avant, 92 % après, à 285 MHz (maximum 818 MHz).
+    En roulant dans le passage, 3 fois chaque version en alternance : 58,7 en moyenne avant, 58,9 après. C'est un peu moins que les 60 du
+    test précédent, pour les deux versions. Téléphone plus chaud (37 à 39 °C) : cause possible, pas vérifiée.
