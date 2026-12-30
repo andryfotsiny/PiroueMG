@@ -26,6 +26,11 @@ func choisir_effets(ombres: bool, lueurs: bool) -> void:
 	_env.glow_enabled = lueurs
 
 
+## Moins de brume quand on doit voir loin.
+func choisir_brume(densite: float) -> void:
+	_env.fog_density = densite
+
+
 func choisir_soir(oui: bool) -> void:
 	var c: Dictionary = SOIR if oui else JOUR
 	_ciel.sky_top_color = c["haut"]

@@ -7,9 +7,9 @@
 
 - Son du moteur : le vrai G6 de Michel, enregistré par lui
 - Matières et nuages : calculés par `outils/creer_textures.py`, faits pour le projet
-- Goudron et terre de la piste : calculés par `outils/creer_textures_piste.py`, faits pour le projet
+- Goudron, terre, feuilles, briques et granite de la piste : calculés par `outils/creer_textures_piste.py`, faits pour le projet
 
-Aucune texture, aucun modèle ni aucune donnée extérieurs pour l'instant.
+Aucune texture ni aucun modèle extérieurs pour l'instant. Une seule donnée extérieure : la route RN7 (voir plus bas).
 
 ## Photos du menu
 Photos recadrées et réduites, plaques floutées. Fichiers dans `jeu/interface/menus/images/cartes/`.
@@ -31,3 +31,9 @@ Blender 5.3.1 (blender.org), gratuit, licence GPL. Il sert à construire le scoo
 - Corps et squelette du pilote : MPFB / MakeHuman pour Blender (corps en licence CC0, outil en GPL 3, non inclus dans le jeu)
   https://extensions.blender.org/add-ons/mpfb/
 - Klaxon, clignotant, pneus, freins et bips du feu de départ : fabriqués par calcul pour ce jeu (`outils/creer_sons.py`)
+
+## Route RN7
+
+- Tracé : © les contributeurs d'OpenStreetMap, licence ODbL (openstreetmap.org/copyright). Affiché dans le jeu.
+- Hauteurs : Copernicus DEM GLO-30, © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni dans le cadre de COPERNICUS par
+  l'Union européenne et l'ESA ; tous droits réservés.

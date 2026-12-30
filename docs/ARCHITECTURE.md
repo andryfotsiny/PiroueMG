@@ -43,7 +43,7 @@ Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `
 | `jeu/modes/balade/` | scène de départ : assemble tout, caméra, pilote automatique d'essai |
 | `jeu/monde/route/` | lecture de `route.json` et dessin de la route |
 | `jeu/modes/course/` | piste d'essai : hérite de la balade ; feu de départ, chrono (`chrono.gd`, sans écran) et fiche de résultats |
-| `jeu/monde/piste/` | la piste droite, ses mesures (`reglages_piste.gd`) et ses deux matières |
+| `jeu/monde/piste/` | la piste droite, ses mesures (`reglages_piste.gd`), le paysage (`paysage_3d.gd`, `paysage.glb`) et leurs matières |
 | `jeu/monde/terrain/` | sol (plat pour l'instant) |
 | `jeu/monde/decor/lieu/` | construit la cour (dessin et collisions) à partir de `lieu.json` |
 | `jeu/monde/ambiance/` | ciel, brouillard, soleil, jour ou soir, photos de la cour pour les reflets |
@@ -86,3 +86,12 @@ python3 outils/creer_lieu.py                     # refaire la cour (lieu.json, r
 python3 outils/creer_route.py                    # route d'essai du prototype, remplace le parcours
 python3 -m unittest discover -s outils/tests     # lancer les tests
 ```
+
+## La vraie route (RN7)
+
+1. `outils/sources/route_osm.py` lit les données téléchargées dans `donnees/route_5km/` (jamais sur GitHub) ; `carte_route.py` dessine la carte.
+2. `outils/sources/preparer_route.py` écrit `jeu/donnees/route_rn7.json` (route, ponts, relief) et `jeu/donnees/cartes.json` (choix de la carte).
+3. `jeu/monde/route/route_reelle.gd` lit la route et donne la hauteur du sol ; `route_reelle_3d.gd` la dessine par morceaux.
+4. `jeu/modes/balade/route_rn7.gd` hérite de la balade. `jeu/interface/menus/page_cartes.gd` et `carte_parcours.gd` : le choix de la carte.
+
+Essai : `outils/essais/rn7.gd`. Option de test : `--depart=km`.

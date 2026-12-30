@@ -2,8 +2,6 @@ extends Control
 ## Le menu principal : grandes cartes en haut, boutons en bas.
 ## Les cartes montrent des photos choisies par Michel (voir docs/CREDITS.md), la galerie des images du jeu.
 
-const BALADE := "res://modes/balade/balade.tscn"
-const COURSE := "res://modes/course/course.tscn"
 const GARAGE := "res://garage/garage.tscn"
 const IMAGE_BALADE := preload("res://interface/menus/images/cartes/balade.webp")
 const IMAGE_RANDONNEE := preload("res://interface/menus/images/cartes/randonnee.webp")
@@ -63,15 +61,15 @@ func _titre() -> Control:
 
 func _grandes_cartes() -> Control:
 	var ligne := _boite(HBoxContainer.new())
-	var balade := _ajouter(ligne, CarteMenu.creer("BALADE", IMAGE_BALADE, 54), _aller.bind("BALADE", BALADE))
-	balade.sous_titre = "Roule dans la cour"
+	var balade := _ajouter(ligne, CarteMenu.creer("BALADE", IMAGE_BALADE, 54), _choisir_carte.bind("balade"))
+	balade.sous_titre = "La cour ou la RN7"
 	var droite := _boite(VBoxContainer.new())
 	ligne.add_child(droite)
 	var haut := _boite(HBoxContainer.new())
 	droite.add_child(haut)
 	_ajouter(haut, CarteMenu.creer("RANDONNÉE", IMAGE_RANDONNEE, 30, true))
-	var course := _ajouter(haut, CarteMenu.creer("COURSE", IMAGE_COURSE, 30), _aller.bind("COURSE", COURSE))
-	course.sous_titre = "Piste d'essai droite"
+	var course := _ajouter(haut, CarteMenu.creer("COURSE", IMAGE_COURSE, 30), _choisir_carte.bind("course"))
+	course.sous_titre = "Feu et chrono"
 	var bas := _boite(HBoxContainer.new())
 	droite.add_child(bas)
 	var garage := _ajouter(bas, CarteMenu.creer("GARAGE", IMAGE_GARAGE, 30), _aller.bind("GARAGE", GARAGE))
@@ -112,6 +110,19 @@ func _ouvrir(page: PanneauMenu) -> void:
 		_page = null
 		_montrer_pilote())
 	add_child(page)
+
+
+func _choisir_carte(mode: String) -> void:
+	var page := PageCartes.new(mode)
+	page.choisie.connect(func(carte: CarteParcours) -> void:
+		var longueur := int(carte.parcours.get("piste", 0))
+		if longueur > 0:
+			ReglagesJoueur.actuels().longueur_piste = longueur
+			ReglagesJoueur.actuels().enregistrer()
+		carte.charger()
+		await RenderingServer.frame_post_draw
+		get_tree().change_scene_to_file(carte.parcours["scene"]))
+	_ouvrir(page)
 
 
 func _aller(titre: String, scene: String) -> void:

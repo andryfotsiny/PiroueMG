@@ -17,6 +17,7 @@ const SOL := Color("b9a468")                     # sous l'herbe sèche, estimé
 const PIEDS := Color("d8d5cc")
 const ROUGE := Color("b3202c")
 const NOIR := Color("202022")
+const PLACE_BORNES := 4.9                         # m du milieu de la route
 const VOIR_TEXTE := 180.0                        # m : plus loin, on ne lit plus les bornes
 
 var reglages: ReglagesPiste
@@ -35,18 +36,13 @@ func construire(r: ReglagesPiste) -> void:
 	_goudron()
 	_bas_cotes()
 	_objets()
-	_barriere()
+	var mur := barriere(reglages.largeur + reglages.bas_cote * 2.0)      # au bout du dégagement
+	mur.position.z = -fin()
+	add_child(mur)
 
 
 func fin() -> float:
 	return reglages.longueur + reglages.degagement
-
-
-static func matiere_du_sol() -> StandardMaterial3D:
-	var m := Materiaux.texture(TEXTURES, "terre", 4.0, 1.0, 0.5)
-	m.vertex_color_use_as_albedo = false
-	m.albedo_color = SOL
-	return m
 
 
 ## La route en bandes : bord, ligne, voie avec deux traces de roues, ligne du milieu, et pareil de l'autre côté.
@@ -117,7 +113,7 @@ func _bas_cotes() -> void:
 ## Bornes tous les 50 m et deux portiques. Un seul dessin pour les formes, plus les textes.
 func _objets() -> void:
 	var m := MaillageColore.new()
-	var x := reglages.largeur / 2.0 + 1.4
+	var x := PLACE_BORNES
 	var d := reglages.ecart_reperes
 	while d < reglages.longueur:
 		boite(m, Vector3(x, 0.55, -d), Vector3(0.08, 1.1, 0.08), PIEDS)
@@ -157,23 +153,24 @@ func _ecrire(texte: String, lieu: Vector3, taille: float, loin: float) -> void:
 	add_child(l)
 
 
-## Au bout du dégagement, un mur bas rouge et blanc arrête la moto.
-func _barriere() -> void:
+## Un mur bas rouge et blanc qui arrête la moto. Sert aussi aux deux bouts de la vraie route.
+static func barriere(large: float) -> Node3D:
+	var tout := Node3D.new()
 	var m := MaillageColore.new()
-	var large := reglages.largeur + reglages.bas_cote * 2.0
 	for i in 13:
-		boite(m, Vector3(-large / 2.0 + large * (i + 0.5) / 13.0, 0.45, -fin()), Vector3(large / 13.0, 0.9, 0.4), ROUGE if i % 2 else BLANC)
+		boite(m, Vector3(-large / 2.0 + large * (i + 0.5) / 13.0, 0.45, 0.0), Vector3(large / 13.0, 0.9, 0.4), ROUGE if i % 2 else BLANC)
 	var dessin := MeshInstance3D.new()
 	dessin.mesh = m.maillage({"uni": Materiaux.sommets(0.8)})
-	add_child(dessin)
+	tout.add_child(dessin)
 	var corps := StaticBody3D.new()
 	var forme := CollisionShape3D.new()
-	var boite := BoxShape3D.new()
-	boite.size = Vector3(large, 3.0, 0.4)
-	forme.shape = boite
-	corps.position = Vector3(0, 1.5, -fin())
+	var bloc := BoxShape3D.new()
+	bloc.size = Vector3(large, 3.0, 0.4)
+	forme.shape = bloc
+	corps.position = Vector3(0, 1.5, 0)
 	corps.add_child(forme)
-	add_child(corps)
+	tout.add_child(corps)
+	return tout
 
 
 func _rectangle(x1: float, x2: float, z1: float, z2: float, y: float, couleur: Color) -> void:

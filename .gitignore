@@ -33,3 +33,6 @@ donnees/
 !jeu/donnees/
 jeu/donnees/*
 !jeu/donnees/pieces.json
+# Exceptions : la RN7 (route publique, en metres, sans position GPS) et les dessins du choix de la carte
+!jeu/donnees/route_rn7.json
+!jeu/donnees/cartes.json

@@ -270,3 +270,15 @@
 127. **L'origine est calculée** avec la même physique que le jeu (`ChronoCourse.calculer`) : gaz à fond, pilote assis, tout droit. Un essai vérifie
     qu'une vraie course avec le scooter d'origine donne le même temps. Le freinage est comparé en partant de la même vitesse.
 128. **Frein arrière serré à l'arrêt : la roue reste bloquée**, même plein gaz. On peut donc donner du gaz au rouge, puis lâcher le frein au vert.
+129. **Paysage de la piste inventé**, avec l'ambiance de la capture de Michel : herbe sèche, eucalyptus, village en brique à droite, grand dôme de
+    granite. La capture n'est ni dans le jeu ni sur GitHub. Ce n'est pas un vrai lieu, et aucun point GPS n'a servi.
+130. **Peu de modèles, beaucoup de copies** (MultiMesh) : 4 plantes, 2 maisons, 1 montagne, 1 rang de collines. L'herbe s'arrête à 72 m et
+    rapetisse avant. Les arbres deviennent des images plates vers 105 m. Pas d'ombre calculée : une tache sombre sous chaque arbre.
+131. **Les maisons arrêtent la moto, pas les arbres ni les buissons.**
+132. **Vraie route : 5 km de RN7**, d'Ampopoka vers Ambalakely. Tracé d'OpenStreetMap (1 m d'écart au plus, coins arrondis), hauteurs du
+    Copernicus DEM lissées. Le jeu reçoit des mètres : ni latitude ni longitude. Largeur de 7 m et ponts droits : estimés, acceptés par Michel.
+133. **La route et le sol sont coupés en morceaux** de 240 m et 250 m. On crée ceux à moins de 1 000 m, on enlève ceux à plus de 1 250 m.
+    Le calcul se fait à côté du jeu. L'horizon (vraies montagnes, une mesure tous les 125 m) est un seul dessin.
+134. **La moto suit le sol** grâce à une fonction donnée par le lieu (`hauteur_du_sol`). Sans fonction, tout est plat : la cour et la piste ne
+    changent pas. En montée le poids retient, en descente il pousse. À l'arrêt en montée, le pilote pose les pieds.
+135. **BALADE et COURSE ouvrent le choix de la carte** : petit dessin vu du ciel, longueur, et profil pour la RN7.

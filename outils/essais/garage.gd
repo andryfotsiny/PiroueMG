@@ -2,6 +2,7 @@ extends SceneTree
 # Le garage : pièces fermées, essai sans monter, montage gardé, mêmes chiffres en direct et par calcul, effet en balade
 var S := OS.get_environment("ESSAIS") + "/"
 func _initialize():
+	DisplayServer.window_set_input_event_callback(Callable()); DisplayServer.window_set_window_event_callback(Callable())
 	root.unfocusable=true; root.mouse_passthrough=true          # le vrai clavier et la vraie souris ne touchent pas l'essai
 	ReglagesJoueur.actuels().distance_totale=21000.0
 	change_scene_to_file("res://garage/garage.tscn"); create_timer(.8,true).timeout.connect(suite)
@@ -10,7 +11,14 @@ func att(s):          # le temps, plus deux images : un PC charge ne perd plus u
 	for i in 2: await process_frame
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func img(n): await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(S+n)
-func clic(c):
+func clic(c):          # refait une seule fois un clic perdu quand le PC cale, et l'écrit
+	var recu=[false]; var note=func(): recu[0]=true
+	if c is BaseButton and not c.disabled: c.pressed.connect(note)
+	else: recu[0]=true
+	await un_clic(c)
+	if not recu[0] and is_instance_valid(c) and c.is_visible_in_tree(): print("clic repris : ",c.text); await un_clic(c)
+	if is_instance_valid(c) and c is BaseButton and c.pressed.is_connected(note): c.pressed.disconnect(note)
+func un_clic(c):
 	await process_frame; await process_frame      # la page a fini de se ranger, même si le PC est chargé
 	var p=c.get_global_rect().get_center()
 	for on in [true,false]:

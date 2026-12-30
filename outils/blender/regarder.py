@@ -1,6 +1,6 @@
-"""Ouvre Blender et montre la construction de la cour ou des échappements, pièce par pièce, avec une phrase d'explication.
+"""Ouvre Blender et montre la construction de la cour, des échappements ou du paysage, pièce par pièce, avec une phrase d'explication.
 
-    blender --factory-startup --python outils/blender/regarder.py -- --partie facade|pignon|portes|passage|maison|garage|murs|echappement [--captures dossier] [--vite]
+    blender --factory-startup --python outils/blender/regarder.py -- --partie facade|pignon|portes|passage|maison|garage|murs|echappement|paysage [--captures dossier] [--vite]
 
 Il n'y a rien à toucher. À la fin, le modèle reste ouvert : on peut tourner autour avec la molette appuyée.
 Ce fichier n'enregistre rien dans le jeu : ce sont les fichiers creer_*.py qui créent les modèles.
@@ -18,6 +18,7 @@ import creer_facade as facade
 import creer_garage as garage
 import creer_maison_a as maison_a
 import creer_passage as passage
+import creer_paysage as paysage
 import creer_pignon as pignon
 import formes
 
@@ -25,7 +26,7 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 CAPTURES = Path(ARGS[ARGS.index("--captures") + 1]) if "--captures" in ARGS else None
 VITE = "--vite" in ARGS
 PARTIES = {"garage": (garage, garage.etapes_garage), "murs": (garage, garage.etapes_murs), "maison": (maison_a, maison_a.etapes), "facade": (facade, facade.etapes), "pignon": (pignon, pignon.etapes),
-           "portes": (passage, passage.etapes_portes), "passage": (passage, passage.etapes_passage), "echappement": (echappements, echappements.etapes)}
+           "portes": (passage, passage.etapes_portes), "passage": (passage, passage.etapes_passage), "echappement": (echappements, echappements.etapes), "paysage": (paysage, paysage.etapes)}
 MODULE, ETAPES = PARTIES[ARGS[ARGS.index("--partie") + 1] if "--partie" in ARGS else "facade"]
 IMAGE = 0.04                             # s entre deux mouvements
 POSE = 1.0 if VITE else 5.0              # s d'arrêt à la fin d'une étape
@@ -92,7 +93,7 @@ def deroulement():
     espace.shading.type = "MATERIAL"
     espace.overlay.show_floor = espace.overlay.show_axis_x = espace.overlay.show_axis_y = False
     espace.overlay.show_cursor = espace.overlay.show_relationship_lines = espace.overlay.show_extras = False
-    espace.clip_end = 200
+    espace.clip_end = 400
     toutes = ETAPES()
     total = 0
     for i, (titre, texte, faire, point, distance) in enumerate(toutes, 1):

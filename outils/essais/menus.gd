@@ -1,6 +1,7 @@
 extends SceneTree
 var S := OS.get_environment("ESSAIS") + "/"
 func _initialize():
+	DisplayServer.window_set_input_event_callback(Callable()); DisplayServer.window_set_window_event_callback(Callable())
 	root.unfocusable=true; root.mouse_passthrough=true          # le vrai clavier et la vraie souris ne touchent pas l'essai
 	change_scene_to_file("res://interface/menus/menu_principal.tscn"); create_timer(.6,true).timeout.connect(suite)
 func att(s):          # le temps, plus deux images : un PC charge ne perd plus un appui
@@ -8,7 +9,14 @@ func att(s):          # le temps, plus deux images : un PC charge ne perd plus u
 	for i in 2: await process_frame
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func img(n): await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(S+n)
-func clic(c):          # vrai toucher : doigt -> souris emulee, comme sur Android
+func clic(c):          # refait une seule fois un clic perdu quand le PC cale, et l'écrit
+	var recu=[false]; var note=func(): recu[0]=true
+	if c is BaseButton and not c.disabled: c.pressed.connect(note)
+	else: recu[0]=true
+	await un_clic(c)
+	if not recu[0] and is_instance_valid(c) and c.is_visible_in_tree(): print("clic repris : ",c.text); await un_clic(c)
+	if is_instance_valid(c) and c is BaseButton and c.pressed.is_connected(note): c.pressed.disconnect(note)
+func un_clic(c):          # vrai toucher : doigt -> souris emulee, comme sur Android
 	var p=c.get_global_rect().get_center()
 	for on in [true,false]:
 		var ev=InputEventMouseButton.new(); ev.button_index=1; ev.pressed=on; ev.position=p; ev.global_position=p; root.push_input(ev); await att(.06)
@@ -51,7 +59,8 @@ func suite():
 	await clic(m.cartes["PILOTE"]); m._page.find_children("*","LineEdit",true,false)[0].text="Essai"; m._page.find_children("*","LineEdit",true,false)[0].text_changed.emit("Essai"); await img("n3.png")
 	m._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.1); ok("retour telephone ferme la page",m._page==null and m.cartes["PILOTE"].sous_titre=="Essai")
 	await clic(m.cartes["GALERIE"]); await clic(bt(m._page,">")); ok("galerie",m._page._place==1); await img("n4.png"); await clic(bt(m._page,"Retour"))
-	await clic(m.cartes["BALADE"])
+	await clic(m.cartes["COURSE"]); ok("cartes de la course",m._page is PageCartes and m._page.cartes.size()==3 and m._page.cartes["rn7"].disabled); await clic(bt(m._page,"Retour"))
+	await clic(m.cartes["BALADE"]); ok("cartes de la balade",m._page is PageCartes and m._page.cartes.size()==2); await clic(m._page.cartes["cour"])
 	for i in 150:          # le chargement prend le temps qu'il faut, 15 s au plus
 		if current_scene!=null and current_scene.get("moto")!=null: break
 		await att(.1)
@@ -68,7 +77,7 @@ func suite():
 	b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); ok("retour double = pause",paused); b._mettre_en_pause(true); await att(.1); await img("n6.png"); ok("distance gardee %.1f"%r.distance_totale,absf(r.distance_totale-b.moto.distance)<.01)
 	await clic(bt(b.menu,"Menu principal")); await att(.4); ok("retour au menu",current_scene.get("cartes")!=null and not paused)
 	var f=ResourceLoader.load(ReglagesJoueur.FICHIER,"",ResourceLoader.CACHE_MODE_IGNORE); ok("fichier garde",f.nom_pilote=="Essai" and f.mode_graphique==3 and f.effets["ombres"] and not f.effets["reflets"] and f.gaucher and f.gyroscope and f.sensibilite==2 and f.distance_totale>1)
-	await clic(current_scene.cartes["BALADE"]); await att(1.2); ok("2e balade",current_scene.get("moto")!=null and not paused); quit()
+	await clic(current_scene.cartes["BALADE"]); await clic(current_scene._page.cartes["cour"]); await att(1.2); ok("2e balade",current_scene.get("moto")!=null and not paused); quit()
 
 func doigt(i,p,on):
 	var ev=InputEventScreenTouch.new(); ev.index=i; ev.pressed=on; ev.position=p; root.push_input(ev); await att(.08)

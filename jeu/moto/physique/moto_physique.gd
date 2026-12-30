@@ -56,12 +56,15 @@ var serrage := Vector2.ZERO  # leviers avant et arrière, 0 .. 1
 var _temps := 0.0
 var part_boule := 0.0      # 0 .. 1
 var distance := 0.0        # mètres parcourus, marche arrière comprise
+var hauteur_du_sol := Callable()     # (lieu) -> m. Vide = tout est plat, comme la cour et la piste
+var pente := 0.0           # sinus de l'angle, positif quand ça monte
 
 
 func _physics_process(dt: float) -> void:
 	braquage = move_toward(braquage, direction, 4.0 * dt)
 
 	part_boule = move_toward(part_boule, 1.0 if boule and boule_possible() else 0.0, dt / DUREE_BOULE)
+	_lire_pente()
 	avancer_vitesse(dt)
 
 	# Plus on va vite, moins le guidon tourne.
@@ -73,6 +76,7 @@ func _physics_process(dt: float) -> void:
 	cap += vitesse_lacet * dt
 
 	rotation.y = cap
+	rotation.x = asin(pente)
 	if not sur_banc:
 		var avant := position
 		_avancer(Vector3(-sin(cap), 0.0, -cos(cap)) * vitesse * dt)
@@ -95,6 +99,8 @@ func placer(endroit: Vector3, nouveau_cap: float) -> void:
 	braquage = 0.0
 	inclinaison = 0.0
 	part_boule = 0.0
+	_lire_pente()
+	rotation.x = asin(pente)
 	embrayage = 0.0
 	serrage = Vector2.ZERO
 	distance = 0.0
@@ -127,6 +133,7 @@ func avancer_vitesse(dt: float) -> void:
 		retient += ROULEMENT * G + air
 		if gaz <= 0.0:
 			retient += FREIN_MOTEUR * smoothstep(LACHE_EMBRAYAGE - 0.6, LACHE_EMBRAYAGE + 0.6, vitesse)
+		retient += G * pente                     # le poids retient en montée et pousse en descente
 		vitesse = maxf(vitesse + (pousse - retient) * dt, 0.0)      # à l'arrêt, les freins retiennent le moteur
 	else:
 		vitesse = minf(vitesse + (POUSSEE_PIEDS + retient) * dt, 0.0)
@@ -182,14 +189,28 @@ func _equilibre(dt: float) -> float:
 func _avancer(deplacement: Vector3) -> void:
 	var choc := move_and_collide(deplacement)
 	if choc == null:
+		_poser_au_sol()
 		return
 	var normale := choc.get_normal()
 	normale.y = 0.0
 	if normale.length() < 0.01:           # touché par-dessus ou par-dessous : pas de mur à longer
-		position.y = 0.0
+		_poser_au_sol()
 		return
 	normale = normale.normalized()
 	var de_face := absf(deplacement.normalized().dot(normale))
 	vitesse *= 1.0 - de_face
 	move_and_collide(choc.get_remainder().slide(normale))
-	position.y = 0.0
+	_poser_au_sol()
+
+
+func _poser_au_sol() -> void:
+	position.y = hauteur_du_sol.call(position) if hauteur_du_sol.is_valid() else 0.0
+
+
+## La pente entre les deux roues.
+func _lire_pente() -> void:
+	if not hauteur_du_sol.is_valid() or sur_banc:
+		pente = 0.0
+		return
+	var roue := Vector3(-sin(cap), 0.0, -cos(cap)) * reglages.empattement / 2.0
+	pente = clampf((hauteur_du_sol.call(position + roue) - hauteur_du_sol.call(position - roue)) / reglages.empattement, -0.6, 0.6)

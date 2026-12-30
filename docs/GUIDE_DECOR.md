@@ -49,7 +49,7 @@ Repère : 60 images/s sur le S22. Mesuré avec environ 220 000 à 245 000 triang
   Dans le fichier `.import` : `compress/mode=2` et `mipmaps/generate=true`. Un test le vérifie.
 - Ce qu'on ne voit jamais (arrière, dessus d'un toit) reste très simple.
 - Pour la route : couper en morceaux, pour que Godot n'affiche pas ceux qui sont derrière la moto. Réutiliser le même
-  modèle pour les objets répétés (poteaux, murets, arbres). **Pas encore essayé : à mesurer sur le S22 dès le premier morceau.**
+  modèle pour les objets répétés (poteaux, murets, arbres). Fait pour la piste (`paysage_3d.gd`, fonction `repeter`) : à mesurer sur le S22.
 
 ## 4. Erreurs déjà faites, à ne pas refaire
 
@@ -71,6 +71,7 @@ Repère : 60 images/s sur le S22. Mesuré avec environ 220 000 à 245 000 triang
 | Une seule mesure en roulant sur le S22 | Elle varie de 1 à 2 images/s : alterner les deux versions, 3 fois |
 | Images neuves ajoutées sans « mipmaps » (petites copies pour le loin) | Le sol scintille au loin : mettre `mipmaps/generate=true` et `compress/mode=2` dans le `.import` |
 | Un essai rate une fois sur quatre quand le PC est chargé | Fenêtres d'essai fermées au vrai clavier (`unfocusable`), et attentes qui comptent aussi les images |
+| Collines toutes blanches au loin | La brume mange les couleurs : brume éteinte sur la montagne et les collines, couleurs déjà pâles |
 | Un point GPS ou une photo de la maison sur GitHub | Vérifier avant chaque envoi. `donnees/` et `build/` ne partent jamais |
 
 ## 5. Ordre de travail pour chaque morceau

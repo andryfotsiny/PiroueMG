@@ -59,7 +59,9 @@ class Modeles(unittest.TestCase):
             self.assertGreater(len(remplaces), 1, nom)
 
     def test_images_d_ombre_legeres(self):
-        for f in (creer_lieu.RACINE / "jeu/monde/decor/lieu/textures").glob("*_ombre.png.import"):
+        piste = list((creer_lieu.RACINE / "jeu/monde/piste/textures").glob("*.import"))
+        self.assertGreater(len(piste), 7)
+        for f in piste + list((creer_lieu.RACINE / "jeu/monde/decor/lieu/textures").glob("*_ombre.png.import")):
             reglages = f.read_text(encoding="utf-8")
             self.assertIn("compress/mode=2", reglages, f.name)
             self.assertIn("mipmaps/generate=true", reglages, f.name)

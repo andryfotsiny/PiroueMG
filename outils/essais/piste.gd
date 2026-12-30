@@ -20,6 +20,14 @@ func suite():
 	print("arrêt %.0f m après la ligne"%(-m.position.z-500)); ok("la place pour freiner suffit",-m.position.z<560); Input.action_release("frein_avant"); Input.action_release("frein_arriere")
 	Input.action_press("gaz",1.0); await att(9.0); Input.action_release("gaz"); ok("le mur du fond arrête la moto",m.position.z>-600 and m.position.z<-595 and m.vitesse<.5); await img("piste3.png")
 	b._garder_distance(); ok("kilomètres comptés",absf(r.distance_piece("piston_63")-m.distance)<1 and m.distance>590)
+	var pays=b.get_children().filter(func(x): return x is Paysage3D)[0]; var dans_route=0; var dessins=0; var ombres=0; var total=0
+	for d in pays.find_children("*","GeometryInstance3D",true,false):
+		dessins+=1; ombres+=int(d.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		if d is MultiMeshInstance3D:
+			for i in d.multimesh.instance_count:
+				total+=1; var x=d.position.x+d.multimesh.get_instance_transform(i).origin.x; dans_route+=int(absf(x)<b._mesures.largeur/2.0+1.5)
+	print("paysage : ",dessins," dessins, ",total," plantes et maisons"); ok("rien ne pousse sur la route",DisplayServer.get_name()=="headless" or dans_route==0); ok("aucune ombre portée par le paysage",ombres==0 and dessins<150)
+	var tir=PhysicsRayQueryParameters3D.create(Vector3(pays._maisons[0].x-15,1,pays._maisons[0].y),Vector3(pays._maisons[0].x+15,1,pays._maisons[0].y)); ok("les maisons arrêtent la moto",pays._maisons.size()>=20 and not b.get_world_3d().direct_space_state.intersect_ray(tir).is_empty())
 	b._changer_longueur(); await att(.3); ok("300 m : piste refaite, moto au départ",r.longueur_piste==300 and b.piste.fin()==400 and m.position.z>.6 and b.route.points.size()<210 and b.terrain.get_parent()==b)
 	b._changer_longueur(); await att(.3); ok("retour à 500 m",b.piste.fin()==600); var n=0
 	for x in b.piste.find_children("*","GeometryInstance3D",true,false): n+=1

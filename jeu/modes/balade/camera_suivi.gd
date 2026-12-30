@@ -48,7 +48,7 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 	fov = CHAMP_GUIDON if guidon else champ_arriere
 	if guidon:
 		_cap = moto.cap          # au retour, la vue arrière est déjà bien placée
-		var moto_droite := Basis(Vector3.UP, moto.cap)
+		var moto_droite := Basis(Vector3.UP, moto.cap) * Basis(Vector3.RIGHT, moto.rotation.x)
 		position = moto.position + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * (YEUX + DESCENTE_BOULE * smoothstep(0.0, 1.0, moto.part_boule))
 		basis = (moto_droite * Basis(Vector3.BACK, moto.inclinaison * PART_INCLINAISON)
 				* Basis(Vector3.RIGHT, -deg_to_rad(lerpf(REGARD_BAS_DEG, 6.0, moto.part_boule))))
@@ -106,7 +106,7 @@ func _placer_librement(moto: MotoPhysique) -> void:
 	var cible := moto.position + Vector3(0, CIBLE_LIBRE, 0)
 	var vers := Vector3(sin(_tour) * cos(_montee), sin(_montee), cos(_tour) * cos(_montee))
 	var place := cible + vers * _loin
-	place.y = maxf(place.y, HAUTEUR_MIN)
+	place.y = maxf(place.y, moto.position.y + HAUTEUR_MIN)
 	position = cible.lerp(place, _part_libre(cible, place, moto)["mur"])
 	# Collé à un mur, on ouvre l'angle pour voir quand même tout le scooter.
 	fov = clampf(remap(position.distance_to(cible), 1.0, 2.6, 88.0, 55.0), 55.0, 88.0)

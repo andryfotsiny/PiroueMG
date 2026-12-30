@@ -41,7 +41,11 @@ func _charger_route() -> DonneesRoute:
 
 
 func _creer_monde() -> void:
-	terrain.habiller(Piste3D.matiere_du_sol(), 4.0)
+	terrain.habiller(Paysage3D.matiere_du_sol())
+	var paysage := Paysage3D.new()
+	add_child(paysage)
+	if not "--sans-paysage" in OS.get_cmdline_user_args():      # pour mesurer ce que le paysage coûte
+		paysage.construire(_mesures.largeur / 2.0 + _mesures.bas_cote)
 	piste = Piste3D.new()
 	add_child(piste)
 	piste.construire(_mesures)

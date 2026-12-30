@@ -110,5 +110,9 @@ Aucune demande pour l'instant : on construit d'abord avec la vidéo.
 - Atelier, étape 1B : cotes et effets des échappements inventés pour le jeu. Calibre, bride, entraxe et patte du vrai G6 : inconnus.
 - Atelier, étape 1C : forme des 3 pots, bride, écrous, patte et chemin du tuyau estimés. Mélange entre le vrai son et le son calculé réglé
   par le calcul, sans enregistrement d'un vrai gros échappement. Le mouvement de montage est simple : pas de vis à défaire (lot 5).
-- Piste d'essai : couleurs du goudron, de la terre et du sol estimées. Portiques, bornes et mur du fond inventés. Pas encore de paysage.
-  Temps, vitesses et freinages : valeurs du jeu, sans mesure sur le vrai G6. Images/s sur le S22 : 61,5 de nuit, 0 perdue ; de jour, pas encore mesurées.
+- Piste d'essai : couleurs du goudron, de la terre et du sol estimées. Portiques, bornes et mur du fond inventés. 
+  Paysage : plantes, maisons, collines et montagne inventées ; tailles, distances et couleurs estimées. On traverse les arbres.
+  Temps, vitesses et freinages : valeurs du jeu, sans mesure sur le vrai G6. Images/s sur le S22 : piste nue, de nuit : 61,5. Avec le paysage, de jour, tous les effets allumés : 56,1 (un seul passage, 0 perdue). Objectif 60 pas encore atteint.
+- **RN7** : largeur (7 m), lignes peintes, terre du bord, parapets, piles des ponts et couleurs du sol estimés. Hauteurs d'un satellite, à 30 m
+  près : la bosse au km 0,2 est à vérifier. Pas encore de maisons, d'arbres ni d'eau. Une trace GPS et des vidéos corrigeront la route.
+  Images par seconde sur le S22 : pas encore mesurées.

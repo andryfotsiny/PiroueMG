@@ -1,6 +1,6 @@
 extends Node3D
 ## Mode balade : assemble la route, le décor, la moto et l'interface.
-## Le mode course en hérite (modes/course/course.gd) et change seulement le lieu.
+## Le mode course (modes/course/course.gd) et la RN7 (route_rn7.gd) en héritent et changent le lieu.
 ##
 ## Options de test (godot --path jeu res://modes/balade/balade.tscn -- ...) :
 ##   --demo               pilote automatique
@@ -30,6 +30,7 @@ var visuel: MotoVisuel
 var klaxon: Klaxon
 var camera: CameraSuivi
 var terrain: TerrainPlat
+var ambiance: Ambiance
 var compteur: Compteur
 var boutons: BoutonsTactiles
 var menu: MenuPause
@@ -53,9 +54,9 @@ func _ready() -> void:
 	ReglagesJoueur.actuels().appliquer(get_viewport())
 	route = _charger_route()
 
-	var ambiance := Ambiance.new()
+	ambiance = Ambiance.new()
 	add_child(ambiance)
-	ReglagesJoueur.actuels().changed.connect(_appliquer_choix.bind(ambiance))
+	ReglagesJoueur.actuels().changed.connect(_appliquer_choix)
 	terrain = TerrainPlat.new()
 	add_child(terrain)
 	_creer_monde()
@@ -73,7 +74,7 @@ func _ready() -> void:
 	_creer_moto()
 	add_child(reflets)
 	_installer_reflets()
-	_appliquer_choix(ambiance)
+	_appliquer_choix()
 	camera = CameraSuivi.new()
 	_regler_camera()
 	add_child(camera)
@@ -117,7 +118,7 @@ func _afficher_lieu() -> void:
 
 
 ## Jour ou soir, et effets du menu Graphismes. Appelé à chaque changement dans les options.
-func _appliquer_choix(ambiance: Ambiance) -> void:
+func _appliquer_choix() -> void:
 	var r := ReglagesJoueur.actuels()
 	ambiance.choisir_soir(r.soir)
 	ambiance.choisir_effets(r.effet("ombres"), r.effet("lueurs"))
@@ -162,11 +163,15 @@ func _reglages_du_lieu(pieces: Array[String]) -> ReglagesMoto:
 	return libres
 
 
+func _point_de_depart() -> int:
+	return POINT_DEPART_COUR if _dans_la_cour() else 0
+
+
 func _placer_au_depart() -> void:
 	_boule = false
 	_garder_distance()
 	_distance_gardee = 0.0
-	var depart := POINT_DEPART_COUR if _dans_la_cour() else 0
+	var depart := _point_de_depart()
 	var v := route.points[mini(depart + 4, route.points.size() - 1)] - route.points[depart]
 	moto.placer(route.points[depart], atan2(-v.x, -v.z))
 	_indice_route = depart

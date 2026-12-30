@@ -1,0 +1,39 @@
+extends SceneTree
+# La vraie route : 5 km au pilote automatique, hauteur, pentes, freins en côte, parapets, morceaux, retour sur la route
+func _initialize():
+	ReglagesJoueur.actuels().volume=0.0; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
+func ok(n,v): print("OK   " if v else "ECHEC ",n)
+func images(n): for i in n: await physics_frame
+func poser(b,i,sens=1): 
+	var v=(b.route.points[i+4]-b.route.points[i])*sens; b.moto.placer(b.route.points[i],atan2(-v.x,-v.z)); b._indice_route=i
+func suite():
+	var b=current_scene; var m=b.moto; var R=b.rn7; var pire=INF
+	ok("départ au km 0, à droite, posé",b._indice_route==R.depart and absf(m.position.y-R.points[R.depart].y)<.05 and m.vitesse==0)
+	for i in R.points.size():
+		for c in [-3.5,-1.75,0.0,1.75,3.5]: pire=minf(pire,R.points[i].y-R.relief.hauteur(R.points[i]+R.droites[i]*c))
+	print("sol sous le goudron : %.3f m au moins"%pire); ok("le sol ne perce jamais la route",pire>.02)
+	# pentes : la plus raide montée et la même en descente
+	var raide=0; var pmax=0.0
+	for i in range(R.depart,R.arrivee-60):
+		var p=(R.points[i+20].y-R.points[i].y)/60.0
+		if absf(p)>absf(pmax): pmax=p; raide=i
+	var monte=1 if pmax>0 else -1; var bas=raide if pmax>0 else raide+20
+	poser(b,bas,monte); await images(60); ok("à l'arrêt en montée : ne recule pas",absf(m.vitesse)<.01)
+	print("pente %.1f %%"%(pmax*100)); ok("le scooter penche avec la route",m.rotation.x>.03)
+	b.moteur.demarrer(); await images(90); var v=[]
+	for sens in [monte,-monte]:
+		poser(b,bas if sens==monte else bas+20*monte,sens); m.moteur_tourne=true; Input.action_press("gaz",1.0); await images(240); v.append(m.vitesse); Input.action_release("gaz")
+	print("après 4 s : %.1f km/h en montée, %.1f en descente"%[v[0]*3.6,v[1]*3.6]); ok("plus lent en montée",v[0]<v[1]-.8 and v[0]>3)
+	poser(b,bas+20*monte,-monte); Input.action_press("frein_avant"); await images(60); var tenu=m.vitesse==0; Input.action_release("frein_avant"); await images(120); ok("le frein tient en descente, puis il roule tout seul",tenu and m.vitesse>.2)
+	# parapet : on vise le bord du grand pont
+	var pont=R.ponts[-1]; poser(b,pont.x+30); m.cap-=.5; m.vitesse=12.0; await images(180); var ecart=R.eloignement(m.position); ok("le parapet garde la moto sur le pont (%.1f m)"%ecart,ecart<4.0 and m.position.y>R.relief.hauteur(m.position)+3)
+	m.placer(R.points[900]+R.droites[900]*160,0.0); await images(5); ok("trop loin : retour sur la route",R.eloignement(m.position)<4)
+	# les 5 km
+	poser(b,R.depart); b.pilote=PiloteAuto.new(); var large=0.0; var haut=0.0; var n_max=0; var trou=0; var t=0
+	while b._indice_route<R.arrivee and t<36000:
+		await physics_frame; t+=1; large=maxf(large,absf(R.eloignement(m.position)-1.75)); haut=maxf(haut,absf(m.position.y-b.route.points[b._indice_route].y)); n_max=maxi(n_max,b.route_3d.nombre_de_morceaux())
+		if t%60==0: trou+=int(not b.route_3d._morceaux.has(Vector3i(0,(b._indice_route+20)/RouteReelle3D.TRONCON,0)))
+	print("5 km en %.0f s, écart %.2f m, hauteur %.2f m, %d morceaux au plus sur %d"%[t/60.0,large,haut,n_max,b.route_3d._centres.size()])
+	ok("5 km faits sans sortir de la voie",b._indice_route>=R.arrivee and large<1.6); ok("toujours posé sur la route",haut<.3); ok("jamais de trou devant",trou==0); ok("les morceaux loin sont enlevés",n_max<b.route_3d._centres.size()*.75)
+	b.pilote=null; poser(b,R.arrivee); m.vitesse=15; Input.action_press("gaz",1.0); await images(900); Input.action_release("gaz"); ok("le mur arrête la moto au bout",m.vitesse<.5 and b._indice_route<R.points.size()-5)
+	quit()
