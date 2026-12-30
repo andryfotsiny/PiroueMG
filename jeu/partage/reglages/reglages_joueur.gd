@@ -4,18 +4,22 @@ extends Resource
 
 enum Qualite { BASSE, MOYENNE, HAUTE }
 enum Taille { PETITS, NORMAUX, GRANDS }
+enum Sensibilite { DOUCE, NORMALE, VIVE }
 
 const FICHIER := "user://reglages.tres"
 const NOM_PILOTE := "Pilote"
 const NETTETE := [0.7, 1.0, 1.0]                 # part de la taille de l'écran calculée en 3D
 const LISSAGE := [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X]
 const OMBRES := [1024, 2048, 2048]               # finesse des ombres, en points
-const ECHELLE_BOUTONS := [0.82, 1.0, 1.15]
+const ECHELLE_BOUTONS := [0.85, 1.0, 1.3]
+const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourner à fond
 
 @export var qualite := Qualite.MOYENNE
 @export_range(0.0, 1.0) var volume := 0.8
 @export var taille_boutons := Taille.NORMAUX
 @export var gaucher := false                     # gaz à gauche, direction à droite
+@export var gyroscope := false                   # tourner en penchant le téléphone
+@export var sensibilite := Sensibilite.NORMALE
 @export var nom_pilote := NOM_PILOTE
 @export var distance_totale := 0.0               # mètres, toutes les balades ensemble
 
@@ -47,6 +51,10 @@ func appliquer(ecran: Viewport) -> void:
 
 func echelle_boutons() -> float:
 	return ECHELLE_BOUTONS[taille_boutons]
+
+
+func angle_gyroscope() -> float:
+	return ANGLE_GYROSCOPE[sensibilite]
 
 
 static func texte_distance(metres: float) -> String:

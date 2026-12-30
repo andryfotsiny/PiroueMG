@@ -66,3 +66,21 @@
     fabrique `scooter_g6.glb` : on corrige le script, jamais le fichier. Rien n'est copié d'un autre modèle 3D.
 36. **Une pièce = un objet** (carénages, selle, moteur, transmission, amortisseurs, échappement...), pour pouvoir
     les cacher plus tard dans le GARAGE (idée de Michel).
+37. **Photos HEIC lues avec Blender** (`outils/photos/convertir_heic.sh`) : Fedora n'a pas le décodeur, Blender l'a.
+    Rien à installer. Les copies `.jpg` n'ont plus la position GPS et restent dans `donnees/`.
+38. **La vitesse s'affiche sur le compteur du scooter**, comme sur le vrai.
+39. **Formes du scooter mesurées en 3D.** Le même point repéré sur plusieurs photos donne sa vraie place.
+    `outils/photos/comparer.sh` montre la photo et le modèle vus du même endroit, pour corriger sans deviner.
+40. **Commandes progressives** : le volant se glisse, la barre de gaz se tire vers le bas. Un petit gaz accélère
+    doucement et limite la vitesse ; tout en bas, c'est la pleine puissance. Le frein reste tout ou rien.
+41. **Option « Gyroscope »** : on penche le téléphone comme un volant. Le jeu lit la direction du bas (capteur de
+    gravité) et non le gyroscope seul, qui se décale avec le temps. Le doigt sur le volant passe avant.
+42. **Vue libre** (bouton appareil photo) : on regarde seulement. Les commandes sont cachées et le scooter s'arrête.
+    La caméra ne traverse pas les murs : dans le passage étroit, elle reste donc près du scooter.
+43. **Le manuel Kymco sert de règle** (PDF donné par Michel, SR30GG/GH/GJ). Longueur 1,85 m, largeur 0,735 m,
+    1,26 m entre les roues. Les roues ont été déplacées pour que l'avant et l'arrière dépassent comme sur
+    les vues de côté du manuel. Les photos restent la règle pour les formes et les couleurs.
+44. **Zéro du jeu au milieu des roues.** Dans Blender, les points restent mesurés depuis la carrosserie. Le jeu recule
+    le modèle de 5,5 cm (`DECALAGE` dans `moto_visuel.gd`).
+45. **Moteur refait d'après le dessin du manuel**, en pièces séparées : Moteur, Admission, Transmission, Échappement,
+    Béquilles. Elles serviront au GARAGE. Les pages du manuel ne sont ni dans le jeu ni sur GitHub.

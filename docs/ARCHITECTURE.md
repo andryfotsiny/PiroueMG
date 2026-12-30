@@ -44,9 +44,13 @@ Créé par `outils/creer_lieu.py`, lu par `jeu/monde/decor/lieu/lieu_3d.gd`.
 | `jeu/monde/ambiance/` | ciel, brouillard, soleil |
 | `jeu/moto/physique/` | mouvement et réglages (`moto_simple.tres`) |
 | `jeu/moto/visuel/` | dessin de la moto |
-| `jeu/interface/` | boutons tactiles, clavier, compteur |
+| `jeu/interface/commandes/` | volant à glisser, barre de gaz, frein, téléphone penché, clavier |
+| `jeu/interface/compteur/` | vitesse, distance, images par seconde |
+| `jeu/interface/vue_libre/` | gestes et boutons de la vue libre (regarder autour du scooter, ou le paysage) |
 | `jeu/interface/pause/` | menu de pause |
 | `jeu/interface/menus/` | menu principal, options, pilote, galerie |
+| `outils/essais/` | essais automatiques du jeu : `GODOT=chemin outils/essais/lancer.sh` |
+| `outils/photos/` | convertit les photos `.heic` du téléphone en `.jpg` |
 | `outils/blender/` | construit le scooter et le pilote : `blender --background --python outils/blender/creer_moto.py` |
 | `jeu/partage/reglages/` | choix du joueur, gardés dans le téléphone |
 | `jeu/partage/materiaux/` | matières communes |

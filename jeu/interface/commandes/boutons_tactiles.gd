@@ -1,14 +1,32 @@
 class_name BoutonsTactiles
 extends Control
-## Boutons tactiles qui marchent à plusieurs doigts en même temps
-## (gauche + gaz, par exemple). Chaque bouton "appuie" sur une action
-## (gauche, droite, gaz, frein, recul), exactement comme une touche du clavier.
+## Commandes tactiles, à plusieurs doigts en même temps : volant à glisser, barre de gaz, frein...
+## Chaque commande « appuie » sur une action (gauche, droite, gaz, frein, recul) comme une touche
+## du clavier, avec une force de 0 à 1 pour le volant et le gaz.
 
-signal appui(action: String)            # boutons à un seul coup : vue, pause
+signal appui(action: String)                    # boutons à un seul coup : vue, libre, pause
 
-const PAR_APPUI := ["vue", "pause"]     # un doigt qui glisse dessus ne les déclenche pas
+const PAR_APPUI := ["vue", "libre", "pause"]    # un doigt qui glisse dessus ne les déclenche pas
+const GLISSIERES := ["volant", "gaz"]           # le doigt posé dessus les garde, même s'il déborde
+const REPOS_VOLANT := 0.06                      # petit jeu au milieu du volant
+const DOUCEUR_VOLANT := 1.5                     # plus grand = plus fin près du milieu
+const HAUT_GAZ := 0.22                          # part de la barre où le gaz vaut 0 ...
+const BAS_GAZ := 0.86                           # ... et où il vaut 1 (tout en bas)
 
-var doigts := {}   # numéro du doigt -> nom de l'action qu'il tient
+const FOND := Color(0.07, 0.08, 0.10, 0.62)
+const BORD := Color(1, 1, 1, 0.45)
+const JAUNE := Color("f5c33b")
+const CLAIR := Color(1, 1, 1, 0.95)
+
+var doigts := {}                                # numéro du doigt -> commande qu'il tient
+var direction_montree := 0.0:                   # -1 (droite) .. +1 (gauche) : clavier ou gyroscope
+	set(v):
+		if not is_equal_approx(v, direction_montree):
+			direction_montree = v
+			queue_redraw()
+
+var _volant := 0.0                              # place du doigt : -1 (gauche) .. +1 (droite)
+var _gaz_montre := 0.0
 
 
 func _ready() -> void:
@@ -19,27 +37,34 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 
 
+func _process(_dt: float) -> void:
+	var gaz := Input.get_action_strength("gaz")
+	if not is_equal_approx(gaz, _gaz_montre):
+		_gaz_montre = gaz
+		queue_redraw()
+
+
 func _rectangles() -> Dictionary:
 	var reglages := ReglagesJoueur.actuels()
-	var u := size.y * 0.22 * reglages.echelle_boutons()     # taille d'un bouton, proportionnelle à l'écran
-	var marge := u * 0.25
-	var bas := size.y - marge
+	# Tailles relevées sur l'image modèle de Michel, en part de la hauteur de l'écran.
+	var h := size.y
+	var u := h * reglages.echelle_boutons()
+	var gauche := h * 0.08
+	var droite := size.x - h * 0.06
+	var bas := h * 0.95
 	var rects := {
-		"pause": Rect2(size.x - marge - u * 0.6, 70.0, u * 0.6, u * 0.6),
-		"vue": Rect2(size.x - marge * 1.5 - u * 1.4, 70.0, u * 0.8, u * 0.6),
-		"gauche": Rect2(marge, bas - u, u, u),
-		"droite": Rect2(marge * 2.0 + u, bas - u, u, u),
-		"frein": Rect2(size.x - marge * 2.0 - u * 2.3, bas - u, u, u),
-		"recul": Rect2(size.x - marge * 2.0 - u * 2.3, bas - u * 1.75 - marge, u, u * 0.75),
-		"gaz": Rect2(size.x - marge - u * 1.3, bas - u * 1.3, u * 1.3, u * 1.3),
+		"pause": Rect2(droite - u * 0.09, 62.0, u * 0.09, u * 0.09),
+		"libre": Rect2(droite - u * 0.205, 62.0, u * 0.09, u * 0.09),
+		"vue": Rect2(droite - u * 0.34, 62.0, u * 0.11, u * 0.09),
+		"volant": Rect2(gauche, bas - u * 0.16, u * 0.42, u * 0.16),
+		"gaz": Rect2(droite - u * 0.14, bas - u * 0.29, u * 0.14, u * 0.29),
+		"frein": Rect2(droite - u * 0.315, bas - u * 0.17, u * 0.15, u * 0.17),
+		"recul": Rect2(droite - u * 0.465, bas - u * 0.11, u * 0.125, u * 0.11),
 	}
-	if reglages.gaucher:                                    # comme dans un miroir, sauf vue et pause
+	if reglages.gaucher:                                    # comme dans un miroir, sauf les boutons du haut
 		for nom: String in rects:
 			if nom not in PAR_APPUI:
 				rects[nom].position.x = size.x - rects[nom].end.x
-		var gauche: Rect2 = rects["gauche"]
-		rects["gauche"] = rects["droite"]
-		rects["droite"] = gauche
 	return rects
 
 
@@ -54,57 +79,164 @@ func _action_sous(pos: Vector2) -> String:
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var e := make_input_local(event) as InputEventScreenTouch
-		if e.pressed:
-			_appuyer(e.index, _action_sous(e.position))
-		else:
-			_appuyer(e.index, "")
+		_tenir(e.index, _action_sous(e.position) if e.pressed else "")
+		_glisser(e.index, e.position)
 	elif event is InputEventScreenDrag:
 		var e := make_input_local(event) as InputEventScreenDrag
-		var action := _action_sous(e.position)          # le doigt peut glisser d'un bouton à l'autre
-		if action not in PAR_APPUI:
-			_appuyer(e.index, action)
+		if doigts.get(e.index, "") not in GLISSIERES:
+			var action := _action_sous(e.position)          # le doigt peut passer du frein à la marche arrière
+			if action not in PAR_APPUI and action not in GLISSIERES:
+				_tenir(e.index, action)
+		_glisser(e.index, e.position)
 
 
-func _appuyer(doigt: int, action: String) -> void:
+func _tenir(doigt: int, action: String) -> void:
 	var ancienne: String = doigts.get(doigt, "")
-	if ancienne == action:
+	if ancienne == action or (action in GLISSIERES and doigts.values().has(action)):
 		return
 	if ancienne != "":
-		if ancienne not in PAR_APPUI:
-			Input.action_release(ancienne)
 		doigts.erase(doigt)
+		if ancienne == "volant":
+			_tourner(0.0)
+		elif ancienne not in PAR_APPUI:
+			Input.action_release(ancienne)
 	if action != "":
 		doigts[doigt] = action
 		if action in PAR_APPUI:
 			appui.emit(action)
-		else:
+		elif action not in GLISSIERES:
 			Input.action_press(action)
 	queue_redraw()
 
 
-## Lâche tous les boutons (au moment de la pause).
+## Le doigt bouge sur le volant ou sur la barre de gaz.
+func _glisser(doigt: int, pos: Vector2) -> void:
+	var nom: String = doigts.get(doigt, "")
+	if nom not in GLISSIERES:
+		return
+	var r: Rect2 = _rectangles()[nom]
+	if nom == "volant":
+		_tourner(clampf((pos.x - r.get_center().x) / _course_volant(r), -1.0, 1.0))
+	else:
+		var force := clampf(((pos.y - r.position.y) / r.size.y - HAUT_GAZ) / (BAS_GAZ - HAUT_GAZ), 0.0, 1.0)
+		if force > 0.0:
+			Input.action_press("gaz", force)
+		else:
+			Input.action_release("gaz")
+	queue_redraw()
+
+
+func _tourner(place: float) -> void:
+	_volant = place
+	var force := pow(maxf(absf(place) - REPOS_VOLANT, 0.0) / (1.0 - REPOS_VOLANT), DOUCEUR_VOLANT)
+	for action: String in ["gauche", "droite"]:
+		if force > 0.0 and (place < 0.0) == (action == "gauche"):
+			Input.action_press(action, force)
+		else:
+			Input.action_release(action)
+
+
+func _course_volant(r: Rect2) -> float:
+	return (r.size.x - r.size.y) / 2.0
+
+
+## Lâche toutes les commandes (au moment de la pause).
 func relacher() -> void:
 	for doigt: int in doigts.keys():
-		_appuyer(doigt, "")
+		_tenir(doigt, "")
+	queue_redraw()
 
 
 func _draw() -> void:
 	if size.y < 50.0:
 		return   # la taille de l'écran n'est pas encore connue
 	var rects := _rectangles()
-	var textes := {"pause": "II", "vue": "VUE", "gauche": "<", "droite": ">", "frein": "FREIN", "recul": "ARRIÈRE", "gaz": "GAZ"}
-	var police := ThemeDB.fallback_font
 	for nom: String in rects:
 		var r: Rect2 = rects[nom]
-		var appuye := doigts.values().has(nom)
-		var couleur := Color(1, 1, 1, 0.55 if appuye else 0.22)
-		draw_rect(r, couleur, true)
-		draw_rect(r, Color(1, 1, 1, 0.7), false, 3.0)
-		var taille := int(r.size.y * (0.3 if nom not in PAR_APPUI else 0.4))
-		var t: String = textes[nom]
-		var dim := police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille)
-		if dim.x > r.size.x * 0.86:          # texte trop long : on le réduit pour qu'il tienne
-			taille = int(taille * r.size.x * 0.86 / dim.x)
-			dim = police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille)
-		draw_string(police, r.get_center() + Vector2(-dim.x / 2.0, dim.y * 0.3), t,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Color(1, 1, 1, 0.95))
+		var tenu := doigts.values().has(nom)
+		_plaque(r, r.size.y / 2.0 if nom == "volant" else r.size.x * 0.16, JAUNE if tenu else BORD)
+		var couleur := JAUNE if tenu else CLAIR
+		match nom:
+			"volant": _dessiner_volant(r, tenu)
+			"gaz": _dessiner_gaz(r)
+			"pause":
+				for x: float in [-0.12, 0.12]:
+					draw_rect(Rect2(r.get_center() + Vector2((x - 0.04) * r.size.x, -0.18 * r.size.y), Vector2(0.08, 0.36) * r.size), couleur)
+			"libre": _dessiner_appareil(r, couleur)
+			"vue": _texte("VUE", r, 0.36, couleur)
+			"recul": _texte("ARRIÈRE", r, 0.26, couleur)
+			"frein":
+				var pedale := Rect2(r.position + r.size * Vector2(0.17, 0.16), r.size * Vector2(0.66, 0.42))
+				_plaque(pedale, pedale.size.y * 0.2, couleur, Color.TRANSPARENT)
+				for i in 3:
+					var y := pedale.position.y + pedale.size.y * (0.28 + 0.22 * i)
+					draw_line(Vector2(pedale.position.x + pedale.size.x * 0.2, y), Vector2(pedale.end.x - pedale.size.x * 0.2, y), couleur, 2.5, true)
+				_texte("FREIN", Rect2(r.position + Vector2(0, r.size.y * 0.62), Vector2(r.size.x, r.size.y * 0.32)), 0.62, couleur)
+
+
+func _plaque(r: Rect2, arrondi: float, bord: Color, fond := FOND) -> void:
+	var b := StyleBoxFlat.new()
+	b.bg_color = fond
+	b.border_color = bord
+	b.set_border_width_all(2)
+	b.set_corner_radius_all(int(arrondi))
+	draw_style_box(b, r)
+
+
+func _dessiner_volant(r: Rect2, tenu: bool) -> void:
+	var place := _volant if tenu else -direction_montree
+	var milieu := r.get_center()
+	var course := _course_volant(r)
+	draw_line(milieu - Vector2(course, 0), milieu + Vector2(course, 0), Color(1, 1, 1, 0.3), 3.0, true)
+	var f := r.size.y * 0.11
+	for cote: float in [-1.0, 1.0]:                         # flèches aux deux bouts
+		var p := milieu + Vector2(cote * (course + r.size.y * 0.2), 0)
+		draw_polyline(PackedVector2Array([p + Vector2(-cote * f, -f), p, p + Vector2(-cote * f, f)]), CLAIR, 4.0, true)
+	var c := milieu + Vector2(place * course, 0)
+	var rayon := r.size.y * 0.42
+	draw_circle(c, rayon, JAUNE, true, -1.0, true)
+	var noir := Color("1b1a17")
+	draw_arc(c, rayon * 0.66, 0.0, TAU, 40, noir, rayon * 0.16, true)
+	for a: float in [0.0, PI, PI / 2.0]:                    # les branches tournent avec le volant
+		draw_line(c, c + Vector2.from_angle(a + place * 1.4) * rayon * 0.62, noir, rayon * 0.17, true)
+	draw_circle(c, rayon * 0.2, noir, true, -1.0, true)
+
+
+func _dessiner_gaz(r: Rect2) -> void:
+	var force := _gaz_montre
+	var haut := r.position.y + r.size.y * HAUT_GAZ
+	var bas := r.position.y + r.size.y * BAS_GAZ
+	var x := r.get_center().x
+	var large := r.size.x * 0.44
+	_texte("GAZ", Rect2(r.position, Vector2(r.size.x, r.size.y * 0.17)), 0.62, JAUNE if force > 0.0 else CLAIR)
+	var glissiere := Rect2(x - large / 2.0, haut - large * 0.2, large, bas - haut + large * 0.4)
+	_plaque(glissiere, large * 0.25, Color(1, 1, 1, 0.3), Color(1, 1, 1, 0.08))
+	var y := lerpf(haut, bas, force)
+	if force > 0.0:
+		_plaque(Rect2(glissiere.position, Vector2(large, y - glissiere.position.y)), large * 0.25, JAUNE, Color(JAUNE, 0.55))
+	for i in 3:                                             # flèches : tirer vers le bas
+		var p := Vector2(x, lerpf(haut, bas, 0.40 + 0.22 * i))
+		if p.y > y + large * 0.35:
+			var f := large * 0.18
+			draw_polyline(PackedVector2Array([p + Vector2(-f, -f), p, p + Vector2(f, -f)]), Color(1, 1, 1, 0.35 + 0.2 * i), 4.0, true)
+	_plaque(Rect2(x - r.size.x * 0.34, y - large * 0.2, r.size.x * 0.68, large * 0.4), large * 0.14, JAUNE, Color("3a3222"))
+
+
+## Un petit appareil photo, pour la vue libre.
+func _dessiner_appareil(r: Rect2, couleur: Color) -> void:
+	var c := r.get_center() + Vector2(0, r.size.y * 0.03)
+	var l := r.size.x
+	_plaque(Rect2(c - Vector2(0.28, 0.19) * l, Vector2(0.56, 0.38) * l), l * 0.07, couleur, Color.TRANSPARENT)
+	draw_line(c + Vector2(-0.1, -0.24) * l, c + Vector2(0.1, -0.24) * l, couleur, l * 0.07, true)
+	draw_arc(c, l * 0.1, 0.0, TAU, 28, couleur, 2.5, true)
+
+
+func _texte(t: String, r: Rect2, part: float, couleur: Color) -> void:
+	var police := ThemeDB.fallback_font
+	var taille := int(r.size.y * part)
+	var dim := police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille)
+	if dim.x > r.size.x * 0.84:          # texte trop long : on le réduit pour qu'il tienne
+		taille = int(taille * r.size.x * 0.84 / dim.x)
+		dim = police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille)
+	draw_string(police, r.get_center() + Vector2(-dim.x / 2.0, dim.y * 0.3), t,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, taille, couleur)

@@ -202,6 +202,92 @@ def ecusson(nom, cible, contour, mat, relief=0.005, coupes=4):
     return o
 
 
+def bande(nom, haut, bas, mat, bombe=0.01, epais=0.006, cible=None, n=5, rangs=5):
+    """Panneau tendu entre deux bords (haut et bas, même nombre de points), bombé vers l'extérieur du scooter.
+    Avec `cible`, il se pose sur cette pièce."""
+    h, q = courbe(haut, n), courbe(bas, n)
+    lignes = []
+    for r in range(rangs + 1):
+        t = r / rangs
+        ligne = []
+        for u, v in zip(h, q):
+            m = u.lerp(v, t)
+            if cible:
+                m = Vector(poser(cible, m, epais))
+            else:
+                m.x += math.copysign(bombe * math.sin(math.pi * t), (u.x + v.x))
+            ligne.append(tuple(m))
+        lignes.append(ligne)
+    k = len(h)
+    o = objet(nom, [p for l in lignes for p in l], [(r * k + i, r * k + i + 1, (r + 1) * k + i + 1, (r + 1) * k + i) for r in range(rangs) for i in range(k - 1)], mat, 40)
+    if not cible:
+        cote = 1 if sum(p[0] for p in haut) > 0 else -1
+        if sum(f.normal.x * f.area for f in o.data.polygons) * cote < 0:
+            o.data.flip_normals()
+    else:
+        dehors = sum((cible.closest_point_on_mesh(b(p))[2] for p in lignes[rangs // 2]), Vector())
+        if sum((f.normal * f.area for f in o.data.polygons), Vector()).dot(dehors) < 0:
+            o.data.flip_normals()
+    modifier(o, "SOLIDIFY", thickness=epais + 0.002, offset=-1)
+    lisser(o, 40)
+    return o
+
+
+def nappe(nom, lignes, mat, vives=None, epais=0.006, niveaux=2):
+    """Carrosserie symétrique donnée par lignes de haut en bas ; chaque ligne va du milieu (x = 0) vers la droite.
+    `vives` : {colonne: force} pour les arêtes."""
+    k = len(lignes[0])
+    n = 2 * k - 1
+    points = [q for l in lignes for q in [(-x, h, z) for x, h, z in reversed(l[1:])] + list(l)]
+    m = len(lignes)
+    o = objet(nom, points, [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(m - 1) for j in range(n - 1)], mat, 40)
+    if vives:
+        plis = o.data.attributes.new("crease_edge", "FLOAT", "EDGE")
+        for e in o.data.edges:
+            v, w = e.vertices
+            c = abs(v % n - (k - 1))
+            if v % n == w % n and c in vives:
+                plis.data[e.index].value = vives[c]
+    arrondir(o, niveaux, 40)
+    # tournée vers l'extérieur : loin du centre du scooter
+    if sum(f.normal.dot(f.center - b((0, 0.6, 0))) * f.area for f in o.data.polygons) < 0:
+        o.data.flip_normals()
+    modifier(o, "SOLIDIFY", thickness=epais, offset=-1)
+    lisser(o, 40)
+    return o
+
+
+def texte(nom, mot, taille, centre, droite, haut, mat, penche=0.0, gras=0.0):
+    """Mot en relief, posé au point `centre` ; `droite` et `haut` donnent le sens de lecture."""
+    c = bpy.data.curves.new(nom, "FONT")
+    c.body, c.size, c.shear, c.offset, c.extrude, c.resolution_u = mot, taille, penche, gras, 0.0008, 2
+    c.align_x, c.align_y = "CENTER", "CENTER"
+    tmp = bpy.data.objects.new(nom, c)
+    bpy.context.collection.objects.link(tmp)
+    bpy.context.view_layer.update()
+    mesh = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(tmp)
+    x = b(droite).normalized()
+    y = b(haut)
+    y = (y - x * y.dot(x)).normalized()
+    m = Matrix((x, y, x.cross(y))).transposed().to_4x4()
+    m.translation = b(centre)
+    mesh.transform(m)
+    mesh.materials.clear()
+    mesh.materials.append(MATIERES[mat])
+    o = bpy.data.objects.new(nom, mesh)
+    bpy.context.collection.objects.link(o)
+    return o
+
+
+def texte_sur(cible, nom, mot, taille, p, droite, haut, mat, dessus=0.006, **k):
+    """Mot couché sur la surface d'une autre pièce."""
+    _, _, n, _ = cible.closest_point_on_mesh(b(p))
+    n = Vector((n.x, n.z, -n.y))
+    d = Vector(droite)
+    return texte(nom, mot, taille, poser(cible, p, dessus), d - n * d.dot(n), haut, mat, **k)
+
+
 def tourne(nom, profil, centre, mat, cotes=40, angle=35):
     """Pièce ronde autour de l'axe x (roue). Profil fermé : (x, rayon). `mat` : nom, ou fonction (côté) -> nom."""
     points, faces, noms = [], [], []

@@ -9,11 +9,12 @@ signal guidon_tourne(radians: float)
 signal distance_changee(metres: float)
 
 const G := 9.81
+const PART_VITESSE_PETIT_GAZ := 0.2      # part de la vitesse maximale avec un tout petit gaz
 
 @export var reglages: ReglagesMoto
 
 # Commandes, écrites de l'extérieur
-var gaz := false
+var gaz := 0.0             # 0 .. 1 : plus on tire, plus elle accélère et plus elle va vite
 var frein := false
 var recul := false
 var direction := 0.0       # -1 (droite) .. +1 (gauche)
@@ -66,8 +67,9 @@ func placer(endroit: Vector3, nouveau_cap: float) -> void:
 
 ## « recul » freine d'abord si la moto avance, puis le pilote recule lentement avec les pieds.
 func _changer_vitesse(dt: float) -> void:
-	if gaz and not frein and not recul:
-		vitesse = minf(vitesse + reglages.acceleration * dt, reglages.vitesse_max)
+	var plafond := reglages.vitesse_max * lerpf(PART_VITESSE_PETIT_GAZ, 1.0, gaz)
+	if gaz > 0.0 and not frein and not recul and vitesse <= plafond:
+		vitesse = minf(vitesse + reglages.acceleration * gaz * dt, plafond)
 	elif (frein or recul) and vitesse > 0.0:
 		vitesse = maxf(vitesse - reglages.freinage * dt, 0.0)
 	elif recul and not frein:

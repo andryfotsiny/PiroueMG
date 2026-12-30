@@ -8,6 +8,7 @@ const TOUCHES := {
 	"frein": [KEY_S, KEY_DOWN, KEY_SPACE],
 	"recul": [KEY_R],
 	"vue": [KEY_V],
+	"libre": [KEY_C],
 	"pause": [KEY_P, KEY_ESCAPE],
 }
 

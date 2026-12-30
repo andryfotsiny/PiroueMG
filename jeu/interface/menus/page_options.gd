@@ -17,8 +17,13 @@ func _ready() -> void:
 			func(i: int) -> void: _reglages.taille_boutons = i as ReglagesJoueur.Taille))
 	ajouter_ligne("Côté du gaz", _choix(["À droite", "À gauche"], int(_reglages.gaucher),
 			func(i: int) -> void: _reglages.gaucher = i == 1))
+	ajouter_ligne("Tourner avec", _choix(["Volant à l'écran", "Gyroscope"], int(_reglages.gyroscope),
+			func(i: int) -> void: _reglages.gyroscope = i == 1))
+	ajouter_ligne("Force du gyroscope", _choix(["Douce", "Normale", "Vive"], _reglages.sensibilite,
+			func(i: int) -> void: _reglages.sensibilite = i as ReglagesJoueur.Sensibilite))
+	contenu.add_theme_constant_override("separation", 14)          # 6 lignes : il faut que tout tienne
 	contenu.add_child(StyleMenu.etiquette(
-			"Si le jeu ralentit, choisis « Basse ». Le jeu n'a pas encore de son : le réglage servira plus tard.",
+			"Gyroscope : penche le téléphone comme un volant. Si le jeu ralentit, choisis « Basse ». Pas encore de son.",
 			22, StyleMenu.TEXTE_DOUX))
 
 

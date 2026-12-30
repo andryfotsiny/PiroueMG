@@ -20,5 +20,9 @@ Photos recadrées et réduites, plaques floutées. Fichiers dans `jeu/interface/
 | MULTIJOUEUR | Nitin Rajput | Unsplash, photo 2XUo6MX2N7w |
 | COURSE | auteur à retrouver | Unsplash, selon Michel (fichier `menu1.jpg`) |
 
+## Mesures du scooter
+Manuel du propriétaire Kymco G6 150, donné par Michel. Il sert à mesurer. Aucune page ni image du manuel n'est
+dans le jeu.
+
 ## Outil 3D
 Blender 5.3.1 (blender.org), gratuit, licence GPL. Il sert à construire le scooter et n'est pas dans le jeu.

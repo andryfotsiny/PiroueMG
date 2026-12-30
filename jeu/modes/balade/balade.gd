@@ -25,6 +25,7 @@ var terrain: TerrainPlat
 var compteur: Compteur
 var boutons: BoutonsTactiles
 var menu: MenuPause
+var vue_libre: VueLibre
 var pilote: PiloteAuto          # null = c'est le joueur qui conduit
 
 var _indice_route := 0
@@ -58,6 +59,7 @@ func _ready() -> void:
 	compteur.add_child(boutons)
 	boutons.appui.connect(_sur_appui)
 	_creer_menu()
+	_creer_vue_libre()
 
 	_creer_moto()
 	camera = CameraSuivi.new()
@@ -67,6 +69,9 @@ func _ready() -> void:
 		camera.hauteur = 2.05
 		camera.champ_arriere = 60.0
 	add_child(camera)
+	vue_libre.tourner.connect(camera.tourner_librement)
+	vue_libre.zoomer.connect(camera.zoomer)
+	vue_libre.paysage_choisi.connect(camera.regarder_paysage)
 	camera.suivre(moto, 1.0)
 	_lire_options()
 
@@ -129,6 +134,8 @@ func _garder_distance() -> void:
 func _sur_appui(action: String) -> void:
 	if action == "vue":
 		_changer_de_vue()
+	elif action == "libre":
+		_regarder_librement(true)
 	elif action == "pause":
 		_mettre_en_pause(true)
 
@@ -136,8 +143,31 @@ func _sur_appui(action: String) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	for action: String in BoutonsTactiles.PAR_APPUI:
 		if event.is_action_pressed(action):
-			_sur_appui(action)
+			if camera.libre:                     # une touche suffit pour sortir de la vue libre
+				_regarder_librement(false)
+			else:
+				_sur_appui(action)
 			get_viewport().set_input_as_handled()
+
+
+func _creer_vue_libre() -> void:
+	vue_libre = VueLibre.new()
+	add_child(vue_libre)
+	vue_libre.fermer.connect(_regarder_librement.bind(false))
+
+
+## Vue libre : seulement regarder. Les commandes disparaissent et la moto freine jusqu'à l'arrêt.
+func _regarder_librement(oui: bool) -> void:
+	boutons.relacher()
+	boutons.set_process_input(not oui)
+	compteur.visible = not oui
+	vue_libre.ouvrir(oui)
+	(moto.get_node("Visuel") as MotoVisuel).vue_guidon(camera.guidon and not oui)
+	if oui:
+		camera.commencer_libre(moto)
+	else:
+		camera.libre = false
+	camera.suivre(moto, 1.0)
 
 
 func _changer_de_vue() -> void:
@@ -150,7 +180,10 @@ func _notification(quoi: int) -> void:
 	if menu == null:
 		return
 	if quoi == NOTIFICATION_WM_GO_BACK_REQUEST and BoutonRetour.est_un_nouvel_appui():
-		_mettre_en_pause(not get_tree().paused)
+		if camera.libre and not get_tree().paused:
+			_regarder_librement(false)
+		elif not menu.fermer_options():
+			_mettre_en_pause(not get_tree().paused)
 	elif quoi == NOTIFICATION_APPLICATION_PAUSED:          # appel reçu, écran éteint...
 		_mettre_en_pause(true)
 
@@ -187,10 +220,20 @@ func _physics_process(_dt: float) -> void:
 	if pilote != null:
 		pilote.conduire(moto, route)
 	else:
-		moto.gaz = Input.is_action_pressed("gaz")
-		moto.frein = Input.is_action_pressed("frein")
-		moto.recul = Input.is_action_pressed("recul")
-		moto.direction = Input.get_axis("droite", "gauche")
+		moto.gaz = Input.get_action_strength("gaz") if not camera.libre else 0.0
+		moto.frein = Input.is_action_pressed("frein") or camera.libre
+		moto.recul = Input.is_action_pressed("recul") and not camera.libre
+		moto.direction = _direction_voulue()
+
+
+## Le doigt ou le clavier d'abord, sinon le téléphone penché si l'option est choisie.
+func _direction_voulue() -> float:
+	var direction := Input.get_axis("droite", "gauche")
+	var reglages := ReglagesJoueur.actuels()
+	if direction == 0.0 and reglages.gyroscope and not boutons.doigts.values().has("volant"):
+		direction = InclinaisonTelephone.direction(reglages.angle_gyroscope())
+	boutons.direction_montree = direction
+	return direction
 
 
 func _process(dt: float) -> void:

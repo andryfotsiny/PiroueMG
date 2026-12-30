@@ -26,8 +26,16 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 
 - Voisins (maison rouge, maison à balcon, immeuble gris, maison du portail) : coins recoupés entre la vidéo
   et les photos, à quelques dizaines de cm près. Leur arrière est inventé en volume simple.
-- Scooter (Blender) : arrière d'après les photos de dos. Avant, côtés, phare, compteur et moteur **estimés** :
-  photos de face, des 2 côtés et du compteur attendues.
+- Scooter (Blender) : corrigé avec les 18 photos du 30 décembre 2026 (avant, côtés, arrière, compteur, moteur).
+  Arrière, avant et tête refaits avec environ 60 points calculés en 3D sur 7 photos : précision estimée 1 à 3 cm.
+  Longueur calée sur 1,85 m. Simplifiés : autocollants (le petit « 150 » est absent), quadrillage carbone, rayures,
+  plis de la selle, intérieur du phare et des feux, voyants du compteur. Le pot est un peu plus massif que le vrai.
+  Les numéros écrits à la main sur le scooter ne sont pas copiés.
+- Moteur (Blender) : formes et places lues sur le dessin et les vues de côté du manuel, à 1 ou 2 cm près. Estimés, car
+  le dessin ne montre que le côté gauche : épaisseur des pièces, dessous du moteur, tuyau d'échappement, tuyaux fins,
+  béquille centrale repliée. Le réservoir, la batterie et le coffre sous la selle ne sont pas encore faits.
+- Pneu arrière : 130/70-12 lu sur le scooter de Michel, 120/70-12 dans le manuel. À vérifier sur le pneu.
+- Les noms KYMCO, G6 et NISK sont des marques : à revoir avant toute publication du jeu.
 - La moto garée dans la vidéo n'est pas le G6 : ne pas s'en servir comme modèle.
 - 30 images/s vues une fois devant le garage. Remesuré ensuite au même endroit : 60 pendant 1 minute, aucune
   image perdue. Non reproduit : à surveiller, surtout quand le téléphone chauffe.
