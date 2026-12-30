@@ -3,6 +3,7 @@ extends PanneauMenu
 ## Options : qualité graphique, son, commandes. Chaque choix est appliqué et gardé tout de suite.
 
 var _reglages := ReglagesJoueur.actuels()
+var _placement: PlacerTouches
 
 
 func _init() -> void:
@@ -12,19 +13,36 @@ func _init() -> void:
 func _ready() -> void:
 	ajouter_ligne("Qualité graphique", _choix(["Basse", "Moyenne", "Haute"], _reglages.qualite,
 			func(i: int) -> void: _reglages.qualite = i as ReglagesJoueur.Qualite))
+	ajouter_ligne("Moment", _choix(["Jour", "Soir"], int(_reglages.soir),
+			func(i: int) -> void: _reglages.soir = i == 1))
 	ajouter_ligne("Son", _curseur_du_son())
-	ajouter_ligne("Taille des boutons", _choix(["Petits", "Normaux", "Grands"], _reglages.taille_boutons,
-			func(i: int) -> void: _reglages.taille_boutons = i as ReglagesJoueur.Taille))
+	var tailles := _choix(["Petits", "Normaux", "Grands"], _reglages.taille_boutons,
+			func(i: int) -> void: _reglages.taille_boutons = i as ReglagesJoueur.Taille)
+	tailles.add_child(StyleMenu.bouton("Placer les touches", _placer_les_touches, 290))
+	ajouter_ligne("Touches", tailles)
 	ajouter_ligne("Côté du gaz", _choix(["À droite", "À gauche"], int(_reglages.gaucher),
-			func(i: int) -> void: _reglages.gaucher = i == 1))
+			func(i: int) -> void: BoutonsTactiles.choisir_cote(_reglages, i == 1)))
 	ajouter_ligne("Tourner avec", _choix(["Volant à l'écran", "Gyroscope"], int(_reglages.gyroscope),
 			func(i: int) -> void: _reglages.gyroscope = i == 1))
 	ajouter_ligne("Force du gyroscope", _choix(["Douce", "Normale", "Vive"], _reglages.sensibilite,
 			func(i: int) -> void: _reglages.sensibilite = i as ReglagesJoueur.Sensibilite))
-	contenu.add_theme_constant_override("separation", 14)          # 6 lignes : il faut que tout tienne
+	contenu.add_theme_constant_override("separation", 8)           # 7 lignes : il faut que tout tienne
 	contenu.add_child(StyleMenu.etiquette(
-			"Gyroscope : penche le téléphone comme un volant. Si le jeu ralentit, choisis « Basse ». Pas encore de son.",
+			"Gyroscope : penche le téléphone comme un volant. Si le jeu ralentit, choisis « Basse ».",
 			22, StyleMenu.TEXTE_DOUX))
+
+
+func _placer_les_touches() -> void:
+	_placement = PlacerTouches.new()
+	add_child(_placement)
+
+
+## Le bouton « retour » ferme d'abord la page des touches, puis les options.
+func fermer() -> void:
+	if is_instance_valid(_placement) and not _placement.is_queued_for_deletion():
+		_placement.fermer()
+	else:
+		super()
 
 
 func _choix(noms: Array[String], actuel: int, changer: Callable) -> HBoxContainer:

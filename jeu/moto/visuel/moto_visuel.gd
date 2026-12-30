@@ -1,26 +1,40 @@
 class_name MotoVisuel
 extends Node3D
-## Le dessin du scooter et du pilote. C'est lui qui penche.
+## Le dessin du scooter. C'est lui qui penche. Le pilote est assis dessus (moto/pilote/).
 ##
 ## Le modèle est construit dans Blender par outils/blender/creer_moto.py, aux dimensions du Kymco G6.
 ## Repère : x à droite, y en haut, avant = -z, origine au sol entre les deux roues.
 
+signal clignotant_battu(allume: bool)       # à chaque fois que les clignotants s'allument ou s'éteignent
+
 const MODELE := preload("res://moto/visuel/scooter_g6.glb")
 const RAYON_ROUE := 0.229          # pneus 110/70-12
+const PERIODE_CLIGNOTANT := 0.7    # secondes, allumé puis éteint
+const DUREE_ESSAI_VOYANTS := 1.2   # secondes au démarrage
+const DUREE_CONTROLE_MOTEUR := 3.0  # le voyant du moteur s'éteint après le démarrage (manuel)
+const TOURS_MOTEUR_PARTI := 1000.0
 
 # Mêmes valeurs que dans creer_moto.py.
 const DECALAGE := 0.055            # m : recule le modèle pour que le zéro soit au milieu des roues
 const HAUT_COLONNE := Vector3(0, 1.01, -0.36)
 const AXE_DIRECTION := Vector3(0, 0.78, 0.325)       # le guidon tourne autour de cet axe
-const COUDE := Vector3(0.27, 1.08, -0.06)
-const MAIN := Vector3(0.30, 1.02, -0.35)
 
 var _vitesse := 0.0
 var _direction: Node3D             # guidon, fourche, roue avant et mains
-var _corps: MeshInstance3D         # tête et buste, invisibles dans la vue guidon
 var _roues: Array[Node3D] = []
-var _avant_bras: Array[Node3D] = []
-var _chiffres := Label3D.new()     # la vitesse sur l'écran du compteur
+var pilote := Pilote.new()
+
+var ecran := EcranCompteur.new()   # l'image du compteur
+var feux := FeuxScooter.new()
+var reservoir := 6.0               # litres
+var _tours := 0.0
+var _essence := 6.0
+var _total := 0.0
+var _matiere_ecran: StandardMaterial3D
+var _etat_feux: Array = []         # pour ne rien refaire quand rien ne change
+var _temps_clignotant := 0.0
+var _allume_depuis := 0.0
+var _tourne_depuis := 0.0
 
 
 func _ready() -> void:
@@ -28,54 +42,127 @@ func _ready() -> void:
 	modele.position.z = DECALAGE
 	add_child(modele)
 	_direction = modele.get_node("Direction")
-	_corps = modele.get_node("Corps")
 	_roues = [modele.get_node("RoueArriere"), modele.get_node("Direction/RoueAvant")]
-	_avant_bras = [modele.get_node("AvantBrasGauche"), modele.get_node("AvantBrasDroit")]
-	_poser_chiffres()
+	pilote.guidon = _direction.transform
+	modele.add_child(pilote)
+	_poser_ecran()
+	add_child(feux)
+	feux.installer([modele.get_node("Carenages"), _direction])
 	tourner_guidon(0.0)
 
 
 func _process(dt: float) -> void:
 	for roue: Node3D in _roues:
 		roue.rotate_x(-_vitesse / RAYON_ROUE * dt)
+	pilote.vitesse = _vitesse
+	pilote.guidon = _direction.transform
+	_actualiser_ecran(dt)
 
 
 ## Mètres par seconde, négatif en marche arrière.
 func rouler(vitesse: float) -> void:
 	_vitesse = vitesse
-	_chiffres.text = str(roundi(absf(vitesse) * 3.6))
 
 
-## Écran du compteur : même plan incliné que dans creer_moto.py (sur_ecran).
-func _poser_chiffres() -> void:
-	_chiffres.text = "0"
-	_chiffres.font_size = 96
-	_chiffres.pixel_size = 0.00036
-	_chiffres.outline_size = 0
-	_chiffres.modulate = Color("20241c")
-	var vers_haut := Vector3(0, 0.0385, -0.088).normalized()
-	_chiffres.basis = Basis(Vector3.RIGHT, vers_haut, Vector3.RIGHT.cross(vers_haut))
-	_chiffres.position = Vector3(0, 1.1115, -0.3415) - HAUT_COLONNE
-	_direction.add_child(_chiffres)
+## Colle le dessin du compteur sur sa pièce, un peu lumineux pour rester lisible à l'ombre.
+func _poser_ecran() -> void:
+	add_child(ecran)
+	var matiere := StandardMaterial3D.new()
+	matiere.albedo_texture = ecran.get_texture()
+	matiere.emission_enabled = true
+	matiere.emission_texture = ecran.get_texture()
+	_matiere_ecran = matiere
+	matiere.specular_mode = BaseMaterial3D.SPECULAR_DISABLED     # sinon le soleil cache les chiffres
+	(_direction.get_node("EcranCompteur") as MeshInstance3D).material_override = matiere
 
 
-## Tourne le guidon et la roue avant. Les avant-bras suivent les mains.
+func afficher_tours(tours: float) -> void:
+	_tours = tours
+
+
+func afficher_essence(litres: float) -> void:
+	_essence = litres
+
+
+## metres : total de toutes les balades.
+func afficher_total(metres: float) -> void:
+	_total = metres
+
+
+## -1 = gauche, 0 = éteint, 1 = droite.
+func clignoter(cote: int) -> void:
+	feux.clignotant = cote
+	_temps_clignotant = 0.0
+
+
+func freiner(oui: bool) -> void:
+	feux.stop = oui
+
+
+## Le soir, les lampes éclairent vraiment la cour.
+func choisir_soir(oui: bool) -> void:
+	feux.soir = oui
+
+
+## Allume les lampes demandées, et la lumière du compteur avec les feux (manuel, page 3-7).
+func _actualiser_feux(eclat: bool) -> void:
+	feux.eclat = eclat
+	feux.moteur = _tours > TOURS_MOTEUR_PARTI
+	var etat := [feux.feux, feux.plein, feux.stop, feux.clignotant, eclat and feux.clignotant != 0, feux.moteur, feux.soir]
+	if etat == _etat_feux:
+		return
+	if not _etat_feux.is_empty() and etat[4] != _etat_feux[4]:
+		clignotant_battu.emit(etat[4])
+	_etat_feux = etat
+	feux.actualiser()
+	_matiere_ecran.emission_energy_multiplier = 0.9 if feux.feux_allumes() else 0.2 if feux.soir else 0.35
+
+
+func _actualiser_ecran(dt: float) -> void:
+	_allume_depuis += dt
+	_tourne_depuis = _tourne_depuis + dt if _tours > TOURS_MOTEUR_PARTI else 0.0
+	_temps_clignotant += dt
+	var essai := _allume_depuis < DUREE_ESSAI_VOYANTS        # comme sur le vrai : tout s'allume au contact
+	var eclat := fmod(_temps_clignotant, PERIODE_CLIGNOTANT) < PERIODE_CLIGNOTANT / 2.0
+	_actualiser_feux(eclat)
+	var heure := Time.get_time_dict_from_system()
+	ecran.montrer({
+		"vitesse": roundi(absf(_vitesse) * 3.6),
+		"tours": EcranCompteur.BARRES_TOURS if essai else EcranCompteur.barres_tours(_tours),
+		"essence": EcranCompteur.barres_essence(_essence, reservoir),
+		"km": "%.1f" % (floorf(_total / 100.0) / 10.0),
+		"heure": "%d:%02d" % [heure["hour"], heure["minute"]],
+		"gauche": essai or (feux.clignotant < 0 and eclat),
+		"droite": essai or (feux.clignotant > 0 and eclat),
+		"huile": essai or _total >= EcranCompteur.METRES_VIDANGE,
+		"moteur": _tourne_depuis < DUREE_CONTROLE_MOTEUR,
+		"phare": essai or feux.plein_phare(),
+		"batterie": essai,
+	})
+
+
+## Tourne le guidon et la roue avant. Le pilote garde les mains dessus.
 func tourner_guidon(radians: float) -> void:
 	_direction.basis = Basis(AXE_DIRECTION.normalized(), radians)
-	for i in 2:
-		var x := -1.0 if i == 0 else 1.0
-		var coude := Vector3(x * COUDE.x, COUDE.y, COUDE.z)
-		var main := HAUT_COLONNE + _direction.basis * (Vector3(x * MAIN.x, MAIN.y, MAIN.z) - HAUT_COLONNE)
-		var bras := Basis.looking_at(main - coude)
-		bras.z *= coude.distance_to(main) / COUDE.distance_to(MAIN)
-		_avant_bras[i].transform = Transform3D(bras, coude)
+	pilote.braquage = radians
 
 
-## Dans la vue guidon, on est dans la tête du pilote : on ne garde que son ombre.
+## Ce que fait le pilote : le gaz de 0 à 1, le frein, et les pieds qui poussent en marche arrière.
+func commander(gaz: float, frein: bool, recul: bool) -> void:
+	pilote.gaz = gaz
+	pilote.frein = frein
+	pilote.recul = recul
+
+
+## 0 = assis, 1 = couché derrière le guidon.
+func se_baisser(part: float) -> void:
+	pilote.boule = smoothstep(0.0, 1.0, part)
+
+
 func vue_guidon(active: bool) -> void:
-	_corps.cast_shadow = (GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if active
-			else GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+	pilote.vue_guidon(active)
 
 
 func pencher(radians: float) -> void:
-	rotation.z = radians
+	pilote.inclinaison = radians
+	rotation.z = radians + pilote.appui()

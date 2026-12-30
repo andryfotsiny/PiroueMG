@@ -9,6 +9,13 @@ const TOUCHES := {
 	"recul": [KEY_R],
 	"vue": [KEY_V],
 	"libre": [KEY_C],
+	"cligno_gauche": [KEY_J],
+	"cligno_droit": [KEY_L],
+	"moteur": [KEY_E],
+	"feux": [KEY_F],
+	"phare": [KEY_G],
+	"klaxon": [KEY_H],
+	"boule": [KEY_B],
 	"pause": [KEY_P, KEY_ESCAPE],
 }
 

@@ -41,10 +41,12 @@ Créé par `outils/creer_lieu.py`, lu par `jeu/monde/decor/lieu/lieu_3d.gd`.
 | `jeu/monde/route/` | lecture de `route.json` et dessin de la route |
 | `jeu/monde/terrain/` | sol (plat pour l'instant) |
 | `jeu/monde/decor/lieu/` | construit la cour (dessin et collisions) à partir de `lieu.json` |
-| `jeu/monde/ambiance/` | ciel, brouillard, soleil |
+| `jeu/monde/ambiance/` | ciel, brouillard, soleil, jour ou soir |
 | `jeu/moto/physique/` | mouvement et réglages (`moto_simple.tres`) |
-| `jeu/moto/visuel/` | dessin de la moto |
-| `jeu/interface/commandes/` | volant à glisser, barre de gaz, frein, téléphone penché, clavier |
+| `jeu/moto/moteur/` | tours du moteur, essence, son du moteur et klaxon |
+| `jeu/moto/visuel/` | dessin de la moto, écran de son compteur et feux |
+| `jeu/moto/pilote/` | le pilote : corps, gestes, mains et pieds |
+| `jeu/interface/commandes/` | volant à glisser, barre de gaz, frein, démarreur, téléphone penché, clavier ; page pour placer les touches |
 | `jeu/interface/compteur/` | vitesse, distance, images par seconde |
 | `jeu/interface/vue_libre/` | gestes et boutons de la vue libre (regarder autour du scooter, ou le paysage) |
 | `jeu/interface/pause/` | menu de pause |

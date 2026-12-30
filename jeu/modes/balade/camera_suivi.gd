@@ -8,6 +8,8 @@ const RAYONS_BOULE: Array[float] = [0.55, 0.3]     # m : place libre voulue auto
 const DISTANCE_MIN := 1.8                         # m : plus près, le pilote cache tout
 
 const YEUX := Vector3(0, 1.53, 0.125)            # yeux du pilote, dans le repère de la moto
+const DESCENTE_BOULE := Vector3(0, -0.20, -0.16)  # le pilote se baisse : ses yeux aussi
+const BAISSE_ARRIERE := 0.35                      # m : la vue de derrière descend un peu
 const REGARD_BAS_DEG := 17.0                      # on regarde un peu vers le sol
 const CHAMP_GUIDON := 76.0
 const PART_INCLINAISON := 0.6                     # la tête penche moins que la moto
@@ -47,13 +49,13 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 	if guidon:
 		_cap = moto.cap          # au retour, la vue arrière est déjà bien placée
 		var moto_droite := Basis(Vector3.UP, moto.cap)
-		position = moto.position + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * YEUX
+		position = moto.position + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * (YEUX + DESCENTE_BOULE * smoothstep(0.0, 1.0, moto.part_boule))
 		basis = (moto_droite * Basis(Vector3.BACK, moto.inclinaison * PART_INCLINAISON)
-				* Basis(Vector3.RIGHT, -deg_to_rad(REGARD_BAS_DEG)))
+				* Basis(Vector3.RIGHT, -deg_to_rad(lerpf(REGARD_BAS_DEG, 6.0, moto.part_boule))))
 		return
 	_cap = lerp_angle(_cap, moto.cap, poids)
 	var cible := moto.position + Vector3(0, 1.1, 0)
-	var place := moto.position + Vector3(sin(_cap), 0.0, cos(_cap)) * distance + Vector3(0, hauteur, 0)
+	var place := moto.position + Vector3(sin(_cap), 0.0, cos(_cap)) * distance + Vector3(0, hauteur - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
 	var libre := _part_libre(cible, place, moto)
 	# Se rapproche vite, s'éloigne en douceur, et ne traverse jamais un mur.
 	_part = minf(lerpf(_part, libre["large"], poids if libre["large"] > _part else sqrt(poids)), libre["mur"])

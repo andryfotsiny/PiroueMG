@@ -5,6 +5,7 @@
 - Reconstruction 3D : COLMAP / pycolmap, licence BSD (outil de travail, absent du jeu)
 - Icône et modèle de la moto : faits pour le projet
 
+- Son du moteur : le vrai G6 de Michel, enregistré par lui
 - Matières et nuages : calculés par `outils/creer_textures.py`, faits pour le projet
 
 Aucune texture, aucun modèle ni aucune donnée extérieurs pour l'instant.
@@ -26,3 +27,6 @@ dans le jeu.
 
 ## Outil 3D
 Blender 5.3.1 (blender.org), gratuit, licence GPL. Il sert à construire le scooter et n'est pas dans le jeu.
+- Corps et squelette du pilote : MPFB / MakeHuman pour Blender (corps en licence CC0, outil en GPL 3, non inclus dans le jeu)
+  https://extensions.blender.org/add-ons/mpfb/
+- Klaxon et clignotant : fabriqués par calcul pour ce jeu (`outils/creer_sons.py`)

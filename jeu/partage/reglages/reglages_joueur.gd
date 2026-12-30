@@ -18,10 +18,17 @@ const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourn
 @export_range(0.0, 1.0) var volume := 0.8
 @export var taille_boutons := Taille.NORMAUX
 @export var gaucher := false                     # gaz à gauche, direction à droite
+@export var places: Dictionary[String, Vector2] = {}      # touche déplacée -> son milieu, en part de l'écran
+@export var tailles: Dictionary[String, float] = {}      # touche -> taille (1 = normale)
+@export var soir := false:                       # balade à la nuit tombante ; prévient l'ambiance et le scooter
+	set(v):
+		soir = v
+		emit_changed()
 @export var gyroscope := false                   # tourner en penchant le téléphone
 @export var sensibilite := Sensibilite.NORMALE
 @export var nom_pilote := NOM_PILOTE
 @export var distance_totale := 0.0               # mètres, toutes les balades ensemble
+@export var essence := 6.0                       # litres dans le réservoir
 
 static var _actuels: ReglagesJoueur
 

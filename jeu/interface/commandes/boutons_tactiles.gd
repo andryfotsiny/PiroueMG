@@ -4,9 +4,10 @@ extends Control
 ## Chaque commande « appuie » sur une action (gauche, droite, gaz, frein, recul) comme une touche
 ## du clavier, avec une force de 0 à 1 pour le volant et le gaz.
 
-signal appui(action: String)                    # boutons à un seul coup : vue, libre, pause
+signal appui(action: String)                    # boutons à un seul coup
 
-const PAR_APPUI := ["vue", "libre", "pause"]    # un doigt qui glisse dessus ne les déclenche pas
+const EN_HAUT := ["vue", "libre", "pause"]      # ne changent pas de côté pour un gaucher
+const PAR_APPUI := ["vue", "libre", "pause", "cligno_gauche", "cligno_droit", "moteur", "feux", "phare"]    # un doigt qui glisse dessus ne les déclenche pas
 const GLISSIERES := ["volant", "gaz"]           # le doigt posé dessus les garde, même s'il déborde
 const REPOS_VOLANT := 0.06                      # petit jeu au milieu du volant
 const DOUCEUR_VOLANT := 1.5                     # plus grand = plus fin près du milieu
@@ -16,6 +17,9 @@ const BAS_GAZ := 0.86                           # ... et où il vaut 1 (tout en 
 const FOND := Color(0.07, 0.08, 0.10, 0.62)
 const BORD := Color(1, 1, 1, 0.45)
 const JAUNE := Color("f5c33b")
+const ROUGE := Color("b3202c")
+const VERT := Color("2ee08a")
+const BLEU := Color("7fa8ff")
 const CLAIR := Color(1, 1, 1, 0.95)
 
 var doigts := {}                                # numéro du doigt -> commande qu'il tient
@@ -24,6 +28,36 @@ var direction_montree := 0.0:                   # -1 (droite) .. +1 (gauche) : c
 		if not is_equal_approx(v, direction_montree):
 			direction_montree = v
 			queue_redraw()
+
+var clignotant := 0:                            # -1 gauche, 0 éteint, +1 droite
+	set(v):
+		clignotant = v
+		queue_redraw()
+
+var feux := FeuxScooter.Feux.ETEINTS:           # position de l'interrupteur des feux
+	set(v):
+		feux = v
+		queue_redraw()
+var boule_possible := false:                    # grisé à l'arrêt et en marche arrière
+	set(v):
+		if v != boule_possible:
+			boule_possible = v
+			queue_redraw()
+var plein_phare := false:
+	set(v):
+		plein_phare = v
+		queue_redraw()
+
+var moteur_tourne := false:
+	set(v):
+		if v != moteur_tourne:
+			moteur_tourne = v
+			queue_redraw()
+var edition := false                            # page « Placer les touches » : on dessine, sans commander
+var choisie := "":                              # en édition, la touche entourée de jaune
+	set(v):
+		choisie = v
+		queue_redraw()
 
 var _volant := 0.0                              # place du doigt : -1 (gauche) .. +1 (droite)
 var _gaz_montre := 0.0
@@ -38,6 +72,8 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
+	if edition:
+		return
 	var gaz := Input.get_action_strength("gaz")
 	if not is_equal_approx(gaz, _gaz_montre):
 		_gaz_montre = gaz
@@ -57,15 +93,72 @@ func _rectangles() -> Dictionary:
 		"libre": Rect2(droite - u * 0.205, 62.0, u * 0.09, u * 0.09),
 		"vue": Rect2(droite - u * 0.34, 62.0, u * 0.11, u * 0.09),
 		"volant": Rect2(gauche, bas - u * 0.16, u * 0.42, u * 0.16),
+		"cligno_gauche": Rect2(gauche + u * 0.02, bas - u * 0.265, u * 0.11, u * 0.08),
+		"cligno_droit": Rect2(gauche + u * 0.29, bas - u * 0.265, u * 0.11, u * 0.08),
+		"klaxon": Rect2(gauche + u * 0.15, bas - u * 0.265, u * 0.12, u * 0.08),
+		"boule": Rect2(gauche + u * 0.02, bas - u * 0.465, u * 0.38, u * 0.08),
+		"feux": Rect2(gauche + u * 0.02, bas - u * 0.365, u * 0.18, u * 0.08),
+		"phare": Rect2(gauche + u * 0.22, bas - u * 0.365, u * 0.18, u * 0.08),
 		"gaz": Rect2(droite - u * 0.14, bas - u * 0.29, u * 0.14, u * 0.29),
 		"frein": Rect2(droite - u * 0.315, bas - u * 0.17, u * 0.15, u * 0.17),
+		"moteur": Rect2(droite - u * 0.315, bas - u * 0.28, u * 0.15, u * 0.085),
 		"recul": Rect2(droite - u * 0.465, bas - u * 0.11, u * 0.125, u * 0.11),
 	}
 	if reglages.gaucher:                                    # comme dans un miroir, sauf les boutons du haut
 		for nom: String in rects:
-			if nom not in PAR_APPUI:
+			if nom not in EN_HAUT:
 				rects[nom].position.x = size.x - rects[nom].end.x
+		var r: Rect2 = rects["cligno_gauche"]               # la flèche gauche reste à gauche
+		rects["cligno_gauche"] = rects["cligno_droit"]
+		rects["cligno_droit"] = r
+	return _personnaliser(rects, reglages)
+
+
+## Applique les places et les tailles choisies par le joueur. Une touche reste toujours entière à l'écran.
+func _personnaliser(rects: Dictionary, reglages: ReglagesJoueur) -> Dictionary:
+	for nom: String in rects:
+		if not reglages.places.has(nom) and not reglages.tailles.has(nom):
+			continue
+		var r: Rect2 = rects[nom]
+		var taille: Vector2 = r.size * reglages.tailles.get(nom, 1.0)
+		var milieu: Vector2 = reglages.places[nom] * size if reglages.places.has(nom) else r.get_center()
+		milieu = milieu.clamp(taille / 2.0, size - taille / 2.0)
+		rects[nom] = Rect2(milieu - taille / 2.0, taille)
 	return rects
+
+
+## Change le côté du gaz. Les touches déjà placées passent aussi de l'autre côté.
+static func choisir_cote(reglages: ReglagesJoueur, gaucher: bool) -> void:
+	if reglages.gaucher == gaucher:
+		return
+	reglages.gaucher = gaucher
+	var autre := {"cligno_gauche": "cligno_droit", "cligno_droit": "cligno_gauche"}
+	var places := reglages.places.duplicate()
+	var tailles := reglages.tailles.duplicate()
+	reglages.places.clear()
+	reglages.tailles.clear()
+	for nom: String in places:
+		var p: Vector2 = places[nom]
+		reglages.places[autre.get(nom, nom)] = p if nom in EN_HAUT else Vector2(1.0 - p.x, p.y)
+	for nom: String in tailles:
+		reglages.tailles[autre.get(nom, nom)] = tailles[nom]
+
+
+func rectangle(nom: String) -> Rect2:
+	return _rectangles()[nom]
+
+
+func touche_sous(pos: Vector2) -> String:
+	return _action_sous(pos)
+
+
+func collees() -> bool:
+	var rects := _rectangles().values()
+	for i in rects.size():
+		for j in i:
+			if (rects[i] as Rect2).intersects(rects[j]):
+				return true
+	return false
 
 
 func _action_sous(pos: Vector2) -> String:
@@ -77,6 +170,8 @@ func _action_sous(pos: Vector2) -> String:
 
 
 func _input(event: InputEvent) -> void:
+	if edition:
+		return
 	if event is InputEventScreenTouch:
 		var e := make_input_local(event) as InputEventScreenTouch
 		_tenir(e.index, _action_sous(e.position) if e.pressed else "")
@@ -153,7 +248,7 @@ func _draw() -> void:
 	var rects := _rectangles()
 	for nom: String in rects:
 		var r: Rect2 = rects[nom]
-		var tenu := doigts.values().has(nom)
+		var tenu := doigts.values().has(nom) or (edition and nom == choisie)
 		_plaque(r, r.size.y / 2.0 if nom == "volant" else r.size.x * 0.16, JAUNE if tenu else BORD)
 		var couleur := JAUNE if tenu else CLAIR
 		match nom:
@@ -163,6 +258,15 @@ func _draw() -> void:
 				for x: float in [-0.12, 0.12]:
 					draw_rect(Rect2(r.get_center() + Vector2((x - 0.04) * r.size.x, -0.18 * r.size.y), Vector2(0.08, 0.36) * r.size), couleur)
 			"libre": _dessiner_appareil(r, couleur)
+			"moteur":
+				_plaque(r, r.size.x * 0.16, JAUNE if tenu else BORD, Color(FOND if moteur_tourne else ROUGE, 0.8))
+				_texte("STOP" if moteur_tourne else "DÉMARRER", r, 0.42, couleur)
+			"cligno_gauche": _dessiner_fleche(r, -1)
+			"cligno_droit": _dessiner_fleche(r, 1)
+			"boule": _texte("BOULE", r, 0.42, couleur if boule_possible or edition else Color(CLAIR, 0.35))
+			"klaxon": _dessiner_klaxon(r, couleur)
+			"feux": _texte(["FEUX : NON", "POSITION", "PHARE"][feux], r, 0.36, CLAIR if feux == FeuxScooter.Feux.ETEINTS else VERT)
+			"phare": _texte("PLEIN" if plein_phare else "CODE", r, 0.36, BLEU if plein_phare else CLAIR)
 			"vue": _texte("VUE", r, 0.36, couleur)
 			"recul": _texte("ARRIÈRE", r, 0.26, couleur)
 			"frein":
@@ -184,7 +288,7 @@ func _plaque(r: Rect2, arrondi: float, bord: Color, fond := FOND) -> void:
 
 
 func _dessiner_volant(r: Rect2, tenu: bool) -> void:
-	var place := _volant if tenu else -direction_montree
+	var place := 0.0 if edition else _volant if tenu else -direction_montree
 	var milieu := r.get_center()
 	var course := _course_volant(r)
 	draw_line(milieu - Vector2(course, 0), milieu + Vector2(course, 0), Color(1, 1, 1, 0.3), 3.0, true)
@@ -220,6 +324,23 @@ func _dessiner_gaz(r: Rect2) -> void:
 			var f := large * 0.18
 			draw_polyline(PackedVector2Array([p + Vector2(-f, -f), p, p + Vector2(f, -f)]), Color(1, 1, 1, 0.35 + 0.2 * i), 4.0, true)
 	_plaque(Rect2(x - r.size.x * 0.34, y - large * 0.2, r.size.x * 0.68, large * 0.4), large * 0.14, JAUNE, Color("3a3222"))
+
+
+## Flèche de clignotant, verte quand il est mis.
+func _dessiner_fleche(r: Rect2, cote: int) -> void:
+	var points := PackedVector2Array()
+	for p: Vector2 in [Vector2(0.30, 0), Vector2(0.02, -0.30), Vector2(0.02, -0.13), Vector2(-0.28, -0.13), Vector2(-0.28, 0.13), Vector2(0.02, 0.13), Vector2(0.02, 0.30)]:
+		points.append(r.get_center() + Vector2(p.x * cote, p.y) * r.size.y * Vector2(1.2, 1.0))
+	draw_colored_polygon(points, VERT if clignotant == cote else CLAIR)
+
+
+## Une petite trompe, comme sur le vrai bouton.
+func _dessiner_klaxon(r: Rect2, couleur: Color) -> void:
+	var c := r.get_center()
+	var h := r.size.y
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-0.35, -0.07) * h, c + Vector2(0.1, -0.09) * h, c + Vector2(0.38, -0.28) * h,
+			c + Vector2(0.38, 0.28) * h, c + Vector2(0.1, 0.09) * h, c + Vector2(-0.35, 0.07) * h]), couleur)
+	draw_arc(c + Vector2(-0.13, 0.1) * h, h * 0.13, 0.0, PI, 16, couleur, 2.5, true)
 
 
 ## Un petit appareil photo, pour la vue libre.

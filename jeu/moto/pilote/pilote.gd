@@ -1,0 +1,215 @@
+class_name Pilote
+extends Node3D
+## Le pilote : 1,68 m, casque, avec un squelette. Il réagit à ce que fait la moto, sans rien commander.
+##
+## Le corps vient de outils/blender/creer_pilote.py. Chaque geste a une force de 0 à 1 qui monte et descend en
+## douceur : les gestes se mélangent sans à-coup. Les mains et les pieds sont tenus par membres.gd.
+## Repère : celui du modèle du scooter (avant = -z, hauteur depuis le sol). Angles en degrés.
+
+const MODELE := preload("res://moto/pilote/pilote.glb")
+const DOIGTS := ["index", "middle", "ring", "pinky"]
+
+# Bassin
+const ASSIS := Vector3(0, 0.870, 0.150)
+const ASSIS_ARRET := Vector3(0, 0.862, 0.045)       # il avance sur la selle pour toucher le sol
+const RECUL_BOULE := Vector3(0, -0.008, 0.055)
+# Pieds : place de la cheville
+const CHEVILLE := 0.070                              # hauteur de la cheville au-dessus de la semelle
+const PIED_PLANCHER := Vector3(0.125, 0.4385, -0.165)
+const PIED_SOL := Vector3(0.285, CHEVILLE, 0.0)
+const PENCHE_ARRET := 2.5                            # le scooter penche un peu vers le pied posé
+# Marche arrière : chaque pied pousse sur 25 cm, l'un après l'autre
+const POUSSEE := 0.25
+const LEVEE := 0.07
+# Mains
+const PRISE := Vector3(0.302, 0.0, 0.0)              # milieu de la poignée, depuis le guidon
+const POIGNET_GAZ := 35.0
+const DOIGTS_FERMES := [58.0, 72.0, 42.0]
+const DOIGTS_LEVIER := [-28.0, 12.0, 20.0]            # deux doigts tendus vers le levier ...
+const DOIGTS_FREIN := [-20.0, 32.0, 36.0]             # ... puis serrés
+
+# Ce que fait la moto, écrit de l'extérieur
+var vitesse := 0.0
+var gaz := 0.0
+var frein := false
+var recul := false
+var boule := 0.0                                     # 0 assis, 1 couché derrière le guidon
+var braquage := 0.0                                  # radians, + = gauche
+var inclinaison := 0.0                               # radians, + = gauche
+var guidon := Transform3D.IDENTITY
+
+var _g := {"gaz": 0.0, "frein": 0.0, "arret": 1.0, "recul": 0.0, "virage": 0.0}
+var _pieds: Array[float] = [1.0, 0.0]                # 0 sur le plancher, 1 au sol
+var _pas := 0.0                                      # mètres reculés
+var _temps := 0.0
+var _arrete := true
+var _sk: Skeleton3D
+var _membres := MembresPilote.new()
+var _repos: Array[Basis] = []
+var _mains := {}                                     # côté -> repère et doigts de la main
+
+
+func _ready() -> void:
+	var modele := MODELE.instantiate()
+	add_child(modele)
+	_sk = modele.find_children("*", "Skeleton3D", true, false)[0]
+	for i in _sk.get_bone_count():
+		_repos.append(_sk.get_bone_global_rest(i).basis)
+	_membres.preparer(_sk)
+	_sk.add_child(_membres)
+	for c: String in ["_l", "_r"]:
+		_mains[c] = _etudier_main(c)
+	_process(0.0)
+
+
+## Dans la vue guidon on est dans sa tête : on garde les bras et les jambes, et l'ombre du reste.
+func vue_guidon(active: bool) -> void:
+	for nom: String in ["Tete", "Buste"]:
+		(_sk.get_node(nom) as MeshInstance3D).cast_shadow = (GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				if active else GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+
+
+## Radians : le scooter arrêté penche vers le pied posé.
+func appui() -> float:
+	return deg_to_rad(PENCHE_ARRET) * smoothstep(0.5, 1.0, _pieds[0]) * (1.0 - _g["recul"])
+
+
+func force(geste: String) -> float:
+	return _g[geste]
+
+
+## Distance entre une main ou un pied et sa place.
+func ecart(membre: String) -> float:
+	return _membres.ecart(membre)
+
+
+func _process(dt: float) -> void:
+	_temps += dt
+	_arrete = absf(vitesse) < (0.7 if _arrete else 0.35)
+	var pousse := recul and vitesse <= 0.05 or vitesse < -0.05
+	_vers("gaz", gaz if vitesse > 0.3 else 0.0, 5.0, dt)
+	_vers("frein", 1.0 if frein else 0.0, 9.0, dt)
+	_vers("arret", 1.0 if _arrete or pousse else 0.0, 4.0, dt)
+	_vers("recul", 1.0 if pousse else 0.0, 4.5, dt)
+	_vers("virage", clampf(inclinaison + braquage * 0.35, -0.7, 0.7), 5.0, dt)
+	if pousse:
+		_pas += absf(vitesse) * dt
+	_poser_buste()
+	_poser_pieds(dt, pousse)
+	_poser_mains()
+
+
+func _vers(geste: String, voulu: float, rapidite: float, dt: float) -> void:
+	_g[geste] = lerpf(_g[geste], voulu, 1.0 - exp(-rapidite * dt))
+
+
+static func _avant(degres: float) -> Basis:
+	return Basis(Vector3.RIGHT, -deg_to_rad(degres))
+
+
+func _poser_buste() -> void:
+	var arret: float = _g["arret"]
+	var arriere: float = _g["recul"]
+	var virage: float = _g["virage"]
+	var roule := clampf(absf(vitesse) / 2.0, 0.0, 1.0)
+	var freine: float = _g["frein"] * roule
+	var accelere: float = _g["gaz"] * (1.0 - freine)
+	var souffle := sin(_temps * TAU * 0.27)
+
+	var bassin := ASSIS.lerp(ASSIS_ARRET, arret) + RECUL_BOULE * boule + Vector3(0, 0, -0.03) * freine
+	bassin.x += -0.045 * smoothstep(0.2, 1.0, _pieds[0]) * (1.0 - arriere)
+	bassin.x += 0.035 * sin(_pas / POUSSEE * PI) * arriere           # il s'appuie sur le pied qui pousse
+	var penche := Basis(Vector3.BACK, virage * 0.22)
+	var i := _sk.find_bone("pelvis")
+	var racine := _sk.get_bone_global_rest(0)
+	_sk.set_bone_pose(i, racine.affine_inverse() * Transform3D(penche * _avant(-6.0 + 16.0 * boule) * _repos[i], bassin))
+
+	# Le dos : total réparti sur trois os
+	var avant := 18.0 - 6.0 * accelere + 9.0 * freine + 44.0 * boule - 4.0 * arret + 0.5 * souffle
+	var tourne := Basis(Vector3.UP, virage * 0.12 + deg_to_rad(11.0) * arriere)
+	for os_: String in ["spine_01", "spine_02", "spine_03"]:
+		_tourner(os_, tourne * _avant(avant / 3.0))
+	for c: String in ["_l", "_r"]:                                    # les épaules montent un peu en respirant
+		var s := -1.0 if c == "_l" else 1.0
+		_tourner("clavicle" + c, Basis(Vector3.BACK, s * deg_to_rad(0.9 * souffle + 1.0 - 4.0 * boule)))
+	# La tête regarde la route : elle annule la pente du dos, et part vers la sortie du virage
+	var redresse := -(avant - 6.0 + 16.0 * boule) + 4.0
+	var regard := Basis(Vector3.UP, clampf(virage * 0.75 + braquage * 0.4, -0.7, 0.7) + deg_to_rad(68.0) * arriere)
+	var droite := Basis(Vector3.BACK, -virage * 0.45)
+	_tourner("neck_01", Basis.IDENTITY.slerp(regard * droite, 0.45) * _avant(redresse * 0.5))
+	_tourner("head", Basis.IDENTITY.slerp(regard * droite, 0.55) * _avant(redresse * 0.5))
+
+
+## Tourne un os par rapport à son parent. La rotation est donnée dans les axes du scooter.
+func _tourner(nom: String, rotation_: Basis) -> void:
+	var i := _sk.find_bone(nom)
+	var parent := _repos[_sk.get_bone_parent(i)]
+	_sk.set_bone_pose_rotation(i, (parent.inverse() * rotation_ * _repos[i]).get_rotation_quaternion())
+
+
+func _poser_pieds(dt: float, pousse: bool) -> void:
+	for k in 2:
+		var c: String = ["_l", "_r"][k]
+		var s := -1.0 if k == 0 else 1.0
+		# À l'arrêt un seul pied descend, le gauche. En marche arrière, les deux.
+		var au_sol := pousse or (_arrete and k == 0)
+		_pieds[k] = move_toward(_pieds[k], 1.0 if au_sol else 0.0, dt / 0.55)
+		var p := _pieds[k]
+		# D'abord sur le côté, puis vers le bas : le pied contourne le plancher.
+		var cote := smoothstep(0.0, 0.6, p)
+		var bas := smoothstep(0.3, 1.0, p)
+		var lieu := Vector3(lerpf(PIED_PLANCHER.x, PIED_SOL.x, cote), lerpf(PIED_PLANCHER.y, PIED_SOL.y, bas) + 0.03 * sin(p * PI),
+				lerpf(PIED_PLANCHER.z, PIED_SOL.z, cote))
+		var pointe := 0.0
+		if _g["recul"] > 0.01:
+			var phase := fposmod(_pas / (2.0 * POUSSEE) + 0.5 * k, 1.0)
+			var u := fmod(phase * 2.0, 1.0)
+			var pose := phase < 0.5                                       # ce pied pousse, l'autre revient
+			var z := lerpf(POUSSEE / 2.0, -POUSSEE / 2.0, u if pose else 1.0 - u) + 0.02
+			lieu.z = lerpf(lieu.z, z, _g["recul"] * bas)
+			lieu.y += 0.0 if pose else LEVEE * sin(u * PI) * _g["recul"] * bas
+			pointe = 0.0 if pose else 14.0 * sin(u * PI) * _g["recul"]
+		lieu.x *= s
+		lieu.y -= lieu.x * tan(inclinaison + appui()) * bas                # le sol, vu du scooter penché
+		var m: MembresPilote.Membre = _membres.membres["jambe" + c]
+		m.cible = lieu
+		m.tour = Basis(Vector3.UP, -s * deg_to_rad(4.0 + 10.0 * cote)) * _avant(pointe)
+		m.pli = Vector3(s * lerpf(lerpf(0.20, 0.13, boule), 0.42, cote), 1.1, -0.9)
+
+
+## Repère de la main au repos : sens des doigts, côté du pouce, et place des articulations.
+func _etudier_main(c: String) -> Dictionary:
+	var ou := func(nom: String) -> Vector3: return _sk.get_bone_global_rest(_sk.find_bone(nom + c)).origin
+	var doigts: Vector3 = (ou.call("middle_01") - ou.call("hand")).normalized()
+	var pouce: Vector3 = (ou.call("index_01") - ou.call("pinky_01")).slide(doigts).normalized()
+	var paume := doigts.cross(pouce) * (1.0 if c == "_l" else -1.0)
+	return {"repere": Basis(doigts, pouce, doigts.cross(pouce)), "paume": paume, "ferme": doigts.cross(paume).normalized(),
+		"pouce": pouce.cross(paume).normalized(), "longueur": (ou.call("hand") as Vector3).distance_to(ou.call("middle_01"))}
+
+
+func _poser_mains() -> void:
+	var freine: float = _g["frein"]
+	for c: String in ["_l", "_r"]:
+		var s := -1.0 if c == "_l" else 1.0
+		var main: Dictionary = _mains[c]
+		var tourne := guidon.basis
+		if s > 0.0:                                                     # la poignée de gaz tourne avec le poignet
+			tourne = tourne * Basis(Vector3.RIGHT, deg_to_rad(POIGNET_GAZ) * gaz)
+		var doigts := Vector3(0, -0.30, -0.95).normalized()
+		var pouce := Vector3(-s, 0, 0)
+		var voulu := tourne * Basis(doigts, pouce, doigts.cross(pouce))
+		var rotation_: Basis = voulu * (main["repere"] as Basis).transposed()
+		var m: MembresPilote.Membre = _membres.membres["bras" + c]
+		m.tour = rotation_
+		m.cible = (guidon * Vector3(s * PRISE.x, PRISE.y, PRISE.z)
+				- voulu.x * main["longueur"] * 0.80 - rotation_ * (main["paume"] as Vector3) * 0.034)
+		m.pli = Vector3(s * lerpf(0.62, 0.36, boule), lerpf(0.90, 0.72, boule), 0.20)
+		for d: String in DOIGTS:
+			for j in 3:
+				var angle: float = DOIGTS_FERMES[j]
+				if d == "index" or d == "middle":                       # deux doigts sur le levier
+					var levier := lerpf(DOIGTS_LEVIER[j], DOIGTS_FREIN[j], smoothstep(0.5, 1.0, freine))
+					angle = lerpf(angle, levier, smoothstep(0.0, 0.5, freine))
+				_tourner("%s_0%d%s" % [d, j + 1, c], Basis(main["ferme"], deg_to_rad(angle)))
+		for j in 3:
+			_tourner("thumb_0%d%s" % [j + 1, c], Basis(main["pouce"], deg_to_rad([30.0, 25.0, 25.0][j])))

@@ -7,8 +7,11 @@ signal vitesse_changee(metres_par_seconde: float)
 signal inclinaison_changee(radians: float)
 signal guidon_tourne(radians: float)
 signal distance_changee(metres: float)
+signal boule_changee(part: float)        # 0 = le pilote est assis, 1 = il est baissé
 
 const G := 9.81
+const VITESSE_BOULE := 1.5               # m/s : en dessous, le pilote reste assis
+const DUREE_BOULE := 0.6                 # s pour se baisser ou se relever
 const PART_VITESSE_PETIT_GAZ := 0.2      # part de la vitesse maximale avec un tout petit gaz
 
 @export var reglages: ReglagesMoto
@@ -16,7 +19,9 @@ const PART_VITESSE_PETIT_GAZ := 0.2      # part de la vitesse maximale avec un t
 # Commandes, écrites de l'extérieur
 var gaz := 0.0             # 0 .. 1 : plus on tire, plus elle accélère et plus elle va vite
 var frein := false
+var moteur_tourne := false # sans moteur, le gaz ne fait rien
 var recul := false
+var boule := false         # le joueur veut se baisser
 var direction := 0.0       # -1 (droite) .. +1 (gauche)
 
 # État
@@ -24,12 +29,14 @@ var vitesse := 0.0         # m/s, négative en marche arrière
 var cap := 0.0             # radians (0 = vers -Z ; positif = vers la gauche)
 var braquage := 0.0        # direction lissée
 var inclinaison := 0.0     # radians
+var part_boule := 0.0      # 0 .. 1
 var distance := 0.0        # mètres parcourus, marche arrière comprise
 
 
 func _physics_process(dt: float) -> void:
 	braquage = move_toward(braquage, direction, 4.0 * dt)
 
+	part_boule = move_toward(part_boule, 1.0 if boule and boule_possible() else 0.0, dt / DUREE_BOULE)
 	_changer_vitesse(dt)
 
 	# Plus on va vite, moins le guidon tourne.
@@ -52,6 +59,7 @@ func _physics_process(dt: float) -> void:
 	guidon_tourne.emit(angle_guidon)
 	distance_changee.emit(distance)
 	inclinaison_changee.emit(inclinaison)
+	boule_changee.emit(part_boule)
 
 
 ## Pose la moto à l'arrêt, compteur de distance à zéro.
@@ -62,14 +70,25 @@ func placer(endroit: Vector3, nouveau_cap: float) -> void:
 	vitesse = 0.0
 	braquage = 0.0
 	inclinaison = 0.0
+	part_boule = 0.0
 	distance = 0.0
+
+
+## Se baisser ne sert qu'en roulant : pas à l'arrêt, ni en reculant, ni en freinant.
+func boule_possible() -> bool:
+	return vitesse > VITESSE_BOULE and not frein and not recul
+
+
+## Vitesse la plus haute avec le gaz tiré comme maintenant. Baissé, l'air freine moins.
+func plafond() -> float:
+	return reglages.vitesse_max * lerpf(PART_VITESSE_PETIT_GAZ, 1.0, gaz) * (1.0 + reglages.gain_boule * part_boule)
 
 
 ## « recul » freine d'abord si la moto avance, puis le pilote recule lentement avec les pieds.
 func _changer_vitesse(dt: float) -> void:
-	var plafond := reglages.vitesse_max * lerpf(PART_VITESSE_PETIT_GAZ, 1.0, gaz)
-	if gaz > 0.0 and not frein and not recul and vitesse <= plafond:
-		vitesse = minf(vitesse + reglages.acceleration * gaz * dt, plafond)
+	var limite := plafond()
+	if moteur_tourne and gaz > 0.0 and not frein and not recul and vitesse <= limite:
+		vitesse = minf(vitesse + reglages.acceleration * gaz * dt, limite)
 	elif (frein or recul) and vitesse > 0.0:
 		vitesse = maxf(vitesse - reglages.freinage * dt, 0.0)
 	elif recul and not frein:

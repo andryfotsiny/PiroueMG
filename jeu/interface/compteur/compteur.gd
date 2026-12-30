@@ -6,6 +6,7 @@ var _vitesse: Label
 var _distance: Label
 var _nature: Label
 var _images: Label
+var _aide: Label
 
 
 func _ready() -> void:
@@ -17,6 +18,10 @@ func _ready() -> void:
 	_nature.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)   # toute la largeur, texte centré
 	_nature.offset_top = 20
 	_nature.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_aide = _etiquette(28)
+	_aide.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_aide.offset_top = 66
+	_aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_images = _etiquette(22)
 	_images.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_images.offset_top = 24
@@ -44,6 +49,11 @@ func afficher_vitesse(metres_par_seconde: float) -> void:
 
 func afficher_distance(metres: float) -> void:
 	_distance.text = ReglagesJoueur.texte_distance(metres)
+
+
+## Un conseil sous le nom de l'endroit. Vide = rien.
+func afficher_aide(texte: String) -> void:
+	_aide.text = texte
 
 
 func afficher_nature(est_reel: bool, source: String) -> void:

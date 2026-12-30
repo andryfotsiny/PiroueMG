@@ -20,6 +20,9 @@ const SCENE_MOTO := preload("res://moto/moto.tscn")
 
 var route: DonneesRoute
 var moto: MotoPhysique
+var moteur: MoteurScooter
+var visuel: MotoVisuel
+var klaxon: Klaxon
 var camera: CameraSuivi
 var terrain: TerrainPlat
 var compteur: Compteur
@@ -41,7 +44,9 @@ func _ready() -> void:
 	ReglagesJoueur.actuels().appliquer(get_viewport())
 	route = DonneesRoute.charger(ROUTE_JSON)
 
-	add_child(Ambiance.new())
+	var ambiance := Ambiance.new()
+	add_child(ambiance)
+	ReglagesJoueur.actuels().changed.connect(_choisir_moment.bind(ambiance))
 	terrain = TerrainPlat.new()
 	add_child(terrain)
 	if _dans_la_cour():
@@ -62,6 +67,7 @@ func _ready() -> void:
 	_creer_vue_libre()
 
 	_creer_moto()
+	_choisir_moment(ambiance)
 	camera = CameraSuivi.new()
 	if _dans_la_cour():
 		# Comme les photos de Michel : à 3,4 m derrière, téléphone tenu à 2,05 m de haut.
@@ -76,6 +82,11 @@ func _ready() -> void:
 	_lire_options()
 
 
+func _choisir_moment(ambiance: Ambiance) -> void:
+	ambiance.choisir_soir(ReglagesJoueur.actuels().soir)
+	visuel.choisir_soir(ReglagesJoueur.actuels().soir)
+
+
 func _dans_la_cour() -> bool:
 	return route.source == "video"
 
@@ -86,7 +97,13 @@ func _creer_moto() -> void:
 		moto.reglages = REGLAGES_COUR
 	moto.vitesse_changee.connect(compteur.afficher_vitesse)
 	moto.distance_changee.connect(compteur.afficher_distance)
+	moto.distance_changee.connect(_montrer_total)
 	add_child(moto)
+	moteur = moto.get_node("Moteur")
+	moteur.essence = minf(ReglagesJoueur.actuels().essence, moto.reglages.reservoir)
+	visuel = moto.get_node("Visuel")
+	klaxon = moto.get_node("Klaxon")
+	visuel.reservoir = moto.reglages.reservoir
 	_placer_au_depart()
 
 
@@ -122,11 +139,17 @@ func _mettre_en_pause(oui: bool) -> void:
 		_garder_distance()
 
 
-## Ajoute au total du pilote les mètres faits depuis la dernière fois.
+## Le compteur du scooter montre le total de toutes les balades.
+func _montrer_total(metres: float) -> void:
+	visuel.afficher_total(ReglagesJoueur.actuels().distance_totale + maxf(metres - _distance_gardee, 0.0))
+
+
+## Garde l'essence, et ajoute au total du pilote les mètres faits depuis la dernière fois.
 func _garder_distance() -> void:
-	if pilote != null or moto.distance <= _distance_gardee:
+	if pilote != null or moteur == null:
 		return
-	ReglagesJoueur.actuels().distance_totale += moto.distance - _distance_gardee
+	ReglagesJoueur.actuels().essence = moteur.essence
+	ReglagesJoueur.actuels().distance_totale += maxf(moto.distance - _distance_gardee, 0.0)
 	_distance_gardee = moto.distance
 	ReglagesJoueur.actuels().enregistrer()
 
@@ -136,8 +159,29 @@ func _sur_appui(action: String) -> void:
 		_changer_de_vue()
 	elif action == "libre":
 		_regarder_librement(true)
+	elif action == "cligno_gauche":
+		_clignoter(-1)
+	elif action == "cligno_droit":
+		_clignoter(1)
+	elif action == "feux":                           # éteints, position, phare, puis éteints
+		visuel.feux.feux = ((visuel.feux.feux + 1) % FeuxScooter.Feux.size()) as FeuxScooter.Feux
+		boutons.feux = visuel.feux.feux
+	elif action == "phare":
+		visuel.feux.plein = not visuel.feux.plein
+		boutons.plein_phare = visuel.feux.plein
+	elif action == "moteur":
+		if moteur.allume:
+			moteur.couper()
+		else:
+			moteur.demarrer()
 	elif action == "pause":
 		_mettre_en_pause(true)
+
+
+## Un deuxième appui du même côté éteint le clignotant.
+func _clignoter(cote: int) -> void:
+	boutons.clignotant = 0 if boutons.clignotant == cote else cote
+	visuel.clignoter(boutons.clignotant)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -162,7 +206,7 @@ func _regarder_librement(oui: bool) -> void:
 	boutons.set_process_input(not oui)
 	compteur.visible = not oui
 	vue_libre.ouvrir(oui)
-	(moto.get_node("Visuel") as MotoVisuel).vue_guidon(camera.guidon and not oui)
+	visuel.vue_guidon(camera.guidon and not oui)
 	if oui:
 		camera.commencer_libre(moto)
 	else:
@@ -172,7 +216,7 @@ func _regarder_librement(oui: bool) -> void:
 
 func _changer_de_vue() -> void:
 	camera.guidon = not camera.guidon
-	(moto.get_node("Visuel") as MotoVisuel).vue_guidon(camera.guidon)
+	visuel.vue_guidon(camera.guidon)
 	camera.suivre(moto, 1.0)
 
 
@@ -217,13 +261,22 @@ func _placer_comme_la_video(n: PackedFloat64Array) -> void:
 
 
 func _physics_process(_dt: float) -> void:
+	boutons.moteur_tourne = moteur.allume
+	boutons.boule_possible = moto.boule_possible()
+	klaxon.appuyer(Input.is_action_pressed("klaxon") and not camera.libre)
+	compteur.afficher_aide("" if moteur.allume else "Appuie sur DÉMARRER")
 	if pilote != null:
+		moteur.demarrer()
 		pilote.conduire(moto, route)
 	else:
 		moto.gaz = Input.get_action_strength("gaz") if not camera.libre else 0.0
 		moto.frein = Input.is_action_pressed("frein") or camera.libre
 		moto.recul = Input.is_action_pressed("recul") and not camera.libre
 		moto.direction = _direction_voulue()
+		moto.boule = Input.is_action_pressed("boule") and not camera.libre
+	visuel.commander(moto.gaz, moto.frein, moto.recul)
+	# En vue libre la moto freine seule : le feu stop s'éteint quand elle est arrêtée.
+	visuel.freiner(moto.frein and (not camera.libre or absf(moto.vitesse) > 0.1))
 
 
 ## Le doigt ou le clavier d'abord, sinon le téléphone penché si l'option est choisie.

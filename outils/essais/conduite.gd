@@ -23,6 +23,8 @@ func touche(k):
 		var ev=InputEventKey.new(); ev.keycode=k; ev.physical_keycode=k; ev.pressed=on; Input.parse_input_event(ev); await att(.05)
 func suite():
 	var dep=b.moto.position
+	ok("moteur eteint au debut",not b.moteur.allume); pose(0,"gaz",true,.5,.95); await att(.4); ok("sans moteur, pas de depart",b.moto.vitesse==0.0); await img("v0.png"); pose(0,"gaz",false,.5,.5)
+	doigt(0,"moteur",true); await att(.1); doigt(0,"moteur",false); await att(.8); ok("bouton DEMARRER",b.moteur.allume and b.boutons.moteur_tourne)
 	doigt(0,"vue",true); await att(.1); doigt(0,"vue",false); await att(.1)
 	ok("vue guidon",b.camera.guidon)
 	pose(0,"gaz",true,.5,.95); await att(.8); pose(1,"volant",true,.1,.5); await att(.35); await img("v1.png")

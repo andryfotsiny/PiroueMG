@@ -84,3 +84,38 @@
     le modèle de 5,5 cm (`DECALAGE` dans `moto_visuel.gd`).
 45. **Moteur refait d'après le dessin du manuel**, en pièces séparées : Moteur, Admission, Transmission, Échappement,
     Béquilles. Elles serviront au GARAGE. Les pages du manuel ne sont ni dans le jeu ni sur GitHub.
+46. **Compteur complet, comme sur le vrai G6** : vitesse, tours, essence, heure du téléphone, kilomètres, voyants.
+    Le jeu dessine la face dans une petite image (`ecran_compteur.gd`), refaite seulement quand une valeur change.
+47. **Moteur séparé de la conduite** (`moteur_scooter.gd`) : il calcule les tours et l'essence en regardant la moto,
+    sans changer sa façon de rouler. Le son du moteur utilisera ces tours.
+48. **Réservoir vide = plein automatique**, tant qu'il n'y a pas de station-service. Michel peut changer cette règle.
+49. **Son du vrai G6 de Michel** (`outils/decouper_sons.py`). L'enregistrement est dans `donnees/moto/`, jamais publié.
+    Le script mesure les tours, puis fabrique quatre boucles de 7 s à 2000, 3000, 5000 et 7200 tours. Le jeu les mélange.
+    On y lit aussi le vrai ralenti (environ 2000 tours) et la descente lente des tours.
+50. **Tours liés à la vitesse** (demande de Michel) : environ 3500 tours à 20 km/h, 7300 à 90 km/h, et au plus
+    1300 tours de plus quand on accélère à fond. Son plus calme et sans bruit qui revient : boucles de 7 s où les
+    bruits étrangers sont écartés, toutes calées sur les mêmes explosions.
+51. **Touches à placer soi-même** (Options, « Placer les touches ») : on les glisse et on change leur taille. Les places
+    sont gardées en part de l'écran, donc elles restent bonnes sur un autre téléphone.
+52. **Le moteur se démarre avec un bouton** (DÉMARRER / STOP, touche E). Moteur éteint, le gaz ne fait rien. Sur le vrai,
+    il faut tenir le frein pour démarrer (manuel) : dans le jeu, le pilote le fait tout seul. On ne coupe pas en roulant.
+53. **Frein et gaz ensemble** : les tours montent jusqu'à 5500 (estimé), la moto reste retenue. Le frein lâché, elle part.
+54. **Feux d'après le manuel** (pages 3-7 à 3-9) : un bouton à trois positions (éteint, position, phare), un bouton
+    code / plein phare avec le voyant bleu. Le feu arrière et la lumière du compteur suivent les feux. Les feux demandent
+    le moteur ; le stop, les clignotants et le klaxon non. Les clignotants ne s'éteignent pas tout seuls.
+55. **Une matière par lampe** dans le modèle : le jeu l'allume par son nom et ajoute une lueur. Seul le phare
+    éclaire vraiment la cour, le soir et sans ombre. Avec trois petites lumières de plus (feu arrière, clignotants), le
+    S22 tombait à 30 images/s. Pour la même raison, les murs mats ne calculent plus de reflet des lampes.
+56. **Mode soir** (Options, « Moment ») : soleil couché, faible lumière bleue. Tout y est estimé.
+57. **Klaxon et clignotant fabriqués par calcul** (`outils/creer_sons.py`), à la demande de Michel. Ce ne sont pas les sons
+    du vrai G6 : un enregistrement pourra les remplacer, avec les mêmes noms de fichiers.
+58. **Pilote avec squelette** (`outils/blender/creer_pilote.py`) : corps de 1,68 m fait avec MPFB, habits taillés dans le
+    corps, casque gardé. Mixamo est écarté : ses fichiers ne doivent pas être redistribués, et le dépôt est public.
+59. **Mains et pieds tenus par notre petit calcul** (`membres.gd`) et non par `TwoBoneIK3D` : sa documentation est vide dans
+    cette version, et il fallait aussi orienter la main sur la poignée. Le principe est le même (deux os).
+60. **Les gestes sont calculés**, pas animés à l'avance : chaque geste a une force de 0 à 1 et ils se mélangent. Le pilote lit
+    ce que fait la moto, il ne commande rien.
+61. **BOULE** (touche B, à maintenir) : 6 % de vitesse en plus, estimé. Impossible sous 5 km/h, en reculant ou en freinant.
+62. **Cadence fixe sur Android** (`swappy_mode=0` dans `project.godot`). En automatique, Godot pouvait descendre à 15
+    images par seconde et y rester, alors que la carte graphique travaillait à 18 %. Mesuré sur le S22, qualité Haute, en
+    roulant, avec le nouveau pilote : 60 images/s le jour, 58 le soir avec les feux.

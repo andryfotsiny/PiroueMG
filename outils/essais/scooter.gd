@@ -3,15 +3,104 @@ extends SceneTree
 func _initialize():
 	var b=load("res://modes/balade/balade.tscn").instantiate(); root.add_child(b)
 	await create_timer(.4).timeout
-	var v=b.moto.get_node("Visuel"); var r=v._roues[0]; var d=v._direction
+	b.moteur.demarrer(); await create_timer(.7).timeout; var v=b.moto.get_node("Visuel"); var r=v._roues[0]; var d=v._direction
 	var a0=r.basis.y; Input.action_press("gaz"); await create_timer(.25).timeout; var a1=r.basis.y
 	print("OK   " if a1.z<a0.z-.001 else "ECHEC ","la roue tourne vers l'avant")
 	await create_timer(1.0).timeout
-	print("OK   " if v._chiffres.text==str(roundi(b.moto.vitesse*3.6)) and v._chiffres.text!="0" else "ECHEC ","compteur ",v._chiffres.text)
-	Input.action_release("gaz"); v.tourner_guidon(.5); var pire=0.0
-	for i in 2:
-		var x=-1.0 if i==0 else 1.0
-		var main=d.transform*(Vector3(x*.30,1.02,-.35)-Vector3(0,1.01,-.36))
-		var bout=v._avant_bras[i].transform*Vector3(0,0,-Vector3(.27,1.08,-.06).distance_to(Vector3(.30,1.02,-.35)))
-		pire=max(pire,main.distance_to(bout))
-	print("OK   " if pire<.002 else "ECHEC ","les bras tiennent le guidon"); quit()
+	print("OK   " if v.ecran.valeur("vitesse")==roundi(b.moto.vitesse*3.6) and v.ecran.valeur("vitesse")>0 else "ECHEC ","compteur ",v.ecran.valeur("vitesse"))
+	Input.action_release("gaz"); await _pilote(b)
+	await _compteur(b); quit()
+
+
+func _dire(bon: bool, texte: String) -> void:
+	print("OK   " if bon else "ECHEC ", texte)
+
+
+func _compteur(b) -> void:
+	var m=b.moteur; var e=b.visuel.ecran; var E=EcranCompteur
+	await create_timer(3.0).timeout
+	_dire(absf(m.tours-2000.0)<150.0 and e.valeur("tours")==2,"ralenti %d tours"%m.tours)
+	_dire(not e.valeur("moteur") and not e.valeur("huile") and not e.valeur("gauche"),"voyants eteints apres le demarrage")
+	b._placer_au_depart(); Input.action_press("gaz"); var haut=0.0
+	for i in 20: await create_timer(.05).timeout; haut=maxf(haut,m.tours)
+	Input.action_release("gaz"); _dire(haut>3200.0 and haut<=4200.0,"les tours montent avec le gaz : %d"%haut)
+	_dire(E.barres_essence(6.0,6.0)==8 and E.barres_essence(1.5,6.0)==1 and E.barres_essence(1.6,6.0)==2,"jauge : une barre a 1,5 litre")
+	b._sur_appui("cligno_gauche"); var vu={}
+	for i in 16: await create_timer(.05).timeout; vu[e.valeur("gauche")]=true
+	_dire(vu.size()==2 and not e.valeur("droite"),"le clignotant gauche clignote")
+	b._sur_appui("cligno_droit"); await create_timer(.1).timeout
+	_dire(e.valeur("droite") and not e.valeur("gauche"),"le droit remplace le gauche")
+	b._sur_appui("cligno_droit"); await create_timer(.1).timeout; _dire(not e.valeur("droite"),"deuxieme appui : eteint")
+	m.essence=0.00001; await create_timer(.3).timeout; _dire(m.essence>5.9,"reservoir vide : plein automatique")
+	b.moto.distance=250.0; b._distance_gardee=0.0; await create_timer(.1).timeout
+	_dire(e.valeur("km")=="%.1f"%(floorf((ReglagesJoueur.actuels().distance_totale+250.0)/100.0)/10.0),"kilometres "+e.valeur("km"))
+	var bon=true
+	for t in range(500,9500,50):
+		var p=SonMoteur.melange(t); var somme=0.0
+		for x in p: somme+=x*x
+		bon=bon and absf(somme-1.0)<.001
+	_dire(bon and SonMoteur.melange(3000.0)[1]>.999 and SonMoteur.melange(7200.0)[3]>.999,"melange des sons regulier")
+	# frein + gaz : les tours montent, la moto ne bouge pas
+	b._placer_au_depart(); Input.action_press("frein"); Input.action_press("gaz"); await create_timer(1.2).timeout
+	_dire(m.tours>5000.0 and b.moto.vitesse==0.0 and b.moto.distance<.01,"frein + gaz : %d tours, %.1f m/s"%[m.tours,b.moto.vitesse])
+	Input.action_release("frein"); await create_timer(.5).timeout; _dire(b.moto.vitesse>.5,"frein lache : elle part")
+	b._sur_appui("moteur"); _dire(m.allume,"on ne coupe pas en roulant")
+	Input.action_release("gaz"); Input.action_press("frein"); await create_timer(.8).timeout; Input.action_release("frein")
+	b._sur_appui("moteur"); await create_timer(1.5).timeout; _dire(not m.allume and m.tours<50.0 and e.valeur("moteur"),"moteur coupe, voyant allume")
+	Input.action_press("gaz"); await create_timer(.5).timeout; _dire(b.moto.vitesse==0.0,"moteur coupe : le gaz ne fait rien"); Input.action_release("gaz")
+	b._sur_appui("moteur"); await create_timer(1.5).timeout; _dire(m.allume and m.tours>1900.0,"il redemarre")
+	var son=b.moto.get_node("Son"); var tous=son._numeros.size()==4
+	for w in SonMoteur.BOUCLES: tous=tous and w.loop_end>90000
+	var joue=son.get_stream_playback()
+	for n in son._numeros: tous=tous and joue.is_stream_playing(n)
+	_dire(tous,"les quatre boucles jouent encore")
+	await _feux(b)
+	b.queue_free(); await create_timer(.3).timeout
+
+
+func _feux(b) -> void:
+	var F=b.visuel.feux; var e=b.visuel.ecran; var a=func(): await create_timer(.1).timeout
+	_dire(F._matieres.size()==FeuxScooter.LAMPES.size(),"toutes les lampes sont dans le modele")
+	await a.call(); _dire(F.force("feu")==0.0 and F.force("ampoule")==0.0,"feux eteints au depart")
+	b._sur_appui("feux"); await a.call(); _dire(F.force("feu")>0.0 and F.force("feu_position")>0.0 and F.force("ampoule")==0.0,"position : devant et derriere, sans phare")
+	var doux=F.force("feu_stop"); Input.action_press("frein"); await a.call(); _dire(F.force("feu_stop")>doux*2.0,"le stop brille plus que le feu arriere")
+	Input.action_release("frein"); await a.call(); _dire(F.force("feu_stop")==doux,"frein lache : stop eteint")
+	b._sur_appui("feux"); await a.call(); var code=F.force("ampoule"); _dire(code>0.0 and not e.valeur("phare"),"code, voyant bleu eteint")
+	b._sur_appui("phare"); await a.call(); _dire(F.force("ampoule")>code and e.valeur("phare"),"plein phare, voyant bleu allume")
+	var r=ReglagesJoueur.actuels(); r.soir=true; await a.call(); _dire(F._faisceau.visible,"le soir, le phare eclaire la cour")
+	r.soir=false; await a.call(); _dire(not F._faisceau.visible,"le jour, pas de lumiere en plus")
+	for cote in ["gauche","droit"]:
+		b._sur_appui("cligno_"+cote); var bon=true; var vu={}
+		for i in 16:
+			await create_timer(.05).timeout; var f=F.force("cligno_avant_"+cote); vu[f]=true
+			bon=bon and f==F.force("cligno_arriere_"+cote) and (f>0.0)==e.valeur("gauche" if cote=="gauche" else "droite") and F.force("cligno_avant_"+("droit" if cote=="gauche" else "gauche"))==0.0
+		_dire(bon and vu.size()==2,"clignotants "+cote+" avec leur voyant"); b._sur_appui("cligno_"+cote)
+	Input.action_press("klaxon"); await a.call(); _dire(b.klaxon.playing and b.klaxon.stream.loop_end>30000,"klaxon tenu : il sonne"); Input.action_release("klaxon"); await a.call(); _dire(not b.klaxon.playing,"klaxon lache : silence")
+	var bat=[0]; b.visuel.clignotant_battu.connect(func(_a): bat[0]+=1); b._sur_appui("cligno_droit"); await create_timer(1.5).timeout; b._sur_appui("cligno_droit"); await a.call(); var fin=bat[0]; await create_timer(.8).timeout
+	_dire(fin>=4 and fin<=6 and bat[0]==fin,"le clignotant fait clic-clac, puis se tait : %d"%fin)
+	b._sur_appui("moteur"); await create_timer(1.5).timeout; _dire(F.force("ampoule")==0.0 and F.force("feu")==0.0,"moteur coupe : feux eteints")
+	Input.action_press("frein"); await a.call(); _dire(F.force("feu_stop")==1.0,"le stop marche sans moteur"); Input.action_release("frein")
+	b._sur_appui("moteur"); await create_timer(1.5).timeout; b._sur_appui("feux"); await a.call(); _dire(F.feux==0,"troisieme position : eteint")
+
+
+func _pilote(b) -> void:
+	var p=b.visuel.pilote; var m=b.moto; var att=func(s): await create_timer(s).timeout
+	var pire=func(): var e=0.0; for n in p._membres.membres: e=maxf(e,p.ecart(n)); return e
+	b._placer_au_depart(); await att.call(1.0); _dire(p._pieds[0]==1.0 and p._pieds[1]==0.0,"a l'arret, un seul pied au sol"); _dire(pire.call()<.005,"arret : mains et pieds a leur place")
+	Input.action_press("boule"); await att.call(.3); _dire(m.part_boule==0.0,"pas de boule a l'arret"); Input.action_release("boule")
+	Input.action_press("gaz"); var e=0.0
+	for i in 22: await att.call(.05); e=maxf(e,pire.call())
+	_dire(p._pieds[0]==0.0 and e<.005,"en roulant, les deux pieds sur le plancher"); _dire(p.force("gaz")>.8,"gaz : le buste recule")
+	var limite=m.plafond(); Input.action_press("boule"); await att.call(.8); _dire(m.part_boule==1.0 and m.plafond()>limite*1.05,"boule : un peu plus vite"); _dire(pire.call()<.02,"boule : les mains tiennent")
+	Input.action_press("frein"); await att.call(.3); _dire(m.part_boule<.6 and p.force("frein")>.8,"frein : il se releve")
+	for a in ["gaz","boule"]: Input.action_release(a)
+	await att.call(1.5); Input.action_release("frein"); Input.action_press("recul"); await att.call(.8); e=0.0; var leve=[false,false]
+	for i in 30:
+		await att.call(.05); e=maxf(e,pire.call())
+		for k in 2: leve[k]=leve[k] or p._membres.membres["jambe"+["_l","_r"][k]].cible.y>.10
+	_dire(leve[0] and leve[1] and e<.03,"recul : les pieds poussent tour a tour (%d mm)"%(e*1000)); _dire(m.part_boule==0.0 and p.force("recul")>.9,"recul : il regarde derriere")
+	Input.action_release("recul"); await att.call(.5); m.direction=0.0
+	e=0.0
+	for angle in [-.6,-.3,.3,.6]:
+		b.moto.set_physics_process(false); b.visuel.tourner_guidon(angle); await att.call(.1); e=maxf(e,maxf(p.ecart("bras_l"),p.ecart("bras_r")))
+	b.moto.set_physics_process(true); _dire(e<.02,"guidon braque a fond : les mains tiennent (%d mm)"%(e*1000)); b._placer_au_depart()

@@ -34,11 +34,27 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 - Moteur (Blender) : formes et places lues sur le dessin et les vues de côté du manuel, à 1 ou 2 cm près. Estimés, car
   le dessin ne montre que le côté gauche : épaisseur des pièces, dessous du moteur, tuyau d'échappement, tuyaux fins,
   béquille centrale repliée. Le réservoir, la batterie et le coffre sous la selle ne sont pas encore faits.
+- Compteur : tours maximum (9000), consommation et nombre de barres (11 pour les tours, 8 pour
+  l'essence) estimés. Les boutons MODE et ADJ ne marchent pas encore. Voyant de batterie :
+  allumé seulement au démarrage.
+- Feux : couleurs, forces et portée estimées, aucune image des lampes allumées. Place et forme des clignotants
+  derrière les vitres fumées estimées. L'appel de phares (PASSING) manque. Le phare traverse les objets (pas d'ombre).
+- S22, 30 décembre, qualité haute, en roulant le jour : 59 images/s avant les feux, 58 après. Avec le nouveau
+  pilote et la cadence fixe (décision 62) : 60 le jour, 58 le soir avec le phare.
+- Le feu arrière et les clignotants n'éclairent ni le sol ni les murs, seulement une lueur autour d'eux.
+- Mode soir : ciel et lumière estimés, aucune vidéo de la cour à cette heure. Pas de lampe allumée aux maisons.
+- Son du moteur : enregistré à l'arrêt, sur WhatsApp. Entre 3000 et 5000 tours, le vrai son vient de moments où le gaz
+  était lâché. Klaxon et clignotant fabriqués par calcul,
+  note estimée. Pas encore de son pour les pneus, le vent, les freins et les chocs.
 - Pneu arrière : 130/70-12 lu sur le scooter de Michel, 120/70-12 dans le manuel. À vérifier sur le pneu.
 - Les noms KYMCO, G6 et NISK sont des marques : à revoir avant toute publication du jeu.
 - La moto garée dans la vidéo n'est pas le G6 : ne pas s'en servir comme modèle.
 - 30 images/s vues une fois devant le garage. Remesuré ensuite au même endroit : 60 pendant 1 minute, aucune
   image perdue. Non reproduit : à surveiller, surtout quand le téléphone chauffe.
+
+- Pilote : visage, corpulence et couleur de peau estimés. Gestes réglés à l'œil, sans vidéo de Michel sur son scooter.
+  Le pied posé à l'arrêt est toujours le gauche. Le poignet se plie sans torsion de l'avant-bras.
+- BOULE : le gain de 6 % est estimé ; il se verra surtout sur la route, car la cour est lente.
 
 ## Approximatif dans les matières (étape 5)
 - Fissures, taches et carreaux : même style que les vrais, mais pas à la même place.
