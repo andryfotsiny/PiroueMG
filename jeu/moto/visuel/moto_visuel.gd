@@ -8,11 +8,12 @@ extends Node3D
 signal clignotant_battu(allume: bool)       # à chaque fois que les clignotants s'allument ou s'éteignent
 
 const MODELE := preload("res://moto/visuel/scooter_g6.glb")
-const RAYON_ROUE := 0.229          # pneus 110/70-12
+const RAYONS := [0.243, 0.229]     # m : pneu arrière 130/70-12, pneu avant 110/70-12
 const PERIODE_CLIGNOTANT := 0.7    # secondes, allumé puis éteint
 const DUREE_ESSAI_VOYANTS := 1.2   # secondes au démarrage
 const DUREE_CONTROLE_MOTEUR := 3.0  # le voyant du moteur s'éteint après le démarrage (manuel)
 const TOURS_MOTEUR_PARTI := 1000.0
+const TOURS_MOTEUR_COUPE := 100.0
 
 # Mêmes valeurs que dans creer_moto.py.
 const DECALAGE := 0.055            # m : recule le modèle pour que le zéro soit au milieu des roues
@@ -21,7 +22,8 @@ const AXE_DIRECTION := Vector3(0, 0.78, 0.325)       # le guidon tourne autour d
 
 var _vitesse := 0.0
 var _direction: Node3D             # guidon, fourche, roue avant et mains
-var _roues: Array[Node3D] = []
+var _roues: Array[Node3D] = []     # arrière, avant
+var mouvements := MouvementsScooter.new()   # suspension et béquille
 var pilote := Pilote.new()
 
 var ecran := EcranCompteur.new()   # l'image du compteur
@@ -42,9 +44,10 @@ func _ready() -> void:
 	modele.position.z = DECALAGE
 	add_child(modele)
 	_direction = modele.get_node("Direction")
-	_roues = [modele.get_node("RoueArriere"), modele.get_node("Direction/RoueAvant")]
+	_roues = [modele.get_node("GroupeMoteur/RoueArriere"), modele.get_node("Direction/RoueAvant")]
 	pilote.guidon = _direction.transform
 	modele.add_child(pilote)
+	mouvements.installer(modele)
 	_poser_ecran()
 	add_child(feux)
 	feux.installer([modele.get_node("Carenages"), _direction])
@@ -52,8 +55,11 @@ func _ready() -> void:
 
 
 func _process(dt: float) -> void:
-	for roue: Node3D in _roues:
-		roue.rotate_x(-_vitesse / RAYON_ROUE * dt)
+	for i in _roues.size():
+		_roues[i].rotate_x(-_vitesse / RAYONS[i] * dt)
+	mouvements.moteur_coupe = _tours < TOURS_MOTEUR_COUPE and not pilote.recul
+	mouvements.avancer(_vitesse, dt)
+	pilote.bequille = mouvements.appui_bequille()
 	pilote.vitesse = _vitesse
 	pilote.guidon = _direction.transform
 	_actualiser_ecran(dt)

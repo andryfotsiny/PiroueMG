@@ -5,7 +5,7 @@
 
 Le corps et le squelette viennent de MPFB (MakeHuman pour Blender) : outil libre, corps en licence CC0.
 Les habits sont taillés dans le corps : la peau est lissée puis gonflée, donc ils suivent les mêmes os.
-Casque, tee-shirt noir, jogging et baskets : comme sur les photos de Michel.
+Casque de Michel (casque.py), tee-shirt noir, jogging et baskets : comme sur les photos de Michel.
 """
 import math
 import sys
@@ -18,6 +18,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, str(Path(__file__).parent))
 from bl_ext.user_default.mpfb.services.humanservice import HumanService
 from bl_ext.user_default.mpfb.services.targetservice import TargetService
+from casque import casque
 from formes import boule, bruit, fondre, joindre, lisser, matiere, objet, plaque, triangles, tube
 
 RACINE = Path(__file__).resolve().parents[2]
@@ -110,44 +111,6 @@ def attacher(o, os_nom):
     return o
 
 
-def casque(c):
-    """Casque blanc, visière noire. c : milieu de la tête (repère du jeu)."""
-    def surface(lat, lon, r=1.0):
-        """Coque : lat 90 = sommet, lon 0 = devant."""
-        a, o = math.radians(lat), math.radians(lon)
-        if lat < -40:
-            a = math.radians(-40 - (-40 - lat) * 0.9)
-        x = 0.124 * math.cos(a) * math.sin(o)
-        z = -math.cos(a) * math.cos(o) * (0.150 if abs(lon) < 90 else 0.148)
-        h = 0.132 * math.sin(a) if lat > 0 else 0.152 * math.sin(a)
-        return (c.x + x * r, c.y + h * r, c.z + z * r)
-    lats, lons = [-60, -52, -40, -28, -14, 0, 12, 24, 36, 48, 60, 72, 82], list(range(-180, 180, 12))
-    points = [surface(la, lo) for la in lats for lo in lons] + [surface(90, 0)]
-    n = len(lons)
-    faces, noms = [], []
-    for i in range(len(lats) - 1):
-        for j in range(n):
-            faces.append((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j))
-            noms.append("casque")
-    faces += [((len(lats) - 1) * n + j, (len(lats) - 1) * n + (j + 1) % n, len(points) - 1) for j in range(n)] + [tuple(range(n))]
-    noms += ["casque"] * n + ["plastique"]
-    p = [objet("coque", points, faces, noms, 60)]
-    def bande(nom, la0, la1, demi, r, mat, k=5):
-        """Morceau de coque un peu plus grand, posé dessus (visière, joint)."""
-        ls = [la0 + (la1 - la0) * i / k for i in range(k + 1)]
-        os = [-demi + 2 * demi * j / 16 for j in range(17)]
-        pts = [surface(la, lo * (1 - 0.10 * abs(i / k - 0.5) * 2), r) for i, la in enumerate(ls) for lo in os]
-        return objet(nom, pts, [(i * 17 + j, i * 17 + j + 1, (i + 1) * 17 + j + 1, (i + 1) * 17 + j) for i in range(k) for j in range(16)], mat, 60)
-    p.append(bande("joint", -18, 38, 86, 1.010, "plastique"))
-    p.append(bande("visiere", -14, 34, 82, 1.026, "visiere"))
-    for s in (-1, 1):
-        x, h, z = surface(10, s * 90, 1.02)
-        p.append(tube("pivot", [(x - s * 0.006, h, z), (x + s * 0.006, h, z)], 0.017, "plastique", 14))
-    p.append(tube("bord", [surface(-60, lo, 1.0) for lo in range(-180, 181, 12)], 0.006, "plastique", 8, bouts=False))
-    p.append(plaque("aeration", [surface(-34, lo, 1.02) for lo in (-14, 0, 14)] + [surface(-42, lo, 1.02) for lo in (12, 0, -12)], 0.006, "plastique", 0.002))
-    return p
-
-
 def chaussure(cheville, pointe):
     """Basket posée au sol, sous la cheville, tournée vers la pointe du pied (repère de Blender)."""
     p = [fondre("chaussure", [boule("talon", (0, 0.051, 0.055), (0.040, 0.046, 0.048), "basket", 14), boule("pied", (0, 0.039, -0.045), (0.044, 0.034, 0.095), "basket", 16),
@@ -172,7 +135,6 @@ def construire():
     matiere("basket", "e4e2dd", 0.0, 0.7)
     matiere("casque", "e9e9e9", 0.0, 0.18)
     matiere("plastique", "26272a", 0.0, 0.62)
-    matiere("visiere", "0c0e12", 0.3, 0.06)
     p, faces, poids, os_ = corps()
     tete = {o.name: o.head_local.copy() for o in os_.data.bones}
     def part(i, *debuts):
@@ -214,8 +176,9 @@ def construire():
     sommet = p[:, 2].max()
     crane = p[p[:, 2] > sommet - 0.16]
     milieu = (crane.min(axis=0) + crane.max(axis=0)) / 2
-    coque = attacher(joindre("casque", casque(Vector((0, sommet + 0.014 - 0.132, -milieu[1])))), "head")
+    coque = attacher(joindre("casque", casque(Vector((0, sommet + 0.004 - 0.128, -milieu[1])))), "head")
     chaussures = [attacher(chaussure(tete["foot" + c], tete["ball" + c]), "foot" + c) for c in ("_l", "_r")]
+    nuque.data.uv_layers.new(name="UVMap")          # sinon le décor du casque se perd en joignant les pièces
     objets = [tee, joindre("Jambes", [pantalon] + chaussures), peau, joindre("Tete", [nuque, coque])]
     for o in objets:
         o.parent = os_
@@ -242,8 +205,9 @@ if __name__ == "__main__":
         cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
         sc.collection.objects.link(cam)
         sc.camera, cam.data.lens = cam, 60
-        for nom, place in {"face": (0, 4.0, 1.1), "cote": (4.0, 0, 1.1), "dos": (-1.6, -3.6, 1.3)}.items():
+        for nom, place in {"face": (0, 4.0, 1.1), "cote": (4.0, 0, 1.1), "dos": (-1.6, -3.6, 1.3), "tete_d": (1.6, 0, 1.62), "tete_g": (-1.45, 0.75, 1.75), "tete_f": (0, 1.6, 1.85), "tete_a": (0, -1.6, 1.62), "tete_h": (0, 0.25, 3.1)}.items():
             cam.location = place
-            cam.rotation_euler = (Vector((0, 0, 0.86)) - Vector(place)).to_track_quat("-Z", "Y").to_euler()
+            cam.rotation_euler = (Vector((0, 0.06, 1.55) if nom.startswith("tete") else (0, 0, 0.86)) - Vector(place)).to_track_quat("-Z", "Y").to_euler()
+            cam.data.lens = 105 if nom.startswith("tete") else 60
             sc.render.filepath = f"{dossier}/p_{nom}.png"
             bpy.ops.render.render(write_still=True)

@@ -23,6 +23,10 @@ SORTIE = RACINE / "jeu/moto/visuel/scooter_g6.glb"
 # roues est 5,5 cm devant le zéro : le jeu recule tout le modèle d'autant (DECALAGE dans moto_visuel.gd).
 AVANT, ARRIERE = (0, 0.23, -0.685), (0, 0.243, 0.575)    # pneus 110/70-12 et 130/70-12
 HAUT_COLONNE = (0, 1.01, -0.36)          # mêmes valeurs que dans moto_visuel.gd
+# Points autour desquels les pièces bougent : mêmes valeurs que dans mouvements.gd
+PIVOT_MOTEUR = (0, 0.30, 0.05)           # estimé : le moteur et la roue arrière montent ensemble
+AMORTISSEUR_BAS, AMORTISSEUR_HAUT = (0, 0.262, 0.672), (0, 0.600, 0.560)
+PIVOT_BEQUILLE = (-0.150, 0.180, -0.020)
 
 
 def matieres():
@@ -190,8 +194,7 @@ def bavette():
     for i in range(9):
         a = math.radians(-35 + 120 * i / 8)
         arc.append([(x, 0.243 + rr * math.cos(a), ARRIERE[2] + rr * math.sin(a)) for x, rr in ((-0.074, 0.244), (-0.072, 0.266), (0, 0.277), (0.072, 0.266), (0.074, 0.244), (0, 0.270))])
-    p.append(peau("garde_boue_arriere", arc, "plastique", 1))
-    return p
+    return p, [peau("garde_boue_arriere", arc, "plastique", 1)]
 
 
 def selle():
@@ -320,7 +323,8 @@ def tablier():
 def moteur():
     """Le moteur SR30B, d'après le dessin 3D du manuel Kymco (pages 8-1 et 8-3). Rend une liste par objet.
     Le dessin est mis à l'échelle avec la longueur du carter, mesurée sur la photo de côté du manuel."""
-    bloc, admission, transmission, amortisseurs, echappement = [], [], [], [], []
+    bloc, admission, transmission, echappement = [], [], [], []
+    am_haut, am_bas, ressorts = [], [], []
     def d(x, y):                                                # point du dessin -> (z, hauteur)
         return 0.655 - (1225 - x) / 1541, 0.225 + (522 - y) / 1541
     def bloc_plat(nom, contour, x0, x1, mat, bout=0.80, bord=0.007):
@@ -404,14 +408,14 @@ def moteur():
     # Amortisseurs : ressorts bleus
     for s in (-1, 1):
         bas, haut = Vector((s * 0.136, 0.262, 0.672)), Vector((s * 0.136, 0.600, 0.560))
-        amortisseurs.append(tube("tige", [bas, haut], 0.011, "metal", 10))
-        amortisseurs.append(tube("corps", [bas, bas.lerp(haut, 0.35)], 0.019, "metal", 12))
-        amortisseurs.append(tube("chemise", [bas.lerp(haut, 0.25), bas.lerp(haut, 0.95)], 0.021, "plastique", 12))
-        amortisseurs.append(ressort("ressort", bas.lerp(haut, 0.18), bas.lerp(haut, 0.92), 0.031, 0.0062, 11, "bleu"))
+        am_bas.append(tube("tige", [bas, bas.lerp(haut, 0.80)], 0.011, "metal", 10))
+        am_bas.append(tube("corps", [bas, bas.lerp(haut, 0.35)], 0.019, "metal", 12))
+        am_haut.append(tube("chemise", [bas.lerp(haut, 0.25), bas.lerp(haut, 0.95)], 0.021, "plastique", 12))
+        ressorts.append(ressort("ressort", bas.lerp(haut, 0.18), bas.lerp(haut, 0.92), 0.031, 0.0062, 11, "bleu"))
         for k in (0.165, 0.935):                                # coupelles qui tiennent le ressort
-            amortisseurs.append(tube("coupelle", [bas.lerp(haut, k - 0.012), bas.lerp(haut, k + 0.012)], 0.036, "plastique", 16))
-        amortisseurs.append(tube("oeil", [bas + Vector((-0.018, 0, 0)), bas + Vector((0.018, 0, 0))], 0.019, "metal", 12))
-        amortisseurs.append(tube("vis_oeil", [bas + Vector((s * 0.018, 0, 0)), bas + Vector((s * 0.026, 0, 0))], 0.010, "metal", 6))
+            (am_bas if k < 0.5 else am_haut).append(tube("coupelle", [bas.lerp(haut, k - 0.012), bas.lerp(haut, k + 0.012)], 0.036, "plastique", 16))
+        am_bas.append(tube("oeil", [bas + Vector((-0.018, 0, 0)), bas + Vector((0.018, 0, 0))], 0.019, "metal", 12))
+        am_bas.append(tube("vis_oeil", [bas + Vector((s * 0.018, 0, 0)), bas + Vector((s * 0.026, 0, 0))], 0.010, "metal", 6))
 
     # Échappement : tuyau sous le moteur, puis gros pot noir à huit faces, à droite
     a0, a1 = Vector((0.190, 0.250, 0.22)), Vector((0.232, 0.325, 0.795))
@@ -430,11 +434,13 @@ def moteur():
         e.append(tube("vis", [(c.x + large - 0.004, c.y + dh, c.z), (c.x + large + 0.0015, c.y + dh, c.z)], 0.0065, "metal", 6))
     e.append(tube("coude_pot", courbe([(0.0, 0.185, -0.030), (0.045, 0.118, 0.020), (0.120, 0.120, 0.110), (0.175, 0.185, 0.190), (0.190, 0.250, 0.235)], 7), 0.0165, "metal", 12))
     e.append(tube("patte_pot", [(0.105, 0.285, 0.500), (0.185, 0.300, 0.520)], 0.012, "metal", 8))
-    return bloc, admission, transmission, amortisseurs, echappement
+    return bloc, admission, transmission, (am_haut, am_bas, ressorts), echappement
 
 
 def bequilles():
-    """Béquilles repliées, repose-pieds du passager et crochets (manuel, pages 2-1, 2-2, 3-11 et 3-12)."""
+    """Béquilles repliées, repose-pieds du passager et crochets (manuel, pages 2-1, 2-2, 3-11 et 3-12).
+    Rend trois pièces : le fixe, la béquille centrale, la béquille latérale."""
+    fixe, laterale = [], []
     p = [tube("axe_centrale", [(-0.100, 0.135, 0.125), (0.100, 0.135, 0.125)], 0.011, "plastique", 10)]
     for s in (-1, 1):                                           # béquille centrale : deux jambes et leurs patins
         p.append(tube("jambe", courbe([(s * 0.070, 0.135, 0.125), (s * 0.085, 0.120, 0.220), (s * 0.118, 0.112, 0.330)], 5), 0.0115, "plastique", 10))
@@ -443,10 +449,13 @@ def bequilles():
     p.append(tube("pedale", courbe([(-0.090, 0.119, 0.235), (-0.150, 0.116, 0.270), (-0.185, 0.122, 0.330)], 5), 0.0085, "plastique", 8))
     p.append(ressort("rappel", (-0.055, 0.128, 0.140), (-0.055, 0.124, 0.215), 0.0075, 0.0018, 9, "metal"))
     # Béquille latérale rouge, couchée sous le plancher à gauche
-    p.append(biseau(objet("chape", *pave((-0.135, 0.185, -0.020), (0.012, 0.024, 0.022)), "plastique"), 0.004))
+    centrale = p
+    fixe.append(biseau(objet("chape", *pave((-0.135, 0.185, -0.020), (0.012, 0.024, 0.022)), "plastique"), 0.004))
+    p = laterale
     p.append(tube("laterale", courbe([(-0.150, 0.180, -0.020), (-0.158, 0.172, -0.110), (-0.160, 0.178, -0.225)], 5), [0.0105] * 10 + [0.009], "etrier", 10, 0.7))
     p.append(biseau(objet("pied_lateral", *pave((-0.165, 0.176, -0.235), (0.007, 0.018, 0.020)), "etrier"), 0.004))
     p.append(tube("ergot", [(-0.158, 0.172, -0.130), (-0.185, 0.182, -0.150)], 0.006, "etrier", 8))
+    p = fixe
     for s in (-1, 1):                                           # repose-pieds du passager, repliés
         p.append(biseau(objet("support_pied", *pave((s * 0.190, 0.372, 0.130), (0.010, 0.022, 0.080)), "plastique"), 0.005))
         p.append(biseau(objet("repose_pied", *pave((s * 0.202, 0.383, 0.122), (0.007, 0.016, 0.066)), "argent"), 0.005))
@@ -456,32 +465,33 @@ def bequilles():
     # Crochets à sacs : sous le guidon et devant la selle
     p.append(tube("crochet_avant", courbe([(0, 0.735, -0.312), (0, 0.722, -0.268), (0, 0.690, -0.258), (0, 0.676, -0.232), (0, 0.698, -0.216)], 5), 0.0058, "plastique", 8))
     p.append(tube("crochet_selle", courbe([(0, 0.608, -0.078), (0, 0.602, -0.112), (0, 0.578, -0.118), (0, 0.568, -0.142), (0, 0.584, -0.154)], 5), 0.0055, "plastique", 8))
-    return p
+    return fixe, centrale, laterale
 
 
 # --- Partie qui tourne avec le guidon --------------------------------------------------------------------
 
 def direction():
-    p = []
+    """Rend deux pièces : ce qui est tenu par le cadre, et le bas de la fourche qui monte et descend avec la roue."""
+    p, basse = [], []
     pente = (HAUT_COLONNE[2] - AVANT[2]) / (HAUT_COLONNE[1] - AVANT[1])
     def z(h, devant=0.0):                                       # la fourche suit l'axe du guidon jusqu'à la roue
         return HAUT_COLONNE[2] - (HAUT_COLONNE[1] - h) * pente - devant
     n = math.hypot(1, pente)
     for s in (-1, 1):
         x = s * 0.086
-        p.append(tube("fourche", [(x, 0.195, z(0.195)), (x, 0.42, z(0.42))], 0.0235, "argent", 14))
-        p.append(tube("manchon", [(x, 0.265, z(0.265)), (x, 0.385, z(0.385))], 0.026, "carbone", 14))
+        basse.append(tube("fourche", [(x, 0.195, z(0.195)), (x, 0.42, z(0.42))], 0.0235, "argent", 14))
+        basse.append(tube("manchon", [(x, 0.265, z(0.265)), (x, 0.385, z(0.385))], 0.026, "carbone", 14))
         for i in range(10):                                     # damier du manchon, face avant
             for k in (0, 1):
                 a = math.radians(-14 + 28 * ((i + k) % 2) + 22 * s)
                 h = 0.272 + 0.0115 * i + 0.0055 * k
-                p.append(objet("damier", *pave((x + 0.0262 * math.sin(a), h, z(h, 0.0285 * math.cos(a))), (0.0050, 0.0040, 0.0010)), "metal"))
-        p.append(texte("manchon_mot", "NISK", 0.030, (s * 0.1138, 0.325, z(0.325)), (0, 1 / n, pente / n), (0, -pente / n, 1 / n) if s > 0 else (0, pente / n, -1 / n), "casque", 0.2, 0.0008))
-        p.append(tube("tube", [(x, 0.42, z(0.42)), (x, 0.60, z(0.60))], 0.015, "metal", 12))
-    p.append(tube("axe", [(-0.100, 0.23, AVANT[2]), (0.100, 0.23, AVANT[2])], 0.011, "metal", 10))
+                basse.append(objet("damier", *pave((x + 0.0262 * math.sin(a), h, z(h, 0.0285 * math.cos(a))), (0.0050, 0.0040, 0.0010)), "metal"))
+        basse.append(texte("manchon_mot", "NISK", 0.030, (s * 0.1138, 0.325, z(0.325)), (0, 1 / n, pente / n), (0, -pente / n, 1 / n) if s > 0 else (0, pente / n, -1 / n), "casque", 0.2, 0.0008))
+        p.append(tube("tube", [(x, 0.34, z(0.34)), (x, 0.60, z(0.60))], 0.015, "metal", 12))
+    basse.append(tube("axe", [(-0.100, 0.23, AVANT[2]), (0.100, 0.23, AVANT[2])], 0.011, "metal", 10))
     p.append(tube("te", [(-0.09, 0.59, z(0.59)), (0.09, 0.59, z(0.59))], 0.020, "plastique", 10))
     p.append(tube("colonne", [(0, 0.60, z(0.60)), (0, 0.80, z(0.80)), (0, 0.88, -0.41), (0, 0.96, -0.395)], [0.020, 0.022, 0.050, 0.066], "plastique", 14))
-    p.append(biseau(objet("etrier", *pave((0.092, 0.300, z(0.300) + 0.045), (0.020, 0.036, 0.024)), "etrier"), 0.006))
+    basse.append(biseau(objet("etrier", *pave((0.092, 0.300, z(0.300) + 0.045), (0.020, 0.036, 0.024)), "etrier"), 0.006))
     # Tête de fourche : phare, compteur, commandes. Coupe anguleuse, bouts droits.
     def coupe(z, large, haut, bas):
         return miroir([(0, haut, z), (large * 0.55, haut - 0.010, z), (large, haut - 0.066, z), (large * 0.96, bas + (haut - bas) * 0.18, z), (large * 0.45, bas, z), (0, bas, z)])
@@ -527,7 +537,7 @@ def direction():
             return [(s * (0.278 + x * k * 1.15), 1.222 + y * k * 1.3, -0.405 + z - 0.05 * x) for x, y in forme]
         p.append(peau("retro", [retro(0.55, -0.030), retro(0.95, -0.018), retro(1.0, 0.0), retro(0.97, 0.006)], "plastique", 1, vives={i: 0.7 for i in range(6)}))
         p.append(plaque("glace", retro(0.86, 0.0085), 0.002, "miroir", 0))
-    return p
+    return p, basse
 
 
 # Face du compteur : u de gauche à droite, v de haut en bas (de 0 à 1), relevés sur la photo du vrai.
@@ -577,18 +587,34 @@ def construire():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     matieres()
     # Une pièce = un objet : le futur garage pourra les cacher ou les écarter une par une.
-    bloc, admission, transmission, amortisseurs, echappement = moteur()
-    objets = [caler_avant(joindre("Carenages", coque_arriere() + bavette() + plancher() + tablier())), joindre("Selle", selle()), joindre("Moteur", bloc), joindre("Admission", admission), joindre("Bequilles", bequilles()),
-              joindre("Transmission", transmission), joindre("Amortisseurs", amortisseurs), joindre("Echappement", echappement),
-              roue("RoueArriere", ARRIERE, True)]
-    guidon = origine(joindre("Direction", direction()), HAUT_COLONNE)
+    bloc, admission, transmission, (am_haut, am_bas, ressorts), echappement = moteur()
+    arriere, garde_boue = bavette()
+    fixe, centrale, laterale = bequilles()
+    objets = [caler_avant(joindre("Carenages", coque_arriere() + arriere + plancher() + tablier())), joindre("Selle", selle()), joindre("Bequilles", fixe),
+              origine(joindre("AmortisseursHaut", am_haut), AMORTISSEUR_HAUT), origine(joindre("AmortisseursBas", am_bas), AMORTISSEUR_BAS),
+              origine(joindre("Ressorts", ressorts), AMORTISSEUR_HAUT), origine(joindre("BequilleLaterale", laterale), PIVOT_BEQUILLE)]
+    # Le moteur du G6 porte la roue arrière : tout ce groupe tourne autour de son pivot.
+    groupe = bpy.data.objects.new("GroupeMoteur", None)
+    bpy.context.collection.objects.link(groupe)
+    groupe.location = b(PIVOT_MOTEUR)
+    mobiles = [joindre("Moteur", bloc), joindre("Admission", admission), joindre("Transmission", transmission), joindre("Echappement", echappement),
+               joindre("GardeBoueArriere", garde_boue), joindre("BequilleCentrale", centrale), roue("RoueArriere", ARRIERE, True)]
+    for o in mobiles:
+        o.parent = groupe
+        o.location = o.location - groupe.location
+    objets += mobiles
+    haut, basse = direction()
+    guidon = origine(joindre("Direction", haut), HAUT_COLONNE)
+    fourche = origine(joindre("FourcheBasse", basse), HAUT_COLONNE)
+    fourche.parent = guidon
+    fourche.location = (0, 0, 0)
     avant = roue("RoueAvant", AVANT, True)
     avant.parent = guidon
     avant.location = avant.location - guidon.location
     ecran = origine(face_compteur(), HAUT_COLONNE)
     ecran.parent = guidon
     ecran.location = (0, 0, 0)
-    objets += [guidon, avant, ecran]
+    objets += [guidon, fourche, avant, ecran]
     return objets
 
 

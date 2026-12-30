@@ -17,6 +17,7 @@ const RECUL_BOULE := Vector3(0, -0.008, 0.055)
 const CHEVILLE := 0.070                              # hauteur de la cheville au-dessus de la semelle
 const PIED_PLANCHER := Vector3(0.125, 0.4385, -0.165)
 const PIED_SOL := Vector3(0.285, CHEVILLE, 0.0)
+const PENCHE_BEQUILLE := 5.0                         # posé sur la béquille latérale
 const PENCHE_ARRET := 2.5                            # le scooter penche un peu vers le pied posé
 # Marche arrière : chaque pied pousse sur 25 cm, l'un après l'autre
 const POUSSEE := 0.25
@@ -36,6 +37,7 @@ var recul := false
 var boule := 0.0                                     # 0 assis, 1 couché derrière le guidon
 var braquage := 0.0                                  # radians, + = gauche
 var inclinaison := 0.0                               # radians, + = gauche
+var bequille := 0.0                                  # 1 : le scooter repose sur sa béquille
 var guidon := Transform3D.IDENTITY
 
 var _g := {"gaz": 0.0, "frein": 0.0, "arret": 1.0, "recul": 0.0, "virage": 0.0}
@@ -71,7 +73,7 @@ func vue_guidon(active: bool) -> void:
 
 ## Radians : le scooter arrêté penche vers le pied posé.
 func appui() -> float:
-	return deg_to_rad(PENCHE_ARRET) * smoothstep(0.5, 1.0, _pieds[0]) * (1.0 - _g["recul"])
+	return deg_to_rad(lerpf(PENCHE_ARRET * smoothstep(0.5, 1.0, _pieds[0]) * (1.0 - _g["recul"]), PENCHE_BEQUILLE, bequille))
 
 
 func force(geste: String) -> float:
@@ -160,6 +162,8 @@ func _poser_pieds(dt: float, pousse: bool) -> void:
 		var bas := smoothstep(0.3, 1.0, p)
 		var lieu := Vector3(lerpf(PIED_PLANCHER.x, PIED_SOL.x, cote), lerpf(PIED_PLANCHER.y, PIED_SOL.y, bas) + 0.03 * sin(p * PI),
 				lerpf(PIED_PLANCHER.z, PIED_SOL.z, cote))
+		if k == 0:                                                       # il laisse la place à la béquille
+			lieu += Vector3(0.03, 0.0, 0.08) * bequille * bas
 		var pointe := 0.0
 		if _g["recul"] > 0.01:
 			var phase := fposmod(_pas / (2.0 * POUSSEE) + 0.5 * k, 1.0)

@@ -119,3 +119,9 @@
 62. **Cadence fixe sur Android** (`swappy_mode=0` dans `project.godot`). En automatique, Godot pouvait descendre à 15
     images par seconde et y rester, alors que la carte graphique travaillait à 18 %. Mesuré sur le S22, qualité Haute, en
     roulant, avec le nouveau pilote : 60 images/s le jour, 58 le soir avec les feux.
+63. **Suspension visuelle** (`mouvements.gd`) : la carrosserie bouge sur deux ressorts, les roues restent au sol. La conduite
+    n'en dépend pas. Le moteur, le pot et la roue arrière tournent ensemble autour d'un pivot, comme sur un vrai scooter.
+64. **Béquille latérale automatique** : elle se pose quand le moteur est coupé à l'arrêt, et se plie au démarrage ou en
+    reculant. Pas de bouton en plus. La béquille centrale est une pièce à part, repliée : elle servira au GARAGE.
+65. **Casque de Michel** (`outils/blender/casque.py`) : forme et dessins relevés sur ses 6 photos. Le décor est une image
+    calculée par le script ; les photos ne sont ni dans le jeu ni sur GitHub.

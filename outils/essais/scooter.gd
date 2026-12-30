@@ -8,7 +8,7 @@ func _initialize():
 	print("OK   " if a1.z<a0.z-.001 else "ECHEC ","la roue tourne vers l'avant")
 	await create_timer(1.0).timeout
 	print("OK   " if v.ecran.valeur("vitesse")==roundi(b.moto.vitesse*3.6) and v.ecran.valeur("vitesse")>0 else "ECHEC ","compteur ",v.ecran.valeur("vitesse"))
-	Input.action_release("gaz"); await _pilote(b)
+	Input.action_release("gaz"); await _pilote(b); await _mouvements(b)
 	await _compteur(b); quit()
 
 
@@ -104,3 +104,23 @@ func _pilote(b) -> void:
 	for angle in [-.6,-.3,.3,.6]:
 		b.moto.set_physics_process(false); b.visuel.tourner_guidon(angle); await att.call(.1); e=maxf(e,maxf(p.ecart("bras_l"),p.ecart("bras_r")))
 	b.moto.set_physics_process(true); _dire(e<.02,"guidon braque a fond : les mains tiennent (%d mm)"%(e*1000)); b._placer_au_depart()
+
+
+func _mouvements(b) -> void:
+	var v=b.visuel; var m=v.mouvements; var att=func(s): await create_timer(s).timeout
+	var ecart=func(): var e=0.0; for k in 2: e=maxf(e,absf((v.global_transform.affine_inverse()*v._roues[k].global_position).y-v.RAYONS[k])); return e
+	b._placer_au_depart(); await att.call(.8); _dire(m.bequille==0.0,"moteur allume : bequille pliee")
+	Input.action_press("gaz"); var haut=0.0; var e=0.0
+	for i in 20: await att.call(.05); haut=maxf(haut,m.arriere); e=maxf(e,ecart.call())
+	var tours=[]; for k in 2: tours.append(v._roues[k].basis)
+	var chemin=b.moto.distance; await process_frame; await process_frame; await process_frame; chemin=b.moto.distance-chemin
+	for k in 2: tours[k]=(tours[k].inverse()*v._roues[k].basis).get_rotation_quaternion().get_angle()
+	_dire(haut>.008,"gaz : l'arriere s'assoit de %d mm"%(haut*1000)); _dire(absf(tours[1]/tours[0]-.243/.229)<.02,"chaque roue tourne selon sa taille")
+	Input.action_release("gaz"); Input.action_press("frein"); var bas=0.0
+	for i in 12: await att.call(.05); bas=maxf(bas,m.avant); e=maxf(e,ecart.call())
+	Input.action_release("frein"); _dire(bas>.015,"frein : l'avant plonge de %d mm"%(bas*1000)); _dire(e<.006,"les roues restent au sol (%.1f mm)"%(e*1000))
+	await att.call(1.2); _dire(absf(m.avant)<.004 and absf(m.arriere)<.004,"a l'arret, la suspension se calme")
+	b.moteur.couper(); await att.call(4.0); _dire(m.bequille==1.0 and v.rotation.z>deg_to_rad(4.5),"moteur coupe : pose sur la bequille")
+	var t=m._laterale.global_transform*(m.BEQUILLE_PLIEE.normalized()*.235); _dire(absf(t.y-b.moto.global_position.y)<.012,"la bequille touche le sol (%.0f mm)"%((t.y-b.moto.global_position.y)*1000))
+	Input.action_press("recul"); await att.call(.6); _dire(m.bequille==0.0,"recul : la bequille se plie"); Input.action_release("recul"); await att.call(.4)
+	b.moteur.demarrer(); await att.call(.8); b._placer_au_depart(); await att.call(.5); _dire(m.bequille==0.0,"moteur rallume : bequille pliee")

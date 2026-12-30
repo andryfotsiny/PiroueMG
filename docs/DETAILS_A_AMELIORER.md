@@ -40,7 +40,8 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 - Feux : couleurs, forces et portée estimées, aucune image des lampes allumées. Place et forme des clignotants
   derrière les vitres fumées estimées. L'appel de phares (PASSING) manque. Le phare traverse les objets (pas d'ombre).
 - S22, 30 décembre, qualité haute, en roulant le jour : 59 images/s avant les feux, 58 après. Avec le nouveau
-  pilote et la cadence fixe (décision 62) : 60 le jour, 58 le soir avec le phare.
+  pilote et la cadence fixe (décision 62) : 60 le jour, 58 le soir avec le phare. Pareil avec la suspension et le
+  casque de Michel : 60 et 58.
 - Le feu arrière et les clignotants n'éclairent ni le sol ni les murs, seulement une lueur autour d'eux.
 - Mode soir : ciel et lumière estimés, aucune vidéo de la cour à cette heure. Pas de lampe allumée aux maisons.
 - Son du moteur : enregistré à l'arrêt, sur WhatsApp. Entre 3000 et 5000 tours, le vrai son vient de moments où le gaz
@@ -55,6 +56,11 @@ Si elles ne correspondent pas : changer `CORRECTION_ECHELLE` dans `outils/creer_
 - Pilote : visage, corpulence et couleur de peau estimés. Gestes réglés à l'œil, sans vidéo de Michel sur son scooter.
   Le pied posé à l'arrêt est toujours le gauche. Le poignet se plie sans torsion de l'avant-bras.
 - BOULE : le gain de 6 % est estimé ; il se verra surtout sur la route, car la cour est lente.
+
+- Suspension : course, dureté, pivot du moteur et petites bosses du béton estimés. Le manuel lu ne les donne pas.
+- Béquille latérale : angle ouvert et penché du scooter (5 degrés) estimés.
+- Casque : visière dessinée fumée et opaque, car le pilote n'a pas de visage derrière. La vraie est claire. Le levier
+  de gauche, la sangle et les rayures manquent. La marque GIKE est visible : à décider avant toute publication.
 
 ## Approximatif dans les matières (étape 5)
 - Fissures, taches et carreaux : même style que les vrais, mais pas à la même place.

@@ -44,7 +44,7 @@ Créé par `outils/creer_lieu.py`, lu par `jeu/monde/decor/lieu/lieu_3d.gd`.
 | `jeu/monde/ambiance/` | ciel, brouillard, soleil, jour ou soir |
 | `jeu/moto/physique/` | mouvement et réglages (`moto_simple.tres`) |
 | `jeu/moto/moteur/` | tours du moteur, essence, son du moteur et klaxon |
-| `jeu/moto/visuel/` | dessin de la moto, écran de son compteur et feux |
+| `jeu/moto/visuel/` | dessin de la moto, suspension, béquille, écran de son compteur et feux |
 | `jeu/moto/pilote/` | le pilote : corps, gestes, mains et pieds |
 | `jeu/interface/commandes/` | volant à glisser, barre de gaz, frein, démarreur, téléphone penché, clavier ; page pour placer les touches |
 | `jeu/interface/compteur/` | vitesse, distance, images par seconde |
