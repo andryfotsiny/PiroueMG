@@ -310,3 +310,5 @@
 153. **Deux freins séparés** (étape 4) : le poids passe sur l'avant, une roue peut se bloquer. À l'avant on tombe vite, à l'arrière on dérape.
     Sur le sec et tout droit, l'avant ne bloque pas : avec un bouton, on ne peut pas doser aussi bien qu'avec un vrai levier.
 154. **ABS** : toujours mis en Débutant, au choix en Réaliste et éteint au départ. Celui du vrai G6 est inconnu.
+155. **La moto a du poids quand elle penche** (étape 5A) : 0,5 s à 40 km/h, 0,9 s à 105. Le contre-braquage vient du calcul, le joueur
+    tourne toujours du côté où il veut aller. Le pilote automatique regarde 0,9 s devant lui sur la route.

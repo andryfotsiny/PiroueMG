@@ -70,7 +70,7 @@ func tenue():
 		for i in range(P.size()-2,-1,-1): vmax[i]=minf(vmax[i],sqrt(vmax[i+1]*vmax[i+1]+2*4.0*R.pas))
 	var chutes=[]; var hors={}; var t=0; var g=0.0; var j=b._indice_route
 	while b._indice_route<R.arrivee-10 and t<27000 and not (t>600 and j<.02):
-		var i=b._indice_route; var v=maxf(m.vitesse,3.0); var but=P[mini(i+maxi(int(v*.55/R.pas),2),P.size()-1)]-m.position; var e=wrapf(atan2(-but.x,-but.z)-m.cap,-PI,PI)
+		var i=b._indice_route; var v=maxf(m.vitesse,3.0); var but=P[mini(i+maxi(int(v*.9/R.pas),2),P.size()-1)]-m.position; var e=wrapf(atan2(-but.x,-but.z)-m.cap,-PI,PI)
 		m.direction=clampf(2.0*sin(e)*v/but.length()/maxf(absf(m.lacet_a_fond()),.05),-1,1); var cible=vmax[mini(i+1,P.size()-1)]
 		if k=="freine": m.gaz=1.0 if m.vitesse<cible-.5 else 0.0; m.frein=m.vitesse>cible+.7
 		else: m.gaz=1.0; if not m.a_terre and m.vitesse>cible: m.vitesse=cible

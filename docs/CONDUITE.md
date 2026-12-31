@@ -164,6 +164,24 @@ Garder le doigt sur le frein serre 70 % en un quart de seconde, puis de plus en 
   (Options, « Niveau et caméra »). ABS et type des freins du vrai G6 de Michel : **inconnus**.
 - La cour garde ses freins d'avant. Essai : `outils/essais/freins.gd`.
 
+## Étape 5A : pencher avec du poids (31 décembre 2026)
+
+Avant, la moto se couchait en 0,37 s à toutes les vitesses. Maintenant elle a du poids : plus elle va vite, plus elle est lente à coucher.
+
+| Pour se pencher à 27° (demandé : 30°) | Avant | Après |
+|---|---|---|
+| 40 km/h | 0,37 s | 0,48 s |
+| 60 km/h | 0,37 s | 0,57 s |
+| 105 km/h | 0,37 s | 0,92 s |
+| 60 km/h, Débutant | 0,37 s | 0,45 s |
+
+- **Contre-braquage** (Réaliste) : pour aller à gauche, le guidon part d'abord un peu à droite (1,6° à 60 km/h) et la moto s'écarte
+  de 15 cm. Le jeu le fait tout seul. Il se calcule avec la hauteur du poids (60 cm, estimé). Débutant : pas d'écart.
+- Les temps sont estimés, pas mesurés sur le vrai G6. La cour garde l'ancien calcul.
+- À 105 km/h il faut regarder et tourner plus tôt : le pilote des essais regardait 0,55 s devant et tombait partout. À 0,9 s, il fait
+  la RN7 sans chute en freinant avant les virages. Sans freiner : 3 chutes (km 3,04, 3,42 et 4,85), comme à l'étape 3.
+- Essai : `outils/essais/pencher.gd`.
+
 ## La question des 125 km/h
 
 Michel : son G6 d'origine, sans limiteur et sans kit, atteint 125 km/h sur une longue ligne droite (lu sur le scooter ou au GPS : inconnu).

@@ -28,7 +28,12 @@ const DUREE_SERRAGE := 0.25              # s : on serre doucement, puis fort (ma
 const POUSSEE_PIEDS := 1.5               # m/s² en marche arrière
 # Virages
 const PART_PENCHE := 0.9                 # le corps du pilote fait le reste
-const VITESSE_PENCHER := 1.6             # rad/s au plus
+const VITESSE_PENCHER := 1.6             # rad/s au plus, dans la cour
+# Sur la route, la moto a du poids : plus elle va vite, plus elle est lente à coucher et à relever (estimé)
+const VIVACITE := Vector2(10.0, 4.5)     # 1/s, à VITE_DE.x et à VITE_DE.y ; 90 % du chemin en 4 / vivacité secondes
+const VITE_DE := Vector2(8.0, 29.0)      # m/s
+const VIVACITE_AIDE := 1.35              # niveau Débutant : plus vif
+const CONTRE_MAX := 10.0                 # m/s²
 const PERTE_BLOQUEE := Vector2(0.6, 0.25)     # part du virage perdue quand la roue avant ou arrière est bloquée
 const BEQUILLE_AVANT := 2.0              # degrés : elle commence à frotter juste avant reglages.inclinaison_max_deg
 const TROP_DEMANDE := 1.25               # sans aide, le pilote peut demander plus que les pneus, et tomber (estimé)
@@ -61,6 +66,8 @@ var vitesse := 0.0         # m/s, négative en marche arrière
 var cap := 0.0             # radians (0 = vers -Z ; positif = vers la gauche)
 var braquage := 0.0        # direction lissée
 var inclinaison := 0.0     # radians
+var _penche_vite := 0.0    # rad/s
+var _contre := 0.0         # rad/s : pour se coucher à gauche, la moto part d'abord un peu à droite
 var embrayage := 0.0       # 0 lâché .. 1 collé
 var serrage := Vector2.ZERO  # leviers avant et arrière, 0 .. 1
 var _temps := 0.0
@@ -98,6 +105,7 @@ func _physics_process(dt: float) -> void:
 	var vitesse_lacet := _tenir(_tourner(braquage * lacet_a_fond(), dt), dt)   # rad/s
 	if a_terre:
 		return
+	vitesse_lacet += _contre
 	if absf(vitesse) > 1.0:
 		angle_guidon = atan(vitesse_lacet * reglages.empattement / vitesse)
 	cap += vitesse_lacet * dt
@@ -125,6 +133,8 @@ func placer(endroit: Vector3, nouveau_cap: float) -> void:
 	vitesse = 0.0
 	braquage = 0.0
 	inclinaison = 0.0
+	_penche_vite = 0.0
+	_contre = 0.0
 	part_boule = 0.0
 	a_terre = false
 	freine = 0.0
@@ -260,6 +270,8 @@ func frottement() -> float:
 
 func tomber() -> void:
 	a_terre = true
+	_penche_vite = 0.0
+	_contre = 0.0
 	_depuis_arret = 0.0
 	freine = 0.0
 	accelere = 0.0
@@ -295,10 +307,26 @@ func _glisser_par_terre(dt: float) -> void:
 func _tourner(voulu: float, dt: float) -> float:
 	var allure := absf(vitesse)
 	var cible := atan(voulu * vitesse / G) * PART_PENCHE
-	var pas := clampf((cible - inclinaison) * 8.0, -VITESSE_PENCHER, VITESSE_PENCHER) * dt
-	inclinaison += pas
+	if reglages.vitesse_bridee:
+		inclinaison += clampf((cible - inclinaison) * 8.0, -VITESSE_PENCHER, VITESSE_PENCHER) * dt
+	else:
+		_pencher(cible, dt)
 	var par_inclinaison := G * tan(inclinaison / PART_PENCHE) / maxf(allure, 1.0)
 	return lerpf(voulu, par_inclinaison, smoothstep(4.0, 9.0, vitesse))
+
+
+## Un ressort sans rebond amène la moto à l'angle voulu. Pour la coucher, il faut passer les roues de l'autre côté :
+## c'est le contre-braquage, d'autant plus fort que la moto se couche vite.
+func _pencher(cible: float, dt: float) -> void:
+	var w := remap(clampf(vitesse, VITE_DE.x, VITE_DE.y), VITE_DE.x, VITE_DE.y, VIVACITE.x, VIVACITE.y)
+	if aide:
+		w *= VIVACITE_AIDE
+	var pousse := w * w * (cible - inclinaison) - 2.0 * w * _penche_vite      # rad/s²
+	_penche_vite += pousse * dt
+	inclinaison += _penche_vite * dt
+	_contre = 0.0
+	if not aide and not sur_banc:
+		_contre = -clampf(pousse * HAUTEUR_POIDS, -CONTRE_MAX, CONTRE_MAX) / maxf(vitesse, 1.0) * smoothstep(4.0, 9.0, vitesse)
 
 
 ## Très lentement, une moto se balance un peu et le guidon corrige. Ne change pas le chemin. Radians.
