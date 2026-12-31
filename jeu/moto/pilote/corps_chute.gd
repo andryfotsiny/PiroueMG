@@ -5,6 +5,8 @@ extends Node
 ## Un sol plat le suit (SolChute).
 ## Poids, tailles et limites : estimés.
 
+signal cogne(force: float)               # m/s perdus d'un coup par le bassin, la poitrine ou la tête
+
 const COUCHE_CORPS := 2
 const COUCHE_SOL := 4
 const FROTTE := 0.6
@@ -13,6 +15,7 @@ const VITESSE_MAX := 32.0                # m/s
 const CALME := 0.35                      # m/s : plus lent, il ne bouge plus
 const DUREE_CALME := 0.5                 # s
 const SANS_TOUCHER := 0.5                # s : au début, il ne touche pas le scooter
+const COUP_MINI := 1.5                   # m/s
 const MARGE := 0.04                      # m
 # Les seuls qui touchent le scooter : un bras ou une jambe coincés dessous se tordrait
 const TOUCHENT := ["pelvis", "spine_01", "neck_01"]
@@ -41,6 +44,7 @@ var _sol: SolChute
 var _scooter: ScooterTombe
 var _dedans: Array = []                  # morceaux qui ne touchent pas encore le scooter
 var _depuis_lance := 0.0
+var _avant := {}                         # morceau du tronc -> vitesse au calcul d'avant
 var _hauteur := Callable()
 var _depuis_calme := 0.0
 var _debout := {}                        # nom de l'os -> sa place debout, dans le squelette
@@ -86,6 +90,8 @@ func lancer(squelette: Skeleton3D, hauteur: Callable, scooter: ScooterTombe, ela
 		m.linear_velocity = elan + tourne.cross(m.global_position - milieu)
 		m.angular_velocity = tourne
 	_dedans = TOUCHENT.duplicate()
+	for nom: String in TOUCHENT:
+		_avant[nom] = (morceaux[nom] as PhysicalBone3D).linear_velocity
 
 
 func arreter() -> void:
@@ -206,6 +212,13 @@ func _physics_process(dt: float) -> void:
 	_depuis_lance += dt
 	if _depuis_lance > SANS_TOUCHER and not _dedans.is_empty() and is_instance_valid(_scooter):
 		_toucher_le_scooter()
+	var coup := 0.0
+	for nom: String in TOUCHENT:
+		var v := (morceaux[nom] as PhysicalBone3D).linear_velocity
+		coup = maxf(coup, v.distance_to(_avant[nom]))
+		_avant[nom] = v
+	if coup > COUP_MINI:
+		cogne.emit(coup)
 	var vite := 0.0
 	for m: PhysicalBone3D in morceaux.values():
 		vite = maxf(vite, m.linear_velocity.length())

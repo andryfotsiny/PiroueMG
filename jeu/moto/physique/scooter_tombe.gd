@@ -3,6 +3,8 @@ extends RigidBody3D
 ## Le scooter une fois par terre : un vrai objet lourd, que Jolt fait tomber, glisser, tourner et taper les murs.
 ## MotoPhysique le crée au moment de la chute et l'efface quand on se relève. Même repère que la moto : zéro au sol, entre les roues.
 
+signal cogne(force: float)               # m/s perdus d'un coup
+
 const COUCHE_SOL := 8
 const COUCHE_SCOOTER := 16
 const MASSE := 128.0                     # kg, sans le pilote
@@ -15,6 +17,8 @@ const FREIN_TOUR := 0.6                  # par seconde : le tour ralentit (estim
 const VERS_LE_SOL := 2.8                 # rad/s : il finit de se coucher
 const TOUR := Vector2(0.8, 0.12)         # rad/s, et en plus par m/s : l'arrière part vers l'extérieur (estimé)
 const LENT := Vector2(0.25, 0.5)         # m/s et rad/s : plus lent, il est arrêté
+const DUREE_APPUI := 0.08                # s
+const COUP_MINI := 0.7                   # m/s : la gravité et le frottement en changent 0,2 au plus
 const DUREE_ARRET := 0.3                 # s sans bouger
 const POUSSE_COUCHER := 6.0              # rad/s² : sans pilote ni béquille, il ne reste pas debout
 const DUREE_MAX := 9.0                   # s : au-delà, on le compte arrêté
@@ -34,6 +38,9 @@ const TAILLE_ROUE := Vector2(0.24, 0.05)                         # rayon, largeu
 var _hauteur := Callable()
 var _adherence := Callable()
 var _sol := SolChute.new(COUCHE_SOL)
+var appuie := 0.0                        # 0 = en l'air, 1 = il touche le sol ; passe doucement de l'un à l'autre
+var contact := Vector3.ZERO              # où il touche le sol
+var _avant := Vector3.ZERO               # vitesse au calcul d'avant
 var _depuis := 0.0
 var _depuis_lent := 0.0
 var _cote := 1.0
@@ -47,6 +54,8 @@ func _init() -> void:
 	collision_mask = 1 | COUCHE_SOL | CorpsChute.COUCHE_CORPS
 	continuous_cd = true
 	can_sleep = false
+	contact_monitor = true
+	max_contacts_reported = 8
 	angular_damp = FREIN_TOUR
 	physics_material_override = PhysicsMaterial.new()
 	physics_material_override.bounce = REBOND
@@ -80,6 +89,8 @@ func lancer(ou: Node, pose: Transform3D, elan: Vector3, cote: float, choc: Dicti
 	ou.add_child(self)
 	global_transform = pose
 	linear_velocity = elan
+	_avant = elan
+	contact = lieu_sous(pose.origin)
 	angular_velocity = pose.basis.z * cote * VERS_LE_SOL
 	if choc.is_empty():
 		angular_velocity += Vector3.UP * cote * (TOUR.x + TOUR.y * elan.length())
@@ -121,6 +132,27 @@ func _physics_process(dt: float) -> void:
 	var lent := linear_velocity.length() < LENT.x and angular_velocity.length() < LENT.y and not debout
 	_depuis_lent = _depuis_lent + dt if lent else 0.0
 	_suivre_le_sol()
+
+
+func lieu_sous(lieu: Vector3) -> Vector3:
+	return Vector3(lieu.x, _hauteur.call(lieu) if _hauteur.is_valid() else 0.0, lieu.z)
+
+
+## Jolt donne les points touchés : on garde le milieu de ceux du sol. Un coup, c'est une vitesse qui change d'un seul calcul.
+func _integrate_forces(etat: PhysicsDirectBodyState3D) -> void:
+	var somme := Vector3.ZERO
+	var nombre := 0
+	for i in etat.get_contact_count():
+		if etat.get_contact_collider_object(i) == _sol:
+			somme += etat.get_contact_local_position(i)
+			nombre += 1
+	appuie = move_toward(appuie, 1.0 if nombre > 0 else 0.0, etat.step / DUREE_APPUI)
+	if nombre > 0:
+		contact = somme / nombre
+	var perdu := (etat.linear_velocity - _avant).length()
+	_avant = etat.linear_velocity
+	if perdu > COUP_MINI:
+		cogne.emit(perdu)
 
 
 func _suivre_le_sol() -> void:

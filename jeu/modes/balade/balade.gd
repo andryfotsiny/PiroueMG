@@ -191,6 +191,7 @@ func _creer_moto() -> void:
 	moteur.essence = minf(ReglagesJoueur.actuels().essence, moto.reglages.reservoir)
 	visuel = moto.get_node("Visuel")
 	klaxon = moto.get_node("Klaxon")
+	visuel.pilote.corps().cogne.connect((moto.get_node("SonChoc") as SonChoc).cogner_corps)
 	(moto.get_node("Effets") as EffetsScooter).zones = zones_de_terre
 	visuel.reservoir = moto.reglages.reservoir
 	visuel.mouvements.plongee = moto.reglages.plongee

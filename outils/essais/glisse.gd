@@ -76,6 +76,7 @@ func tenue():
 		m.direction=clampf(2.0*sin(e)*v/but.length()/maxf(absf(m.lacet_a_fond()),.05),-1,1); var cible=vmax[mini(i+1,P.size()-1)]
 		if k=="freine": m.gaz=1.0 if m.vitesse<cible-.5 else 0.0; m.frein=m.vitesse>cible+.7
 		else: m.gaz=1.0; if not m.a_terre and m.vitesse>cible: m.vitesse=cible
+		if not m.a_terre: b.moteur.demarrer()          # une chute cale le moteur
 		var avant=m.a_terre; await physics_frame; t+=1; g=maxf(g,m.pneus.glisse); j=(b._indice_route-R.depart)*R.pas/1000.0
 		if m.a_terre and not avant: chutes.append("%.2f"%j)
 		if R.eloignement(m.position)>R.largeur/2+.4: hors["%.1f"%j]=1

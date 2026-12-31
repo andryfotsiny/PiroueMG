@@ -324,3 +324,4 @@
 161. **Seul le tronc du pilote touche le scooter.** Avec tout le corps, 6 chutes sur 70 tordaient un membre ; avec le tronc seul, 4.
 162. **Le petit écran du scooter est en quatre feuilles** (fond, tours, vitesse, reste). Tout redessiner à chaque km/h bloquait le téléphone un instant.
     Pour chercher une lenteur : rester au même endroit, et couper une chose à la fois. Comparer deux endroits différents trompe.
+163. **Un choc s'entend à la vitesse perdue d'un coup** (étape C3B), pas au signal `choc` : un scooter qui retombe ou tape deux fois fait deux bruits.

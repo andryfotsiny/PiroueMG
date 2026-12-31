@@ -16,6 +16,10 @@ const BAISSE := 0.35                     # par seconde
 const BEQUILLE := Vector3(0.27, 0.06, 0.22)          # là où elle touche la route, à gauche ou à droite (estimé)
 const ETINCELLES := Color(3.0, 1.7, 0.55)
 const VITESSE_ETINCELLES := 5.0          # m/s
+const PLUS_COUCHE := 1.5                 # part de la poussière d'une roue (estimé)
+const NUAGE_ROUE := Vector2(0.06, 1.0)   # rayon d'où elle sort (m), grosseur
+const NUAGE_COUCHE := Vector2(0.45, 2.2)
+const POUSSIERE_ROUGE := Color(0.72, 0.47, 0.31)       # la terre du bord de la RN7
 const VITESSE_POUSSIERE := Vector2(0.8, 3.5)       # m/s : début, puis le plus fort
 
 var zones: Array[Dictionary] = []        # {"contour": PackedVector2Array (x, z), "force": 0..1}
@@ -91,6 +95,8 @@ func _process(dt: float) -> void:
 
 	var cote := -signf(_moto.inclinaison)                        # penchée à gauche, c'est la gauche qui touche
 	_etincelles.global_transform = Transform3D(_moto.global_basis, _moto.global_transform * Vector3(BEQUILLE.x * cote, BEQUILLE.y, BEQUILLE.z))
+	if _moto.a_terre:
+		_etincelles.global_transform = _place_du_contact()
 	_etincelles.emitting = _moto.frottement() > 0.3 and _moto.vitesse > VITESSE_ETINCELLES and _moto.sol > 0.9
 
 	var roue := _moto.global_transform * ROUE_ARRIERE
@@ -98,7 +104,21 @@ func _process(dt: float) -> void:
 	if _avec_poussiere:
 		force_poussiere = _terre_sous(roue) * smoothstep(VITESSE_POUSSIERE.x, VITESSE_POUSSIERE.y, absf(_moto.vitesse))
 	_poussiere.global_transform = Transform3D(_moto.global_basis, roue)
-	_regler(_poussiere, force_poussiere * 0.6, POUSSIERE_JOUR, dt)
+	if _moto.a_terre:                                            # couché sur la terre, il en soulève plus qu'une roue
+		_poussiere.global_transform = _place_du_contact()
+		force_poussiere = _moto.frottement() * PLUS_COUCHE * smoothstep(VITESSE_POUSSIERE.x, VITESSE_POUSSIERE.y, _moto.vitesse) if _avec_poussiere and _moto.sol < 0.9 else 0.0
+	var nuage := NUAGE_COUCHE if _moto.a_terre else NUAGE_ROUE
+	_poussiere.emission_sphere_radius = nuage.x
+	_poussiere.scale_amount_min = 0.8 * nuage.y
+	_poussiere.scale_amount_max = 1.2 * nuage.y
+	_regler(_poussiere, force_poussiere * 0.6, POUSSIERE_ROUGE if _moto.a_terre else POUSSIERE_JOUR, dt)
+
+
+## Là où le scooter couché touche le sol, tourné vers où il va : ce qui sort part derrière.
+func _place_du_contact() -> Transform3D:
+	var va := _moto.scooter_tombe.linear_velocity
+	va.y = 0.0
+	return Transform3D(Basis.looking_at(va) if va.length() > 0.2 else _moto.global_basis, _moto.scooter_tombe.contact)
 
 
 ## 0 sur le béton, 1 sur le sable.

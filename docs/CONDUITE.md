@@ -251,11 +251,28 @@ Au moment de la chute, un objet de 128 kg (`moto/physique/scooter_tombe.gd`) pre
 - Le moteur cale. Il faut appuyer sur DÉMARRER après une chute.
 - **Pilote et scooter** : la tête, la poitrine et le bassin touchent le scooter après 0,5 s, dès qu'ils en sont sortis. Les bras et les jambes le traversent : coincés dessous, ils se tordaient.
 - 70 chutes au hasard : aucun mur traversé, jamais sous la route. Pilote : 66 propres, 4 avec un membre trop plié un moment ; étirement au plus 8 cm, un instant.
-- **S22, au même endroit dans le village** : 42 images/s debout, 42 tombé. Une chute ne ralentit pas le jeu.
+- **S22, au même endroit dans le village** : 42 images/s debout, 42 tombé, avec l'ancien petit écran. Mesure plus juste dans C3B : une chute coûte un peu.
 - **La vraie cause** : le petit écran du scooter se redessinait en entier à chaque km/h. Il est maintenant en quatre feuilles, et on ne refait que celle qui change.
   Même image. Village, gaz ouvert, deux mesures chacun : 50 et 49 images/s avant, 56 et 59 après.
-- Bruit de choc, étincelles au bon endroit et poussière : C3B.
 - Essai : `outils/essais/scooter_tombe.gd`.
+
+## Chutes, étape C3B : bruits, étincelles et poussière (31 décembre 2026)
+
+- **Un coup** = la vitesse du scooter change d'un seul calcul (0,7 m/s ou plus). Plus il en perd, plus le bruit est fort (`moto/moteur/son_choc.gd`).
+  Un autre bruit, sourd, pour le bassin, la poitrine et la tête du pilote. Un petit choc sans chute s'entend aussi.
+- **Le frottement** s'entend seulement quand le scooter touche le sol. Il est plus doux sur la terre. Couché, les pneus se taisent.
+- **Étincelles** sur le goudron, **poussière** rouge sur la terre : elles partent du point que Jolt donne, derrière le scooter.
+- Sons fabriqués par calcul, pas de vrais enregistrements. Forces et couleurs estimées.
+- **S22**, même endroit dans le village, téléphone à 39-40 °C, deux passages :
+
+  | Images/s | Goudron | Terre |
+  |---|---|---|
+  | Debout | 58,5 et 58,8 | 58,9 et 59,0 |
+  | Tombé | 53,4 et 49,4 | 55,2 et 55,5 |
+  | Tombé, sans étincelles, poussière ni choc | 55,2 et 53,5 | 54,9 et 50,1 |
+
+  Une chute coûte donc 4 à 9 images/s. Avant, la lenteur du petit écran le cachait. La poussière ne coûte rien de visible ; les étincelles, peut-être 2 à 4.
+- Essai : `outils/essais/scooter_tombe.gd` (19 contrôles pour C3A et C3B).
 
 ## La question des 125 km/h
 

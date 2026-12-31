@@ -7,6 +7,7 @@ Clignotant : le « clic » du relais qui se ferme, puis le « clac » plus grave
 Pneus : un souffle grave, plus de petits grains de béton. Boucle de 5 s.
 Vent : un souffle large dans le casque, avec de lentes rafales. Boucle de 6 s.
 Freins : les plaquettes qui frottent sur le disque, un souffle plus aigu. Boucle de 3 s. Pas de grincement ajouté.
+Choc : le coup sourd du châssis, le plastique qui craque, puis le métal qui tremble. Corps : un coup sourd et mou.
 """
 import wave
 from pathlib import Path
@@ -59,6 +60,25 @@ def souffle(duree, bandes, graine, grains=0, tenue=0.002):
     return son
 
 
+def choc(duree, coup, craque, metal, graine, mou=1):
+    """Un choc. coup : (Hz, tenue, force). craque : (petits bruits, étalés sur s, force). metal : [(Hz, tenue, force)]. mou : étouffe l'aigu."""
+    t = np.arange(int(HZ * duree)) / HZ
+    alea = np.random.default_rng(graine)
+    f, tenue, force = coup
+    son = force * np.sin(2 * np.pi * f * tenue * (1 - np.exp(-t / tenue)) + 2 * np.pi * f * 0.5 * t) * np.exp(-t / tenue)      # descend un peu
+    nombre, etale, force = craque
+    for quand in np.concatenate([[0.0], alea.random(nombre) ** 2 * etale]):
+        i = int(quand * HZ)
+        k = t[: t.size - i]
+        bruit = np.convolve(alea.normal(size=k.size), np.hanning(alea.integers(5, 15) * mou + 2) / (4 * mou ** 0.5), "same")
+        son[i:] += force * alea.uniform(0.4, 1.0) * np.exp(-quand / etale) * bruit * np.exp(-k / alea.uniform(0.006, 0.03))
+    for f, tenue, force in metal:
+        son += force * np.sin(2 * np.pi * f * t + alea.uniform(0, 6)) * np.exp(-t / tenue)
+    son *= np.minimum(t / 0.001, 1) * np.minimum((duree - t) / 0.05, 1)
+    son = np.tanh(1.6 * son / np.abs(son).max())
+    return 0.8 * son / np.abs(son).max()
+
+
 def bip(frequence, duree):
     """Le signal du feu de départ : une note simple, qui commence et finit en douceur."""
     t = np.arange(int(duree * HZ)) / HZ
@@ -86,5 +106,7 @@ if __name__ == "__main__":
     ecrire("freins", souffle(3.0, [(1300, 0.7, 0.5), (2600, 0.6, 1.0), (450, 0.8, 0.25)], 4, tenue=0.0005))
     ecrire("crisse", souffle(2.5, [(1050, 0.09, 1.0), (1380, 0.07, 0.6), (2150, 0.12, 0.45), (500, 0.8, 0.12)], 21, tenue=0.0005))
     ecrire("frotte", souffle(2.5, [(3300, 0.5, 1.0), (5600, 0.35, 0.7), (1150, 0.3, 0.45)], 22, grains=900, tenue=0.0004))
+    ecrire("choc", choc(0.8, (75, 0.07, 1.0), (14, 0.30, 0.55), [(743, 0.09, 0.16), (1287, 0.12, 0.12), (2341, 0.07, 0.08), (3710, 0.05, 0.05)], 31))
+    ecrire("corps", choc(0.4, (58, 0.06, 1.0), (3, 0.08, 0.5), [], 32, mou=6))
     ecrire("bip_rouge", bip(620, 0.18), COURSE)
     ecrire("bip_vert", bip(1240, 0.55), COURSE)

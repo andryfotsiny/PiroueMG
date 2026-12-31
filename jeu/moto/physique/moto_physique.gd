@@ -11,6 +11,7 @@ signal boule_changee(part: float)        # 0 = le pilote est assis, 1 = il est b
 signal tombee
 signal choc(vers_obstacle: float, ejecte: bool)      # m/s perpendiculaires à l'obstacle, au premier contact
 signal relevee
+signal cogne(force: float)               # le scooter tape quelque chose : m/s perdus
 signal couchee(pose: Transform3D)        # par terre : où dessiner le scooter
 signal a_relever                         # couchée et arrêtée depuis un moment
 
@@ -288,7 +289,7 @@ func _tenir(lacet: float, dt: float) -> float:
 ## 0 = rien ne touche, 1 = la béquille appuie sur la route.
 func frottement() -> float:
 	if a_terre:
-		return 1.0
+		return scooter_tombe.appuie
 	var au_plus := reglages.inclinaison_max_deg
 	return smoothstep(au_plus - BEQUILLE_AVANT, au_plus, absf(rad_to_deg(inclinaison))) if not sur_banc else 0.0
 
@@ -299,6 +300,7 @@ func tomber() -> void:
 	a_terre = true
 	elan_chute = _devant() * vitesse
 	scooter_tombe = ScooterTombe.new()
+	scooter_tombe.cogne.connect(cogne.emit)
 	scooter_tombe.lancer(get_parent(), global_transform * Transform3D(Basis(Vector3.BACK, inclinaison), Vector3.ZERO), elan_chute,
 			1.0 if inclinaison >= 0.0 else -1.0, dernier_choc if _depuis_contact == 0.0 else {}, hauteur_du_sol, adherence_du_sol)
 	_couches = Vector2i(collision_layer, collision_mask)
@@ -421,9 +423,12 @@ func _toucher(sens: Vector3, normale: Vector3, lieu: Vector3, dt: float) -> void
 			inclinaison = 0.01 * (1.0 if normale.dot(_devant().cross(Vector3.UP)) < 0.0 else -1.0)
 		tomber()                             # le vrai choc, c'est Jolt qui le calcule
 	elif angle > ANGLE_LONGE or vitesse < 0.0:
+		if nouveau:
+			cogne.emit(vers)
 		vitesse = -signf(vitesse) * minf(vers * REBOND, reglages.vitesse_recul)
 	else:
 		if nouveau:
+			cogne.emit(vers)
 			vitesse -= vers * PERTE_CHOC
 		vitesse = maxf(vitesse - FROTTE_MUR * dt, 0.0)
 		cap += clampf(wrapf(atan2(-le_long.x, -le_long.z) - cap, -PI, PI), -REDRESSE * dt, REDRESSE * dt)

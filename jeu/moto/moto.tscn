@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://moto/physique/moto_physique.gd" id="1"]
 [ext_resource type="Resource" path="res://moto/physique/moto_simple.tres" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://moto/moteur/son_clignotant.gd" id="7"]
 [ext_resource type="Script" path="res://moto/moteur/son_roues.gd" id="8"]
 [ext_resource type="Script" path="res://moto/visuel/effets_scooter.gd" id="9"]
+[ext_resource type="Script" path="res://moto/moteur/son_choc.gd" id="10"]
 
 [sub_resource type="CapsuleShape3D" id="forme"]
 radius = 0.32
@@ -45,6 +46,10 @@ script = ExtResource("7")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 script = ExtResource("8")
 
+[node name="SonChoc" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+script = ExtResource("10")
+
 [node name="Effets" type="Node3D" parent="."]
 script = ExtResource("9")
 
@@ -52,6 +57,7 @@ script = ExtResource("9")
 [connection signal="inclinaison_changee" from="." to="Visuel" method="pencher"]
 [connection signal="couchee" from="." to="Visuel" method="suivre_la_chute"]
 [connection signal="relevee" from="." to="Visuel" method="redresser"]
+[connection signal="cogne" from="." to="SonChoc" method="cogner"]
 [connection signal="boule_changee" from="." to="Visuel" method="se_baisser"]
 [connection signal="guidon_tourne" from="." to="Visuel" method="tourner_guidon"]
 [connection signal="clignotant_battu" from="Visuel" to="SonClignotant" method="battre"]
