@@ -136,6 +136,13 @@ func hauteur(p: Vector3) -> float:
 	return lerpf(route, relief.hauteur(p), (cote - bord) / BAS_COTE)
 
 
+## Ce que le sol tient, en part du goudron sec : le bord de la route est en terre.
+func adherence(p: Vector3) -> float:
+	var i := _plus_proche(p)
+	var cote := absf((p - points[i]).dot(droites[i]))
+	return lerpf(Pneus.SOLS["goudron"], Pneus.SOLS["terre"], smoothstep(largeur / 2.0, largeur / 2.0 + 0.3, cote))
+
+
 ## Distance à plat jusqu'au milieu de la route.
 func eloignement(p: Vector3) -> float:
 	var v := p - points[_plus_proche(p)]

@@ -192,7 +192,7 @@ def performances(choix):
         if a60 is None and v * 3.6 >= 60:
             a60 = t
     # Freinage depuis 50 km/h : le pilote serre les deux leviers en un quart de seconde
-    mu, serrage = 0.8 * plus("adherence"), min(0.9 * plus("freinage"), 0.98)
+    mu, serrage = 0.9 * plus("adherence"), min(0.8 * plus("freinage"), 0.98)
     bascule, f, arret, x = mu * 0.60 / 1.26, 50 / 3.6, 0.0, 0.0
     un_seul = 0.42 / (1 - bascule) + 0.58 / (1 + bascule)
     while f > 0:

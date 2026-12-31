@@ -5,7 +5,7 @@ extends PanneauMenu
 var _reglages := ReglagesJoueur.actuels()
 var _placement: PlacerTouches
 var _graphismes: PageGraphismes
-var _camera: PageCamera
+var _conduite: PageConduite
 
 
 func _init() -> void:
@@ -17,7 +17,7 @@ func _ready() -> void:
 	graphismes.add_theme_constant_override("separation", 12)
 	graphismes.add_child(StyleMenu.bouton("Régler les graphismes", _ouvrir_graphismes))
 	graphismes.get_child(0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	graphismes.add_child(StyleMenu.bouton("Caméra", _ouvrir_camera, 200))
+	graphismes.add_child(StyleMenu.bouton("Niveau et caméra", _ouvrir_conduite, 270))
 	graphismes.add_child(_bouton_mesures())
 	ajouter_ligne("Graphismes", graphismes)
 	ajouter_ligne("Moment", choix(["Jour", "Soir"], int(_reglages.soir),
@@ -55,9 +55,9 @@ func _ouvrir_graphismes() -> void:
 	add_child(_graphismes)
 
 
-func _ouvrir_camera() -> void:
-	_camera = PageCamera.new()
-	add_child(_camera)
+func _ouvrir_conduite() -> void:
+	_conduite = PageConduite.new()
+	add_child(_conduite)
 
 
 func _placer_les_touches() -> void:
@@ -71,8 +71,8 @@ func fermer() -> void:
 		_placement.fermer()
 	elif is_instance_valid(_graphismes) and not _graphismes.is_queued_for_deletion():
 		_graphismes.fermer()
-	elif is_instance_valid(_camera) and not _camera.is_queued_for_deletion():
-		_camera.fermer()
+	elif is_instance_valid(_conduite) and not _conduite.is_queued_for_deletion():
+		_conduite.fermer()
 	else:
 		super()
 

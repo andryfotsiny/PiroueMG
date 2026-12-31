@@ -84,5 +84,7 @@ if __name__ == "__main__":
     tours = 2 * np.pi * np.arange(vent.size) / vent.size             # des tours entiers : la boucle reste sans raccord
     ecrire("vent", vent * (1 + 0.16 * np.sin(3 * tours) + 0.10 * np.sin(7 * tours + 1)))
     ecrire("freins", souffle(3.0, [(1300, 0.7, 0.5), (2600, 0.6, 1.0), (450, 0.8, 0.25)], 4, tenue=0.0005))
+    ecrire("crisse", souffle(2.5, [(1050, 0.09, 1.0), (1380, 0.07, 0.6), (2150, 0.12, 0.45), (500, 0.8, 0.12)], 21, tenue=0.0005))
+    ecrire("frotte", souffle(2.5, [(3300, 0.5, 1.0), (5600, 0.35, 0.7), (1150, 0.3, 0.45)], 22, grains=900, tenue=0.0004))
     ecrire("bip_rouge", bip(620, 0.18), COURSE)
     ecrire("bip_vert", bip(1240, 0.55), COURSE)

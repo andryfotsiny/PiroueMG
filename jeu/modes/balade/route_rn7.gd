@@ -38,6 +38,7 @@ func _creer_monde() -> void:
 func _creer_moto() -> void:
 	super()
 	moto.hauteur_du_sol = rn7.hauteur
+	moto.adherence_du_sol = rn7.adherence
 	_placer_au_depart()
 
 
@@ -88,16 +89,6 @@ func _physics_process(dt: float) -> void:
 		_revenir_sur_la_route()
 	elif loin > TROP_LOIN * 0.5:
 		compteur.afficher_aide("Reviens vers la route")
-
-
-func _revenir_sur_la_route() -> void:
-	_garder_distance()
-	_distance_gardee = 0.0
-	var i := mini(route.plus_proche(moto.position), route.points.size() - 5)
-	var v := route.points[i + 4] - route.points[i]
-	moto.placer(route.points[i], atan2(-v.x, -v.z))
-	_indice_route = i
-	camera.suivre(moto, 1.0)
 
 
 func _process(dt: float) -> void:

@@ -14,7 +14,8 @@ func conduire(moto: MotoPhysique, route: DonneesRoute) -> void:
 		i += 1
 	var v := route.points[i] - moto.position
 	var cap_voulu := atan2(-v.x, -v.z)
-	moto.direction = clampf(wrapf(cap_voulu - moto.cap, -PI, PI) * 2.5, -1.0, 1.0)
+	var virage := 2.0 * sin(wrapf(cap_voulu - moto.cap, -PI, PI)) * moto.vitesse / maxf(v.length(), 0.5)      # rad/s
+	moto.direction = clampf(virage / maxf(absf(moto.lacet_a_fond()), 0.05), -1.0, 1.0)
 	var arrivee := route.points[dernier].distance_to(moto.position) < 1.5
 	moto.gaz = float(not arrivee and moto.vitesse < moto.reglages.vitesse_guidon * PART_VITESSE)
 	moto.frein = arrivee

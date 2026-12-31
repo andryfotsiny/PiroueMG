@@ -21,6 +21,9 @@ const POINT_DEPART_COUR := 5       # 2,5 m après le début : la caméra a la pl
 const CHAMP_VIDEO := 44.8          # angle vertical de la vidéo, en degrés
 const GARDER := "Garder ce montage"
 const RETOUR_GARAGE := "Retour au garage"
+const CHUTES_DE_TROP := 3          # chutes en DUREE_CHUTES secondes : on propose le niveau Débutant
+const DUREE_CHUTES := 180.0
+const PART_TOUCHE := 0.8           # au clavier, on tourne tout ou rien : la touche s'arrête avant la limite des pneus
 const SCENE_MOTO := preload("res://moto/moto.tscn")
 
 var route: DonneesRoute
@@ -36,6 +39,7 @@ var boutons: BoutonsTactiles
 var menu: MenuPause
 var materiel: ListeMateriel     # la fenêtre du matériel, pendant un essai
 var vue_libre: VueLibre
+var fenetre_chutes := FenetreChutes.new()
 var reflets := RefletsCour.new()
 var zones_de_terre: Array[Dictionary] = []
 var pilote: PiloteAuto          # null = c'est le joueur qui conduit
@@ -48,6 +52,8 @@ var _temps := 0.0
 var _capture := ""
 var _apres := 6.0
 var _pose_fixe := false
+var _chutes: Array[float] = []  # l'heure des dernières chutes, en secondes de balade
+var _deja_propose := false      # une seule fois par balade
 var _boule := false             # touche BOULE : un clic pour se baisser, un clic pour se relever
 var _distance_gardee := 0.0     # part de la distance déjà ajoutée au total du pilote
 
@@ -73,6 +79,7 @@ func _ready() -> void:
 	if ReglagesJoueur.actuels().en_essai:
 		_creer_materiel()
 	_creer_vue_libre()
+	_creer_fenetre_chutes()
 
 	_creer_moto()
 	add_child(reflets)
@@ -130,6 +137,7 @@ func _appliquer_choix() -> void:
 	visuel.choisir_soir(r.soir)
 	visuel.choisir_reflets(r.effet("reflets"), r.effet("retroviseurs"))
 	(moto.get_node("Effets") as EffetsScooter).choisir_effets(r.effet("fumee"), r.effet("poussiere"), r.effet("contact"), r.soir)
+	moto.aide = r.niveau == ReglagesJoueur.Niveau.DEBUTANT
 	reflets.allumer(r.effet("reflets"))
 	reflets.refaire()
 	_montrer_mesures(r.mesures)
@@ -167,6 +175,9 @@ func _creer_moto() -> void:
 	moto.vitesse_changee.connect(compteur.afficher_vitesse)
 	moto.distance_changee.connect(compteur.afficher_distance)
 	moto.distance_changee.connect(_montrer_total)
+	moto.a_relever.connect(func() -> void:
+		_relever()
+		_compter_chute())
 	add_child(moto)
 	moteur = moto.get_node("Moteur")
 	moteur.essence = minf(ReglagesJoueur.actuels().essence, moto.reglages.reservoir)
@@ -201,6 +212,40 @@ func _placer_au_depart() -> void:
 	var v := route.points[mini(depart + 4, route.points.size() - 1)] - route.points[depart]
 	moto.placer(route.points[depart], atan2(-v.x, -v.z))
 	_indice_route = depart
+
+
+func _creer_fenetre_chutes() -> void:
+	add_child(fenetre_chutes)
+	fenetre_chutes.fermee.connect(func() -> void: get_tree().paused = false)
+	fenetre_chutes.debutant.connect(func() -> void:
+		ReglagesJoueur.actuels().niveau = ReglagesJoueur.Niveau.DEBUTANT
+		ReglagesJoueur.actuels().enregistrer())
+
+
+func _compter_chute() -> void:
+	_chutes.append(_temps)
+	_chutes = _chutes.filter(func(quand: float) -> bool: return _temps - quand <= DUREE_CHUTES)
+	if _chutes.size() < CHUTES_DE_TROP or _deja_propose:
+		return
+	_deja_propose = true
+	boutons.relacher()
+	get_tree().paused = true
+	fenetre_chutes.ouvrir(_chutes.size())
+
+
+## Après une chute : au même endroit, debout, à l'arrêt.
+func _relever() -> void:
+	_revenir_sur_la_route()
+
+
+func _revenir_sur_la_route() -> void:
+	_garder_distance()
+	_distance_gardee = 0.0
+	var i := mini(route.plus_proche(moto.position), route.points.size() - 5)
+	var v := route.points[i + 4] - route.points[i]
+	moto.placer(route.points[i], atan2(-v.x, -v.z))
+	_indice_route = i
+	camera.suivre(moto, 1.0)
 
 
 func _creer_menu() -> void:
@@ -344,6 +389,8 @@ func _changer_de_vue() -> void:
 
 ## La fenêtre ouverte devant le jeu arrêté, ou rien. Le bouton « retour » la ferme.
 func _fenetre_ouverte() -> CanvasLayer:
+	if fenetre_chutes.visible:
+		return fenetre_chutes
 	return materiel if materiel != null and materiel.visible else null
 
 
@@ -393,8 +440,13 @@ func _physics_process(_dt: float) -> void:
 	boutons.moteur_tourne = moteur.allume
 	boutons.boule_possible = moto.boule_possible()
 	klaxon.appuyer(Input.is_action_pressed("klaxon") and not camera.libre)
-	compteur.afficher_aide("" if moteur.allume else "Appuie sur DÉMARRER")
-	if pilote != null:
+	compteur.afficher_aide("Tu es tombé" if moto.a_terre else "" if moteur.allume else "Appuie sur DÉMARRER")
+	if moto.a_terre:
+		moto.gaz = 0.0
+		moto.frein = false
+		moto.recul = false
+		_boule = false
+	elif pilote != null:
 		moteur.demarrer()
 		pilote.conduire(moto, route)
 	else:
@@ -419,6 +471,8 @@ func _direction_voulue() -> float:
 	if direction == 0.0 and reglages.gyroscope and not boutons.doigts.values().has("volant"):
 		direction = InclinaisonTelephone.direction(reglages.angle_gyroscope())
 	boutons.direction_montree = direction
+	if moto.vitesse > Pneus.VITESSE_MIN and ActionsClavier.tourne():
+		direction *= PART_TOUCHE
 	return direction
 
 

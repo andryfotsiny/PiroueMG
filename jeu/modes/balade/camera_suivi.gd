@@ -23,6 +23,17 @@ const TREMBLE := 0.022                            # m, au plus
 const TREMBLE_DEG := 0.28
 const LONGUEUR_ONDE := 2.6                        # m de route par secousse : plus vite = plus serré
 
+# Freinage fort : la caméra continue sur sa lancée. Accélération : elle reste un peu derrière. Puis elle revient doucement
+const FREINAGE := Vector2(2.0, 7.0)               # m/s² : début et plein effet
+const ACCELERATION := Vector2(0.4, 3.0)           # m/s² : début et plein effet
+const RECULE := 0.35                              # m
+const VERS_RECUL := 2.5                           # par seconde
+const AVANCE := 0.55                              # m
+const AVANCE_GUIDON := 0.05                       # m : la tête part vers l'avant
+const PLONGE_DEG := 2.0
+const VERS_AVANT := 7.0                           # par seconde
+const VERS_ARRIERE := 2.2
+
 const PART_INCLINAISON := 0.6                     # la tête penche moins que la moto
 
 const TOUR_PAR_ECRAN := 3.6                       # rad pour un doigt qui traverse la hauteur de l'écran
@@ -44,6 +55,8 @@ var vibration := 2                                # place dans FORCES
 var _bosses := FastNoiseLite.new()
 var _chemin := 0.0        # m roulés, pour les secousses
 var _cap := 0.0
+var avance := 0.0         # 0 .. 1 : effet du freinage
+var recule := 0.0         # 0 .. 1 : effet de l'accélération
 var _part := 1.0          # part de la distance utilisée
 var _tour := 0.0          # vue libre : direction du regard
 var _montee := 0.0        # vue libre : hauteur de la caméra (scooter), ou regard vers le haut (paysage)
@@ -64,6 +77,7 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 		v_offset = 0.0
 		_placer_librement(moto)
 		return
+	_suivre_les_forces(moto, poids)
 	var vite := smoothstep(VITESSES.x, VITESSES.y, moto.vitesse)
 	fov = CHAMP_GUIDON + OUVERTURE_GUIDON * vite if guidon else champ_arriere + OUVERTURE * vite
 	var pose := moto.get_global_transform_interpolated()      # là où la moto est dessinée, même entre deux calculs
@@ -71,20 +85,28 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 	if guidon:
 		_cap = tourne.y          # au retour, la vue arrière est déjà bien placée
 		var moto_droite := Basis(Vector3.UP, tourne.y) * Basis(Vector3.RIGHT, tourne.x)
-		position = pose.origin + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * (YEUX + DESCENTE_BOULE * smoothstep(0.0, 1.0, moto.part_boule))
+		position = pose.origin + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * (YEUX + Vector3.FORWARD * AVANCE_GUIDON * avance + DESCENTE_BOULE * smoothstep(0.0, 1.0, moto.part_boule))
 		basis = (moto_droite * Basis(Vector3.BACK, moto.inclinaison * PART_INCLINAISON)
-				* Basis(Vector3.RIGHT, -deg_to_rad(lerpf(REGARD_BAS_DEG, 6.0, moto.part_boule))))
+				* Basis(Vector3.RIGHT, -deg_to_rad(lerpf(REGARD_BAS_DEG, 6.0, moto.part_boule) + PLONGE_DEG * avance)))
 		_trembler(moto.vitesse)
 		return
 	_cap = lerp_angle(_cap, tourne.y, poids)
 	var cible := pose.origin + Vector3(0, 1.1, 0)
-	var place := pose.origin + Vector3(sin(_cap), 0.0, cos(_cap)) * distance * lerpf(1.0, RAPPROCHE, vite) + Vector3(0, hauteur + HAUTEURS[hauteur_choisie] - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
+	var place := pose.origin + Vector3(sin(_cap), 0.0, cos(_cap)) * (distance * lerpf(1.0, RAPPROCHE, vite) - AVANCE * avance + RECULE * recule) + Vector3(0, hauteur + HAUTEURS[hauteur_choisie] - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
 	var libre := _part_libre(cible, place, moto)
 	# Se rapproche vite, s'éloigne en douceur, et ne traverse jamais un mur.
 	_part = minf(lerpf(_part, libre["large"], poids if libre["large"] > _part else sqrt(poids)), libre["mur"])
 	position = cible.lerp(place, _part)
 	look_at(cible)
 	_trembler(moto.vitesse)
+
+
+func _suivre_les_forces(moto: MotoPhysique, poids: float) -> void:
+	var voulue := smoothstep(FREINAGE.x, FREINAGE.y, moto.freine) if moto.vitesse > 0.5 else 0.0
+	var rapidite := VERS_AVANT if voulue > avance else VERS_ARRIERE
+	avance = voulue if poids >= 1.0 else lerpf(avance, voulue, 1.0 - exp(-rapidite * get_process_delta_time()))
+	voulue = smoothstep(ACCELERATION.x, ACCELERATION.y, moto.accelere) if moto.vitesse > 0.5 and not moto.reglages.vitesse_bridee else 0.0
+	recule = voulue if poids >= 1.0 else lerpf(recule, voulue, 1.0 - exp(-VERS_RECUL * get_process_delta_time()))
 
 
 ## Les défauts de la route passent dans l'image : rien à l'arrêt, le carré de la vitesse ensuite.

@@ -301,3 +301,9 @@
 145. **8,3 kW à la roue et moins de frottement**, estimés pour atteindre 0-80 en 9 à 11 s et 105 à 112 km/h. Une pièce qui donne « +5 % de vitesse »
     donne de la force à haut régime, car l'air freine de plus en plus fort.
 146. **Vibration forte et caméra normale au départ**, choisies par Michel.
+147. **Une seule adhérence pour freiner et tourner** (étape 3). Au-delà : le scooter élargit, glisse, puis tombe si on insiste. Pas dans la cour.
+148. **Deux niveaux**, Réaliste au départ car Michel trouvait la conduite trop facile. Débutant : glisse sans chute.
+149. **Le volant règle la part du virage possible**, pas l'angle du guidon : plus précis à grande vitesse.
+150. **La caméra avance au freinage**, à la demande de Michel. Rien dans la conduite n'en dépend.
+151. **La béquille touche à 46°, pas à 36-38°** : Michel ne l'a jamais vue frotter sur le goudron. Les pneus glissent bien avant. (Remplace le ticket.)
+152. **La caméra recule à l'accélération**, et **3 chutes en 3 minutes proposent le niveau Débutant** : demandés par Michel. Réaliste reste au départ.

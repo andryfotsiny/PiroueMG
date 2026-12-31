@@ -9,12 +9,12 @@ extends Resource
 @export var puissance := 8300.0          ## watts à la roue : 9,7 kW au moteur, moins 14 % perdus dans la courroie (estimé)
 @export var poussee_max := 700.0         ## newtons à la roue, courroie au départ (estimé d'après 10,8 N·m)
 @export var part_moteur := 1.0           ## part de la force utilisée : moins de 1 pour rouler doucement
-@export var adherence := 0.8             ## pneus sur béton sec (estimé)
+@export var adherence := 0.8             ## pneus sur sol sec (estimé)
 @export var empattement := 1.4           ## m, distance entre les roues
 @export var guidon_lent := 0.5           ## rad, angle maximal du guidon à l'arrêt
 @export var guidon_rapide := 0.03        ## rad, angle maximal à vitesse_guidon
 @export var vitesse_guidon := 25.0       ## m/s : à partir d'ici, le guidon ne tourne presque plus
-@export var inclinaison_max_deg := 38.0  ## degrés, au plus (estimé)
+@export var inclinaison_max_deg := 38.0  ## degrés : la béquille touche la route. Les pneus glissent avant (estimé)
 @export var gain_boule := 0.06           ## cour seulement : limite en plus quand le pilote se baisse. Ailleurs, l'air freine moins
 @export var tours_ralenti := 2000.0      ## tours par minute, moto arrêtée (mesurés sur le son du vrai)
 @export var tours_max := 9000.0          ## tours par minute (estimé)

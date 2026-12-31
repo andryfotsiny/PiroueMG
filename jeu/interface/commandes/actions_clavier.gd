@@ -30,3 +30,8 @@ static func installer() -> void:
 			var e := InputEventKey.new()
 			e.physical_keycode = touche
 			InputMap.action_add_event(action, e)
+
+
+## Vrai si c'est le clavier qui tourne, pas un doigt.
+static func tourne() -> bool:
+	return (TOUCHES["gauche"] + TOUCHES["droite"]).any(func(touche: Key) -> bool: return Input.is_physical_key_pressed(touche))

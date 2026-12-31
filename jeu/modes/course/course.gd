@@ -134,6 +134,17 @@ func _placer_au_depart() -> void:
 		_grand_temps.text = ""
 
 
+## Une chute arrête la course : on repart de la ligne.
+func _relever() -> void:
+	_placer_au_depart()
+	camera.suivre(moto, 1.0)
+
+
+func _creer_moto() -> void:
+	super()
+	moto.adherence_du_sol = func(lieu: Vector3) -> float: return Pneus.SOLS["goudron" if absf(lieu.x) <= _mesures.largeur / 2.0 else "terre"]
+
+
 func _fenetre_ouverte() -> CanvasLayer:
 	return _fiche if _fiche.visible else super()
 

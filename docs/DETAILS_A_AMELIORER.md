@@ -121,3 +121,7 @@ Aucune demande pour l'instant : on construit d'abord avec la vidéo.
   bord de l'eau un peu en escalier vu d'en haut, et le ruisseau du km 0,97 s'arrête juste avant le pont. Une trace GPS et des vidéos corrigeront la route.
   S22, de jour, tous les effets, km 0,1 à 1,3 : 59 images/s,
   aucune perdue, 49 images un peu longues (33 ms) en une minute. Un seul passage ; le reste de la route et la nuit ne sont pas mesurés.
+- Chute : le pilote reste collé au scooter et ne roule pas par terre ; un choc contre un mur arrête, sans chute. Bruits de glisse et de
+  béquille calculés, pas enregistrés. Point où la béquille touche : estimé.
+- « Amortisseurs sport » : ils lèvent la béquille de 2 degrés, mais les pneus glissent avant. Ils ne changent donc plus rien en virage : à revoir
+  avec la suspension.

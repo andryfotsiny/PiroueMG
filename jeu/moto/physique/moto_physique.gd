@@ -8,6 +8,8 @@ signal inclinaison_changee(radians: float)
 signal guidon_tourne(radians: float)
 signal distance_changee(metres: float)
 signal boule_changee(part: float)        # 0 = le pilote est assis, 1 = il est baissé
+signal tombee
+signal a_relever                         # couchée et arrêtée depuis un moment
 
 const G := 9.81
 const VITESSE_BOULE := 1.5               # m/s : en dessous, le pilote reste assis
@@ -27,6 +29,13 @@ const POUSSEE_PIEDS := 1.5               # m/s² en marche arrière
 # Virages
 const PART_PENCHE := 0.9                 # le corps du pilote fait le reste
 const VITESSE_PENCHER := 1.6             # rad/s au plus
+const BEQUILLE_AVANT := 2.0              # degrés : elle commence à frotter juste avant reglages.inclinaison_max_deg
+const TROP_DEMANDE := 1.25               # sans aide, le pilote peut demander plus que les pneus, et tomber (estimé)
+const TROP_DEMANDE_AIDE := 1.12          # avec l'aide, juste un peu de glisse
+const COUCHEE_DEG := 68.0
+const VITESSE_TOMBER := 2.8              # rad/s
+const FROTTE_PAR_TERRE := 0.6            # part du poids : le plastique et le métal sur la route
+const DUREE_PAR_TERRE := 1.2             # s avant de se relever
 const PART_VITESSE_PETIT_GAZ := 0.2      # cour : part de la limite avec un tout petit gaz
 
 @export var reglages: ReglagesMoto
@@ -57,25 +66,40 @@ var _temps := 0.0
 var part_boule := 0.0      # 0 .. 1
 var distance := 0.0        # mètres parcourus, marche arrière comprise
 var hauteur_du_sol := Callable()     # (lieu) -> m. Vide = tout est plat, comme la cour et la piste
+var adherence_du_sol := Callable()   # (lieu) -> part de l'adhérence du goudron sec. Vide = du goudron partout
+var sol := 1.0
+var pneus := Pneus.new()
+var aide := true           # niveau Débutant : elle glisse, mais ne tombe pas
+var a_terre := false
+var freine := 0.0          # m/s² donnés par les freins en ce moment
+var accelere := 0.0        # m/s² gagnés en ce moment, 0 quand la vitesse est stable
+var _depuis_arret := 0.0
+var _en_long := 0.0        # m/s² demandés aux pneus pour freiner ou pousser
+var _en_travers := 0.0     # et pour tourner
 var pente := 0.0           # sinus de l'angle, positif quand ça monte
 
 
 func _physics_process(dt: float) -> void:
+	if a_terre:
+		_glisser_par_terre(dt)
+		return
 	braquage = move_toward(braquage, direction, 4.0 * dt)
 
 	part_boule = move_toward(part_boule, 1.0 if boule and boule_possible() else 0.0, dt / DUREE_BOULE)
 	_lire_pente()
+	sol = adherence_du_sol.call(position) if adherence_du_sol.is_valid() else 1.0
 	avancer_vitesse(dt)
 
 	# Plus on va vite, moins le guidon tourne.
-	var angle_guidon := braquage * lerpf(reglages.guidon_lent, reglages.guidon_rapide,
-			minf(absf(vitesse) / reglages.vitesse_guidon, 1.0))
-	var vitesse_lacet := _tourner(vitesse * tan(angle_guidon) / reglages.empattement, dt)   # rad/s
+	var angle_guidon := braquage * _guidon_a_fond()
+	var vitesse_lacet := _tenir(_tourner(braquage * lacet_a_fond(), dt), dt)   # rad/s
+	if a_terre:
+		return
 	if absf(vitesse) > 1.0:
 		angle_guidon = atan(vitesse_lacet * reglages.empattement / vitesse)
 	cap += vitesse_lacet * dt
 
-	rotation.y = cap
+	rotation.y = cap + pneus.derive
 	rotation.x = asin(pente)
 	if not sur_banc:
 		var avant := position
@@ -84,7 +108,7 @@ func _physics_process(dt: float) -> void:
 
 	vitesse_changee.emit(vitesse)
 	var equilibre := 0.0 if sur_banc else _equilibre(dt)
-	guidon_tourne.emit(angle_guidon + equilibre * 1.6)
+	guidon_tourne.emit(angle_guidon + equilibre * 1.6 - pneus.derive)      # le pilote contre-braque
 	distance_changee.emit(distance)
 	inclinaison_changee.emit(inclinaison + equilibre)
 	boule_changee.emit(part_boule)
@@ -99,6 +123,10 @@ func placer(endroit: Vector3, nouveau_cap: float) -> void:
 	braquage = 0.0
 	inclinaison = 0.0
 	part_boule = 0.0
+	a_terre = false
+	freine = 0.0
+	accelere = 0.0
+	pneus.reposer()
 	_lire_pente()
 	rotation.x = asin(pente)
 	embrayage = 0.0
@@ -109,7 +137,7 @@ func placer(endroit: Vector3, nouveau_cap: float) -> void:
 
 ## Se baisser ne sert qu'en roulant : pas à l'arrêt, ni en reculant, ni en freinant.
 func boule_possible() -> bool:
-	return vitesse > VITESSE_BOULE and not frein and not recul
+	return vitesse > VITESSE_BOULE and not frein and not recul and not a_terre
 
 
 ## Vitesse où le moteur ne pousse plus. Sur la route c'est sa coupure, et le gaz n'y change rien : la vitesse vient
@@ -125,8 +153,13 @@ func avancer_vitesse(dt: float) -> void:
 	var poids := reglages.poids + reglages.poids_pilote
 	serrage.x = move_toward(serrage.x, 1.0 if frein_avant or (recul and vitesse > 0.0) else 0.0, dt / DUREE_SERRAGE)
 	serrage.y = move_toward(serrage.y, 1.0 if frein_arriere or (recul and vitesse > 0.0) else 0.0, dt / DUREE_SERRAGE)
-	var retient := freinage()
+	freine = freinage()
+	if aide:
+		freine = minf(freine, pneus.reste_pour_freiner(_en_travers, adherence()))
+	var retient := freine
 	var pousse := _force_moteur(dt) / poids
+	_en_long = pousse - freine
+	retient += Pneus.FREIN_COUTE * pneus.glisse
 	if vitesse == 0.0 and frein_arriere:         # ce frein bloque la roue du moteur : l'embrayage patine, rien n'avance
 		pousse = 0.0
 	if vitesse <= 0.0 and recul and not frein:
@@ -139,6 +172,7 @@ func avancer_vitesse(dt: float) -> void:
 			retient += FREIN_MOTEUR * smoothstep(LACHE_EMBRAYAGE - 0.6, LACHE_EMBRAYAGE + 0.6, vitesse)
 		retient += G * pente                     # le poids retient en montée et pousse en descente
 		vitesse = maxf(vitesse + (pousse - retient) * dt, 0.0)      # à l'arrêt, les freins retiennent le moteur
+		accelere = maxf(pousse - retient, 0.0) if vitesse > 0.0 else 0.0
 	else:
 		vitesse = minf(vitesse + (POUSSEE_PIEDS + retient) * dt, 0.0)
 
@@ -157,9 +191,14 @@ func _force_moteur(dt: float) -> float:
 	return force * gaz * reglages.part_moteur * reste * embrayage * embrayage
 
 
+## Ce que les pneus tiennent ici, en part du poids.
+func adherence() -> float:
+	return reglages.adherence * sol
+
+
 ## m/s² donnés par les freins. L'avant freine le plus, car le poids passe dessus ; l'arrière seul est faible.
 func freinage() -> float:
-	var mu := reglages.adherence
+	var mu := adherence()
 	var bascule := mu * HAUTEUR_POIDS / reglages.empattement
 	var avant_seul := mu * G * PART_AVANT / (1.0 - bascule)
 	var arriere_seul := mu * G * (1.0 - PART_AVANT) / (1.0 + bascule)
@@ -169,12 +208,83 @@ func freinage() -> float:
 	return reglages.serrage * (avant_seul * x * (1.0 - y) + arriere_seul * y * (1.0 - x) + ensemble * x * y)
 
 
+func _guidon_a_fond() -> float:
+	return lerpf(reglages.guidon_lent, reglages.guidon_rapide, minf(absf(vitesse) / reglages.vitesse_guidon, 1.0))
+
+
+## rad/s avec la direction à fond, avant la limite des pneus. La moitié du volant donne la moitié du virage.
+func lacet_a_fond() -> float:
+	var par_angle := G * tan(deg_to_rad(_angle_voulu_max()) / PART_PENCHE) / maxf(absf(vitesse), 0.5)
+	var par_guidon := vitesse * tan(_guidon_a_fond()) / reglages.empattement
+	return clampf(par_guidon, -par_angle, par_angle)
+
+
+## Degrés. L'aide suit ce que le sol tient ; sans aide, le pilote penche comme sur du goudron sec.
+func _angle_voulu_max() -> float:
+	if reglages.vitesse_bridee:              # la cour : trop lente pour glisser
+		return reglages.inclinaison_max_deg
+	var part := adherence() * TROP_DEMANDE_AIDE if aide else reglages.adherence * TROP_DEMANDE
+	return minf(rad_to_deg(atan(part)) * PART_PENCHE, reglages.inclinaison_max_deg)
+
+
+## Compare le virage voulu à ce que les pneus tiennent encore. Trop demandé : elle élargit, glisse, et peut tomber.
+func _tenir(lacet: float, dt: float) -> float:
+	if reglages.vitesse_bridee or sur_banc:
+		return lacet
+	_en_travers = lacet * vitesse
+	pneus.avancer(_en_long, _en_travers, adherence(), vitesse, aide, dt)
+	if not aide and pneus.glisse >= 1.0:
+		tomber()
+		return 0.0
+	if vitesse < Pneus.VITESSE_MIN:
+		return lacet
+	var au_plus := pneus.reste_pour_tourner(_en_long, adherence()) / vitesse
+	return clampf(lacet, -au_plus, au_plus)
+
+
+## 0 = rien ne touche, 1 = la béquille appuie sur la route.
+func frottement() -> float:
+	if a_terre:
+		return 1.0
+	var au_plus := reglages.inclinaison_max_deg
+	return smoothstep(au_plus - BEQUILLE_AVANT, au_plus, absf(rad_to_deg(inclinaison))) if not sur_banc else 0.0
+
+
+func tomber() -> void:
+	a_terre = true
+	_depuis_arret = 0.0
+	freine = 0.0
+	accelere = 0.0
+	part_boule = 0.0
+	embrayage = 0.0
+	serrage = Vector2.ZERO
+	boule_changee.emit(0.0)
+	tombee.emit()
+
+
+## Couchée, elle glisse tout droit jusqu'à l'arrêt.
+func _glisser_par_terre(dt: float) -> void:
+	var cote := 1.0 if inclinaison >= 0.0 else -1.0
+	inclinaison = move_toward(inclinaison, cote * deg_to_rad(COUCHEE_DEG), VITESSE_TOMBER * dt)
+	vitesse = move_toward(vitesse, 0.0, FROTTE_PAR_TERRE * G * dt)
+	var avant := position
+	_avancer(Vector3(-sin(cap), 0.0, -cos(cap)) * vitesse * dt)
+	distance += avant.distance_to(position)
+	_lire_pente()
+	rotation.x = asin(pente)
+	vitesse_changee.emit(vitesse)
+	distance_changee.emit(distance)
+	inclinaison_changee.emit(inclinaison)
+	if vitesse <= 0.0:
+		var avant_arret := _depuis_arret
+		_depuis_arret += dt
+		if avant_arret < DUREE_PAR_TERRE and _depuis_arret >= DUREE_PAR_TERRE:
+			a_relever.emit()
+
+
 ## Lentement, le guidon fait tourner. Vite, c'est l'inclinaison : la moto se couche, puis elle tourne.
 func _tourner(voulu: float, dt: float) -> float:
 	var allure := absf(vitesse)
-	var limite := deg_to_rad(reglages.inclinaison_max_deg)
-	var lacet_max := G * tan(limite / PART_PENCHE) / maxf(allure, 0.5)
-	voulu = clampf(voulu, -lacet_max, lacet_max)
 	var cible := atan(voulu * vitesse / G) * PART_PENCHE
 	var pas := clampf((cible - inclinaison) * 8.0, -VITESSE_PENCHER, VITESSE_PENCHER) * dt
 	inclinaison += pas

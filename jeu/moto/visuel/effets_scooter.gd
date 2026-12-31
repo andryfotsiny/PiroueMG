@@ -1,6 +1,6 @@
 class_name EffetsScooter
 extends Node3D
-## Les petits détails autour du scooter : fumée du pot, poussière sur le sable, ombre sous les roues.
+## Les petits détails autour du scooter : fumée du pot, poussière sur le sable, ombre sous les roues, étincelles de la béquille.
 ## Il regarde la moto et le moteur, et ne change rien à la conduite.
 
 const HAUTEUR_OMBRE := 0.027             # m : juste au-dessus du sable
@@ -13,6 +13,9 @@ const FUMEE_JOUR := Color(0.86, 0.87, 0.90)
 const POUSSIERE_JOUR := Color(0.76, 0.66, 0.52)
 const PART_SOIR := 0.22                  # le soir, fumée et poussière sont sombres elles aussi
 const BAISSE := 0.35                     # par seconde
+const BEQUILLE := Vector3(0.27, 0.06, 0.22)          # là où elle touche la route, à gauche ou à droite (estimé)
+const ETINCELLES := Color(3.0, 1.7, 0.55)
+const VITESSE_ETINCELLES := 5.0          # m/s
 const VITESSE_POUSSIERE := Vector2(0.8, 3.5)       # m/s : début, puis le plus fort
 
 var zones: Array[Dictionary] = []        # {"contour": PackedVector2Array (x, z), "force": 0..1}
@@ -21,6 +24,7 @@ var force_poussiere := 0.0
 
 var _fumee := CPUParticles3D.new()
 var _poussiere := CPUParticles3D.new()
+var _etincelles := CPUParticles3D.new()
 var _ombre := MeshInstance3D.new()
 var _avec_fumee := true
 var _avec_poussiere := true
@@ -46,6 +50,14 @@ func _ready() -> void:
 	_poussiere.gravity = Vector3(0, -0.15, 0)
 	_poussiere.initial_velocity_min = 0.6
 	_poussiere.initial_velocity_max = 1.5
+	_preparer(_etincelles, 46, 0.45, Vector2(0.03, 0.03))
+	_etincelles.color = ETINCELLES
+	_etincelles.direction = Vector3(0, 0.45, 1)
+	_etincelles.spread = 22.0
+	_etincelles.gravity = Vector3(0, -7.0, 0)
+	_etincelles.initial_velocity_min = 2.0
+	_etincelles.initial_velocity_max = 5.5
+	((_etincelles.mesh as QuadMesh).material as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	var plan := PlaneMesh.new()
 	plan.size = Vector2(0.80, 2.4)
 	_ombre.mesh = plan
@@ -74,6 +86,10 @@ func _process(dt: float) -> void:
 	var sortie := _visuel.sortie_du_pot()
 	_fumee.global_transform = sortie
 	_regler(_fumee, force_fumee, FUMEE_JOUR, dt)
+
+	var cote := -signf(_moto.inclinaison)                        # penchée à gauche, c'est la gauche qui touche
+	_etincelles.global_transform = Transform3D(_moto.global_basis, _moto.global_transform * Vector3(BEQUILLE.x * cote, BEQUILLE.y, BEQUILLE.z))
+	_etincelles.emitting = _moto.frottement() > 0.3 and _moto.vitesse > VITESSE_ETINCELLES and _moto.sol > 0.9
 
 	var roue := _moto.global_transform * ROUE_ARRIERE
 	force_poussiere = 0.0

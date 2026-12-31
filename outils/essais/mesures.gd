@@ -1,7 +1,7 @@
 extends SceneTree
 # Étape 0 de « Vraie conduite » : l'enregistreur, puis la RN7 à vitesse tenue. KMH=60|80|105 (rien = l'enregistreur et les chiffres d'origine)
 func _initialize():
-	ReglagesJoueur.actuels().volume=0.0; var k=OS.get_environment("KMH"); if k!="": ReglagesJoueur.actuels().mesures=true
+	ReglagesJoueur.actuels().volume=0.0; ReglagesJoueur.actuels().niveau=0; var k=OS.get_environment("KMH"); if k!="": ReglagesJoueur.actuels().mesures=true
 	change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite if k=="" else tenue.bind(k.to_float()))
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func images(n): for i in n: await physics_frame
@@ -33,7 +33,7 @@ func suite():
 	# adhérence : freinage fort à plat, puis virage tenu
 	poser(b,1180); await images(3); b.mesure.plus_forte=0.0; m.vitesse=20.0; Input.action_press("frein_avant"); Input.action_press("frein_arriere"); await images(50); var frein=b.mesure.adherence; var attendu=(m.freinage()+MotoPhysique.FREIN_MOTEUR)/9.81; Input.action_release("frein_avant"); Input.action_release("frein_arriere")
 	print("freinage : %.2f mesuré, %.2f donné par les freins et le moteur"%[frein,attendu]); ok("adhérence du freinage juste",absf(frein-attendu)<.02)
-	poser(b,1180); Input.action_press("gauche",1.0)
+	m.adherence_du_sol=Callable(); poser(b,1180); Input.action_press("gauche",0.7)
 	for i in 90: m.vitesse=20.0; await physics_frame
 	var lat=b.mesure.adherence; var voulu=tan(m.inclinaison/MotoPhysique.PART_PENCHE); Input.action_release("gauche"); print("virage : %.2f mesuré, %.2f selon l'angle"%[lat,voulu]); ok("adhérence du virage juste",absf(lat-voulu)<.03)
 	PanneauMesures.choisir_calculs(self,120); await images(30); ok("120 calculs",Engine.physics_ticks_per_second==120 and physics_interpolation)
@@ -45,7 +45,7 @@ func tenue(kmh):
 	var pire={}; var sortie={}; var t=0
 	while b._indice_route<R.arrivee-10 and t<30000:
 		var i=b._indice_route; var but=b.route.points[mini(i+maxi(int(v*.55/R.pas),2),b.route.points.size()-1)]-m.position; var e=wrapf(atan2(-but.x,-but.z)-m.cap,-PI,PI)
-		m.direction=clampf(atan(2.0*sin(e)*m.reglages.empattement/but.length())/lerpf(m.reglages.guidon_lent,m.reglages.guidon_rapide,minf(v/m.reglages.vitesse_guidon,1.0)),-1,1); m.vitesse=v; m.moteur_tourne=false
+		m.vitesse=v; m.direction=clampf(2.0*sin(e)*v/but.length()/m.lacet_a_fond(),-1,1); m.moteur_tourne=false
 		await physics_frame; t+=1; var k=snappedf((i-R.depart)*R.pas/1000.0,.05); pire[k]=maxf(pire.get(k,0.0),b.mesure.adherence); sortie[k]=maxf(sortie.get(k,0.0),R.eloignement(m.position))
 	var fort=[]; for k in pire: if pire[k]>.8: fort.append("%.2f"%k)
 	var hors=[]; for k in sortie: if sortie[k]>R.largeur/2: hors.append("%.2f"%k)

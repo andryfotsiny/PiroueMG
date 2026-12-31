@@ -94,6 +94,43 @@ Valeurs, toutes **estimées** et choisies pour tomber dans la cible : 8,3 kW à 
 Seule indication trouvée pour le G6 : environ 14 ch et 10,8 N·m sur un seul site.
 La cour garde sa petite limite. Essai : `outils/essais/force.gd`.
 
+## Étape 3 : les pneus ont une limite (31 décembre 2026)
+
+Une seule adhérence sert à freiner **et** à tourner (`moto/physique/pneus.gd`). Trop demander : le scooter élargit, puis glisse.
+Si on relâche, il raccroche. Sinon, il tombe. Toutes les valeurs sont estimées.
+
+| | Valeur |
+|---|---|
+| Goudron sec | 0,9 |
+| Terre du bord | 0,5 |
+| Mouillé | 0,55, prêt mais pas utilisé : il n'y a pas de pluie |
+| La béquille touche | 46° : jamais en virage, seulement par terre (étincelles et bruit) |
+| Penché le plus possible | 41° en Débutant, 44° en Réaliste, mais les pneus glissent déjà |
+| Chute | glisse trop longue |
+| Rayon le plus serré | 22 m à 50 km/h, 98 m à 105 km/h |
+
+Direction à fond à 80 km/h : chute après 1,6 s. Plein frein en plein virage : chute après 1,6 s. Plein frein tout droit : rien ne glisse.
+
+RN7 sans jamais freiner, niveau Réaliste (essai automatique) :
+
+| Vitesse | Chutes en 5 km | Sorti du goudron |
+|---|---|---|
+| 60 km/h | 0 | non |
+| 80 km/h | 0 | non |
+| 105 km/h | 3 (km 3,04 ; 3,41 ; 4,86) | oui, aux mêmes endroits |
+| 105 km/h, en freinant avant les virages | 0 | non |
+
+- **Débutant** : il glisse sans tomber, et l'aide lâche un peu le frein en virage. **Réaliste** (réglage de départ) : il peut tomber.
+  Options, « Niveau et caméra ».
+- Après une chute : debout au même endroit, à l'arrêt. Sur la piste, on repart de la ligne.
+- La moitié du volant donne maintenant la moitié du virage. Avant, à 60 km/h, un quart du volant suffisait pour pencher à fond.
+- Au clavier, la touche s'arrête à 80 % : sinon elle ferait tomber à chaque virage.
+- Au freinage fort, la caméra avance de 55 cm au plus. À l'accélération, elle recule de 35 cm au plus. Elle revient doucement quand
+  la vitesse est stable.
+- Après 3 chutes en 3 minutes, une fenêtre propose le niveau Débutant, une seule fois par balade.
+- La cour garde son ancienne tenue de route.
+- Essai : `outils/essais/glisse.gd` (`KMH=60`, `80`, `105` ou `freine` pour la RN7).
+
 ## La question des 125 km/h
 
 Michel : son G6 d'origine, sans limiteur et sans kit, atteint 125 km/h sur une longue ligne droite (lu sur le scooter ou au GPS : inconnu).

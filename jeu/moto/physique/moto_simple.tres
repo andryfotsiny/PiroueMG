@@ -9,4 +9,6 @@ empattement = 1.26
 guidon_lent = 0.5
 guidon_rapide = 0.03
 vitesse_guidon = 25.0
-inclinaison_max_deg = 38.0
+inclinaison_max_deg = 46.0
+adherence = 0.9
+serrage = 0.8
