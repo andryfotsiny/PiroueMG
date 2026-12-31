@@ -55,6 +55,8 @@ func suite():
 	print("accélération : effet %.2f, vitesse stable : %.2f"%[a,c.recule]); ok("la caméra recule en accélérant, puis revient",a>.6 and c.recule<.05)
 	# trois chutes : la fenêtre, une seule fois par balade, et les deux choix
 	var R=ReglagesJoueur.actuels(); var w=b.fenetre_chutes
+	m.aide=true; b._chutes.clear(); for i in 4: b._compter_chute()
+	ok("débutant : on ne propose pas débutant",not w.visible); m.aide=false
 	b._chutes.clear(); b._compter_chute(); b._compter_chute(); ok("deux chutes : rien",not w.visible and not paused); b._temps+=200; b._compter_chute(); ok("chutes anciennes oubliées",not w.visible)
 	b._compter_chute(); b._compter_chute(); ok("trois chutes : fenêtre, jeu arrêté",w.visible and paused and b._fenetre_ouverte()==w)
 	var B=w.find_children("*","Button",true,false); B[1].pressed.emit(); ok("rester en réaliste",not w.visible and not paused and R.niveau==1)

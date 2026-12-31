@@ -21,6 +21,8 @@ extends Resource
 @export var reservoir := 6.0             ## litres (manuel du G6)
 @export var vitesse_bridee := false      ## la cour : vitesse_max est une limite du lieu, le gaz la règle et les pièces n'y changent rien
 @export var cylindree := 149.0           ## cm³ (manuel), affichée au garage
+@export var choc_chute := 15.0           ## km/h vers l'obstacle : à partir d'ici, la moto tombe (estimé)
+@export var choc_ejecte := 30.0          ## km/h vers l'obstacle : à partir d'ici, le pilote est éjecté (estimé)
 # Changés par les pièces du garage (moto/pieces/ameliorations.gd)
 @export var prise_embrayage := 0.55      ## s pour que l'embrayage colle au départ (estimé)
 @export var serrage := 0.9               ## force des freins : 0,8 = d'origine sur la route

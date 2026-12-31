@@ -204,6 +204,22 @@ Les bosses sont inventées (4 et 10 mm au plus sur le goudron, 2,5 fois plus sur
   (le téléphone chauffait de 37 à 39 °C pendant la comparaison). L'objectif de 60 n'est pas atteint.
 - La cour ne change pas. Essai : `outils/essais/bosses.gd`.
 
+## Chocs, étape C1 (31 décembre 2026)
+
+Avant : un mur arrêtait la moto net et debout, même à 105 km/h, et un frôlement à 15° aussi. Elle ne traversait déjà aucun mur.
+Maintenant, ce qui compte est la vitesse **vers l'obstacle** (`_toucher` dans `moto_physique.gd`). Seuils estimés, dans `reglages_moto.gd`.
+
+| Vitesse vers l'obstacle | Réaliste | Débutant |
+|---|---|---|
+| moins de 15 km/h | arrêt, petit rebond, ou frôlement | pareil |
+| 15 à 30 km/h | chute | arrêt ou frôlement |
+| plus de 30 km/h | éjecté (en C1 : une chute normale) | chute |
+
+- 105 km/h à 15° du mur : 27 km/h vers le mur, chute. À 5° : 9 km/h, elle frotte, se remet droite et roule encore à 94 km/h après 1 s.
+- Couchée, elle repart le long du mur ou en arrière. Le signal `choc` et `dernier_choc` gardent la force, l'angle et l'endroit pour l'étape C2.
+- Solides sur la RN7 : maisons, poteaux, bords du pont, murs des bouts. Arbres et bornes : non. La cour garde l'ancien calcul, sans chute.
+- Pas encore de bruit de choc. Essai : `outils/essais/chocs.gd`.
+
 ## La question des 125 km/h
 
 Michel : son G6 d'origine, sans limiteur et sans kit, atteint 125 km/h sur une longue ligne droite (lu sur le scooter ou au GPS : inconnu).

@@ -227,7 +227,7 @@ func _creer_fenetre_chutes() -> void:
 func _compter_chute() -> void:
 	_chutes.append(_temps)
 	_chutes = _chutes.filter(func(quand: float) -> bool: return _temps - quand <= DUREE_CHUTES)
-	if _chutes.size() < CHUTES_DE_TROP or _deja_propose:
+	if _chutes.size() < CHUTES_DE_TROP or _deja_propose or moto.aide:
 		return
 	_deja_propose = true
 	boutons.relacher()

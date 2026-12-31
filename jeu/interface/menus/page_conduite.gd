@@ -13,7 +13,7 @@ func _ready() -> void:
 	ajouter_ligne("Niveau", choix(["Débutant", "Réaliste"], _reglages.niveau,
 			func(i: int) -> void: _reglages.niveau = i as ReglagesJoueur.Niveau))
 	contenu.add_child(StyleMenu.etiquette(
-			"Débutant : le scooter glisse, mais ne tombe pas. Réaliste : il peut tomber.", 22, StyleMenu.TEXTE_DOUX))
+			"Débutant : il ne tombe que dans un choc fort. Réaliste : il peut tomber en glissant aussi.", 22, StyleMenu.TEXTE_DOUX))
 	ajouter_ligne("ABS (en Réaliste)", choix(["Non", "Oui"], int(_reglages.avec_abs),
 			func(i: int) -> void: _reglages.avec_abs = i == 1))
 	contenu.add_child(StyleMenu.etiquette(

@@ -9,6 +9,7 @@ signal guidon_tourne(radians: float)
 signal distance_changee(metres: float)
 signal boule_changee(part: float)        # 0 = le pilote est assis, 1 = il est baissé
 signal tombee
+signal choc(vers_obstacle: float, ejecte: bool)      # m/s perpendiculaires à l'obstacle, au premier contact
 signal a_relever                         # couchée et arrêtée depuis un moment
 
 const G := 9.81
@@ -42,6 +43,13 @@ const COUCHEE_DEG := 68.0
 const VITESSE_TOMBER := 2.8              # rad/s
 const FROTTE_PAR_TERRE := 0.6            # part du poids : le plastique et le métal sur la route
 const DUREE_PAR_TERRE := 1.2             # s avant de se relever
+# Chocs. Ce qui compte est la vitesse vers l'obstacle, pas la vitesse. Valeurs estimées
+const ANGLE_LONGE := PI / 4.0            # touché de plus biais que ça, elle longe le mur ; sinon elle s'arrête
+const REDRESSE := 4.0                    # rad/s : le mur la remet droite
+const FROTTE_MUR := 4.0                  # m/s²
+const PERTE_CHOC := 0.4                  # part de la vitesse vers le mur, perdue en le touchant
+const REBOND := 0.15                     # part de la vitesse vers le mur, rendue en arrière
+const DUREE_CONTACT := 0.2               # s : plus longtemps sans toucher, c'est un nouveau choc
 const PART_VITESSE_PETIT_GAZ := 0.2      # cour : part de la limite avec un tout petit gaz
 
 @export var reglages: ReglagesMoto
@@ -85,6 +93,9 @@ var a_terre := false
 var freine := 0.0          # m/s² donnés par les freins en ce moment
 var accelere := 0.0        # m/s² gagnés en ce moment, 0 quand la vitesse est stable
 var _depuis_arret := 0.0
+var dernier_choc := {}     # vers (m/s), angle (rad), lieu, normale, ejecte. Vide = tombée sans choc
+var _depuis_contact := 1.0
+var _sens := Vector3.FORWARD     # où elle glisse, une fois par terre
 var _en_long := 0.0        # m/s² demandés aux pneus pour freiner ou pousser
 var _en_travers := 0.0     # et pour tourner
 var pente := 0.0           # sinus de l'angle, positif quand ça monte
@@ -117,7 +128,7 @@ func _physics_process(dt: float) -> void:
 	rotation.x = asin(pente)
 	if not sur_banc:
 		var avant := position
-		_avancer(Vector3(-sin(cap), 0.0, -cos(cap)) * vitesse * dt)
+		_avancer(_devant() * vitesse * dt, dt)
 		distance += avant.distance_to(position)
 
 	vitesse_changee.emit(vitesse)
@@ -140,6 +151,8 @@ func placer(endroit: Vector3, nouveau_cap: float) -> void:
 	_contre = 0.0
 	part_boule = 0.0
 	a_terre = false
+	dernier_choc = {}
+	_depuis_contact = 1.0
 	freine = 0.0
 	accelere = 0.0
 	pneus.reposer()
@@ -274,6 +287,7 @@ func frottement() -> float:
 
 func tomber() -> void:
 	a_terre = true
+	_sens = _devant()
 	_penche_vite = 0.0
 	_contre = 0.0
 	_depuis_arret = 0.0
@@ -287,13 +301,13 @@ func tomber() -> void:
 	tombee.emit()
 
 
-## Couchée, elle glisse tout droit jusqu'à l'arrêt.
+## Couchée, elle glisse jusqu'à l'arrêt.
 func _glisser_par_terre(dt: float) -> void:
 	var cote := 1.0 if inclinaison >= 0.0 else -1.0
 	inclinaison = move_toward(inclinaison, cote * deg_to_rad(COUCHEE_DEG), VITESSE_TOMBER * dt)
 	vitesse = move_toward(vitesse, 0.0, FROTTE_PAR_TERRE * G * dt)
 	var avant := position
-	_avancer(Vector3(-sin(cap), 0.0, -cos(cap)) * vitesse * dt)
+	_avancer(_sens * vitesse * dt, dt)
 	distance += avant.distance_to(position)
 	_lire_pente()
 	rotation.x = asin(pente)
@@ -340,22 +354,64 @@ func _equilibre(dt: float) -> float:
 	return deg_to_rad(0.9) * part * (sin(_temps * 3.1) + 0.5 * sin(_temps * 5.3 + 1.0)) / 1.5
 
 
-## Avance, et glisse le long des murs. Un choc de face arrête la moto, un frôlement la ralentit peu.
-func _avancer(deplacement: Vector3) -> void:
-	var choc := move_and_collide(deplacement)
-	if choc == null:
+func _devant() -> Vector3:
+	return Vector3(-sin(cap), 0.0, -cos(cap))
+
+
+## Avance, et longe les murs. move_and_collide suit tout le trajet : on ne traverse rien, même vite.
+func _avancer(deplacement: Vector3, dt: float) -> void:
+	_depuis_contact += dt
+	var touche := move_and_collide(deplacement)
+	if touche == null:
 		_poser_au_sol()
 		return
-	var normale := choc.get_normal()
+	var normale := touche.get_normal()
 	normale.y = 0.0
 	if normale.length() < 0.01:           # touché par-dessus ou par-dessous : pas de mur à longer
 		_poser_au_sol()
 		return
 	normale = normale.normalized()
-	var de_face := absf(deplacement.normalized().dot(normale))
-	vitesse *= 1.0 - de_face
-	move_and_collide(choc.get_remainder().slide(normale))
+	var sens := deplacement.normalized()
+	if reglages.vitesse_bridee:              # la cour : trop lente pour tomber
+		vitesse *= 1.0 - absf(sens.dot(normale))
+	else:
+		_toucher(sens, normale, touche.get_position(), dt)
+	move_and_collide(touche.get_remainder().slide(normale))
 	_poser_au_sol()
+
+
+## Un choc : arrêt, frôlement ou chute, selon la vitesse vers l'obstacle.
+func _toucher(sens: Vector3, normale: Vector3, lieu: Vector3, dt: float) -> void:
+	var vers := absf(vitesse) * maxf(-sens.dot(normale), 0.0)
+	var nouveau := _depuis_contact > DUREE_CONTACT
+	_depuis_contact = 0.0
+	if vers <= 0.0:
+		return
+	var angle := asin(clampf(-sens.dot(normale), 0.0, 1.0))
+	var le_long := sens.slide(normale)       # aussi long que le cosinus de l'angle
+	var apres := le_long * absf(vitesse) + normale * vers * REBOND
+	if a_terre:                              # déjà couchée : elle repart de l'autre côté
+		vitesse = apres.length()
+		_sens = apres.normalized()
+		return
+	var ejecte := vers * 3.6 >= reglages.choc_ejecte
+	if nouveau:
+		dernier_choc = {"vers": vers, "angle": angle, "lieu": lieu, "normale": normale, "ejecte": ejecte}
+		choc.emit(vers, ejecte)
+	if vers * 3.6 >= (reglages.choc_ejecte if aide else reglages.choc_chute):
+		dernier_choc = {"vers": vers, "angle": angle, "lieu": lieu, "normale": normale, "ejecte": ejecte}
+		if absf(inclinaison) < 0.1:          # elle se couche du côté opposé au mur
+			inclinaison = 0.01 * (1.0 if normale.dot(_devant().cross(Vector3.UP)) < 0.0 else -1.0)
+		tomber()
+		vitesse = apres.length()
+		_sens = apres.normalized()
+	elif angle > ANGLE_LONGE or vitesse < 0.0:
+		vitesse = -signf(vitesse) * minf(vers * REBOND, reglages.vitesse_recul)
+	else:
+		if nouveau:
+			vitesse -= vers * PERTE_CHOC
+		vitesse = maxf(vitesse - FROTTE_MUR * dt, 0.0)
+		cap += clampf(wrapf(atan2(-le_long.x, -le_long.z) - cap, -PI, PI), -REDRESSE * dt, REDRESSE * dt)
 
 
 func _poser_au_sol() -> void:

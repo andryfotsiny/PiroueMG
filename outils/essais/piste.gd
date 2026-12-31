@@ -18,8 +18,15 @@ func suite():
 	Input.action_release("gaz"); Input.action_press("frein_avant"); Input.action_press("frein_arriere")
 	while m.vitesse>0: await physics_frame
 	print("arrêt %.0f m après la ligne"%(-m.position.z-500)); ok("la place pour freiner suffit",-m.position.z<575); Input.action_release("frein_avant"); Input.action_release("frein_arriere")
-	Input.action_press("gaz",1.0); await att(9.0); Input.action_release("gaz"); ok("le mur du fond arrête la moto",m.position.z>-600 and m.position.z<-595 and m.vitesse<.5); await img("piste3.png")
-	b._garder_distance(); ok("kilomètres comptés",absf(r.distance_piece("piston_63")-m.distance)<1 and m.distance>590)
+	# le mur du fond : elle prend de la vitesse, le touche, tombe, puis repart de la ligne
+	Input.action_press("gaz",1.0); var fond=0.0; var chute=false; t=0.0
+	while not chute and t<15: await physics_frame; t+=1.0/60; fond=minf(fond,m.position.z); chute=m.a_terre
+	var parcouru=m.distance; var choc=m.dernier_choc.duplicate(); Input.action_release("gaz"); await img("piste3.png")
+	print("mur du fond touché à %.0f km/h"%(choc.get("vers",0.0)*3.6)); ok("le mur du fond fait tomber, sans être traversé",chute and fond>-600 and fond<-595)
+	t=0.0
+	while m.a_terre and t<10: await physics_frame; t+=1.0/60
+	ok("après la chute : debout sur la ligne",not m.a_terre and m.vitesse==0.0 and absf(m.position.z)<5)
+	b._garder_distance(); ok("kilomètres comptés",r.distance_piece("piston_63")>=parcouru-1 and r.distance_piece("piston_63")<parcouru+30 and parcouru>590)
 	var pays=b.get_children().filter(func(x): return x is Paysage3D)[0]; var dans_route=0; var dessins=0; var ombres=0; var total=0
 	for d in pays.find_children("*","GeometryInstance3D",true,false):
 		dessins+=1; ombres+=int(d.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)

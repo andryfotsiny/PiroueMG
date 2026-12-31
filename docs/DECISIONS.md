@@ -314,3 +314,5 @@
     tourne toujours du côté où il veut aller. Le pilote automatique regarde 0,9 s devant lui sur la route.
 156. **Les bosses allègent les pneus** (étape 5B), et un pneu allégé met du temps à raccrocher : sans ce retard, elles ne changeaient rien.
     Mêmes bosses pour la conduite et l'image. Pas de trou placé à un endroit précis : on ne sait pas où ils sont.
+157. **Un choc se juge sur la vitesse vers l'obstacle** (étape C1) : 15 km/h fait tomber, 30 éjecte. Débutant : chute seulement à partir de 30.
+    Un frôlement longe le mur au lieu d'arrêter la moto. La cour (22 km/h au plus) ne fait jamais tomber.
