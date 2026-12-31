@@ -288,3 +288,8 @@
     placée, copiée dans le jeu ni envoyée sur GitHub.
 138. **Le décor voyage avec le morceau de sol qui le porte.** Vrais arbres jusqu'à 90 m, images plates ensuite. Rizières, bois et villages sont des
     couleurs du sol : aucun dessin en plus. Les maisons arrêtent la moto, pas les arbres.
+139. **On mesure avant de changer la conduite** : l'option « Mesures » montre l'adhérence demandée et écrit un CSV. Éteinte par défaut, elle ne change
+    rien au scooter. Le tableau « avant » est dans `CONDUITE.md`.
+140. **120 calculs par seconde seulement en test** : bien plus régulier sur le PC, mais à mesurer sur le S22 avant de l'adopter.
+141. **RN7 à 6 m de large au lieu de 7** (choix de Michel, remplace la largeur de la décision sur la vraie route). Une voie fait 3 m ; tout le dessin
+    suit la largeur. Reste « estimée » : le document n'est pas vérifié.

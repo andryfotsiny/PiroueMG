@@ -44,6 +44,7 @@ var _tourne_depuis := 0.0
 
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF      # roues, fourche, pilote : bougés à chaque image
 	var modele := MODELE.instantiate()
 	modele.position.z = DECALAGE
 	add_child(modele)

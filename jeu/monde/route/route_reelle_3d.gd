@@ -204,7 +204,8 @@ func _calculer_route(i0: int, i1: int) -> Array:
 	var demi := route.largeur / 2.0
 	var ligne := demi - Piste3D.BORD - Piste3D.TRAIT
 	var trait_ := Piste3D.TRAIT
-	var x: Array[float] = [-demi, -ligne - trait_, -ligne, -2.8, -2.1, -1.4, -0.7, -trait_ / 2.0, trait_ / 2.0, 0.7, 1.4, 2.1, 2.8, ligne, ligne + trait_, demi]
+	var v := RouteReelle.VOIE * 0.4                # les traces de roues suivent la largeur de la voie
+	var x: Array[float] = [-demi, -ligne - trait_, -ligne, -4.0 * v, -3.0 * v, -2.0 * v, -v, -trait_ / 2.0, trait_ / 2.0, v, 2.0 * v, 3.0 * v, 4.0 * v, ligne, ligne + trait_, demi]
 	var use := [4, 5, 10, 11]                      # les roues passent ici
 	for i in range(i0, i1):
 		var a := route.points[i] + Vector3(0, DESSUS, 0)

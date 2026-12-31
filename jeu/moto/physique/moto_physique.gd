@@ -104,6 +104,7 @@ func placer(endroit: Vector3, nouveau_cap: float) -> void:
 	embrayage = 0.0
 	serrage = Vector2.ZERO
 	distance = 0.0
+	reset_physics_interpolation()            # à 120 calculs : pas de glissade depuis l'ancienne place
 
 
 ## Se baisser ne sert qu'en roulant : pas à l'arrêt, ni en reculant, ni en freinant.

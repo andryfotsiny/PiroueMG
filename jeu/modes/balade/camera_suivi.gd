@@ -38,6 +38,7 @@ var _champ := 70.0
 
 func _init() -> void:
 	far = 3000.0
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF      # placée à chaque image
 
 
 ## poids : 1 = se place tout de suite, plus petit = suit en douceur.
@@ -46,16 +47,18 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 		_placer_librement(moto)
 		return
 	fov = CHAMP_GUIDON if guidon else champ_arriere
+	var pose := moto.get_global_transform_interpolated()      # là où la moto est dessinée, même entre deux calculs
+	var tourne := pose.basis.get_euler()
 	if guidon:
-		_cap = moto.cap          # au retour, la vue arrière est déjà bien placée
-		var moto_droite := Basis(Vector3.UP, moto.cap) * Basis(Vector3.RIGHT, moto.rotation.x)
-		position = moto.position + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * (YEUX + DESCENTE_BOULE * smoothstep(0.0, 1.0, moto.part_boule))
+		_cap = tourne.y          # au retour, la vue arrière est déjà bien placée
+		var moto_droite := Basis(Vector3.UP, tourne.y) * Basis(Vector3.RIGHT, tourne.x)
+		position = pose.origin + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * (YEUX + DESCENTE_BOULE * smoothstep(0.0, 1.0, moto.part_boule))
 		basis = (moto_droite * Basis(Vector3.BACK, moto.inclinaison * PART_INCLINAISON)
 				* Basis(Vector3.RIGHT, -deg_to_rad(lerpf(REGARD_BAS_DEG, 6.0, moto.part_boule))))
 		return
-	_cap = lerp_angle(_cap, moto.cap, poids)
-	var cible := moto.position + Vector3(0, 1.1, 0)
-	var place := moto.position + Vector3(sin(_cap), 0.0, cos(_cap)) * distance + Vector3(0, hauteur - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
+	_cap = lerp_angle(_cap, tourne.y, poids)
+	var cible := pose.origin + Vector3(0, 1.1, 0)
+	var place := pose.origin + Vector3(sin(_cap), 0.0, cos(_cap)) * distance + Vector3(0, hauteur - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
 	var libre := _part_libre(cible, place, moto)
 	# Se rapproche vite, s'éloigne en douceur, et ne traverse jamais un mur.
 	_part = minf(lerpf(_part, libre["large"], poids if libre["large"] > _part else sqrt(poids)), libre["mur"])
@@ -98,15 +101,16 @@ func zoomer(rapport: float) -> void:
 
 
 func _placer_librement(moto: MotoPhysique) -> void:
+	var pose := moto.get_global_transform_interpolated()
 	if paysage:
 		fov = _champ
-		position = moto.position + Vector3(0, HAUTEUR_PAYSAGE, 0)
+		position = pose.origin + Vector3(0, HAUTEUR_PAYSAGE, 0)
 		basis = Basis(Vector3.UP, _tour) * Basis(Vector3.RIGHT, _montee)
 		return
-	var cible := moto.position + Vector3(0, CIBLE_LIBRE, 0)
+	var cible := pose.origin + Vector3(0, CIBLE_LIBRE, 0)
 	var vers := Vector3(sin(_tour) * cos(_montee), sin(_montee), cos(_tour) * cos(_montee))
 	var place := cible + vers * _loin
-	place.y = maxf(place.y, moto.position.y + HAUTEUR_MIN)
+	place.y = maxf(place.y, pose.origin.y + HAUTEUR_MIN)
 	position = cible.lerp(place, _part_libre(cible, place, moto)["mur"])
 	# Collé à un mur, on ouvre l'angle pour voir quand même tout le scooter.
 	fov = clampf(remap(position.distance_to(cible), 1.0, 2.6, 88.0, 55.0), 55.0, 88.0)

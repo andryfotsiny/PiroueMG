@@ -74,6 +74,7 @@ Repère : 60 images/s sur le S22. Mesuré avec environ 220 000 à 245 000 triang
 | Collines toutes blanches au loin | La brume mange les couleurs : brume éteinte sur la montagne et les collines, couleurs déjà pâles |
 | Couleurs d'un shader trop vives | Un `vec3` écrit dans le code est déjà « linéaire » : 0,42 y est très clair. Prendre des nombres plus petits |
 | Remplir un tableau de couleurs d'un modèle ne change rien | Godot donne une copie : créer un nouveau tableau et le remettre |
+| Lignes blanches abîmées quand la largeur de la route change | Des places écrites en mètres dans le dessin : les calculer depuis la largeur |
 | Un point GPS ou une photo de la maison sur GitHub | Vérifier avant chaque envoi. `donnees/` et `build/` ne partent jamais |
 
 ## 5. Ordre de travail pour chaque morceau

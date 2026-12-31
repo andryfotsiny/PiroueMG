@@ -10,7 +10,7 @@ func suite():
 	var b=current_scene; var m=b.moto; var R=b.rn7; var pire=INF
 	ok("départ au km 0, à droite, posé",b._indice_route==R.depart and absf(m.position.y-R.points[R.depart].y)<.05 and m.vitesse==0)
 	for i in R.points.size():
-		for c in [-3.5,-1.75,0.0,1.75,3.5]: pire=minf(pire,R.points[i].y-R.relief.hauteur(R.points[i]+R.droites[i]*c))
+		for c in [-3.0,-1.5,0.0,1.5,3.0]: pire=minf(pire,R.points[i].y-R.relief.hauteur(R.points[i]+R.droites[i]*c))
 	print("sol sous le goudron : %.3f m au moins"%pire); ok("le sol ne perce jamais la route",pire>.02)
 	# décor : rien sur la route, les maisons arrêtent la moto
 	var D=b.route_3d.decor._morceaux; var mal=0; var maisons=0; var arbres=0; var pres=null
@@ -41,9 +41,9 @@ func suite():
 	# les 5 km
 	poser(b,R.depart); b.pilote=PiloteAuto.new(); var large=0.0; var haut=0.0; var n_max=0; var trou=0; var t=0
 	while b._indice_route<R.arrivee and t<36000:
-		await physics_frame; t+=1; large=maxf(large,absf(R.eloignement(m.position)-1.75)); haut=maxf(haut,absf(m.position.y-b.route.points[b._indice_route].y)); n_max=maxi(n_max,b.route_3d.nombre_de_morceaux())
+		await physics_frame; t+=1; large=maxf(large,absf(R.eloignement(m.position)-RouteReelle.VOIE)); haut=maxf(haut,absf(m.position.y-b.route.points[b._indice_route].y)); n_max=maxi(n_max,b.route_3d.nombre_de_morceaux())
 		if t%60==0: trou+=int(not b.route_3d._morceaux.has(Vector3i(0,(b._indice_route+20)/RouteReelle3D.TRONCON,0)))
 	print("5 km en %.0f s, écart %.2f m, hauteur %.2f m, %d morceaux au plus sur %d"%[t/60.0,large,haut,n_max,b.route_3d._centres.size()])
-	ok("5 km faits sans sortir de la voie",b._indice_route>=R.arrivee and large<1.6); ok("toujours posé sur la route",haut<.3); ok("jamais de trou devant",trou==0); ok("les morceaux loin sont enlevés",n_max<b.route_3d._centres.size()*.75)
+	ok("5 km faits sans sortir de la voie",b._indice_route>=R.arrivee and large<1.4); ok("toujours posé sur la route",haut<.3); ok("jamais de trou devant",trou==0); ok("les morceaux loin sont enlevés",n_max<b.route_3d._centres.size()*.75)
 	b.pilote=null; poser(b,R.arrivee); m.vitesse=15; Input.action_press("gaz",1.0); await images(900); Input.action_release("gaz"); ok("le mur arrête la moto au bout",m.vitesse<.5 and b._indice_route<R.points.size()-5)
 	quit()

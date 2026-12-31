@@ -12,7 +12,12 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	ajouter_ligne("Graphismes", StyleMenu.bouton("Régler les graphismes", _ouvrir_graphismes))
+	var graphismes := HBoxContainer.new()
+	graphismes.add_theme_constant_override("separation", 12)
+	graphismes.add_child(StyleMenu.bouton("Régler les graphismes", _ouvrir_graphismes))
+	graphismes.get_child(0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	graphismes.add_child(_bouton_mesures())
+	ajouter_ligne("Graphismes", graphismes)
 	ajouter_ligne("Moment", _choix(["Jour", "Soir"], int(_reglages.soir),
 			func(i: int) -> void: _reglages.soir = i == 1))
 	ajouter_ligne("Son", _curseur_du_son())
@@ -30,6 +35,17 @@ func _ready() -> void:
 	contenu.add_child(StyleMenu.etiquette(
 			"Gyroscope : penche le téléphone comme un volant. Si le jeu ralentit, ouvre « Graphismes ».",
 			22, StyleMenu.TEXTE_DOUX))
+
+
+## Pour les tests : chiffres de conduite à l'écran, et un fichier gardé dans le téléphone.
+func _bouton_mesures() -> Button:
+	var nom := func() -> String: return "Mesures : %s" % ("OUI" if _reglages.mesures else "NON")
+	var b: Array[Button] = []
+	b.append(StyleMenu.bouton(nom.call(), func() -> void:
+		_reglages.mesures = not _reglages.mesures
+		b[0].text = nom.call()
+		_garder(), 290))
+	return b[0]
 
 
 func _ouvrir_graphismes() -> void:

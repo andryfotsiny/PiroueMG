@@ -36,6 +36,10 @@ const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourn
 	set(v):
 		soir = v
 		emit_changed()
+@export var mesures := false:                    # test : chiffres à l'écran et fichier CSV
+	set(v):
+		mesures = v
+		emit_changed()
 @export var gyroscope := false                   # tourner en penchant le téléphone
 @export var sensibilite := Sensibilite.NORMALE
 @export var nom_pilote := NOM_PILOTE

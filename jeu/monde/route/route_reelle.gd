@@ -4,7 +4,7 @@ extends RefCounted
 ## préparé par outils/sources/preparer_route.py. Sait donner la hauteur du sol à n'importe quel endroit.
 
 const FICHIER := "res://donnees/route_rn7.json"
-const VOIE := 1.75                       # m à droite du milieu : on roule à droite
+const VOIE := 1.5                        # m à droite du milieu, le quart de la largeur : on roule à droite
 const BAS_COTE := 3.0                    # m de terre de chaque côté, estimé
 const FENETRE := 25                      # points regardés autour du dernier endroit connu
 
@@ -68,7 +68,7 @@ class Grille:
 var points: Array[Vector3] = []          # le milieu de la route, tous les `pas` mètres
 var droites := PackedVector3Array()      # vers la droite, à plat, à chaque point
 var pas := 3.0
-var largeur := 7.0
+var largeur := 6.0
 var depart := 0
 var arrivee := 0
 var ponts: Array[Vector2i] = []          # premier et dernier point

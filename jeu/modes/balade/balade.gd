@@ -40,6 +40,9 @@ var reflets := RefletsCour.new()
 var zones_de_terre: Array[Dictionary] = []
 var pilote: PiloteAuto          # null = c'est le joueur qui conduit
 
+var mesure: MesureConduite      # null = pas de mesures
+var _panneau_mesures: PanneauMesures
+
 var _indice_route := 0
 var _temps := 0.0
 var _capture := ""
@@ -127,6 +130,24 @@ func _appliquer_choix() -> void:
 	(moto.get_node("Effets") as EffetsScooter).choisir_effets(r.effet("fumee"), r.effet("poussiere"), r.effet("contact"), r.soir)
 	reflets.allumer(r.effet("reflets"))
 	reflets.refaire()
+	_montrer_mesures(r.mesures)
+
+
+## Option « Mesures » : elle s'allume et s'éteint aussi pendant la balade.
+func _montrer_mesures(oui: bool) -> void:
+	if oui == (mesure != null):
+		return
+	if oui:
+		mesure = MesureConduite.new()
+		add_child(mesure)
+		mesure.suivre(moto)
+		_panneau_mesures = PanneauMesures.new()
+		_panneau_mesures.mesure = mesure
+		compteur.add_child(_panneau_mesures)
+	else:
+		_panneau_mesures.queue_free()
+		mesure.queue_free()
+		mesure = null
 
 
 func _dans_la_cour() -> bool:
