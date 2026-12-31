@@ -75,7 +75,7 @@ func vue_guidon(active: bool) -> void:
 
 
 ## Il lâche le scooter : son corps tombe tout seul, à partir de sa pose du moment. « ou » : le nœud qui le garde.
-func lacher(ou: Node, hauteur: Callable, moto: PhysicsBody3D, elan: Vector3, tourne: Vector3) -> void:
+func lacher(ou: Node, hauteur: Callable, scooter: ScooterTombe, elan: Vector3, tourne: Vector3) -> void:
 	if tombe():
 		return
 	_assis = get_parent()
@@ -83,7 +83,7 @@ func lacher(ou: Node, hauteur: Callable, moto: PhysicsBody3D, elan: Vector3, tou
 	_membres._process_modification_with_delta(0.0)       # garde les bras et les jambes là où ils sont
 	set_process(false)
 	reparent(ou)
-	_corps.lancer(_sk, hauteur, moto, elan, tourne)
+	_corps.lancer(_sk, hauteur, scooter, elan, tourne)
 
 
 func remonter() -> void:

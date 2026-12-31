@@ -28,6 +28,7 @@ var _etincelles := CPUParticles3D.new()
 var _ombre := MeshInstance3D.new()
 var _avec_fumee := true
 var _avec_poussiere := true
+var _avec_ombre := true
 var _soir := false
 var _tourne_depuis := 0.0
 
@@ -73,11 +74,12 @@ func _ready() -> void:
 func choisir_effets(fumee: bool, poussiere: bool, ombre: bool, soir: bool) -> void:
 	_avec_fumee = fumee
 	_avec_poussiere = poussiere
-	_ombre.visible = ombre
+	_avec_ombre = ombre
 	_soir = soir
 
 
 func _process(dt: float) -> void:
+	_ombre.visible = _avec_ombre and not _moto.a_terre          # par terre, il n'est plus sur ses roues
 	_tourne_depuis = _tourne_depuis + dt if _moteur.tours > TOURS_MINI else 0.0
 	force_fumee = 0.0
 	if _avec_fumee and _tourne_depuis > 0.0:

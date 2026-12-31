@@ -235,6 +235,7 @@ func _creer_fenetre_chutes() -> void:
 func _faire_tomber_pilote() -> void:
 	_depuis_chute = 0.0
 	_attend_pilote = false
+	moteur.caler()
 	var ejecte: bool = moto.dernier_choc.get("ejecte", false)
 	var travers := Vector3(cos(moto.cap), 0.0, -sin(moto.cap))      # la droite de la moto
 	var cote := 1.0 if moto.inclinaison < 0.0 else -1.0
@@ -245,7 +246,7 @@ func _faire_tomber_pilote() -> void:
 		_etait_guidon = true
 		camera.guidon = false
 		camera.suivre(moto, 1.0)
-	visuel.pilote.lacher(self, moto.hauteur_du_sol, moto, elan, tourne)
+	visuel.pilote.lacher(self, moto.hauteur_du_sol, moto.scooter_tombe, elan, tourne)
 
 
 func _rasseoir_pilote() -> void:

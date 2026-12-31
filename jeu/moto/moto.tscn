@@ -50,6 +50,8 @@ script = ExtResource("9")
 
 [connection signal="vitesse_changee" from="." to="Visuel" method="rouler"]
 [connection signal="inclinaison_changee" from="." to="Visuel" method="pencher"]
+[connection signal="couchee" from="." to="Visuel" method="suivre_la_chute"]
+[connection signal="relevee" from="." to="Visuel" method="redresser"]
 [connection signal="boule_changee" from="." to="Visuel" method="se_baisser"]
 [connection signal="guidon_tourne" from="." to="Visuel" method="tourner_guidon"]
 [connection signal="clignotant_battu" from="Visuel" to="SonClignotant" method="battre"]

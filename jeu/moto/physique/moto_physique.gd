@@ -11,6 +11,7 @@ signal boule_changee(part: float)        # 0 = le pilote est assis, 1 = il est b
 signal tombee
 signal choc(vers_obstacle: float, ejecte: bool)      # m/s perpendiculaires à l'obstacle, au premier contact
 signal relevee
+signal couchee(pose: Transform3D)        # par terre : où dessiner le scooter
 signal a_relever                         # couchée et arrêtée depuis un moment
 
 const G := 9.81
@@ -40,9 +41,6 @@ const PERTE_BLOQUEE := Vector2(0.6, 0.25)     # part du virage perdue quand la r
 const BEQUILLE_AVANT := 2.0              # degrés : elle commence à frotter juste avant reglages.inclinaison_max_deg
 const TROP_DEMANDE := 1.25               # sans aide, le pilote peut demander plus que les pneus, et tomber (estimé)
 const TROP_DEMANDE_AIDE := 1.12          # avec l'aide, juste un peu de glisse
-const COUCHEE_DEG := 68.0
-const VITESSE_TOMBER := 2.8              # rad/s
-const FROTTE_PAR_TERRE := 0.6            # part du poids : le plastique et le métal sur la route
 const DUREE_PAR_TERRE := 1.2             # s avant de se relever
 # Chocs. Ce qui compte est la vitesse vers l'obstacle, pas la vitesse. Valeurs estimées
 const ANGLE_LONGE := PI / 4.0            # touché de plus biais que ça, elle longe le mur ; sinon elle s'arrête
@@ -97,7 +95,8 @@ var _depuis_arret := 0.0
 var dernier_choc := {}     # vers (m/s), angle (rad), lieu, normale, ejecte. Vide = tombée sans choc
 var _depuis_contact := 1.0
 var elan_chute := Vector3.ZERO   # m/s de la moto juste avant de tomber
-var _sens := Vector3.FORWARD     # où elle glisse, une fois par terre
+var scooter_tombe: ScooterTombe  # le scooter par terre ; vide quand on roule
+var _couches := Vector2i.ZERO    # collisions de la moto, coupées pendant la chute
 var _en_long := 0.0        # m/s² demandés aux pneus pour freiner ou pousser
 var _en_travers := 0.0     # et pour tourner
 var pente := 0.0           # sinus de l'angle, positif quand ça monte
@@ -105,7 +104,7 @@ var pente := 0.0           # sinus de l'angle, positif quand ça monte
 
 func _physics_process(dt: float) -> void:
 	if a_terre:
-		_glisser_par_terre(dt)
+		_suivre_la_chute(dt)
 		return
 	braquage = move_toward(braquage, direction, 4.0 * dt)
 
@@ -167,6 +166,10 @@ func placer(endroit: Vector3, nouveau_cap: float) -> void:
 	serrage = Vector2.ZERO
 	distance = 0.0
 	if tombait:
+		scooter_tombe.effacer()
+		scooter_tombe = null
+		collision_layer = _couches.x
+		collision_mask = _couches.y
 		relevee.emit()
 	reset_physics_interpolation()            # à 120 calculs : pas de glissade depuis l'ancienne place
 
@@ -291,9 +294,16 @@ func frottement() -> float:
 
 
 func tomber() -> void:
+	if a_terre:
+		return
 	a_terre = true
-	_sens = _devant()
-	elan_chute = _sens * vitesse
+	elan_chute = _devant() * vitesse
+	scooter_tombe = ScooterTombe.new()
+	scooter_tombe.lancer(get_parent(), global_transform * Transform3D(Basis(Vector3.BACK, inclinaison), Vector3.ZERO), elan_chute,
+			1.0 if inclinaison >= 0.0 else -1.0, dernier_choc if _depuis_contact == 0.0 else {}, hauteur_du_sol, adherence_du_sol)
+	_couches = Vector2i(collision_layer, collision_mask)
+	collision_layer = 0
+	collision_mask = 0
 	_penche_vite = 0.0
 	_contre = 0.0
 	_depuis_arret = 0.0
@@ -307,20 +317,24 @@ func tomber() -> void:
 	tombee.emit()
 
 
-## Couchée, elle glisse jusqu'à l'arrêt.
-func _glisser_par_terre(dt: float) -> void:
-	var cote := 1.0 if inclinaison >= 0.0 else -1.0
-	inclinaison = move_toward(inclinaison, cote * deg_to_rad(COUCHEE_DEG), VITESSE_TOMBER * dt)
-	vitesse = move_toward(vitesse, 0.0, FROTTE_PAR_TERRE * G * dt)
+## Par terre, c'est ScooterTombe qui bouge. La moto le suit à plat, sans tourner : la caméra reste calme.
+func _suivre_la_chute(dt: float) -> void:
 	var avant := position
-	_avancer(_sens * vitesse * dt, dt)
-	distance += avant.distance_to(position)
+	var lieu := scooter_tombe.milieu()
+	position = lieu
+	_poser_au_sol()
+	distance += Vector2(position.x - avant.x, position.z - avant.z).length()
+	sol = adherence_du_sol.call(position) if adherence_du_sol.is_valid() else 1.0
 	_lire_pente()
-	rotation.x = asin(pente)
+	rotation = Vector3(asin(pente), cap, 0.0)
+	vitesse = Vector2(scooter_tombe.linear_velocity.x, scooter_tombe.linear_velocity.z).length()
+	var arrete := _depuis_arret > 0.0 or scooter_tombe.arrete()
+	if arrete:
+		vitesse = 0.0
 	vitesse_changee.emit(vitesse)
 	distance_changee.emit(distance)
-	inclinaison_changee.emit(inclinaison)
-	if vitesse <= 0.0:
+	couchee.emit(scooter_tombe.global_transform)
+	if arrete:
 		var avant_arret := _depuis_arret
 		_depuis_arret += dt
 		if avant_arret < DUREE_PAR_TERRE and _depuis_arret >= DUREE_PAR_TERRE:
@@ -382,6 +396,8 @@ func _avancer(deplacement: Vector3, dt: float) -> void:
 		vitesse *= 1.0 - absf(sens.dot(normale))
 	else:
 		_toucher(sens, normale, touche.get_position(), dt)
+		if a_terre:
+			return
 	move_and_collide(touche.get_remainder().slide(normale))
 	_poser_au_sol()
 
@@ -395,11 +411,6 @@ func _toucher(sens: Vector3, normale: Vector3, lieu: Vector3, dt: float) -> void
 		return
 	var angle := asin(clampf(-sens.dot(normale), 0.0, 1.0))
 	var le_long := sens.slide(normale)       # aussi long que le cosinus de l'angle
-	var apres := le_long * absf(vitesse) + normale * vers * REBOND
-	if a_terre:                              # déjà couchée : elle repart de l'autre côté
-		vitesse = apres.length()
-		_sens = apres.normalized()
-		return
 	var ejecte := vers * 3.6 >= reglages.choc_ejecte
 	if nouveau:
 		dernier_choc = {"vers": vers, "angle": angle, "lieu": lieu, "normale": normale, "ejecte": ejecte}
@@ -408,9 +419,7 @@ func _toucher(sens: Vector3, normale: Vector3, lieu: Vector3, dt: float) -> void
 		dernier_choc = {"vers": vers, "angle": angle, "lieu": lieu, "normale": normale, "ejecte": ejecte}
 		if absf(inclinaison) < 0.1:          # elle se couche du côté opposé au mur
 			inclinaison = 0.01 * (1.0 if normale.dot(_devant().cross(Vector3.UP)) < 0.0 else -1.0)
-		tomber()
-		vitesse = apres.length()
-		_sens = apres.normalized()
+		tomber()                             # le vrai choc, c'est Jolt qui le calcule
 	elif angle > ANGLE_LONGE or vitesse < 0.0:
 		vitesse = -signf(vitesse) * minf(vers * REBOND, reglages.vitesse_recul)
 	else:

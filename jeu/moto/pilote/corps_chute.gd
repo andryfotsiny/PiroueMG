@@ -2,7 +2,7 @@ class_name CorpsChute
 extends Node
 ## Le corps du pilote quand il tombe : 15 morceaux tenus par des articulations, 65 kg en tout.
 ## Construit au moment de la chute, effacé après. Le nombre de calculs de Jolt (project.godot) empêche les bras de se tordre. Les os physiques sont ceux de Godot (PhysicalBone3D).
-## La route n'a pas de sol solide : un sol plat le suit, à la hauteur et à la pente de la route sous le bassin.
+## Un sol plat le suit (SolChute).
 ## Poids, tailles et limites : estimés.
 
 const COUCHE_CORPS := 2
@@ -12,6 +12,10 @@ const REBOND := 0.05
 const VITESSE_MAX := 32.0                # m/s
 const CALME := 0.35                      # m/s : plus lent, il ne bouge plus
 const DUREE_CALME := 0.5                 # s
+const SANS_TOUCHER := 0.5                # s : au début, il ne touche pas le scooter
+const MARGE := 0.04                      # m
+# Les seuls qui touchent le scooter : un bras ou une jambe coincés dessous se tordrait
+const TOUCHENT := ["pelvis", "spine_01", "neck_01"]
 
 # os : [kg, rayon, longueur, milieu sur l'os, axe principal de l'articulation, limites en degrés : mini et maxi, puis les deux autres axes]
 # L'axe principal est donné dans la pose debout, bras à moitié ouverts (avant = -z). + = plier.
@@ -33,18 +37,25 @@ var morceaux := {}                       # nom de l'os -> PhysicalBone3D
 var _reperes := {}                       # nom de l'os -> [parent, repère de l'articulation debout, limites]
 var _sk: Skeleton3D
 var _simulateur: PhysicalBoneSimulator3D
-var _sol: StaticBody3D
+var _sol: SolChute
+var _scooter: ScooterTombe
+var _dedans: Array = []                  # morceaux qui ne touchent pas encore le scooter
+var _depuis_lance := 0.0
 var _hauteur := Callable()
 var _depuis_calme := 0.0
 var _debout := {}                        # nom de l'os -> sa place debout, dans le squelette
 
 
 ## « elan » : m/s de tout le corps. « tourne » : rad/s, une petite rotation autour du bassin.
-func lancer(squelette: Skeleton3D, hauteur: Callable, moto: PhysicsBody3D, elan: Vector3, tourne: Vector3) -> void:
+func lancer(squelette: Skeleton3D, hauteur: Callable, scooter: ScooterTombe, elan: Vector3, tourne: Vector3) -> void:
 	_sk = squelette
 	_hauteur = hauteur
 	_depuis_calme = 0.0
-	_creer_sol()
+	_scooter = scooter
+	_depuis_lance = 0.0
+	_sol = SolChute.new(COUCHE_SOL)
+	add_child(_sol)
+	_sol.suivre(_sk.global_position, _hauteur)
 	var poses: Array[Transform3D] = []
 	for i in _sk.get_bone_count():
 		poses.append(_sk.get_bone_pose(i))
@@ -69,10 +80,12 @@ func lancer(squelette: Skeleton3D, hauteur: Callable, moto: PhysicsBody3D, elan:
 	elan = elan.limit_length(VITESSE_MAX)
 	var milieu := (morceaux["pelvis"] as PhysicalBone3D).global_position
 	for m: PhysicalBone3D in morceaux.values():
-		m.add_collision_exception_with(moto)
+		m.add_collision_exception_with(scooter)
+		scooter.add_collision_exception_with(m)
 		PhysicsServer3D.body_set_enable_continuous_collision_detection(m.get_rid(), true)
 		m.linear_velocity = elan + tourne.cross(m.global_position - milieu)
 		m.angular_velocity = tourne
+	_dedans = TOUCHENT.duplicate()
 
 
 func arreter() -> void:
@@ -111,7 +124,7 @@ func _ajouter(nom: String, parent: String) -> void:
 	m.linear_damp = 0.05
 	m.angular_damp = 4.0
 	m.collision_layer = COUCHE_CORPS                     # les morceaux ne se touchent pas entre eux
-	m.collision_mask = 1 | COUCHE_SOL
+	m.collision_mask = 1 | COUCHE_SOL | ScooterTombe.COUCHE_SCOOTER
 	m.body_offset = place
 	var forme := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -169,36 +182,30 @@ func etire(nom: String) -> float:
 	return bout.distance_to(os_parent * ou)
 
 
-func _creer_sol() -> void:
-	_sol = StaticBody3D.new()
-	_sol.collision_layer = COUCHE_SOL
-	_sol.collision_mask = 0
-	var matiere := PhysicsMaterial.new()
-	matiere.friction = 1.0
-	_sol.physics_material_override = matiere
-	var forme := CollisionShape3D.new()
-	forme.shape = WorldBoundaryShape3D.new()
-	_sol.add_child(forme)
-	add_child(_sol)
-	_placer_sol(_sk.global_position)
-
-
-func _placer_sol(lieu: Vector3) -> void:
-	var ici := Vector3(lieu.x, 0.0, lieu.z)
-	var haut := Vector3.UP
-	if _hauteur.is_valid():
-		ici.y = _hauteur.call(lieu)
-		var x: float = _hauteur.call(lieu + Vector3(0.6, 0, 0)) - _hauteur.call(lieu - Vector3(0.6, 0, 0))
-		var z: float = _hauteur.call(lieu + Vector3(0, 0, 0.6)) - _hauteur.call(lieu - Vector3(0, 0, 0.6))
-		haut = Vector3(-x / 1.2, 1.0, -z / 1.2).normalized()
-	var cote := haut.cross(Vector3.BACK).normalized()
-	_sol.global_transform = Transform3D(Basis(cote, haut, cote.cross(haut)), ici)
+## Au début, il traverse le scooter : il est assis dessus. Un morceau le touche dès qu'il en est sorti.
+func _toucher_le_scooter() -> void:
+	var espace := _sk.get_world_3d().direct_space_state
+	for nom: String in _dedans.duplicate():
+		var m := morceaux[nom] as PhysicalBone3D
+		var forme := m.get_child(0) as CollisionShape3D
+		var essai := PhysicsShapeQueryParameters3D.new()
+		essai.shape = forme.shape
+		essai.transform = m.global_transform * forme.transform
+		essai.margin = MARGE
+		essai.collision_mask = ScooterTombe.COUCHE_SCOOTER
+		if espace.intersect_shape(essai, 1).is_empty():
+			m.remove_collision_exception_with(_scooter)
+			_scooter.remove_collision_exception_with(m)
+			_dedans.erase(nom)
 
 
 func _physics_process(dt: float) -> void:
 	if not actif():
 		return
-	_placer_sol((morceaux["pelvis"] as PhysicalBone3D).global_position)
+	_sol.suivre((morceaux["pelvis"] as PhysicalBone3D).global_position, _hauteur)
+	_depuis_lance += dt
+	if _depuis_lance > SANS_TOUCHER and not _dedans.is_empty() and is_instance_valid(_scooter):
+		_toucher_le_scooter()
 	var vite := 0.0
 	for m: PhysicalBone3D in morceaux.values():
 		vite = maxf(vite, m.linear_velocity.length())

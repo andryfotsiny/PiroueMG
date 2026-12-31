@@ -20,7 +20,10 @@ const SEGMENTS := {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "f
 	"6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg"}
 const CENTRE_ARC := Vector2(512, 433)    # milieu de l'arc des tours
 
-var _face := Control.new()
+# Quatre feuilles l'une sur l'autre. On ne redessine que celle qui change : tout refaire bloquait le jeu un instant sur le téléphone.
+var _feuilles: Dictionary[String, Control] = {}
+var _carbone := _tisser()
+var _face: Control                       # la feuille en train d'être dessinée
 var _vu := {"vitesse": 0, "tours": 0, "essence": BARRES_ESSENCE, "km": "0.0", "heure": "0:00",
 	"gauche": false, "droite": false, "huile": false, "moteur": false, "phare": false, "batterie": false}
 
@@ -31,10 +34,14 @@ func _init() -> void:
 	disable_3d = true
 	transparent_bg = false
 	render_target_update_mode = SubViewport.UPDATE_ONCE
-	_face.size = FACE
-	_face.scale = Vector2(TAILLE) / FACE
-	_face.draw.connect(_dessiner)
-	add_child(_face)
+	for nom: String in ["fond", "tours", "vitesse", "reste"]:
+		var feuille := Control.new()
+		feuille.size = FACE
+		feuille.scale = Vector2(TAILLE) / FACE
+		feuille.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		feuille.draw.connect(_dessiner.bind(nom))
+		add_child(feuille)
+		_feuilles[nom] = feuille
 
 
 ## Change une ou plusieurs valeurs. Sans vrai changement, on ne redessine pas.
@@ -44,8 +51,8 @@ func montrer(valeurs: Dictionary) -> void:
 		if _vu[nom] != valeurs[nom]:
 			_vu[nom] = valeurs[nom]
 			change = true
+			_feuilles[nom if nom in _feuilles else "reste"].queue_redraw()
 	if change:
-		_face.queue_redraw()
 		render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
@@ -65,15 +72,31 @@ static func barres_essence(litres: float, reservoir: float) -> int:
 	return clampi(1 + ceili(part * (BARRES_ESSENCE - 1)), 1, BARRES_ESSENCE)
 
 
-func _dessiner() -> void:
+static func _tisser() -> ImageTexture:
+	var image := Image.create_empty(32, 50, false, Image.FORMAT_RGB8)
+	image.fill(FOND)
+	image.fill_rect(Rect2i(0, 0, 13, 9), CARBONE)
+	image.fill_rect(Rect2i(16, 25, 13, 9), CARBONE)
+	return ImageTexture.create_from_image(image)
+
+
+func _dessiner(nom: String) -> void:
+	_face = _feuilles[nom]
+	match nom:
+		"fond": _dessiner_fond()
+		"tours": _dessiner_tours()
+		"vitesse": _nombre(str(_vu["vitesse"]), Vector2(596, 312), 132)
+		"reste": _dessiner_reste()
+
+
+## Tout ce qui ne change jamais.
+func _dessiner_fond() -> void:
 	_face.draw_rect(Rect2(Vector2.ZERO, FACE), FOND)
-	for j in 36:                                             # tissage carbone
-		for i in 32:
-			_face.draw_rect(Rect2(i * 32 + (j % 2) * 16, j * 25, 13, 9), CARBONE)
+	_face.draw_texture_rect(_carbone, Rect2(0, 0, 1024, 900), true)      # tissage carbone : une petite image répétée
 	_dessiner_cadre()
-	_dessiner_tours()
+	_dessiner_couronne()
 	_dessiner_lcd()
-	_dessiner_voyants()
+	_dessiner_reperes()
 
 
 func _dessiner_cadre() -> void:
@@ -93,13 +116,18 @@ func _dessiner_cadre() -> void:
 	_texte("KYMCO", Vector2(512, 791), 28, Color.WHITE)
 
 
-## Compte-tours : barres en éventail, puis la couronne sombre et ses traits argentés.
+## Compte-tours : barres en éventail.
 func _dessiner_tours() -> void:
-	_poly([Vector2(290, 140), Vector2(734, 140), Vector2(740, 318), Vector2(284, 318)], LCD.darkened(0.06))
 	var pas := deg_to_rad(100.0) / BARRES_TOURS
 	for i in BARRES_TOURS:
 		var a := -deg_to_rad(50.0) + pas * i
 		_secteur(a + pas * 0.1, a + pas * 0.9, 226, 284, ENCRE if i < int(_vu["tours"]) else Color(ENCRE, 0.10))
+
+
+## Le fond du compte-tours, puis la couronne sombre et ses traits argentés.
+func _dessiner_couronne() -> void:
+	_poly([Vector2(290, 140), Vector2(734, 140), Vector2(740, 318), Vector2(284, 318)], LCD.darkened(0.06))
+	var pas := deg_to_rad(100.0) / BARRES_TOURS
 	_secteur(-deg_to_rad(58.0), deg_to_rad(58.0), 160, 218, Color("2b2b2a"), 24)
 	for i in BARRES_TOURS + 1:
 		var a := -deg_to_rad(50.0) + pas * i
@@ -112,15 +140,22 @@ func _dessiner_lcd() -> void:
 		contour.append(_rayon(deg_to_rad(-50.0 + 100.0 * i / 12.0), 172))
 	contour.append_array([Vector2(710, 458), Vector2(630, 656), Vector2(394, 656), Vector2(314, 458)])
 	_poly(contour, LCD)
-	_nombre(str(_vu["vitesse"]), Vector2(596, 312), 132)
 	_texte("km/h", Vector2(640, 442), 27, ENCRE)
-	_nombre(str(_vu["km"]), Vector2(612, 460), 36)
 	_texte("km", Vector2(638, 495), 20, ENCRE)
 	_texte("ODO", Vector2(384, 492), 20, ENCRE)
-	_nombre(str(_vu["heure"]), Vector2(612, 510), 44)
-	# Essence : barres en arc de E (vide) à F (plein)
 	_texte("E", Vector2(398, 545), 30, ENCRE)
 	_texte("F", Vector2(642, 545), 30, ENCRE)
+	var c := Vector2(508, 592)                               # pompe à essence
+	_face.draw_rect(Rect2(c - Vector2(11, 15), Vector2(20, 30)), ENCRE)
+	_face.draw_rect(Rect2(c - Vector2(7, 11), Vector2(12, 9)), LCD)
+	_face.draw_polyline(PackedVector2Array([c + Vector2(9, 0), c + Vector2(15, 2), c + Vector2(16, 12), c + Vector2(20, 10), c + Vector2(20, -8), c + Vector2(14, -14)]), ENCRE, 3, true)
+
+
+## Kilomètres, heure, essence et voyants : ils changent rarement.
+func _dessiner_reste() -> void:
+	_nombre(str(_vu["km"]), Vector2(612, 460), 36)
+	_nombre(str(_vu["heure"]), Vector2(612, 510), 44)
+	# Essence : barres en arc de E (vide) à F (plein)
 	for i in BARRES_ESSENCE:
 		var a0 := deg_to_rad(158.0 - 17.0 * i)
 		var a1 := a0 - deg_to_rad(14.0)
@@ -128,10 +163,15 @@ func _dessiner_lcd() -> void:
 		for p: Vector2 in [Vector2(a0, 1.0), Vector2(a1, 1.0), Vector2(a1, 0.82), Vector2(a0, 0.82)]:
 			points.append(Vector2(512, 528) + Vector2(cos(p.x) * 152, sin(p.x) * 118) * p.y)
 		_poly(points, ENCRE if i < int(_vu["essence"]) else Color(ENCRE, 0.10))
-	var c := Vector2(508, 592)                               # pompe à essence
-	_face.draw_rect(Rect2(c - Vector2(11, 15), Vector2(20, 30)), ENCRE)
-	_face.draw_rect(Rect2(c - Vector2(7, 11), Vector2(12, 9)), LCD)
-	_face.draw_polyline(PackedVector2Array([c + Vector2(9, 0), c + Vector2(15, 2), c + Vector2(16, 12), c + Vector2(20, 10), c + Vector2(20, -8), c + Vector2(14, -14)]), ENCRE, 3, true)
+	_dessiner_voyants()
+
+
+## Les deux plaques MODE et ADJ., toujours pareilles.
+func _dessiner_reperes() -> void:
+	for s: float in [-1.0, 1.0]:
+		_poly(_cote([Vector2(287, 455), Vector2(409, 455), Vector2(400, 492), Vector2(345, 540), Vector2(296, 492)], s), Color("2c2d31"))
+	_texte("MODE", Vector2(164, 492), 26, Color("77787c"))
+	_texte("ADJ.", Vector2(860, 492), 26, Color("77787c"))
 
 
 func _dessiner_voyants() -> void:
@@ -143,9 +183,6 @@ func _dessiner_voyants() -> void:
 		for p: Vector2 in [Vector2(30, 0), Vector2(4, -24), Vector2(4, -11), Vector2(-22, -11), Vector2(-22, 11), Vector2(4, 11), Vector2(4, 24), Vector2(30, 0)]:
 			fleche.append(m + Vector2(p.x * s, p.y))
 		_face.draw_polyline(fleche, Color.WHITE, 4, true)
-		_poly(_cote([Vector2(287, 455), Vector2(409, 455), Vector2(400, 492), Vector2(345, 540), Vector2(296, 492)], s), Color("2c2d31"))
-	_texte("MODE", Vector2(164, 492), 26, Color("77787c"))
-	_texte("ADJ.", Vector2(860, 492), 26, Color("77787c"))
 	# Plein phare (bleu) et huile à changer (rouge)
 	_poly(_cote([Vector2(410, 322), Vector2(338, 345), Vector2(318, 402), Vector2(408, 402)], -1.0), _lampe(Color("2f6bff"), _vu["phare"]))
 	_poly(_cote([Vector2(410, 322), Vector2(338, 345), Vector2(318, 402), Vector2(408, 402)], 1.0), _lampe(Color("ff3a26"), _vu["huile"]))

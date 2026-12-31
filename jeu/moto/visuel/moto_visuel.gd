@@ -193,6 +193,15 @@ func vue_guidon(active: bool) -> void:
 	pilote.vue_guidon(active)
 
 
+## Par terre, le dessin suit le scooter qui tombe.
+func suivre_la_chute(pose: Transform3D) -> void:
+	global_transform = pose
+
+
+func redresser() -> void:
+	transform = Transform3D.IDENTITY
+
+
 func pencher(radians: float) -> void:
 	pilote.inclinaison = radians
 	rotation.z = radians + pilote.appui()

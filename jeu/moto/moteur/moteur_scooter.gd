@@ -69,6 +69,11 @@ func couper() -> void:
 		allume = false
 
 
+## Une chute l'arrête, à toute vitesse.
+func caler() -> void:
+	allume = false
+
+
 ## Le gaz que le moteur reçoit vraiment, de 0 à 1.
 func gaz_utile() -> float:
 	return _moto.gaz if allume and not _moto.recul else 0.0

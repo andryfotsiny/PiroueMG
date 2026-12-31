@@ -216,7 +216,7 @@ Maintenant, ce qui compte est la vitesse **vers l'obstacle** (`_toucher` dans `m
 | plus de 30 km/h | éjecté | chute |
 
 - 105 km/h à 15° du mur : 27 km/h vers le mur, chute. À 5° : 9 km/h, elle frotte, se remet droite et roule encore à 94 km/h après 1 s.
-- Couchée, elle repart le long du mur ou en arrière. Le signal `choc` et `dernier_choc` gardent la force, l'angle et l'endroit pour l'étape C2.
+- Couchée, elle devient un vrai objet (étape C3A). Le signal `choc` et `dernier_choc` gardent la force, l'angle et l'endroit pour l'étape C2.
 - Solides sur la RN7 : maisons, poteaux, bords du pont, murs des bouts. Arbres et bornes : non. La cour garde l'ancien calcul, sans chute.
 - Pas encore de bruit de choc. Essai : `outils/essais/chocs.gd`.
 
@@ -237,9 +237,25 @@ Son corps (`moto/pilote/corps_chute.gd`) est fait de 15 morceaux, 65 kg en tout,
   | En roulant, entre deux chutes | 50,1 | 50,1 |
   | Pendant une chute | 42,3 | 43,5 |
 
-  La baisse pendant une chute existait donc déjà avant C2. Cause pas encore trouvée. Construire le corps : 9 ms au plus.
-- Pas encore : le pilote ne touche pas le scooter, et ses bras ne se touchent pas entre eux. Caméra sur le pilote et bouton « Relever » : C4.
+  Ces chiffres trompaient : avec des chutes, le scooter restait dans le village. Au même endroit, debout ou tombé, c'est pareil (étape C3A). Construire le corps : 9 ms au plus.
+- Pas encore : ses bras ne se touchent pas entre eux. Caméra sur le pilote et bouton « Relever » : C4.
 - Essai : `outils/essais/ejecte.gd` (IMAGES=1 pour des photos).
+
+## Chutes, étape C3A : le scooter tombe pour de vrai (31 décembre 2026)
+
+Au moment de la chute, un objet de 128 kg (`moto/physique/scooter_tombe.gd`) prend la place du scooter. Jolt calcule le reste. Il est effacé quand on se relève.
+
+- Il garde sa vitesse et son angle, se couche, glisse, tourne et tape les murs. Dans un mur de face, l'arrière se lève.
+- **Frottement** : goudron 0,45, terre 0,70 (estimés). Pour le goudron, un tableau qui rassemble plusieurs essais donne de 0,26 à 0,61 ; je n'ai pas lu les études elles-mêmes (SAE 840250, 961017). Pour la terre, aucun chiffre trouvé.
+- À 60 km/h, il s'arrête en 26 m sur le goudron et 18 m sur la terre. À 105 km/h : 67 m, relevé après 6,6 s.
+- Le moteur cale. Il faut appuyer sur DÉMARRER après une chute.
+- **Pilote et scooter** : la tête, la poitrine et le bassin touchent le scooter après 0,5 s, dès qu'ils en sont sortis. Les bras et les jambes le traversent : coincés dessous, ils se tordaient.
+- 70 chutes au hasard : aucun mur traversé, jamais sous la route. Pilote : 66 propres, 4 avec un membre trop plié un moment ; étirement au plus 8 cm, un instant.
+- **S22, au même endroit dans le village** : 42 images/s debout, 42 tombé. Une chute ne ralentit pas le jeu.
+- **La vraie cause** : le petit écran du scooter se redessinait en entier à chaque km/h. Il est maintenant en quatre feuilles, et on ne refait que celle qui change.
+  Même image. Village, gaz ouvert, deux mesures chacun : 50 et 49 images/s avant, 56 et 59 après.
+- Bruit de choc, étincelles au bon endroit et poussière : C3B.
+- Essai : `outils/essais/scooter_tombe.gd`.
 
 ## La question des 125 km/h
 

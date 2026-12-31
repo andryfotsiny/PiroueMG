@@ -319,3 +319,8 @@
 158. **Le corps du pilote est construit au moment de la chute** (étape C2), avec les os physiques de Godot, sans addon. Il coûte zéro le reste du temps.
     Jolt fait plus de calculs par articulation (40 et 12, dans project.godot) : avec les réglages de base, les bras se tordaient.
 159. **Un sol plat suit le corps** au lieu d'un sol solide sur 5 km : plus léger, et rien à charger.
+160. **Le scooter tombé est un autre objet** (étape C3A) : la conduite garde sa physique maison, et Jolt ne sert que pendant la chute.
+    La moto le suit à plat sans tourner, donc la caméra reste calme.
+161. **Seul le tronc du pilote touche le scooter.** Avec tout le corps, 6 chutes sur 70 tordaient un membre ; avec le tronc seul, 4.
+162. **Le petit écran du scooter est en quatre feuilles** (fond, tours, vitesse, reste). Tout redessiner à chaque km/h bloquait le téléphone un instant.
+    Pour chercher une lenteur : rester au même endroit, et couper une chose à la fois. Comparer deux endroits différents trompe.
