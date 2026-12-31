@@ -17,6 +17,7 @@ const TOUCHES := {
 	"phare": [KEY_G],
 	"klaxon": [KEY_H],
 	"boule": [KEY_B],
+	"relever": [KEY_ENTER, KEY_KP_ENTER],
 	"pause": [KEY_P, KEY_ESCAPE],
 }
 

@@ -226,7 +226,7 @@ Son corps (`moto/pilote/corps_chute.gd`) est fait de 15 morceaux, 65 kg en tout,
 
 - **Chute** : il garde la vitesse du scooter et glisse à côté. **Éjecté** (30 km/h et plus vers l'obstacle) : il part devant et bascule.
 - La route et la piste n'ont pas de sol solide : un sol plat suit le corps, à la hauteur et à la pente de la route.
-- On se relève quand le scooter est arrêté et que le pilote ne bouge plus, ou après 5 s. En vue guidon, la caméra passe derrière pendant la chute.
+- On se relève avec le bouton « Relever », ou tout seul (étape C4). En vue guidon, la caméra passe derrière pendant la chute.
 - 70 chutes au hasard : 69 propres. Un membre dépasse sa limite de plus de 20° dans 1 % des images ; étirement au plus de 6 cm, un instant.
 - Coût sur le PC : 4 ms pour construire le corps, puis 1 ms par calcul.
 - S22 (RN7, de jour, tous les effets, environ 45 s chacune, téléphone à 40 °C) : le corps ne coûte rien de visible.
@@ -238,7 +238,7 @@ Son corps (`moto/pilote/corps_chute.gd`) est fait de 15 morceaux, 65 kg en tout,
   | Pendant une chute | 42,3 | 43,5 |
 
   Ces chiffres trompaient : avec des chutes, le scooter restait dans le village. Au même endroit, debout ou tombé, c'est pareil (étape C3A). Construire le corps : 9 ms au plus.
-- Pas encore : ses bras ne se touchent pas entre eux. Caméra sur le pilote et bouton « Relever » : C4.
+- Pas encore : ses bras ne se touchent pas entre eux.
 - Essai : `outils/essais/ejecte.gd` (IMAGES=1 pour des photos).
 
 ## Chutes, étape C3A : le scooter tombe pour de vrai (31 décembre 2026)
@@ -273,6 +273,20 @@ Au moment de la chute, un objet de 128 kg (`moto/physique/scooter_tombe.gd`) pre
 
   Une chute coûte donc 4 à 9 images/s. Avant, la lenteur du petit écran le cachait. La poussière ne coûte rien de visible ; les étincelles, peut-être 2 à 4.
 - Essai : `outils/essais/scooter_tombe.gd` (19 contrôles pour C3A et C3B).
+
+## Chutes, étape C4 : la caméra suit le pilote, bouton « Relever » (31 décembre 2026)
+
+- **Caméra** (`modes/balade/camera_suivi.gd`) : elle passe du scooter au pilote en 0,5 s, recule et monte un peu. Elle garde sa direction, même s'il roule.
+- Si le scooter le cache, elle tourne doucement vers le premier angle d'où on voit au moins 2 points sur 3 (bassin, dos, cou), sans mur sur le chemin.
+  S'il est coincé dessous, aucun angle ne le montre bien : elle reste où elle est.
+- **Bouton « Relever »** (Entrée sur le PC) : il arrive 1 s après la chute. Retour sur la route, arrêté, moteur coupé. Sur la piste : retour à la ligne.
+- Sans appuyer : on se relève seul, 3 s après que tout s'est arrêté. Par terre, il ne reste que Pause et « Relever ».
+- Essai `outils/essais/apres_chute.gd` : murs à 30, 60 et 105 km/h, choc de biais, glissades, terre, couloir de 3 m.
+  Le pilote reste dans l'image, la caméra n'entre dans aucun mur. Toutes les valeurs sont estimées.
+- Après « Relever », le pilote garde le frein arrière. Sinon le scooter partait seul dans la descente (4 km/h en 2 s). Gaz, frein ou ARRIÈRE le lâche.
+- **S22, au même endroit dans le village, 41 °C** : debout 58,6 images/s ; tombé avec l'ancienne caméra 53,7 ; tombé avec la nouvelle 57,7.
+  Les deux caméras ne montrent pas la même image : l'écart ne prouve pas que la nouvelle est plus rapide, seulement qu'elle ne ralentit pas ici.
+- S22, bouton touché à l'écran : relevé, et toujours à l'arrêt 3 s après, dans une descente de 6,1 %.
 
 ## La question des 125 km/h
 

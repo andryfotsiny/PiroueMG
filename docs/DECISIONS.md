@@ -325,3 +325,6 @@
 162. **Le petit écran du scooter est en quatre feuilles** (fond, tours, vitesse, reste). Tout redessiner à chaque km/h bloquait le téléphone un instant.
     Pour chercher une lenteur : rester au même endroit, et couper une chose à la fois. Comparer deux endroits différents trompe.
 163. **Un choc s'entend à la vitesse perdue d'un coup** (étape C3B), pas au signal `choc` : un scooter qui retombe ou tape deux fois fait deux bruits.
+164. **Après une chute, la caméra suit le pilote, pas le scooter** (étape C4), et ne tourne que si le scooter le cache.
+    Monter la caméra ne suffisait pas : contre un mur, le scooter est juste entre elle et lui.
+165. **C'est le joueur qui choisit quand se relever.** Sans réponse, on se relève seul, pour ne jamais rester bloqué.

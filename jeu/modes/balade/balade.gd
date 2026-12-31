@@ -24,6 +24,8 @@ const RETOUR_GARAGE := "Retour au garage"
 const CHUTES_DE_TROP := 3          # chutes en DUREE_CHUTES secondes : on propose le niveau Débutant
 const DUREE_CHUTES := 180.0
 const ATTENTE_PILOTE := 5.0         # s après la chute : on se relève même s'il bouge encore
+const BOUTON_APRES := 1.0                 # s après la chute : le bouton « Relever » apparaît
+const SEUL_APRES := 3.0                   # s sans bouger : on se relève tout seul
 const SAUT := 1.5                  # m/s vers le haut quand il est éjecté (estimé)
 const DE_COTE := 0.8               # m/s : il se sépare du scooter
 const BASCULE := 2.0               # rad/s
@@ -59,8 +61,9 @@ var _pose_fixe := false
 var _chutes: Array[float] = []  # l'heure des dernières chutes, en secondes de balade
 var _deja_propose := false      # une seule fois par balade
 var _boule := false             # touche BOULE : un clic pour se baisser, un clic pour se relever
-var _attend_pilote := false     # le scooter est arrêté, on attend le pilote
+var _depuis_calme := 0.0        # s depuis que le scooter et le pilote ne bougent plus
 var _depuis_chute := 0.0
+var _frein_tenu := false        # après « Relever » : il garde le frein arrière, sinon le scooter part dans la descente
 var _etait_guidon := false
 var _distance_gardee := 0.0     # part de la distance déjà ajoutée au total du pilote
 
@@ -185,7 +188,6 @@ func _creer_moto() -> void:
 	moto.distance_changee.connect(_montrer_total)
 	moto.tombee.connect(_faire_tomber_pilote)
 	moto.relevee.connect(_rasseoir_pilote)
-	moto.a_relever.connect(func() -> void: _attend_pilote = true)
 	add_child(moto)
 	moteur = moto.get_node("Moteur")
 	moteur.essence = minf(ReglagesJoueur.actuels().essence, moto.reglages.reservoir)
@@ -215,6 +217,7 @@ func _point_de_depart() -> int:
 
 
 func _placer_au_depart() -> void:
+	_frein_tenu = false
 	_boule = false
 	_garder_distance()
 	_distance_gardee = 0.0
@@ -235,7 +238,9 @@ func _creer_fenetre_chutes() -> void:
 ## Le pilote lâche le scooter. Éjecté, il part devant et bascule ; sinon il glisse à côté.
 func _faire_tomber_pilote() -> void:
 	_depuis_chute = 0.0
-	_attend_pilote = false
+	_depuis_calme = 0.0
+	boutons.relacher()
+	boutons.montrer_seulement(["pause"])
 	moteur.caler()
 	var ejecte: bool = moto.dernier_choc.get("ejecte", false)
 	var travers := Vector3(cos(moto.cap), 0.0, -sin(moto.cap))      # la droite de la moto
@@ -248,10 +253,12 @@ func _faire_tomber_pilote() -> void:
 		camera.guidon = false
 		camera.suivre(moto, 1.0)
 	visuel.pilote.lacher(self, moto.hauteur_du_sol, moto.scooter_tombe, elan, tourne)
+	camera.montrer_pilote(visuel.pilote.lieu, visuel.pilote.points)
 
 
 func _rasseoir_pilote() -> void:
-	_attend_pilote = false
+	boutons.montrer_seulement([])
+	camera.montrer_scooter()
 	visuel.pilote.remonter()
 	if _etait_guidon:
 		_etait_guidon = false
@@ -260,13 +267,26 @@ func _rasseoir_pilote() -> void:
 		camera.suivre(moto, 1.0)
 
 
-## On se relève quand le scooter est arrêté et que le pilote ne bouge plus, ou au bout d'un moment.
+## Le bouton « Relever » arrive un peu après la chute. Sans lui, on se relève quand plus rien ne bouge depuis un moment.
 func _attendre_pilote(dt: float) -> void:
+	if not moto.a_terre:
+		return
 	_depuis_chute += dt
-	if _attend_pilote and (visuel.pilote.calme() or _depuis_chute >= ATTENTE_PILOTE):
-		_attend_pilote = false
-		_relever()
-		_compter_chute()
+	if _peut_se_relever() and "relever" not in boutons.seulement:
+		boutons.montrer_seulement(["pause", "relever"])
+	if moto.arretee and (visuel.pilote.calme() or _depuis_chute >= ATTENTE_PILOTE):
+		_depuis_calme += dt
+	if _depuis_calme >= SEUL_APRES:
+		_finir_chute()
+
+
+func _peut_se_relever() -> bool:
+	return moto.a_terre and _depuis_chute >= BOUTON_APRES
+
+
+func _finir_chute() -> void:
+	_relever()
+	_compter_chute()
 
 
 func _compter_chute() -> void:
@@ -291,6 +311,7 @@ func _revenir_sur_la_route() -> void:
 	var i := mini(route.plus_proche(moto.position), route.points.size() - 5)
 	var v := route.points[i + 4] - route.points[i]
 	moto.placer(route.points[i], atan2(-v.x, -v.z))
+	_frein_tenu = true
 	_indice_route = i
 	camera.suivre(moto, 1.0)
 
@@ -366,6 +387,8 @@ func _garder_distance() -> void:
 
 
 func _sur_appui(action: String) -> void:
+	if moto.a_terre and action not in ["pause", "relever"]:
+		return
 	if action == "vue":
 		_changer_de_vue()
 	elif action == "boule":
@@ -387,6 +410,9 @@ func _sur_appui(action: String) -> void:
 			moteur.couper()
 		else:
 			moteur.demarrer()
+	elif action == "relever":
+		if _peut_se_relever():
+			_finir_chute()
 	elif action == "pause":
 		_mettre_en_pause(true)
 
@@ -415,6 +441,8 @@ func _creer_vue_libre() -> void:
 
 ## Vue libre : seulement regarder. Les commandes disparaissent et la moto freine jusqu'à l'arrêt.
 func _regarder_librement(oui: bool) -> void:
+	if oui and moto.a_terre:               # par terre, la caméra suit le pilote
+		return
 	_boule = false
 	boutons.relacher()
 	boutons.set_process_input(not oui)
@@ -500,8 +528,10 @@ func _physics_process(_dt: float) -> void:
 		pilote.conduire(moto, route)
 	else:
 		moto.gaz = Input.get_action_strength("gaz") if not camera.libre else 0.0
+		if ["gaz", "frein_avant", "frein_arriere", "recul"].any(func(action: String) -> bool: return Input.is_action_pressed(action)):
+			_frein_tenu = false
 		moto.frein_avant = camera.libre or Input.is_action_pressed("frein_avant")
-		moto.frein_arriere = camera.libre or Input.is_action_pressed("frein_arriere")
+		moto.frein_arriere = _frein_tenu or camera.libre or Input.is_action_pressed("frein_arriere")
 		moto.recul = Input.is_action_pressed("recul") and not camera.libre
 		moto.direction = _direction_voulue()
 		if moto.vitesse <= 0.0:                  # arrêté : il se rassoit, et la touche s'éteint

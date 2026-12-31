@@ -13,7 +13,6 @@ signal choc(vers_obstacle: float, ejecte: bool)      # m/s perpendiculaires à l
 signal relevee
 signal cogne(force: float)               # le scooter tape quelque chose : m/s perdus
 signal couchee(pose: Transform3D)        # par terre : où dessiner le scooter
-signal a_relever                         # couchée et arrêtée depuis un moment
 
 const G := 9.81
 const VITESSE_BOULE := 1.5               # m/s : en dessous, le pilote reste assis
@@ -42,7 +41,6 @@ const PERTE_BLOQUEE := Vector2(0.6, 0.25)     # part du virage perdue quand la r
 const BEQUILLE_AVANT := 2.0              # degrés : elle commence à frotter juste avant reglages.inclinaison_max_deg
 const TROP_DEMANDE := 1.25               # sans aide, le pilote peut demander plus que les pneus, et tomber (estimé)
 const TROP_DEMANDE_AIDE := 1.12          # avec l'aide, juste un peu de glisse
-const DUREE_PAR_TERRE := 1.2             # s avant de se relever
 # Chocs. Ce qui compte est la vitesse vers l'obstacle, pas la vitesse. Valeurs estimées
 const ANGLE_LONGE := PI / 4.0            # touché de plus biais que ça, elle longe le mur ; sinon elle s'arrête
 const REDRESSE := 4.0                    # rad/s : le mur la remet droite
@@ -92,7 +90,7 @@ var aide := true           # niveau Débutant : elle glisse, mais ne tombe pas
 var a_terre := false
 var freine := 0.0          # m/s² donnés par les freins en ce moment
 var accelere := 0.0        # m/s² gagnés en ce moment, 0 quand la vitesse est stable
-var _depuis_arret := 0.0
+var arretee := false       # par terre, et elle ne bouge plus
 var dernier_choc := {}     # vers (m/s), angle (rad), lieu, normale, ejecte. Vide = tombée sans choc
 var _depuis_contact := 1.0
 var elan_chute := Vector3.ZERO   # m/s de la moto juste avant de tomber
@@ -105,7 +103,7 @@ var pente := 0.0           # sinus de l'angle, positif quand ça monte
 
 func _physics_process(dt: float) -> void:
 	if a_terre:
-		_suivre_la_chute(dt)
+		_suivre_la_chute()
 		return
 	braquage = move_toward(braquage, direction, 4.0 * dt)
 
@@ -308,7 +306,7 @@ func tomber() -> void:
 	collision_mask = 0
 	_penche_vite = 0.0
 	_contre = 0.0
-	_depuis_arret = 0.0
+	arretee = false
 	freine = 0.0
 	accelere = 0.0
 	part_boule = 0.0
@@ -320,7 +318,7 @@ func tomber() -> void:
 
 
 ## Par terre, c'est ScooterTombe qui bouge. La moto le suit à plat, sans tourner : la caméra reste calme.
-func _suivre_la_chute(dt: float) -> void:
+func _suivre_la_chute() -> void:
 	var avant := position
 	var lieu := scooter_tombe.milieu()
 	position = lieu
@@ -330,17 +328,12 @@ func _suivre_la_chute(dt: float) -> void:
 	_lire_pente()
 	rotation = Vector3(asin(pente), cap, 0.0)
 	vitesse = Vector2(scooter_tombe.linear_velocity.x, scooter_tombe.linear_velocity.z).length()
-	var arrete := _depuis_arret > 0.0 or scooter_tombe.arrete()
-	if arrete:
+	arretee = arretee or scooter_tombe.arrete()
+	if arretee:
 		vitesse = 0.0
 	vitesse_changee.emit(vitesse)
 	distance_changee.emit(distance)
 	couchee.emit(scooter_tombe.global_transform)
-	if arrete:
-		var avant_arret := _depuis_arret
-		_depuis_arret += dt
-		if avant_arret < DUREE_PAR_TERRE and _depuis_arret >= DUREE_PAR_TERRE:
-			a_relever.emit()
 
 
 ## Lentement, le guidon fait tourner. Vite, c'est l'inclinaison : la moto se couche, puis elle tourne.

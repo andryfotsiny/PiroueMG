@@ -169,7 +169,7 @@ func _changer_longueur() -> void:
 func _physics_process(dt: float) -> void:
 	super(dt)
 	_suivre_course(dt)
-	var libre := moto.vitesse == 0.0 and not _feu.en_marche and not _depart_donne and _faux_depart <= 0.0
+	var libre := moto.vitesse == 0.0 and not moto.a_terre and not _feu.en_marche and not _depart_donne and _faux_depart <= 0.0
 	_choix.visible = libre
 	_bouton_feu.visible = libre
 

@@ -45,7 +45,7 @@ func suite():
 	ok("il quitte le scooter à chaque choc",X.slice(0,5).all(func(x): return x.parti))
 	ok("rien ne passe sous la route",X.all(func(x): return x.bas>-.08)); ok("aucun membre étiré de plus de 7 cm",X.all(func(x): return x.etire<.07))
 	ok("tordu moins d'une image sur dix",X.all(func(x): return x.tordu*10<x.n)); ok("rien n'explose",X.all(func(x): return x.vite<40))
-	ok("relevé à chaque fois, en moins de 8 s",X.all(func(x): return x.t<8)); ok("rassis à sa place",P.get_parent()==assis and P.transform.is_equal_approx(Transform3D.IDENTITY) and not P.tombe())
+	ok("relevé à chaque fois, en moins de 10 s",X.all(func(x): return x.t<10)); ok("rassis à sa place",P.get_parent()==assis and P.transform.is_equal_approx(Transform3D.IDENTITY) and not P.tombe())
 	await process_frame; await process_frame; ok("mains sur le guidon",P.ecart("bras_l")<.02 and P.ecart("bras_r")<.02)
 	# vue guidon
 	b.camera.guidon=true; poser(600,50); m.tomber(); await process_frame; var dehors=not b.camera.guidon; m.placer(b.route.points[600],0.0); ok("vue guidon : dehors pendant la chute, puis retour",dehors and b.camera.guidon and not P.tombe()); quit()

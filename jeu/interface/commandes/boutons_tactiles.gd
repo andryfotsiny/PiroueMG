@@ -7,7 +7,7 @@ extends Control
 signal appui(action: String)                    # boutons à un seul coup
 
 const EN_HAUT := ["vue", "libre", "pause", "frein_arriere", "frein_avant"]     # ne changent pas de côté pour un gaucher
-const PAR_APPUI := ["vue", "libre", "pause", "cligno_gauche", "cligno_droit", "moteur", "feux", "phare", "boule"]    # un doigt qui glisse dessus ne les déclenche pas
+const PAR_APPUI := ["vue", "libre", "pause", "cligno_gauche", "cligno_droit", "moteur", "feux", "phare", "boule", "relever"]    # un doigt qui glisse dessus ne les déclenche pas
 const GLISSIERES := ["volant", "gaz"]           # le doigt posé dessus les garde, même s'il déborde
 const REPOS_VOLANT := 0.06                      # petit jeu au milieu du volant
 const DOUCEUR_VOLANT := 1.5                     # plus grand = plus fin près du milieu
@@ -58,7 +58,7 @@ var moteur_tourne := false:
 		if v != moteur_tourne:
 			moteur_tourne = v
 			queue_redraw()
-var seulement: Array[String] = []               # au garage : ces touches-là, les autres disparaissent
+var seulement: Array[String] = []               # au garage et par terre : ces touches-là, les autres disparaissent
 var eviter := Rect2()                           # au garage : la touche se pousse pour ne pas cacher ce panneau
 var edition := false                            # page « Placer les touches » : on dessine, sans commander
 var choisie := "":                              # en édition, la touche entourée de jaune
@@ -125,6 +125,8 @@ func _rectangles() -> Dictionary:
 		if rects["frein_avant"].intersects(rects["boule"]):     # BOULE est passée dessous
 			rects["frein_avant"].position = Vector2(droite - u * 0.51 - h * 0.03, haut_freins)
 	rects = _personnaliser(rects, reglages)
+	if "relever" in seulement:                              # seulement par terre : on ne la déplace pas
+		rects["relever"] = Rect2(size.x / 2.0 - h * 0.21, bas - h * 0.15, h * 0.42, h * 0.13)
 	for nom: String in rects.keys():
 		if not seulement.is_empty() and nom not in seulement:
 			rects.erase(nom)
@@ -170,6 +172,12 @@ static func choisir_cote(reglages: ReglagesJoueur, gaucher: bool) -> void:
 
 func rectangle(nom: String) -> Rect2:
 	return _rectangles()[nom]
+
+
+## Vide = toutes les touches.
+func montrer_seulement(noms: Array[String]) -> void:
+	seulement = noms
+	queue_redraw()
 
 
 func touche_sous(pos: Vector2) -> String:
@@ -291,6 +299,9 @@ func _draw() -> void:
 			"klaxon": _dessiner_klaxon(r, couleur)
 			"feux": _texte(["FEUX : NON", "POSITION", "PHARE"][feux], r, 0.36, CLAIR if feux == FeuxScooter.Feux.ETEINTS else VERT)
 			"phare": _texte("PLEIN" if plein_phare else "CODE", r, 0.36, BLEU if plein_phare else CLAIR)
+			"relever":
+				_plaque(r, r.size.y * 0.25, CLAIR, Color(StyleMenu.ROSE, 0.9))
+				_texte("RELEVER", r, 0.46, CLAIR)
 			"vue": _texte("VUE", r, 0.36, couleur)
 			"recul": _texte("ARRIÈRE", r, 0.26, couleur)
 			"frein_arriere", "frein_avant":

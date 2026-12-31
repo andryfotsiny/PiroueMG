@@ -101,6 +101,19 @@ func tombe() -> bool:
 	return _corps.actif()
 
 
+## Où est son bassin, quand il est tombé.
+func lieu() -> Vector3:
+	return (_corps.morceaux["pelvis"] as PhysicalBone3D).global_position if tombe() else global_position
+
+
+## Son bassin, son dos et son cou : la caméra vérifie qu'elle les voit.
+func points() -> PackedVector3Array:
+	var liste := PackedVector3Array()
+	for nom: String in CorpsChute.TOUCHENT:
+		liste.append((_corps.morceaux[nom] as PhysicalBone3D).global_position)
+	return liste
+
+
 ## Vrai quand il ne bouge plus.
 func calme() -> bool:
 	return _corps.calme()

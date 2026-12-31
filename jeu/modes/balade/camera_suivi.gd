@@ -43,6 +43,31 @@ const HAUTEUR_MIN := 0.2                          # m : jamais sous le sol
 const HAUTEUR_PAYSAGE := 2.15                     # m : juste au-dessus du casque
 const CHAMPS_LIBRES := Vector2(20.0, 75.0)        # degrés : zoom du paysage
 
+# Chute : la caméra passe du scooter au pilote. Valeurs estimées
+const DUREE_PASSAGE := 0.5                        # s
+const PART_SCOOTER := 0.35                        # on regarde un peu vers le scooter ...
+const DECALE_MAX := 1.2                           # ... m au plus, pour ne jamais perdre le pilote
+const RECUL_CHUTE := Vector2(0.8, 0.5)            # m en plus, et par mètre entre le pilote et le scooter
+const RECUL_CHUTE_MAX := 2.6
+const MONTE_CHUTE := 0.8                          # m
+const COTES: Array[float] = [0.6, -0.6, 1.1, -1.1, 1.6, -1.6]    # rad : si le scooter cache le pilote, la caméra passe sur le côté
+const PLACE_COTE := 0.75                          # part de la distance qui doit être libre de murs
+const CACHE_DEPUIS := 0.25                        # s
+const ENTRE_DEUX := 1.0                           # s avant de changer encore de côté
+const VERS_LE_COTE := 1.8                         # par seconde
+const HAUT_CHUTE := 0.4                           # m : on vise juste au-dessus du corps couché
+const CALME_HAUT := 5.0                           # par seconde : ses rebonds ne secouent pas l'image
+const CALME_RECUL := 2.5
+const AU_SOL := 0.7                               # m : jamais plus bas au-dessus du sol
+
+var pilote_tombe := Callable()                    # () -> où est son bassin. Vide = il est sur le scooter
+var points_du_pilote := Callable()                # () -> bassin, dos et cou
+var _passage := 0.0                               # 0 = on suit le scooter, 1 = le pilote
+var _vise_y := 0.0
+var _recul_chute := 0.0
+var _cache := 0.0                                 # s depuis que le scooter cache le pilote
+var _cote := 0.0                                  # rad : l'angle choisi
+var _angle_cote := 0.0
 var guidon := false
 var libre := false
 var paysage := false
@@ -91,14 +116,94 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 		_trembler(moto.vitesse, moto.suspension.rugosite)
 		return
 	_cap = lerp_angle(_cap, tourne.y, poids)
-	var cible := pose.origin + Vector3(0, 1.1, 0)
-	var place := pose.origin + Vector3(sin(_cap), 0.0, cos(_cap)) * (distance * lerpf(1.0, RAPPROCHE, vite) - AVANCE * avance + RECULE * recule) + Vector3(0, hauteur + HAUTEURS[hauteur_choisie] - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
+	var milieu := pose.origin
+	var cible := milieu + Vector3(0, 1.1, 0)
+	var recul_chute := 0.0
+	var monte := 0.0
+	var cap := _cap
+	if pilote_tombe.is_valid():
+		var part := _suivre_pilote(milieu)
+		recul_chute = _recul_chute * part
+		monte = MONTE_CHUTE * part
+		var vise := _viser_pilote(milieu)
+		milieu = milieu.lerp(vise, part)
+		cible = cible.lerp(vise + Vector3(0, HAUT_CHUTE, 0), part)
+		_passer_a_cote(cible, distance + recul_chute, hauteur + monte - HAUT_CHUTE, moto)
+		cap += _angle_cote
+	var place := milieu + Vector3(sin(cap), 0.0, cos(cap)) * (recul_chute + distance * lerpf(1.0, RAPPROCHE, vite) - AVANCE * avance + RECULE * recule) + Vector3(0, monte + hauteur + HAUTEURS[hauteur_choisie] - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
+	if pilote_tombe.is_valid() and moto.hauteur_du_sol.is_valid():
+		place.y = maxf(place.y, float(moto.hauteur_du_sol.call(place)) + AU_SOL)
 	var libre := _part_libre(cible, place, moto)
 	# Se rapproche vite, s'éloigne en douceur, et ne traverse jamais un mur.
 	_part = minf(lerpf(_part, libre["large"], poids if libre["large"] > _part else sqrt(poids)), libre["mur"])
 	position = cible.lerp(place, _part)
 	look_at(cible)
 	_trembler(moto.vitesse, moto.suspension.rugosite)
+
+
+## Le pilote est par terre : la caméra va vers lui sans saut. Elle garde sa direction, même s'il roule.
+func montrer_pilote(ou_est_il: Callable, ses_points: Callable) -> void:
+	pilote_tombe = ou_est_il
+	points_du_pilote = ses_points
+	_passage = 0.0
+	_recul_chute = RECUL_CHUTE.x
+	_cache = 0.0
+	_cote = 0.0
+	_angle_cote = 0.0
+	_vise_y = (ou_est_il.call() as Vector3).y
+
+
+func montrer_scooter() -> void:
+	pilote_tombe = Callable()
+
+
+## Avance le passage et le recul. Rend la part du pilote, de 0 à 1.
+func _suivre_pilote(scooter: Vector3) -> float:
+	var dt := get_process_delta_time()
+	var lui: Vector3 = pilote_tombe.call()
+	_passage = move_toward(_passage, 1.0, dt / DUREE_PASSAGE)
+	_vise_y = lerpf(_vise_y, lui.y, 1.0 - exp(-CALME_HAUT * dt))
+	var voulu := minf(RECUL_CHUTE.x + RECUL_CHUTE.y * lui.distance_to(scooter), RECUL_CHUTE_MAX)
+	_recul_chute = lerpf(_recul_chute, voulu, 1.0 - exp(-CALME_RECUL * dt))
+	return smoothstep(0.0, 1.0, _passage)
+
+
+## Le scooter est entre la caméra et lui : on tourne doucement vers le premier angle d'où on le voit mieux.
+## S'il est coincé dessous, ou s'il y a des murs, aucun angle ne le montre bien : la caméra reste où elle est.
+func _passer_a_cote(cible: Vector3, recul: float, haut: float, moto: MotoPhysique) -> void:
+	var dt := get_process_delta_time()
+	if _passage >= 1.0:
+		var vus := _points_vus(position)
+		_cache = _cache + dt if vus < 2 else minf(_cache, 0.0)
+		if _cache > CACHE_DEPUIS:
+			_cache = -ENTRE_DEUX
+			for a: float in COTES:
+				var place := cible + Vector3(sin(_cap + a) * recul, haut, cos(_cap + a) * recul)
+				var libre: float = _part_libre(cible, place, moto)["large"]
+				if libre < PLACE_COTE:
+					continue
+				var vus_de_la := _points_vus(cible.lerp(place, libre))
+				if vus_de_la >= 2 and vus_de_la > vus:
+					vus = vus_de_la
+					_cote = a
+	_angle_cote = lerpf(_angle_cote, _cote, 1.0 - exp(-VERS_LE_COTE * dt))
+
+
+## Combien de points de son corps on voit de là, sans le scooter devant.
+func _points_vus(de: Vector3) -> int:
+	var espace := get_world_3d().direct_space_state
+	var vus := 0
+	for p: Vector3 in points_du_pilote.call():
+		if espace.intersect_ray(PhysicsRayQueryParameters3D.create(de, p, ScooterTombe.COUCHE_SCOOTER)).is_empty():
+			vus += 1
+	return vus
+
+
+func _viser_pilote(scooter: Vector3) -> Vector3:
+	var lui: Vector3 = pilote_tombe.call()
+	var vers := Vector3(scooter.x - lui.x, 0.0, scooter.z - lui.z) * PART_SCOOTER
+	vers = vers.limit_length(DECALE_MAX)
+	return Vector3(lui.x, _vise_y, lui.z) + vers
 
 
 func _suivre_les_forces(moto: MotoPhysique, poids: float) -> void:

@@ -43,7 +43,7 @@ func suite():
 	poser(900,60); m.inclinaison=.3; m.position+=Vector3(cos(m.cap),0,-sin(m.cap))*5.5; m.position.y=b.rn7.hauteur(m.position); m.tomber(); var t=await suivre("terre 60 km/h")
 	var V=X.values(); ok("10 km/h de face : il ne tombe pas",not dix)
 	ok("aucun mur traversé",V.all(func(x): return not x.passe)); ok("jamais sous la route, jamais à plus de 2,5 m",V.all(func(x): return x.bas>.15 and x.haut<2.5))
-	ok("toujours couché à la fin",V.all(func(x): return x.debout<.65)); ok("toujours arrêté et relevé en moins de 9 s",V.all(func(x): return x.t<9))
+	ok("toujours couché à la fin",V.all(func(x): return x.debout<.65)); ok("toujours arrêté et relevé en moins de 10 s",V.all(func(x): return x.t<10))
 	ok("glisse plus loin sur le goudron que sur la terre",g.loin>t.loin*1.1); ok("il tourne sur lui-même",absf(X["glisse 105 km/h"].tour)>15); ok("le dessin suit le corps",V.all(func(x): return x.dessin<.1))
 	var c30=X["mur 30 km/h, 90°"].coups.max(); var c105=X["mur 105 km/h, 90°"].coups.max(); print("petit choc à 10 km/h : ",petit)
 	ok("10 km/h : un petit bruit, un seul",petit.size()==1 and petit[0]<4); ok("à 105 km/h, le coup est plus fort qu'à 30",c105>c30*2)
