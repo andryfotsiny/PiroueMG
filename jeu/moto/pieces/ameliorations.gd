@@ -133,6 +133,7 @@ static func appliquer(base: ReglagesMoto, montees: Array[String]) -> ReglagesMot
 	r.prise_embrayage += total.get("depart", 0.0)
 	r.inclinaison_max_deg += total.get("angle", 0.0)
 	r.plongee *= part.call("plongee")
+	r.tenue *= 1.0 - total.get("tenue", 0.0) / 100.0
 	r.consommation *= part.call("conso")
 	r.grave *= 1.0 - total.get("grave", 0.0) / 100.0
 	return r
@@ -158,6 +159,8 @@ static func autres_effets(a: Dictionary) -> String:
 		mots.append("essence +%d %%" % int(e["conso"]))
 	if e.has("angle"):
 		mots.append("penche de %d° en plus" % int(e["angle"]))
+	if e.has("tenue"):
+		mots.append("bosses : %d %% de mieux" % int(e["tenue"]))
 	if e.has("plongee"):
 		mots.append("plonge %d %% moins" % int(-e["plongee"]))
 	if e.has("bas"):

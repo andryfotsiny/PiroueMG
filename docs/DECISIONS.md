@@ -312,3 +312,5 @@
 154. **ABS** : toujours mis en Débutant, au choix en Réaliste et éteint au départ. Celui du vrai G6 est inconnu.
 155. **La moto a du poids quand elle penche** (étape 5A) : 0,5 s à 40 km/h, 0,9 s à 105. Le contre-braquage vient du calcul, le joueur
     tourne toujours du côté où il veut aller. Le pilote automatique regarde 0,9 s devant lui sur la route.
+156. **Les bosses allègent les pneus** (étape 5B), et un pneu allégé met du temps à raccrocher : sans ce retard, elles ne changeaient rien.
+    Mêmes bosses pour la conduite et l'image. Pas de trou placé à un endroit précis : on ne sait pas où ils sont.

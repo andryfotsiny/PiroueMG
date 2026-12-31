@@ -88,7 +88,7 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 		position = pose.origin + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * (YEUX + Vector3.FORWARD * AVANCE_GUIDON * avance + DESCENTE_BOULE * smoothstep(0.0, 1.0, moto.part_boule))
 		basis = (moto_droite * Basis(Vector3.BACK, moto.inclinaison * PART_INCLINAISON)
 				* Basis(Vector3.RIGHT, -deg_to_rad(lerpf(REGARD_BAS_DEG, 6.0, moto.part_boule) + PLONGE_DEG * avance)))
-		_trembler(moto.vitesse)
+		_trembler(moto.vitesse, moto.suspension.rugosite)
 		return
 	_cap = lerp_angle(_cap, tourne.y, poids)
 	var cible := pose.origin + Vector3(0, 1.1, 0)
@@ -98,7 +98,7 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 	_part = minf(lerpf(_part, libre["large"], poids if libre["large"] > _part else sqrt(poids)), libre["mur"])
 	position = cible.lerp(place, _part)
 	look_at(cible)
-	_trembler(moto.vitesse)
+	_trembler(moto.vitesse, moto.suspension.rugosite)
 
 
 func _suivre_les_forces(moto: MotoPhysique, poids: float) -> void:
@@ -110,9 +110,9 @@ func _suivre_les_forces(moto: MotoPhysique, poids: float) -> void:
 
 
 ## Les défauts de la route passent dans l'image : rien à l'arrêt, le carré de la vitesse ensuite.
-func _trembler(vitesse: float) -> void:
+func _trembler(vitesse: float, rugosite: float) -> void:
 	_chemin += vitesse * get_process_delta_time()
-	var force := FORCES[vibration] * minf(pow(vitesse / VITESSES.y, 2.0), 1.5)
+	var force := FORCES[vibration] * minf(pow(vitesse / VITESSES.y, 2.0), 1.5) * rugosite
 	h_offset = _bosses.get_noise_2d(_chemin, 40.0) * TREMBLE * 0.5 * force
 	v_offset = _bosses.get_noise_2d(_chemin, 0.0) * TREMBLE * force
 	rotate_object_local(Vector3.BACK, deg_to_rad(_bosses.get_noise_2d(_chemin, 80.0) * TREMBLE_DEG * force))

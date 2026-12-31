@@ -1,6 +1,6 @@
 class_name MouvementsScooter
 extends RefCounted
-## La suspension et la béquille latérale. Purement visuel : la conduite n'en dépend pas.
+## La suspension et la béquille latérale. Purement visuel : la conduite n'en dépend pas (voir physique/suspension.gd).
 ##
 ## Les roues restent au sol. La carrosserie, posée sur deux ressorts (avant et arrière), descend ou monte :
 ## elle plonge au freinage, s'assoit quand on accélère et bouge sur les petits défauts du sol.
@@ -32,6 +32,8 @@ const ATTENTE_BEQUILLE := 0.5                        # s, moteur coupé et arrê
 var tours := 0.0                                      # tours par minute, pour la vibration
 var moteur_coupe := true
 var plongee := 1.0                                   # moins de 1 : fourche plus ferme
+var suspension: Suspension                           # sur la route : ses bosses. Vide dans la cour
+var lieu := 0.0                                      # m roulés par la moto, pour tomber sur les mêmes bosses
 var bequille := 1.0                                  # 0 pliée, 1 posée
 var avant := 0.0                                     # m d'écrasement, + = la carrosserie descend
 var arriere := 0.0
@@ -83,7 +85,10 @@ func avancer(vitesse: float, dt: float) -> void:
 		_vitesse = vitesse
 		_chemin += vitesse * dt
 	var sol := Vector2(_sol.get_noise_1d(_chemin), _sol.get_noise_1d(_chemin + Z_AVANT - Z_ARRIERE)) * DEFAUTS_SOL
-	var but := sol + Vector2(_force * (PLONGEE * plongee if _force < 0.0 else 0.0015), -_force * (ASSISE if _force > 0.0 else 0.0018))
+	if suspension != null and dt > 0.0:
+		_chemin = lerpf(_chemin, lieu, 0.1) if absf(_chemin - lieu) < 5.0 else lieu
+		sol += suspension.bosses(_chemin)
+	var but := sol + Vector2(_force * (PLONGEE * plongee if _force < 0.0 else 0.0015), -_force * (ASSISE * plongee if _force > 0.0 else 0.0018))
 	var w := TAU * BATTEMENTS
 	for i in 4:                                      # petits pas : reste stable quand les images ralentissent
 		_elans += ((but - _hauteurs) * w * w - _elans * 2.0 * AMORTI * w) * dt / 4.0

@@ -82,7 +82,7 @@ GAIN_170 = round((cylindree(63) / cylindree(59) - 1) * 100)      # %, calculé :
 
 
 def amelioration(id_, piece_, nom, fiche, km, demande=(), fragile=False, sans_limiteur=False, **effets):
-    """fragile : la fiche affiche « fiabilité réduite ». Effets : puissance, poussee, vitesse, freinage, adherence, conso en % ; poids en kg ; cylindree en cm³ ; depart en s ; angle en degrés ; plongee et grave (son) en %."""
+    """fragile : la fiche affiche « fiabilité réduite ». Effets : puissance, poussee, vitesse, freinage, adherence, conso en % ; poids en kg ; cylindree en cm³ ; depart en s ; angle en degrés ; plongee, tenue (sur les bosses) et grave (son) en %."""
     return {"id": id_, "piece": piece_, "nom": nom, "fiche": fiche, "km": km, "demande": list(demande), "effets": effets,
             "source": "valeur de jeu", "fragile": fragile, "sans_limiteur": sans_limiteur}
 
@@ -103,7 +103,7 @@ AMELIORATIONS = [
     amelioration("disque_large", "disque_avant", "Grand disque avant", "Il freine plus fort.", 20, freinage=3),
     amelioration("plaquettes_sport", "plaquettes", "Plaquettes sport", "Elles mordent mieux.", 5, freinage=3),
     amelioration("fourche_ferme", "fourche", "Fourche ferme", "L'avant plonge moins au freinage.", 10, plongee=-30),
-    amelioration("amortisseurs_sport", "amortisseurs", "Amortisseurs sport", "La moto peut pencher un peu plus.", 20, angle=2),
+    amelioration("amortisseurs_sport", "amortisseurs", "Amortisseurs sport", "Les pneus restent mieux au sol sur les bosses.", 20, tenue=40, plongee=-10, angle=2),
     amelioration("pneus_tendres", "pneu_arriere", "Pneus tendres (avant et arrière)", "Ils collent mieux, mais roulent un peu moins vite.", 10, adherence=6, vitesse=-1),
     amelioration("jantes_legeres", "jantes", "Jantes légères", "Moins de poids sur les roues.", 20, poids=-2),
     amelioration("carenages_legers", "flancs", "Carénages légers", "Coque plus fine.", 35, poids=-3),

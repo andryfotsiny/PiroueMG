@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import creer_pieces as p
 
-EFFETS = {"puissance", "poussee", "vitesse", "freinage", "adherence", "conso", "poids", "depart", "angle", "plongee", "grave", "cylindree", "bas", "haut", "bruit", "gros"}
+EFFETS = {"puissance", "poussee", "vitesse", "freinage", "adherence", "conso", "poids", "depart", "angle", "plongee", "tenue", "grave", "cylindree", "bas", "haut", "bruit", "gros"}
 
 
 class Pieces(unittest.TestCase):

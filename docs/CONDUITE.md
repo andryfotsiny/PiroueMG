@@ -182,6 +182,28 @@ Avant, la moto se couchait en 0,37 s à toutes les vitesses. Maintenant elle a d
   la RN7 sans chute en freinant avant les virages. Sans freiner : 3 chutes (km 3,04, 3,42 et 4,85), comme à l'étape 3.
 - Essai : `outils/essais/pencher.gd`.
 
+## Étape 5B : suspension et bosses (31 décembre 2026)
+
+La plongée à l'image existait déjà (45 mm au freinage). Maintenant les bosses changent aussi la conduite (`moto/physique/suspension.gd`) :
+sur une bosse le pneu appuie moins, donc il tient moins, et il met un peu de temps à raccrocher.
+Les bosses sont inventées (4 et 10 mm au plus sur le goudron, 2,5 fois plus sur la terre). Aucune mesure de la RN7. Tout est estimé.
+
+| | Appui moyen | Au plus bas | Virage tenu sans tomber | Avec « Amortisseurs sport » |
+|---|---|---|---|---|
+| Goudron, 60 km/h | 96 % | 85 % | 0,89 g | 0,89 g |
+| Goudron, 105 km/h | 91 % | 76 % | 0,85 g | 0,89 g |
+| Terre, 60 km/h | 86 % | 63 % | 0,45 g | 0,47 g |
+
+- Sans bosse : 0,89 g sur le goudron, 0,49 g sur la terre.
+- « Amortisseurs sport » sert de nouveau : 40 % d'effet des bosses en moins, et 10 % de plongée en moins (valeurs de jeu).
+- La caméra tremble 2,5 fois plus sur la terre.
+- RN7 (Réaliste) : 60 et 80 km/h, 0 chute. 105 en freinant avant les virages, 0 chute. 105 sans freiner, 5 chutes (3 avant).
+- Images/s sur le PC : 111 et 109 avant, 97 et 120 après. La mesure bouge trop pour voir une différence.
+- Images/s sur le S22 (RN7, 58 km/h, de jour, tous les effets, 40 s chacune, l'une après l'autre) : étapes 1 à 3 : 56,9 et 55,8 ;
+  étapes 1 à 5B : 56,0 et 55,9. Pas de différence due au code. Le matin même, les étapes 1 à 3 donnaient 58,8 : cause inconnue
+  (le téléphone chauffait de 37 à 39 °C pendant la comparaison). L'objectif de 60 n'est pas atteint.
+- La cour ne change pas. Essai : `outils/essais/bosses.gd`.
+
 ## La question des 125 km/h
 
 Michel : son G6 d'origine, sans limiteur et sans kit, atteint 125 km/h sur une longue ligne droite (lu sur le scooter ou au GPS : inconnu).

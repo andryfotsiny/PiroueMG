@@ -511,10 +511,12 @@
    "id": "amortisseurs_sport",
    "piece": "amortisseurs",
    "nom": "Amortisseurs sport",
-   "fiche": "La moto peut pencher un peu plus.",
+   "fiche": "Les pneus restent mieux au sol sur les bosses.",
    "km": 20,
    "demande": [],
    "effets": {
+    "tenue": 40,
+    "plongee": -10,
     "angle": 2
    },
    "source": "valeur de jeu",

@@ -25,6 +25,7 @@ extends Resource
 @export var prise_embrayage := 0.55      ## s pour que l'embrayage colle au départ (estimé)
 @export var serrage := 0.9               ## force des freins : 0,8 = d'origine sur la route
 @export var plongee := 1.0               ## l'avant descend au freinage : 1 = fourche d'origine
+@export var tenue := 1.0                 ## bosses : 1 = amortisseurs d'origine, moins = les pneus restent mieux au sol
 @export var consommation := 1.0          ## 1 = moteur d'origine
 @export var couple_max := 10.8           ## N·m au moteur (lu sur un seul site, à confirmer)
 @export var force_en_bas := 1.0          ## force à bas régime, au départ : 1 = moteur d'origine

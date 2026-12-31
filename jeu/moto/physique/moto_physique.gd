@@ -78,6 +78,7 @@ var adherence_du_sol := Callable()   # (lieu) -> part de l'adhérence du goudron
 var sol := 1.0
 var pneus := Pneus.new()
 var freins := Freins.new()
+var suspension := Suspension.new()
 var avec_abs := true       # une roue ne se bloque jamais
 var aide := true           # niveau Débutant : elle glisse, mais ne tombe pas
 var a_terre := false
@@ -98,6 +99,8 @@ func _physics_process(dt: float) -> void:
 	part_boule = move_toward(part_boule, 1.0 if boule and boule_possible() else 0.0, dt / DUREE_BOULE)
 	_lire_pente()
 	sol = adherence_du_sol.call(position) if adherence_du_sol.is_valid() else 1.0
+	if not reglages.vitesse_bridee and not sur_banc:
+		suspension.avancer(distance, vitesse, sol, reglages.tenue, dt)
 	avancer_vitesse(dt)
 
 	# Plus on va vite, moins le guidon tourne.
@@ -140,6 +143,7 @@ func placer(endroit: Vector3, nouveau_cap: float) -> void:
 	freine = 0.0
 	accelere = 0.0
 	pneus.reposer()
+	suspension.reposer()
 	freins.relacher()
 	_lire_pente()
 	rotation.x = asin(pente)
@@ -209,9 +213,9 @@ func _force_moteur(dt: float) -> float:
 	return force * gaz * reglages.part_moteur * reste * embrayage * embrayage
 
 
-## Ce que les pneus tiennent ici, en part du poids.
+## Ce que les pneus tiennent ici, en part du poids. Une bosse les allège un instant.
 func adherence() -> float:
-	return reglages.adherence * sol
+	return reglages.adherence * sol * suspension.appui
 
 
 ## La cour : m/s² donnés par les freins. L'avant freine le plus, car le poids passe dessus ; l'arrière seul est faible.
@@ -241,7 +245,7 @@ func lacet_a_fond() -> float:
 func _angle_voulu_max() -> float:
 	if reglages.vitesse_bridee:              # la cour : trop lente pour glisser
 		return reglages.inclinaison_max_deg
-	var part := adherence() * TROP_DEMANDE_AIDE if aide else reglages.adherence * TROP_DEMANDE
+	var part := reglages.adherence * sol * TROP_DEMANDE_AIDE if aide else reglages.adherence * TROP_DEMANDE
 	return minf(rad_to_deg(atan(part)) * PART_PENCHE, reglages.inclinaison_max_deg)
 
 

@@ -55,7 +55,7 @@ Calculé avec les mêmes forces que le jeu, plein gaz, pilote assis. Une seule a
 | Selle une place | selle | 20 km | 107 km/h | 5,7 s | 13,5 m |
 | **Tout, pour la vitesse** |  |  | 130 km/h | 4,5 s | 13,0 m |
 
-Certaines changent autre chose : la fourche plonge moins, les amortisseurs laissent pencher plus.
+Certaines changent autre chose : la fourche plonge moins, les amortisseurs gardent mieux les pneus au sol sur les bosses.
 Culasse sport, papillon large et engrenages longs demandent d'abord le piston de 63.
 
 **Couleurs :** rouge d'origine, noir brillant, blanc, bleu nuit, vert, jaune.

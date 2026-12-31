@@ -123,5 +123,4 @@ Aucune demande pour l'instant : on construit d'abord avec la vidéo.
   aucune perdue, 49 images un peu longues (33 ms) en une minute. Un seul passage ; le reste de la route et la nuit ne sont pas mesurés.
 - Chute : le pilote reste collé au scooter et ne roule pas par terre ; un choc contre un mur arrête, sans chute. Bruits de glisse et de
   béquille calculés, pas enregistrés. Point où la béquille touche : estimé.
-- « Amortisseurs sport » : ils lèvent la béquille de 2 degrés, mais les pneus glissent avant. Ils ne changent donc plus rien en virage : à revoir
-  avec la suspension.
+- Bosses de la route : petites, tirées au hasard, pareilles partout. Aucune mesure ni photo des vraies bosses et des trous de la RN7.

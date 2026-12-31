@@ -187,6 +187,7 @@ func _creer_moto() -> void:
 	(moto.get_node("Effets") as EffetsScooter).zones = zones_de_terre
 	visuel.reservoir = moto.reglages.reservoir
 	visuel.mouvements.plongee = moto.reglages.plongee
+	visuel.mouvements.suspension = null if moto.reglages.vitesse_bridee else moto.suspension
 	_placer_au_depart()
 
 
@@ -462,6 +463,7 @@ func _physics_process(_dt: float) -> void:
 		boutons.boule = _boule
 	visuel.commander(moto.gaz, moto.serrage, moto.recul)
 	visuel.roues_bloquees = moto.freins.bloque
+	visuel.mouvements.lieu = moto.distance
 	# En vue libre la moto freine seule : le feu stop s'éteint quand elle est arrêtée.
 	visuel.freiner(moto.frein and (not camera.libre or absf(moto.vitesse) > 0.1))
 
