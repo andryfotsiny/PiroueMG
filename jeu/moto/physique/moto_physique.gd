@@ -10,6 +10,7 @@ signal distance_changee(metres: float)
 signal boule_changee(part: float)        # 0 = le pilote est assis, 1 = il est baissé
 signal tombee
 signal choc(vers_obstacle: float, ejecte: bool)      # m/s perpendiculaires à l'obstacle, au premier contact
+signal relevee
 signal a_relever                         # couchée et arrêtée depuis un moment
 
 const G := 9.81
@@ -95,6 +96,7 @@ var accelere := 0.0        # m/s² gagnés en ce moment, 0 quand la vitesse est 
 var _depuis_arret := 0.0
 var dernier_choc := {}     # vers (m/s), angle (rad), lieu, normale, ejecte. Vide = tombée sans choc
 var _depuis_contact := 1.0
+var elan_chute := Vector3.ZERO   # m/s de la moto juste avant de tomber
 var _sens := Vector3.FORWARD     # où elle glisse, une fois par terre
 var _en_long := 0.0        # m/s² demandés aux pneus pour freiner ou pousser
 var _en_travers := 0.0     # et pour tourner
@@ -141,6 +143,7 @@ func _physics_process(dt: float) -> void:
 
 ## Pose la moto à l'arrêt, compteur de distance à zéro.
 func placer(endroit: Vector3, nouveau_cap: float) -> void:
+	var tombait := a_terre
 	position = endroit
 	cap = nouveau_cap
 	rotation.y = cap
@@ -163,6 +166,8 @@ func placer(endroit: Vector3, nouveau_cap: float) -> void:
 	embrayage = 0.0
 	serrage = Vector2.ZERO
 	distance = 0.0
+	if tombait:
+		relevee.emit()
 	reset_physics_interpolation()            # à 120 calculs : pas de glissade depuis l'ancienne place
 
 
@@ -288,6 +293,7 @@ func frottement() -> float:
 func tomber() -> void:
 	a_terre = true
 	_sens = _devant()
+	elan_chute = _sens * vitesse
 	_penche_vite = 0.0
 	_contre = 0.0
 	_depuis_arret = 0.0

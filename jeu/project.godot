@@ -32,6 +32,8 @@ sensors/enable_gravity=true
 [physics]
 
 3d/physics_engine="Jolt Physics"
+jolt_physics_3d/simulation/velocity_steps=40
+jolt_physics_3d/simulation/position_steps=12
 
 [rendering]
 

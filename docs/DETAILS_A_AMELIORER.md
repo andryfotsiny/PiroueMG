@@ -121,6 +121,6 @@ Aucune demande pour l'instant : on construit d'abord avec la vidéo.
   bord de l'eau un peu en escalier vu d'en haut, et le ruisseau du km 0,97 s'arrête juste avant le pont. Une trace GPS et des vidéos corrigeront la route.
   S22, de jour, tous les effets, km 0,1 à 1,3 : 59 images/s,
   aucune perdue, 49 images un peu longues (33 ms) en une minute. Un seul passage ; le reste de la route et la nuit ne sont pas mesurés.
-- Chute : le pilote reste collé au scooter et ne roule pas par terre ; choc : même chute, sans bruit de choc (étapes C2 et C3). Bruits de glisse et de
+- Chute : le corps du pilote passe à travers le scooter ; pas de bruit de choc (étape C3). Bruits de glisse et de
   béquille calculés, pas enregistrés. Point où la béquille touche : estimé.
 - Bosses de la route : petites, tirées au hasard, pareilles partout. Aucune mesure ni photo des vraies bosses et des trous de la RN7.

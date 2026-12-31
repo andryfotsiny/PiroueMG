@@ -316,3 +316,6 @@
     Mêmes bosses pour la conduite et l'image. Pas de trou placé à un endroit précis : on ne sait pas où ils sont.
 157. **Un choc se juge sur la vitesse vers l'obstacle** (étape C1) : 15 km/h fait tomber, 30 éjecte. Débutant : chute seulement à partir de 30.
     Un frôlement longe le mur au lieu d'arrêter la moto. La cour (22 km/h au plus) ne fait jamais tomber.
+158. **Le corps du pilote est construit au moment de la chute** (étape C2), avec les os physiques de Godot, sans addon. Il coûte zéro le reste du temps.
+    Jolt fait plus de calculs par articulation (40 et 12, dans project.godot) : avec les réglages de base, les bras se tordaient.
+159. **Un sol plat suit le corps** au lieu d'un sol solide sur 5 km : plus léger, et rien à charger.

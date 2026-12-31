@@ -213,12 +213,33 @@ Maintenant, ce qui compte est la vitesse **vers l'obstacle** (`_toucher` dans `m
 |---|---|---|
 | moins de 15 km/h | arrêt, petit rebond, ou frôlement | pareil |
 | 15 à 30 km/h | chute | arrêt ou frôlement |
-| plus de 30 km/h | éjecté (en C1 : une chute normale) | chute |
+| plus de 30 km/h | éjecté | chute |
 
 - 105 km/h à 15° du mur : 27 km/h vers le mur, chute. À 5° : 9 km/h, elle frotte, se remet droite et roule encore à 94 km/h après 1 s.
 - Couchée, elle repart le long du mur ou en arrière. Le signal `choc` et `dernier_choc` gardent la force, l'angle et l'endroit pour l'étape C2.
 - Solides sur la RN7 : maisons, poteaux, bords du pont, murs des bouts. Arbres et bornes : non. La cour garde l'ancien calcul, sans chute.
 - Pas encore de bruit de choc. Essai : `outils/essais/chocs.gd`.
+
+## Chutes, étape C2 : le pilote quitte le scooter (31 décembre 2026)
+
+Son corps (`moto/pilote/corps_chute.gd`) est fait de 15 morceaux, 65 kg en tout, avec les os physiques de Godot. Poids et limites estimés.
+
+- **Chute** : il garde la vitesse du scooter et glisse à côté. **Éjecté** (30 km/h et plus vers l'obstacle) : il part devant et bascule.
+- La route et la piste n'ont pas de sol solide : un sol plat suit le corps, à la hauteur et à la pente de la route.
+- On se relève quand le scooter est arrêté et que le pilote ne bouge plus, ou après 5 s. En vue guidon, la caméra passe derrière pendant la chute.
+- 70 chutes au hasard : 69 propres. Un membre dépasse sa limite de plus de 20° dans 1 % des images ; étirement au plus de 6 cm, un instant.
+- Coût sur le PC : 4 ms pour construire le corps, puis 1 ms par calcul.
+- S22 (RN7, de jour, tous les effets, environ 45 s chacune, téléphone à 40 °C) : le corps ne coûte rien de visible.
+
+  | Images/s | Avant C2 | Avec C2 |
+  |---|---|---|
+  | En roulant, sans chute | 55,1 | 55,0 |
+  | En roulant, entre deux chutes | 50,1 | 50,1 |
+  | Pendant une chute | 42,3 | 43,5 |
+
+  La baisse pendant une chute existait donc déjà avant C2. Cause pas encore trouvée. Construire le corps : 9 ms au plus.
+- Pas encore : le pilote ne touche pas le scooter, et ses bras ne se touchent pas entre eux. Caméra sur le pilote et bouton « Relever » : C4.
+- Essai : `outils/essais/ejecte.gd` (IMAGES=1 pour des photos).
 
 ## La question des 125 km/h
 

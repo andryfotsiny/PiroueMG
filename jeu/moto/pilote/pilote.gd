@@ -47,6 +47,8 @@ var _temps := 0.0
 var _arrete := true
 var _sk: Skeleton3D
 var _membres := MembresPilote.new()
+var _corps := CorpsChute.new()
+var _assis: Node                                     # où il se rassoit après une chute
 var _repos: Array[Basis] = []
 var _mains := {}                                     # côté -> repère et doigts de la main
 
@@ -59,6 +61,7 @@ func _ready() -> void:
 		_repos.append(_sk.get_bone_global_rest(i).basis)
 	_membres.preparer(_sk)
 	_sk.add_child(_membres)
+	add_child(_corps)
 	for c: String in ["_l", "_r"]:
 		_mains[c] = _etudier_main(c)
 	_process(0.0)
@@ -69,6 +72,42 @@ func vue_guidon(active: bool) -> void:
 	for nom: String in ["Tete", "Buste"]:
 		(_sk.get_node(nom) as MeshInstance3D).cast_shadow = (GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 				if active else GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+
+
+## Il lâche le scooter : son corps tombe tout seul, à partir de sa pose du moment. « ou » : le nœud qui le garde.
+func lacher(ou: Node, hauteur: Callable, moto: PhysicsBody3D, elan: Vector3, tourne: Vector3) -> void:
+	if tombe():
+		return
+	_assis = get_parent()
+	_membres.active = false
+	_membres._process_modification_with_delta(0.0)       # garde les bras et les jambes là où ils sont
+	set_process(false)
+	reparent(ou)
+	_corps.lancer(_sk, hauteur, moto, elan, tourne)
+
+
+func remonter() -> void:
+	if not tombe():
+		return
+	_corps.arreter()
+	reparent(_assis, false)
+	transform = Transform3D.IDENTITY
+	_membres.active = true
+	set_process(true)
+	_process(0.0)
+
+
+func tombe() -> bool:
+	return _corps.actif()
+
+
+## Vrai quand il ne bouge plus.
+func calme() -> bool:
+	return _corps.calme()
+
+
+func corps() -> CorpsChute:
+	return _corps
 
 
 ## Radians : le scooter arrêté penche vers le pied posé.
