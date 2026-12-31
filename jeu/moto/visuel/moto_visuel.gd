@@ -172,6 +172,12 @@ func commander(gaz: float, leviers: Vector2, recul: bool) -> void:
 	pilote.recul = recul
 
 
+## m/s² : le corps du pilote part vers l'avant au freinage, vers l'arrière à l'accélération.
+func subir(freine: float, accelere: float) -> void:
+	pilote.freine = freine
+	pilote.accelere = accelere
+
+
 ## 0 = assis, 1 = couché derrière le guidon.
 func se_baisser(part: float) -> void:
 	pilote.boule = smoothstep(0.0, 1.0, part)

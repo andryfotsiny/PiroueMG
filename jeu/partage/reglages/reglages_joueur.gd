@@ -6,6 +6,7 @@ enum Mode { ETEINT, NORMAL, TOUT, AU_CHOIX }
 enum Taille { PETITS, NORMAUX, GRANDS }
 enum Sensibilite { DOUCE, NORMALE, VIVE }
 enum Hauteur { BASSE, NORMALE, HAUTE }
+enum Distance { PROCHE, NORMALE, LOIN }
 enum Vibration { NON, PETITE, FORTE }
 enum Mouvement { NON, DOUX, FORT }
 enum Niveau { DEBUTANT, REALISTE }
@@ -43,6 +44,10 @@ const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourn
 @export var hauteur_camera := Hauteur.NORMALE:    # vue derrière le scooter
 	set(v):
 		hauteur_camera = v
+		emit_changed()
+@export var distance_camera := Distance.PROCHE:   # vue derrière le scooter
+	set(v):
+		distance_camera = v
 		emit_changed()
 @export var vibration := Vibration.FORTE:         # l'image tremble un peu quand on roule vite
 	set(v):

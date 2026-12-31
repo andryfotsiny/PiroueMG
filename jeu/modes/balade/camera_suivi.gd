@@ -4,6 +4,7 @@ extends Camera3D
 ## ou libre (on tourne autour du scooter, ou on regarde le paysage).
 
 const MARGE_MUR := 0.25
+const VISE := 1.1                                 # m : hauteur du point regardé, vue arrière
 const RAYONS_BOULE: Array[float] = [0.55, 0.3]     # m : place libre voulue autour de la caméra
 const DISTANCE_MIN := 1.8                         # m : plus près, le pilote cache tout
 
@@ -25,10 +26,8 @@ const LONGUEUR_ONDE := 2.6                        # m de route par secousse : pl
 
 # Freinage, accélération, virage, bosses et chocs : les valeurs sont dans ce fichier
 const REGLAGES := preload("res://modes/balade/reglages_camera.tres")
-const AVANCE_GUIDON := 0.05                       # m : la tête part vers l'avant
-const PLONGE_GUIDON_DEG := 2.0
-
-const PART_INCLINAISON := 0.6                     # la tête penche moins que la moto
+const DISTANCES: Array[float] = [0.55, 0.74, 0.98]  # proche, normale, loin : part de la distance du lieu
+const PART_DESCENTE := 0.5                        # elle descend moins qu'elle n'approche, pour voir la route par-dessus le casque
 
 const TOUR_PAR_ECRAN := 3.6                       # rad pour un doigt qui traverse la hauteur de l'écran
 const CIBLE_LIBRE := 0.85                         # m : hauteur du point regardé sur le scooter
@@ -45,10 +44,10 @@ const RECUL_CHUTE := Vector2(0.8, 0.5)            # m en plus, et par mètre ent
 const RECUL_CHUTE_MAX := 2.6
 const MONTE_CHUTE := 0.8                          # m
 const COTES: Array[float] = [0.6, -0.6, 1.1, -1.1, 1.6, -1.6]    # rad : si le scooter cache le pilote, la caméra passe sur le côté
-const PLACE_COTE := 0.75                          # part de la distance qui doit être libre de murs
+const PLACE_COTE := 2.8                           # m libres de murs, au moins, pour passer sur le côté
 const CACHE_DEPUIS := 0.25                        # s
 const ENTRE_DEUX := 1.0                           # s avant de changer encore de côté
-const VERS_LE_COTE := 1.8                         # par seconde
+const VERS_LE_COTE := Vector2(0.45, 0.9)          # ressort : battements par seconde, amorti
 const HAUT_CHUTE := 0.4                           # m : on vise juste au-dessus du corps couché
 const CALME_HAUT := 5.0                           # par seconde : ses rebonds ne secouent pas l'image
 const CALME_RECUL := 2.5
@@ -61,7 +60,7 @@ var _vise_y := 0.0
 var _recul_chute := 0.0
 var _cache := 0.0                                 # s depuis que le scooter cache le pilote
 var _cote := 0.0                                  # rad : l'angle choisi
-var _angle_cote := 0.0
+var _angle_cote := Ressort.new(VERS_LE_COTE.x, VERS_LE_COTE.y)
 var guidon := false
 var libre := false
 var paysage := false
@@ -69,6 +68,7 @@ var champ_arriere := 70.0
 var distance := 6.0
 var hauteur := 2.6
 var hauteur_choisie := 1                          # place dans HAUTEURS
+var distance_choisie := 0                         # place dans DISTANCES
 var vibration := 2                                # place dans FORCES
 
 var _bosses := FastNoiseLite.new()
@@ -84,7 +84,7 @@ var _acceleration := Ressort.new(REGLAGES.ressort_acceleration.x, REGLAGES.resso
 var _virage := Ressort.new(REGLAGES.ressort_virage.x, REGLAGES.ressort_virage.y)
 var _secousse := Ressort.new(REGLAGES.ressort_bosses.x, REGLAGES.ressort_bosses.y)
 var _part := 1.0          # part de la distance utilisée
-var _tour := 0.0          # vue libre : direction du regard
+var _tour := 0.0          # vue libre : direction du regard, comptée depuis l'avant du scooter
 var _montee := 0.0        # vue libre : hauteur de la caméra (scooter), ou regard vers le haut (paysage)
 var _loin := 3.4
 var _champ := 70.0
@@ -101,6 +101,7 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 	if libre:
 		h_offset = 0.0
 		v_offset = 0.0
+		_cap = lerp_angle(_cap, moto.get_global_transform_interpolated().basis.get_euler().y, poids)
 		_placer_librement(moto)
 		return
 	_suivre_les_forces(moto, poids >= 1.0, get_process_delta_time())
@@ -111,14 +112,14 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 	if guidon:
 		_cap = tourne.y          # au retour, la vue arrière est déjà bien placée
 		var moto_droite := Basis(Vector3.UP, tourne.y) * Basis(Vector3.RIGHT, tourne.x)
-		position = pose.origin + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * (YEUX + Vector3.FORWARD * AVANCE_GUIDON * avance + DESCENTE_BOULE * smoothstep(0.0, 1.0, moto.part_boule))
-		basis = (moto_droite * Basis(Vector3.BACK, moto.inclinaison * PART_INCLINAISON)
-				* Basis(Vector3.RIGHT, -deg_to_rad(lerpf(REGARD_BAS_DEG, 6.0, moto.part_boule) + PLONGE_GUIDON_DEG * avance)))
+		position = pose.origin + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * (YEUX + Vector3.FORWARD * (REGLAGES.tete_avance * avance - REGLAGES.tete_recul * recule) + Vector3.UP * REGLAGES.tete_bosses * _haut + DESCENTE_BOULE * smoothstep(0.0, 1.0, moto.part_boule))
+		basis = (moto_droite * Basis(Vector3.UP, REGLAGES.tete_regard * _penche) * Basis(Vector3.BACK, _virage.valeur * REGLAGES.tete_penchee)
+				* Basis(Vector3.RIGHT, -deg_to_rad(lerpf(REGARD_BAS_DEG, 6.0, moto.part_boule) + REGLAGES.tete_pique_deg * avance - REGLAGES.tete_cabre_deg * recule)))
 		_trembler(moto.vitesse, moto.suspension.rugosite)
 		return
 	_cap = lerp_angle(_cap, tourne.y, poids)
 	var milieu := pose.origin
-	var cible := milieu + Vector3(0, 1.1, 0)
+	var cible := milieu + Vector3(0, VISE, 0)
 	var recul_chute := 0.0
 	var monte := 0.0
 	var cap := _cap
@@ -129,20 +130,31 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 		var vise := _viser_pilote(milieu)
 		milieu = milieu.lerp(vise, part)
 		cible = cible.lerp(vise + Vector3(0, HAUT_CHUTE, 0), part)
-		_passer_a_cote(cible, distance + recul_chute, hauteur + monte - HAUT_CHUTE, moto)
-		cap += _angle_cote
-	var place := milieu + Vector3(sin(cap), 0.0, cos(cap)) * (recul_chute + distance * lerpf(1.0, RAPPROCHE, vite) - REGLAGES.avance * avance + REGLAGES.recul * recule) + Vector3(0, _haut + monte + hauteur + HAUTEURS[hauteur_choisie] - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
+		_passer_a_cote(cible, _loin_derriere() + recul_chute, _haut_derriere() + monte - HAUT_CHUTE, moto)
+		cap += _angle_cote.valeur
+	var part_distance := minf(DISTANCES[distance_choisie], 1.0)      # de près, elle bouge moins
+	var place := milieu + Vector3(sin(cap), 0.0, cos(cap)) * (recul_chute + _loin_derriere() * lerpf(1.0, RAPPROCHE, vite) - part_distance * (REGLAGES.avance * avance - REGLAGES.recul * recule)) + Vector3(0, _haut + monte + _haut_derriere() - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
 	if pilote_tombe.is_valid() and moto.hauteur_du_sol.is_valid():
 		place.y = maxf(place.y, float(moto.hauteur_du_sol.call(place)) + AU_SOL)
 	var libre := _part_libre(cible, place, moto)
 	# Se rapproche vite, s'éloigne en douceur, et ne traverse jamais un mur.
-	_part = minf(lerpf(_part, libre["large"], poids if libre["large"] > _part else sqrt(poids)), libre["mur"])
+	var vers_lui := minf(2.0 * poids, 1.0) if pilote_tombe.is_valid() else sqrt(poids)      # par terre, rien ne presse
+	_part = minf(lerpf(_part, libre["large"], poids if libre["large"] > _part else vers_lui), libre["mur"])
 	position = cible.lerp(place, _part)
 	look_at(cible)
 	rotate_y(_penche * REGLAGES.part_regard)
 	rotate_object_local(Vector3.RIGHT, deg_to_rad(REGLAGES.cabre_deg * recule - REGLAGES.pique_deg * avance))
 	rotate_object_local(Vector3.BACK, _penche * REGLAGES.part_penchee)
 	_trembler(moto.vitesse, moto.suspension.rugosite)
+
+
+func _loin_derriere() -> float:
+	return distance * DISTANCES[distance_choisie]
+
+
+## Plus près, elle descend aussi un peu.
+func _haut_derriere() -> float:
+	return VISE + (hauteur + HAUTEURS[hauteur_choisie] - VISE) * lerpf(1.0, DISTANCES[distance_choisie], PART_DESCENTE)
 
 
 ## Le pilote est par terre : la caméra va vers lui sans saut. Elle garde sa direction, même s'il roule.
@@ -153,7 +165,7 @@ func montrer_pilote(ou_est_il: Callable, ses_points: Callable) -> void:
 	_recul_chute = RECUL_CHUTE.x
 	_cache = 0.0
 	_cote = 0.0
-	_angle_cote = 0.0
+	_angle_cote.poser(0.0)
 	_vise_y = (ou_est_il.call() as Vector3).y
 
 
@@ -184,13 +196,13 @@ func _passer_a_cote(cible: Vector3, recul: float, haut: float, moto: MotoPhysiqu
 			for a: float in COTES:
 				var place := cible + Vector3(sin(_cap + a) * recul, haut, cos(_cap + a) * recul)
 				var libre: float = _part_libre(cible, place, moto)["large"]
-				if libre < PLACE_COTE:
+				if libre * cible.distance_to(place) < PLACE_COTE:
 					continue
 				var vus_de_la := _points_vus(cible.lerp(place, libre))
 				if vus_de_la >= 2 and vus_de_la > vus:
 					vus = vus_de_la
 					_cote = a
-	_angle_cote = lerpf(_angle_cote, _cote, 1.0 - exp(-VERS_LE_COTE * dt))
+	_angle_cote.avancer(_cote, dt)
 
 
 ## Combien de points de son corps on voit de là, sans le scooter devant.
@@ -214,8 +226,8 @@ func _viser_pilote(scooter: Vector3) -> Vector3:
 ## Puis elle revient, dépasse un peu et se calme.
 func _suivre_les_forces(moto: MotoPhysique, pose_directe: bool, dt: float) -> void:
 	var roule := moto.vitesse > 0.5 and not moto.a_terre
-	var frein := _effet(moto.freine, REGLAGES.freinage) if roule else 0.0
-	var elan := _effet(moto.accelere, REGLAGES.acceleration) if roule and not moto.reglages.vitesse_bridee else 0.0
+	var frein := Ressort.effet(moto.freine, REGLAGES.freinage) if roule else 0.0
+	var elan := Ressort.effet(moto.accelere, REGLAGES.acceleration) if roule and not moto.reglages.vitesse_bridee else 0.0
 	var virage := moto.inclinaison if roule else 0.0
 	var bosse := clampf(moto.suspension.hauteur() * REGLAGES.bosses, -REGLAGES.bosses_max, REGLAGES.bosses_max) if roule else 0.0
 	if pose_directe:
@@ -233,11 +245,6 @@ func _suivre_les_forces(moto: MotoPhysique, pose_directe: bool, dt: float) -> vo
 	recule = _acceleration.valeur * force
 	_penche = _virage.valeur * force
 	_haut = _secousse.valeur * force
-
-
-## 0 au début, 1 à plein effet, en proportion entre les deux.
-static func _effet(valeur: float, bornes: Vector2) -> float:
-	return clampf(inverse_lerp(bornes.x, bornes.y, valeur), 0.0, 1.0)
 
 
 ## Le scooter tape quelque chose. perdue : m/s perdus d'un coup.
@@ -259,7 +266,8 @@ func _trembler(vitesse: float, rugosite: float) -> void:
 ## Entre dans la vue libre, en partant de derrière le scooter.
 func commencer_libre(moto: MotoPhysique) -> void:
 	libre = true
-	_tour = moto.cap
+	_tour = 0.0
+	_cap = moto.cap
 	_loin = 3.4
 	_part = 1.0
 	regarder_paysage(false)
@@ -295,12 +303,15 @@ func _placer_librement(moto: MotoPhysique) -> void:
 	if paysage:
 		fov = _champ
 		position = pose.origin + Vector3(0, HAUTEUR_PAYSAGE, 0)
-		basis = Basis(Vector3.UP, _tour) * Basis(Vector3.RIGHT, _montee)
+		basis = Basis(Vector3.UP, _cap + _tour) * Basis(Vector3.RIGHT, _montee)
 		return
 	var cible := pose.origin + Vector3(0, CIBLE_LIBRE, 0)
-	var vers := Vector3(sin(_tour) * cos(_montee), sin(_montee), cos(_tour) * cos(_montee))
+	var ou := _cap + _tour                    # en roulant, la caméra tourne avec le scooter
+	var vers := Vector3(sin(ou) * cos(_montee), sin(_montee), cos(ou) * cos(_montee))
 	var place := cible + vers * _loin
 	place.y = maxf(place.y, pose.origin.y + HAUTEUR_MIN)
+	if moto.hauteur_du_sol.is_valid():
+		place.y = maxf(place.y, float(moto.hauteur_du_sol.call(place)) + HAUTEUR_MIN)
 	position = cible.lerp(place, _part_libre(cible, place, moto)["mur"])
 	# Collé à un mur, on ouvre l'angle pour voir quand même tout le scooter.
 	fov = clampf(remap(position.distance_to(cible), 1.0, 2.6, 88.0, 55.0), 55.0, 88.0)

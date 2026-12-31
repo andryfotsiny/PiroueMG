@@ -7,6 +7,7 @@ extends Node3D
 ## Repère : celui du modèle du scooter (avant = -z, hauteur depuis le sol). Angles en degrés.
 
 const MODELE := preload("res://moto/pilote/pilote.glb")
+const REGLAGES := preload("res://moto/pilote/reglages_pilote.tres")
 const DOIGTS := ["index", "middle", "ring", "pinky"]
 
 # Bassin
@@ -33,6 +34,8 @@ const DOIGTS_FREIN := [-20.0, 32.0, 36.0]             # ... puis serrés
 var vitesse := 0.0
 var gaz := 0.0
 var leviers := Vector2.ZERO                          # frein avant (main droite), frein arrière (main gauche)
+var freine := 0.0                                    # m/s² que son corps subit
+var accelere := 0.0
 var recul := false
 var boule := 0.0                                     # 0 assis, 1 couché derrière le guidon
 var braquage := 0.0                                  # radians, + = gauche
@@ -44,6 +47,8 @@ var _g := {"gaz": 0.0, "frein": 0.0, "arret": 1.0, "recul": 0.0, "virage": 0.0, 
 var _pieds: Array[float] = [1.0, 0.0]                # 0 sur le plancher, 1 au sol
 var _pas := 0.0                                      # mètres reculés
 var _temps := 0.0
+var _vers_avant := Ressort.new(REGLAGES.ressort_freinage.x, REGLAGES.ressort_freinage.y)
+var _vers_arriere := Ressort.new(REGLAGES.ressort_acceleration.x, REGLAGES.ressort_acceleration.y)
 var _arrete := true
 var _sk: Skeleton3D
 var _membres := MembresPilote.new()
@@ -150,6 +155,9 @@ func _process(dt: float) -> void:
 	_vers("virage", clampf(inclinaison + braquage * 0.35, -0.7, 0.7), 5.0, dt)
 	if pousse:
 		_pas += absf(vitesse) * dt
+	var roule := absf(vitesse) > 0.3
+	_vers_avant.avancer(Ressort.effet(freine, REGLAGES.freinage) if roule else 0.0, dt)
+	_vers_arriere.avancer(Ressort.effet(accelere, REGLAGES.acceleration) if roule else 0.0, dt)
 	_poser_buste()
 	_poser_pieds(dt, pousse)
 	_poser_mains()
@@ -167,12 +175,12 @@ func _poser_buste() -> void:
 	var arret: float = _g["arret"]
 	var arriere: float = _g["recul"]
 	var virage: float = _g["virage"]
-	var roule := clampf(absf(vitesse) / 2.0, 0.0, 1.0)
-	var freine: float = _g["frein"] * roule
-	var accelere: float = _g["gaz"] * (1.0 - freine)
+	var couche := 1.0 - 0.6 * boule                                  # couché derrière le guidon, il bouge moins
+	var en_avant := _vers_avant.valeur * couche
+	var en_arriere := _vers_arriere.valeur * couche
 	var souffle := sin(_temps * TAU * 0.27)
 
-	var bassin := ASSIS.lerp(ASSIS_ARRET, arret) + RECUL_BOULE * boule + Vector3(0, 0, -0.03) * freine
+	var bassin := ASSIS.lerp(ASSIS_ARRET, arret) + RECUL_BOULE * boule + Vector3(0, -REGLAGES.tasse * en_arriere, REGLAGES.glisse_arriere * en_arriere - REGLAGES.glisse_avant * en_avant)
 	bassin.x += -0.045 * smoothstep(0.2, 1.0, _pieds[0]) * (1.0 - arriere)
 	bassin.x += 0.035 * sin(_pas / POUSSEE * PI) * arriere           # il s'appuie sur le pied qui pousse
 	var penche := Basis(Vector3.BACK, virage * 0.22)
@@ -181,7 +189,7 @@ func _poser_buste() -> void:
 	_sk.set_bone_pose(i, racine.affine_inverse() * Transform3D(penche * _avant(-6.0 + 16.0 * boule) * _repos[i], bassin))
 
 	# Le dos : total réparti sur trois os
-	var avant := 18.0 - 6.0 * accelere + 9.0 * freine + 44.0 * boule - 4.0 * arret + 0.5 * souffle
+	var avant := 18.0 - REGLAGES.penche_arriere_deg * en_arriere + REGLAGES.penche_avant_deg * en_avant + 44.0 * boule - 4.0 * arret + 0.5 * souffle
 	# En reculant il se tourne vers la gauche, sauf si le guidon éloigne la poignée gauche : il suit alors le guidon.
 	var loin := clampf(-braquage / 0.6, 0.0, 1.0) * arriere
 	avant += 9.0 * loin
@@ -252,7 +260,7 @@ func _poser_mains() -> void:
 	for c: String in ["_l", "_r"]:
 		var s := -1.0 if c == "_l" else 1.0
 		var main: Dictionary = _mains[c]
-		var freine: float = _g["main" + c]
+		var serre: float = _g["main" + c]
 		var tourne := guidon.basis
 		if s > 0.0:                                                     # la poignée de gaz tourne avec le poignet
 			tourne = tourne * Basis(Vector3.RIGHT, deg_to_rad(POIGNET_GAZ) * gaz)
@@ -269,8 +277,8 @@ func _poser_mains() -> void:
 			for j in 3:
 				var angle: float = DOIGTS_FERMES[j]
 				if d == "index" or d == "middle":                       # deux doigts sur le levier
-					var levier := lerpf(DOIGTS_LEVIER[j], DOIGTS_FREIN[j], smoothstep(0.5, 1.0, freine))
-					angle = lerpf(angle, levier, smoothstep(0.0, 0.5, freine))
+					var levier := lerpf(DOIGTS_LEVIER[j], DOIGTS_FREIN[j], smoothstep(0.5, 1.0, serre))
+					angle = lerpf(angle, levier, smoothstep(0.0, 0.5, serre))
 				_tourner("%s_0%d%s" % [d, j + 1, c], Basis(main["ferme"], deg_to_rad(angle)))
 		for j in 3:
 			_tourner("thumb_0%d%s" % [j + 1, c], Basis(main["pouce"], deg_to_rad([30.0, 25.0, 25.0][j])))

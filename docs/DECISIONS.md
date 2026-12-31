@@ -330,3 +330,6 @@
 165. **C'est le joueur qui choisit quand se relever.** Sans réponse, on se relève seul, pour ne jamais rester bloqué.
 166. **La caméra bouge avec des ressorts calculés exactement**, pas avec un lissage : elle peut dépasser, et le résultat ne dépend pas des images/s.
     Ses réglages sont dans un seul fichier, et le joueur peut réduire ou couper le mouvement (mal au cœur).
+167. **La caméra est proche par défaut.** Le pilote prend plus de place à l'image et la route défile plus vite. Normale et Loin restent au choix.
+168. **Le corps du pilote suit les forces, pas les touches** : une roue bloquée ou un frein seul le poussent moins qu'un vrai gros freinage.
+169. **En vue libre, on conduit encore.** Un doigt qui tourne la caméra n'appuie jamais sur une touche en passant dessus.

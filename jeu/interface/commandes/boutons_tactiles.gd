@@ -59,6 +59,7 @@ var moteur_tourne := false:
 			moteur_tourne = v
 			queue_redraw()
 var seulement: Array[String] = []               # au garage et par terre : ces touches-là, les autres disparaissent
+var garder_le_doigt := false                    # vue libre : un doigt qui tourne la caméra n'appuie pas en passant sur une touche
 var eviter := Rect2()                           # au garage : la touche se pousse pour ne pas cacher ce panneau
 var edition := false                            # page « Placer les touches » : on dessine, sans commander
 var choisie := "":                              # en édition, la touche entourée de jaune
@@ -174,9 +175,12 @@ func rectangle(nom: String) -> Rect2:
 	return _rectangles()[nom]
 
 
-## Vide = toutes les touches.
+## Vide = toutes les touches. Un doigt posé sur une touche qui disparaît la lâche.
 func montrer_seulement(noms: Array[String]) -> void:
 	seulement = noms
+	for doigt: int in doigts.keys():
+		if not noms.is_empty() and doigts[doigt] not in noms:
+			_tenir(doigt, "")
 	queue_redraw()
 
 
@@ -210,7 +214,7 @@ func _input(event: InputEvent) -> void:
 		_glisser(e.index, e.position)
 	elif event is InputEventScreenDrag:
 		var e := make_input_local(event) as InputEventScreenDrag
-		if doigts.get(e.index, "") not in GLISSIERES:
+		if doigts.get(e.index, "") not in GLISSIERES and (doigts.has(e.index) or not garder_le_doigt):
 			var action := _action_sous(e.position)          # le doigt peut passer du frein à la marche arrière
 			if action not in PAR_APPUI and action not in GLISSIERES:
 				_tenir(e.index, action)

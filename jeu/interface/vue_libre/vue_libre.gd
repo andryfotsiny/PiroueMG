@@ -1,6 +1,7 @@
 class_name VueLibre
 extends CanvasLayer
 ## L'écran de la vue libre : un doigt tourne la caméra, deux doigts la rapprochent ou l'éloignent.
+## On peut rouler en même temps : les doigts posés sur une touche de conduite ne tournent pas la caméra.
 ## Il ne connaît pas la caméra : il annonce les gestes par signaux.
 
 signal tourner(glissement: Vector2)      # part de la hauteur de l'écran
@@ -13,6 +14,8 @@ const CRAN_MOLETTE := 0.9
 var _doigts := {}                        # numéro du doigt -> position
 var _paysage: Button
 var _aide: Label
+var _vitesse: Label
+var sur_une_touche := Callable()         # (place) -> vrai si ce doigt conduit
 
 
 func _init() -> void:
@@ -40,6 +43,14 @@ func _ready() -> void:
 	_aide.add_theme_color_override("font_outline_color", Color.BLACK)
 	_aide.add_theme_constant_override("outline_size", 8)
 	add_child(_aide)
+	_vitesse = StyleMenu.etiquette("", 40)
+	_vitesse.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_vitesse.offset_top = 24
+	_vitesse.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_vitesse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vitesse.add_theme_color_override("font_outline_color", Color.BLACK)
+	_vitesse.add_theme_constant_override("outline_size", 8)
+	add_child(_vitesse)
 
 
 func ouvrir(oui: bool) -> void:
@@ -49,10 +60,15 @@ func ouvrir(oui: bool) -> void:
 	_ecrire_aide()
 
 
+func afficher_vitesse(metres_par_seconde: float) -> void:
+	if visible:
+		_vitesse.text = "%d km/h" % roundi(absf(metres_par_seconde) * 3.6)
+
+
 func _ecrire_aide() -> void:
-	_aide.text = ("Glisse un doigt pour regarder le paysage. Écarte deux doigts pour voir de plus près."
+	_aide.text = ("Un doigt : regarder. Deux doigts : voir de plus près."
 			if _paysage.button_pressed
-			else "Glisse un doigt pour tourner autour du scooter. Écarte deux doigts pour t'approcher.")
+			else "Un doigt : tourner autour. Deux doigts : t'approcher.")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -60,6 +76,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
+			if sur_une_touche.is_valid() and sur_une_touche.call(event.position):
+				return
 			_doigts[event.index] = event.position
 		else:
 			_doigts.erase(event.index)

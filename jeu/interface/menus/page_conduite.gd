@@ -13,13 +13,13 @@ func _ready() -> void:
 	ajouter_ligne("Niveau", choix(["Débutant", "Réaliste"], _reglages.niveau,
 			func(i: int) -> void: _reglages.niveau = i as ReglagesJoueur.Niveau))
 	contenu.add_child(StyleMenu.etiquette(
-			"Débutant : il ne tombe que dans un choc fort. Réaliste : il peut tomber en glissant aussi.", 22, StyleMenu.TEXTE_DOUX))
+			"Débutant : il tombe seulement dans un choc fort, et l'ABS est toujours mis.", 22, StyleMenu.TEXTE_DOUX))
 	ajouter_ligne("ABS (en Réaliste)", choix(["Non", "Oui"], int(_reglages.avec_abs),
 			func(i: int) -> void: _reglages.avec_abs = i == 1))
-	contenu.add_child(StyleMenu.etiquette(
-			"Avec l'ABS, les roues ne se bloquent pas. En Débutant, il est toujours mis.", 22, StyleMenu.TEXTE_DOUX))
 	contenu.add_theme_constant_override("separation", 12)
-	ajouter_ligne("Hauteur de la caméra", choix(["Basse", "Normale", "Haute"], _reglages.hauteur_camera,
+	ajouter_ligne("Distance caméra", choix(["Proche", "Normale", "Loin"], _reglages.distance_camera,
+			func(i: int) -> void: _reglages.distance_camera = i as ReglagesJoueur.Distance))
+	ajouter_ligne("Hauteur caméra", choix(["Basse", "Normale", "Haute"], _reglages.hauteur_camera,
 			func(i: int) -> void: _reglages.hauteur_camera = i as ReglagesJoueur.Hauteur))
 	ajouter_ligne("Mouvement caméra", choix(["Non", "Doux", "Fort"], _reglages.mouvement_camera,
 			func(i: int) -> void: _reglages.mouvement_camera = i as ReglagesJoueur.Mouvement))

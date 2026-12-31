@@ -1,7 +1,10 @@
 extends SceneTree
 # Étape C4 des chutes : la caméra suit le pilote, bouton « Relever ». IMAGES=1 (avec une fenêtre) : photos.
 var b; var m; var c; var P; var mur; var X={}; var photos=OS.get_environment("IMAGES")=="1"
-func _initialize(): var r=ReglagesJoueur.actuels(); r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
+func _initialize():
+	var r=ReglagesJoueur.actuels(); r.volume=0.0; r.niveau=1
+	if OS.get_environment("DISTANCE")!="": r.distance_camera=int(OS.get_environment("DISTANCE"))      # 0 proche, 1 normale, 2 loin
+	change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func poser(i,k,cote=0.0):
 	var p=b.route.points[i]; var v=b.route.points[i+3]-p; m.placer(p,atan2(-v.x,-v.z)); m.position+=Vector3(cos(m.cap),0,-sin(m.cap))*cote; m.position.y=b.rn7.hauteur(m.position); m.aide=false; m.gaz=0.0; m.direction=0.0; m.vitesse=k/3.6; b.moteur.demarrer(); c.suivre(m,1.0); await process_frame
@@ -26,10 +29,11 @@ func suivre(nom,appuie=-1.0):
 	print("%-24s %.1f s, bouton à %.1f s, pilote hors image %d/%d, caché %d, caméra dans un mur %d, à %.1f m du sol au plus bas, à %.1f m de lui au plus loin, saut %.2f m, derrière le scooter à la fin %d/%d"%[nom,x.t,x.bouton,x.hors,x.n,x.cache,x.dans,x.bas,x.d_max,x.saut,x.scooter,x.fin]); X[nom]=x; return x
 # vrai si un des angles de la caméra montrerait bien le pilote (sinon il est coincé dessous : rien à faire)
 func mieux():
-	var cible=P.lieu()+Vector3(0,.4,0)
+	var cible=c._viser_pilote(m.position)+Vector3(0,c.HAUT_CHUTE,0)
+	var loin=c._loin_derriere()+c._recul_chute; var haut=c._haut_derriere()+c.MONTE_CHUTE-c.HAUT_CHUTE
 	for a in c.COTES:
-		var pl=cible+Vector3(sin(c._cap+a)*5.5,2.6,cos(c._cap+a)*5.5); var l=c._part_libre(cible,pl,m)["large"]
-		if l>=c.PLACE_COTE and c._points_vus(cible.lerp(pl,l))>=2: return true
+		var pl=cible+Vector3(sin(c._cap+a)*loin,haut,cos(c._cap+a)*loin); var l=c._part_libre(cible,pl,m)["large"]
+		if l*cible.distance_to(pl)>=c.PLACE_COTE and c._points_vus(cible.lerp(pl,l))>=2: return true
 	return false
 func choc(k,tourne,nom):
 	await poser(180,k); mur=bloc(m.position+m._devant()*4.0+Vector3(0,1.4,0),Vector3(14,3,.3),tourne)
@@ -56,7 +60,7 @@ func suite():
 	# appuyer en pleine glissade
 	await poser(1000,105); m.inclinaison=.4; m.tomber(); b.boutons.appui.emit("relever"); ok("trop tôt : rien",m.a_terre); var x=await suivre("bouton en glissade",1.2)
 	ok("Relever en pleine glissade : sur la route, arrêté, moteur coupé",x.t<1.4 and not m.a_terre and m.vitesse==0 and b.rn7.eloignement(m.position)<3 and not b.moteur.allume and not P.tombe() and not c.pilote_tombe.is_valid())
-	await process_frame; ok("la caméra est revenue derrière",c.global_position.distance_to(m.position)<6)
+	await process_frame; ok("la caméra est revenue derrière",c.global_position.distance_to(m.position)<8)
 	b.set_physics_process(true); await poser(120,0); m.tomber(); await create_timer(1.2).timeout; b.boutons.appui.emit("relever"); await create_timer(3.0).timeout
 	ok("dans une descente : il reste à l'arrêt après Relever",m.vitesse==0 and absf(m.pente)>.005); print("  pente : ",snappedf(m.pente*100,.1)," %")
 	Input.action_press("frein_avant"); await create_timer(.2).timeout; Input.action_release("frein_avant"); await create_timer(2.0).timeout; ok("dès qu'on touche une commande, le frein est lâché",m.vitesse>.2); b.set_physics_process(false)

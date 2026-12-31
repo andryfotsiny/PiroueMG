@@ -68,7 +68,7 @@ func suite():
 	Input.set_gravity(Vector3(0,-9.8,0)); await att(.05); ok("telephone droit = tout droit",b.moto.direction==0.0); r.gyroscope=false
 	# vue libre
 	pose(0,"gaz",true,.5,.95); await att(.7); doigt(2,"libre",true); await att(.1)
-	ok("vue libre",b.camera.libre and b.vue_libre.visible and not b.compteur.visible); await att(1.2); ok("la moto s'arrete",b.moto.vitesse==0.0)
+	ok("vue libre",b.camera.libre and b.vue_libre.visible and not b.compteur.visible); await att(1.2); ok("elle roule encore, sans freiner toute seule",b.moto.vitesse>0.0 and not b.moto.frein); pose(0,"gaz",false,.5,.5)
 	b.moto.placer(Vector3(-6.5,0,-2.6),2.6); b.camera.commencer_libre(b.moto); await att(.1)
 	var c0=b.camera.position; geste(0,true,Vector2(700,400)); geste(0,true,Vector2(500,380),true); await att(.1); await img("w1.png")
 	ok("un doigt tourne la camera",c0.distance_to(b.camera.position)>.8)

@@ -27,6 +27,11 @@ func avancer(voulue: float, dt: float) -> float:
 	return valeur
 
 
+## 0 au début, 1 à plein effet, en proportion entre les deux.
+static func effet(mesure: float, bornes: Vector2) -> float:
+	return clampf(inverse_lerp(bornes.x, bornes.y, mesure), 0.0, 1.0)
+
+
 ## Un coup : la valeur part, puis revient.
 func pousser(coup: float) -> void:
 	elan += coup

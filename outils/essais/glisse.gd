@@ -48,7 +48,7 @@ func suite():
 	for i in 90: m.vitesse=22; await physics_frame
 	var loin=c.position.distance_to(m.position); m.frein=true; await pas(45); var pres=c.position.distance_to(m.position); var a=c.avance; m.frein=false
 	for i in 150: m.vitesse=14; await physics_frame
-	print("caméra : %.2f m, au freinage %.2f m (effet %.2f), après %.2f"%[loin,pres,a,c.position.distance_to(m.position)]); ok("la caméra avance au freinage, puis revient",a>.8 and pres<loin-.2 and c.avance<.05)
+	print("caméra : %.2f m, au freinage %.2f m (effet %.2f), après %.2f"%[loin,pres,a,c.position.distance_to(m.position)]); ok("la caméra avance au freinage, puis revient",a>.8 and pres<loin*.96 and c.avance<.05)
 	# accélération : la caméra recule, puis revient quand la vitesse est stable
 	m.placer(b.route.points[1180],atan2(-v.x,-v.z)); c.suivre(m,1.0); b.moteur.demarrer(); await pas(60); m.adherence_du_sol=Callable(); m.gaz=1.0; await pas(110); a=c.recule; m.gaz=0.0
 	for i in 150: m.vitesse=12; m.accelere=0.0; await physics_frame

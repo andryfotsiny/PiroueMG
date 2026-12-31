@@ -1,5 +1,5 @@
 extends SceneTree
-# Caméra vivante, partie A : ressorts de la vue arrière, sur la piste droite et la RN7.
+# Caméra vivante : ressorts de la vue arrière (A), vue guidon, corps du pilote et distance (B), sur la RN7.
 var b; var m; var c; var V
 func _initialize():
 	var r=ReglagesJoueur.actuels(); r.volume=0.0; r.niveau=1; ok("Fort par défaut",r.mouvement_camera==2); change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
@@ -40,6 +40,22 @@ func suite():
 		print("bosses, %s à 60 km/h : %.1f cm"%[sol,h*100]); ok("bosses vues, sans secouer trop",h>.004 and h<.1)
 	m.adherence_du_sol=b.rn7.adherence; await poser(700,40); await pas(30); var av=c.avance; m.cogne.emit(3.0); g=0.0; var hh=0.0; for i in 30: await physics_frame; g=maxf(g,c.avance-av); hh=minf(hh,c._haut)
 	print("choc de 3 m/s : %.2f m vers l'avant, %.1f cm vers le bas"%[g*V.avance,-hh*100]); ok("un choc la pousse",g*V.avance>.05 and hh<-.01); await pas(150); ok("puis elle se calme",absf(c.avance)<.03)
+	# partie B : la distance
+	var D=[]; m.placer(b.route.points[1000],m.cap); m.set_physics_process(false); for o in 3: c.distance_choisie=o; c.suivre(m,1.0); await process_frame; c.suivre(m,1.0); D.append(c.position.distance_to(m.position+Vector3(0,1.1,0)))
+	print("distance : proche %.1f m, normale %.1f, loin %.1f"%D); ok("proche, normale, loin",D[0]<D[1]*.85 and D[2]>D[1]*1.2 and D[0]>2.0); c.distance_choisie=1
+	# la vue guidon
+	c.guidon=true; m.vitesse=15.0; c.suivre(m,1.0); var q0=m.to_local(c.global_position); var x0=c.global_basis.get_euler().x; m.freine=7.0; c.suivre(m,1.0); var q=m.to_local(c.global_position); print("tête au freinage : %.1f cm devant, %.1f° vers le bas"%[(q0.z-q.z)*100,rad_to_deg(x0-c.global_basis.get_euler().x)]); ok("la tête avance et pique",q0.z-q.z>.03 and q0.z-q.z<.08 and c.global_basis.get_euler().x<x0-.02)
+	m.freine=0.0; m.accelere=3.0; c.suivre(m,1.0); ok("elle recule en accélérant",m.to_local(c.global_position).z>q0.z+.02); m.accelere=0.0; m.inclinaison=.5; c.suivre(m,1.0); var g0=rad_to_deg(c.global_basis.get_euler().z); print("scooter penché de 29° : tête penchée de %.0f°"%g0); ok("horizon plus droit : 45 %",absf(g0-28.6*.45)<2.5)
+	m.inclinaison=0.0; m.freine=7.0; c.mouvement=0; c.suivre(m,1.0); ok("Non : la tête ne bouge pas",m.to_local(c.global_position).distance_to(q0)<.002); c.mouvement=2; c.guidon=false; m.freine=0.0
+	# le corps du pilote : on lui donne les efforts, on regarde sa tête et ses mains
+	var P=b.visuel.pilote; var sk=P._sk; var tete=func(): return P.to_local(sk.global_transform*sk.get_bone_global_pose(sk.find_bone("head")).origin)
+	var mains=0.0; P.vitesse=15.0
+	for i in 90: await process_frame
+	var t0=tete.call(); var devant_=0.0; P.freine=7.0; for i in 90: await process_frame; devant_=maxf(devant_,t0.z-tete.call().z); mains=maxf(mains,maxf(P.ecart("bras_l"),P.ecart("bras_r")))
+	var tenu=t0.z-tete.call().z; P.freine=0.0; var retour_=0.0; for i in 120: await process_frame; retour_=maxf(retour_,tete.call().z-t0.z); mains=maxf(mains,maxf(P.ecart("bras_l"),P.ecart("bras_r")))
+	print("pilote, freinage fort : tête %.1f cm devant (%.1f au plus), au retour %.1f cm derrière"%[tenu*100,devant_*100,retour_*100]); ok("il part devant, dépasse un peu et revient",tenu>.05 and devant_>tenu+.004 and retour_>.004 and absf(tete.call().z-t0.z)<.004)
+	P.accelere=3.0; var derriere_=0.0; for i in 90: await process_frame; derriere_=maxf(derriere_,tete.call().z-t0.z); mains=maxf(mains,maxf(P.ecart("bras_l"),P.ecart("bras_r")))
+	P.accelere=0.0; print("accélération : tête %.1f cm derrière ; mains à %.1f mm de leur place au plus"%[derriere_*100,mains*1000]); ok("il se tasse en arrière",derriere_>.03); ok("les mains restent sur le guidon",mains<.005); m.set_physics_process(true)
 	# stable : 1 minute à 80 km/h en ligne droite, elle ne se balance pas toute seule
 	await poser(1000,0); var o=0.0; for i in 300: await physics_frame; o=maxf(o,absf(c.avance)+absf(c._penche)+absf(c._haut)) 
 	ok("à l'arrêt : rien ne bouge",o<.001); quit()

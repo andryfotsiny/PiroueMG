@@ -21,6 +21,15 @@ extends Resource
 @export var part_regard := 0.14                           ## regard vers l'intérieur
 @export var ressort_virage := Vector2(1.0, 0.6)
 
+@export_group("Vue guidon : la tête")
+@export var tete_avance := 0.05                           ## m, au freinage
+@export var tete_recul := 0.035                           ## m, à l'accélération
+@export var tete_pique_deg := 2.0
+@export var tete_cabre_deg := 0.8
+@export var tete_penchee := 0.45                          ## de l'inclinaison : plus petit = horizon plus droit
+@export var tete_regard := 0.12                           ## regard vers l'intérieur du virage
+@export var tete_bosses := 0.5                            ## part des bosses de la vue arrière
+
 @export_group("Bosses et chocs")
 @export var bosses := 1.6                                 ## fois la hauteur des bosses
 @export var bosses_max := 0.06                            ## m

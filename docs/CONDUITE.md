@@ -297,9 +297,26 @@ Au moment de la chute, un objet de 128 kg (`moto/physique/scooter_tombe.gd`) pre
 - Virage : la caméra penche de 30 % du scooter et regarde un peu vers l'intérieur. Bosses et chocs : un coup dans le ressort.
 - Mesuré sur PC, avec le dépassement : départ plein gaz 0,52 m ; freinage fort 0,68 m et 2,8° ; frein arrière seul 0,46 m ; bosses 1,1 cm (goudron), 2,8 cm (terre).
 - Option « Mouvement caméra » : Non, Doux (la moitié), Fort (par défaut). Elle est à part de « Vibration ».
-- La vue guidon garde ses petits mouvements, mais ils passent déjà par le ressort du freinage. Le reste (tête, horizon, corps du pilote) : partie B.
+- La vue guidon garde ses petits mouvements, mais ils passent déjà par le ressort du freinage. Le reste : partie B.
 - Essai : `outils/essais/camera.gd`.
 - **S22, même trajet dans le village, 40 °C** (gaz, deux virages, frein) : 53,5 images/s sans mouvement, 54,5 avec « Fort ». Pas de coût visible.
+
+## Caméra vivante, partie B : vue guidon, corps du pilote et distance (31 décembre 2026)
+
+- **Vue guidon** : au freinage, la tête avance de 5 cm et pique de 2° ; à l'accélération, elle recule un peu. Elle regarde vers l'intérieur du virage,
+  sent les bosses, et penche de 45 % du scooter au lieu de 60 % : l'horizon reste plus droit. Réglages avec ceux de la partie A.
+- **Corps du pilote** : il suit le vrai freinage et la vraie accélération, plus les leviers. Freinage fort : tête 17 cm devant, 19 avec le dépassement ;
+  accélération : 8 cm derrière. Réglages dans `moto/pilote/reglages_pilote.gd`, estimés. Il bouge même avec l'option sur « Non ».
+  Plus de 8° en arrière au départ : ses bras sont trop courts et ses mains quittent le guidon (3 cm à 11°).
+- **Distance de la caméra** : Proche (2,5 m du scooter), Normale (3,3), Loin (4,3). Rapprochées deux fois à la demande de Michel (3,3, 4,3 et 5,9 au début).
+  Elle descend moins qu'elle n'approche, pour voir la route par-dessus le casque. Proche par défaut : c'est la plus réaliste pour lui.
+- **Vue libre** : le scooter ne freine plus tout seul. Il reste la direction, le gaz, les freins et ARRIÈRE (et DÉMARRER si le moteur est coupé) ;
+  un doigt ailleurs tourne la caméra, deux doigts zooment. La caméra tourne avec le scooter. Une chute ferme la vue libre. Essai : `outils/essais/vue_libre.gd`.
+- Après une chute, la caméra passe sur le côté s'il reste 2,8 m sans mur ; elle démarre et se rapproche en douceur, aux trois distances.
+- Essais : `outils/essais/camera.gd`, et `apres_chute.gd` avec `DISTANCE=0`, `1` ou `2`.
+- **S22, même trajet dans le village, versions A et B l'une après l'autre** : 54,9 / 54,9, puis 54,0 / 52,2 quand il chauffe (38 à 40 °C). Pas de coût net.
+  Dans une série plus lente (téléphone bridé) : Normale 44,7, Proche 42,2, guidon 43,6. Proche coûte peut-être 2 images/s.
+  Ne jamais comparer deux séries faites à des moments différents : le téléphone peut perdre 10 images/s tout seul.
 
 ## La question des 125 km/h
 

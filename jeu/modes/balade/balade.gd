@@ -26,6 +26,7 @@ const DUREE_CHUTES := 180.0
 const ATTENTE_PILOTE := 5.0         # s après la chute : on se relève même s'il bouge encore
 const BOUTON_APRES := 1.0                 # s après la chute : le bouton « Relever » apparaît
 const SEUL_APRES := 3.0                   # s sans bouger : on se relève tout seul
+const COMMANDES_LIBRES: Array[String] = ["volant", "gaz", "frein_arriere", "frein_avant", "recul"]      # en vue libre
 const SAUT := 1.5                  # m/s vers le haut quand il est éjecté (estimé)
 const DE_COTE := 0.8               # m/s : il se sépare du scooter
 const BASCULE := 2.0               # rad/s
@@ -101,6 +102,7 @@ func _ready() -> void:
 	camera.hauteur_choisie = ReglagesJoueur.actuels().hauteur_camera
 	camera.vibration = ReglagesJoueur.actuels().vibration
 	camera.mouvement = ReglagesJoueur.actuels().mouvement_camera
+	camera.distance_choisie = ReglagesJoueur.actuels().distance_camera
 	moto.cogne.connect(camera.cogner)
 	vue_libre.tourner.connect(camera.tourner_librement)
 	vue_libre.zoomer.connect(camera.zoomer)
@@ -158,6 +160,7 @@ func _appliquer_choix() -> void:
 		camera.hauteur_choisie = r.hauteur_camera
 		camera.vibration = r.vibration
 		camera.mouvement = r.mouvement_camera
+		camera.distance_choisie = r.distance_camera
 
 
 ## Option « Mesures » : elle s'allume et s'éteint aussi pendant la balade.
@@ -240,6 +243,8 @@ func _creer_fenetre_chutes() -> void:
 
 ## Le pilote lâche le scooter. Éjecté, il part devant et bascule ; sinon il glisse à côté.
 func _faire_tomber_pilote() -> void:
+	if camera.libre:
+		_regarder_librement(false)
 	_depuis_chute = 0.0
 	_depuis_calme = 0.0
 	boutons.relacher()
@@ -429,7 +434,7 @@ func _clignoter(cote: int) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	for action: String in BoutonsTactiles.PAR_APPUI:
 		if event.is_action_pressed(action):
-			if camera.libre:                     # une touche suffit pour sortir de la vue libre
+			if camera.libre and action != "moteur":                     # une touche suffit pour sortir de la vue libre
 				_regarder_librement(false)
 			else:
 				_sur_appui(action)
@@ -440,15 +445,25 @@ func _creer_vue_libre() -> void:
 	vue_libre = VueLibre.new()
 	add_child(vue_libre)
 	vue_libre.fermer.connect(_regarder_librement.bind(false))
+	vue_libre.sur_une_touche = func(place: Vector2) -> bool: return boutons.touche_sous(place) != ""
 
 
-## Vue libre : seulement regarder. Les commandes disparaissent et la moto freine jusqu'à l'arrêt.
+## Vue libre : on tourne la caméra d'un doigt, et on continue à rouler. Il ne reste que la direction, le gaz, les freins et ARRIÈRE ;
+## DÉMARRER aussi quand le moteur est coupé.
+func _commandes_libres() -> Array[String]:
+	return COMMANDES_LIBRES if moteur.allume else COMMANDES_LIBRES + (["moteur"] as Array[String])
+
+
 func _regarder_librement(oui: bool) -> void:
 	if oui and moto.a_terre:               # par terre, la caméra suit le pilote
 		return
 	_boule = false
-	boutons.relacher()
-	boutons.set_process_input(not oui)
+	if oui != camera.libre:                # les touches passent d'un écran à l'autre, sans lâcher celles qu'on tient
+		boutons.reparent(vue_libre if oui else compteur, false)
+		if oui:
+			vue_libre.move_child(boutons, 0)
+	boutons.garder_le_doigt = oui
+	boutons.montrer_seulement(_commandes_libres() if oui else ([] as Array[String]))
 	compteur.visible = not oui
 	vue_libre.ouvrir(oui)
 	visuel.vue_guidon(camera.guidon and not oui)
@@ -518,6 +533,10 @@ func _placer_comme_la_video(n: PackedFloat64Array) -> void:
 
 func _physics_process(_dt: float) -> void:
 	boutons.moteur_tourne = moteur.allume
+	if camera.libre:
+		vue_libre.afficher_vitesse(moto.vitesse)
+		if boutons.seulement != _commandes_libres():
+			boutons.montrer_seulement(_commandes_libres())
 	boutons.boule_possible = moto.boule_possible()
 	klaxon.appuyer(Input.is_action_pressed("klaxon") and not camera.libre)
 	compteur.afficher_aide("Tu es tombé" if moto.a_terre else "" if moteur.allume else "Appuie sur DÉMARRER")
@@ -530,22 +549,22 @@ func _physics_process(_dt: float) -> void:
 		moteur.demarrer()
 		pilote.conduire(moto, route)
 	else:
-		moto.gaz = Input.get_action_strength("gaz") if not camera.libre else 0.0
+		moto.gaz = Input.get_action_strength("gaz")
 		if ["gaz", "frein_avant", "frein_arriere", "recul"].any(func(action: String) -> bool: return Input.is_action_pressed(action)):
 			_frein_tenu = false
-		moto.frein_avant = camera.libre or Input.is_action_pressed("frein_avant")
-		moto.frein_arriere = _frein_tenu or camera.libre or Input.is_action_pressed("frein_arriere")
-		moto.recul = Input.is_action_pressed("recul") and not camera.libre
+		moto.frein_avant = Input.is_action_pressed("frein_avant")
+		moto.frein_arriere = _frein_tenu or Input.is_action_pressed("frein_arriere")
+		moto.recul = Input.is_action_pressed("recul")
 		moto.direction = _direction_voulue()
 		if moto.vitesse <= 0.0:                  # arrêté : il se rassoit, et la touche s'éteint
 			_boule = false
 		moto.boule = _boule
 		boutons.boule = _boule
 	visuel.commander(moto.gaz, moto.serrage, moto.recul)
+	visuel.subir(moto.freine, moto.accelere)
 	visuel.roues_bloquees = moto.freins.bloque
 	visuel.mouvements.lieu = moto.distance
-	# En vue libre la moto freine seule : le feu stop s'éteint quand elle est arrêtée.
-	visuel.freiner(moto.frein and (not camera.libre or absf(moto.vitesse) > 0.1))
+	visuel.freiner(moto.frein)
 
 
 ## Le doigt ou le clavier d'abord, sinon le téléphone penché si l'option est choisie.
