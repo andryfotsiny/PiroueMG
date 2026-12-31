@@ -293,3 +293,11 @@
 140. **120 calculs par seconde seulement en test** : bien plus régulier sur le PC, mais à mesurer sur le S22 avant de l'adopter.
 141. **RN7 à 6 m de large au lieu de 7** (choix de Michel, remplace la largeur de la décision sur la vraie route). Une voie fait 3 m ; tout le dessin
     suit la largeur. Reste « estimée » : le document n'est pas vérifié.
+142. **La vitesse se voit et s'entend sans toucher à la conduite** : image qui s'ouvre, caméra plus proche, vibration réglable, vent et pneus.
+    Rien ne change à la vitesse de la cour. Pas de flou.
+143. **Bornes et poteaux estimés au bord de la RN7** : ils servent de repères de vitesse, et sont compris dans « décor estimé ».
+144. **Le gaz donne une force, pas une vitesse** (étape 2 de la conduite). La vitesse vient de la puissance, de l'air, des pneus et de la pente.
+    `vitesse_max` devient la coupure du moteur. La cour garde l'ancienne règle : elle est trop petite. (Remplace la vitesse cible.)
+145. **8,3 kW à la roue et moins de frottement**, estimés pour atteindre 0-80 en 9 à 11 s et 105 à 112 km/h. Une pièce qui donne « +5 % de vitesse »
+    donne de la force à haut régime, car l'air freine de plus en plus fort.
+146. **Vibration forte et caméra normale au départ**, choisies par Michel.

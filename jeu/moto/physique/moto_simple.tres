@@ -4,8 +4,9 @@
 
 [resource]
 script = ExtResource("1")
-vitesse_max = 25.0
+vitesse_max = 34.0
 empattement = 1.26
 guidon_lent = 0.5
 guidon_rapide = 0.03
+vitesse_guidon = 25.0
 inclinaison_max_deg = 38.0

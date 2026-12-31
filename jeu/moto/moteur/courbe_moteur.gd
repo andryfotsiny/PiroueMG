@@ -2,7 +2,7 @@ class_name CourbeMoteur
 ## La courbe de couple du moteur : sa force selon le régime. Valeurs estimées, jamais mesurées sur le vrai G6.
 ##
 ## Couple maximal : 10,8 N·m à 6500 tours, lu sur un seul site. La forme de la courbe est celle d'un petit
-## moteur 4 temps ordinaire. Une pièce peut donner plus ou moins de force en bas (départ) et en haut (vitesse).
+## moteur 4 temps à 4 soupapes, qui tire encore à 9000 tours (9,7 kW au plus). Une pièce peut donner plus ou moins de force en bas (départ) et en haut (vitesse).
 
 # Moteur et courroie : tours par minute en roulant
 const TOURS_A_L_ARRET_GAZ := 2400.0      # la courroie commence à tirer
@@ -10,7 +10,7 @@ const TOURS_PAR_KMH := 55.0              # tours ajoutés par km/h : 3500 à 20 
 const TOURS_EFFORT := 1300.0             # en plus, à plein gaz, tant que la vitesse monte
 
 const TOURS: Array[float] = [1500.0, 2500.0, 3500.0, 4500.0, 5500.0, 6500.0, 7500.0, 8500.0, 9500.0]
-const PARTS: Array[float] = [0.55, 0.72, 0.84, 0.92, 0.98, 1.0, 0.94, 0.80, 0.62]     # part du couple maximal
+const PARTS: Array[float] = [0.55, 0.72, 0.84, 0.92, 0.98, 1.0, 1.0, 0.98, 0.92]     # part du couple maximal
 const FIN_BAS := 3500.0                  # en dessous : « en bas »
 const MILIEU := 5200.0                   # ici, une pièce ne change rien
 const DEBUT_HAUT := 7000.0               # au-dessus : « en haut »

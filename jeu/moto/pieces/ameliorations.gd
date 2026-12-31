@@ -4,6 +4,7 @@ class_name Ameliorations
 
 const FICHIER := "res://donnees/pieces.json"
 const MODE_TEST := true                   # tout est ouvert et gratuit ; faux : les pièces s'ouvrent avec les kilomètres
+const VITESSE_EN_FORCE := 2.75           # 1 % de vitesse en plus demande 2,75 % de force : l'air freine de plus en plus fort
 const SERRAGE_MAX := 0.98                # le pilote reste toujours sous le blocage des roues
 
 static var _donnees := {}
@@ -120,10 +121,10 @@ static func appliquer(base: ReglagesMoto, montees: Array[String]) -> ReglagesMot
 	r.puissance *= part.call("puissance")
 	r.couple_max *= part.call("puissance")
 	r.force_en_bas *= part.call("bas")
-	r.force_en_haut *= part.call("haut")
+	r.force_en_haut *= part.call("haut") * pow(part.call("vitesse"), VITESSE_EN_FORCE)
 	r.poussee_max *= part.call("poussee")
-	if not r.vitesse_bridee:             # l'air freine de plus en plus fort : la pointe suit la racine cubique de la puissance
-		r.vitesse_max *= pow(part.call("puissance") * part.call("haut"), 1.0 / 3.0) * part.call("vitesse")
+	if not r.vitesse_bridee:             # rapport plus long, ou boîtier libre : le moteur coupe plus tard
+		r.vitesse_max *= part.call("vitesse")
 	r.gros_son = clampf(r.gros_son + total.get("gros", 0.0) / 100.0, 0.0, 1.0)
 	r.bruit_db += total.get("bruit", 0.0)
 	r.poids += total.get("poids", 0.0)

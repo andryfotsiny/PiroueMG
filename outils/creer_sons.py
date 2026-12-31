@@ -5,6 +5,7 @@ Klaxon : une membrane qui bat, environ 420 fois par seconde (estimé, valeur cou
          avec beaucoup d'harmoniques et la résonance du pavillon. Boucle de 1 s : un nombre entier de battements.
 Clignotant : le « clic » du relais qui se ferme, puis le « clac » plus grave quand il s'ouvre.
 Pneus : un souffle grave, plus de petits grains de béton. Boucle de 5 s.
+Vent : un souffle large dans le casque, avec de lentes rafales. Boucle de 6 s.
 Freins : les plaquettes qui frottent sur le disque, un souffle plus aigu. Boucle de 3 s. Pas de grincement ajouté.
 """
 import wave
@@ -79,6 +80,9 @@ if __name__ == "__main__":
     ecrire("clignotant_clic", clic([(2100, 0.006), (3400, 0.004), (900, 0.008)], 0.06, 0.45, 1))
     ecrire("clignotant_clac", clic([(1500, 0.007), (2500, 0.004), (650, 0.010)], 0.07, 0.38, 2))
     ecrire("pneus", souffle(5.0, [(170, 1.0, 1.0), (650, 0.9, 0.45), (1800, 0.8, 0.12)], 3, grains=350))
+    vent = souffle(6.0, [(220, 1.3, 1.0), (800, 1.0, 0.55), (2400, 0.9, 0.18)], 9, tenue=0.001)
+    tours = 2 * np.pi * np.arange(vent.size) / vent.size             # des tours entiers : la boucle reste sans raccord
+    ecrire("vent", vent * (1 + 0.16 * np.sin(3 * tours) + 0.10 * np.sin(7 * tours + 1)))
     ecrire("freins", souffle(3.0, [(1300, 0.7, 0.5), (2600, 0.6, 1.0), (450, 0.8, 0.25)], 4, tenue=0.0005))
     ecrire("bip_rouge", bip(620, 0.18), COURSE)
     ecrire("bip_vert", bip(1240, 0.55), COURSE)

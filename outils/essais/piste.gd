@@ -17,7 +17,7 @@ func suite():
 	print("500 m en %.1f s, pointe %.0f km/h"%[t,vm*3.6]); ok("500 m tout droit",t>20 and t<35 and absf(m.position.x-1.75)<.05 and bas<.01 and vm*3.6>85); ok("choix de longueur caché en roulant",not vu); await img("piste2.png")
 	Input.action_release("gaz"); Input.action_press("frein_avant"); Input.action_press("frein_arriere")
 	while m.vitesse>0: await physics_frame
-	print("arrêt %.0f m après la ligne"%(-m.position.z-500)); ok("la place pour freiner suffit",-m.position.z<560); Input.action_release("frein_avant"); Input.action_release("frein_arriere")
+	print("arrêt %.0f m après la ligne"%(-m.position.z-500)); ok("la place pour freiner suffit",-m.position.z<575); Input.action_release("frein_avant"); Input.action_release("frein_arriere")
 	Input.action_press("gaz",1.0); await att(9.0); Input.action_release("gaz"); ok("le mur du fond arrête la moto",m.position.z>-600 and m.position.z<-595 and m.vitesse<.5); await img("piste3.png")
 	b._garder_distance(); ok("kilomètres comptés",absf(r.distance_piece("piston_63")-m.distance)<1 and m.distance>590)
 	var pays=b.get_children().filter(func(x): return x is Paysage3D)[0]; var dans_route=0; var dessins=0; var ombres=0; var total=0

@@ -3,7 +3,7 @@ extends PanelContainer
 ## À droite de l'écran : performances et fiche technique, avant et après l'amélioration choisie.
 
 const LARGEUR := 330.0
-const VITESSE_BARRE := 110.0             # km/h : barre pleine
+const VITESSE_BARRE := 140.0             # km/h : barre pleine
 const TEMPS_BARRE := 4.0                 # s de 0 à 60 : barre pleine
 const ARRET_BARRE := 11.0                # m : barre pleine
 const WATTS_PAR_CHEVAL := 735.5

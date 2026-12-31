@@ -12,6 +12,17 @@ const DESCENTE_BOULE := Vector3(0, -0.20, -0.16)  # le pilote se baisse : ses ye
 const BAISSE_ARRIERE := 0.35                      # m : la vue de derrière descend un peu
 const REGARD_BAS_DEG := 17.0                      # on regarde un peu vers le sol
 const CHAMP_GUIDON := 76.0
+# Sensation de vitesse : l'image s'ouvre, la caméra se rapproche et tremble un peu. Valeurs estimées.
+const VITESSES := Vector2(8.0, 29.0)              # m/s : début et plein effet (30 et 105 km/h)
+const OUVERTURE := 14.0                           # degrés en plus, vue arrière
+const OUVERTURE_GUIDON := 10.0
+const RAPPROCHE := 0.86                           # part de la distance gardée à pleine vitesse
+const HAUTEURS: Array[float] = [-0.65, 0.0, 0.7]  # m : basse, normale, haute
+const FORCES: Array[float] = [0.0, 0.5, 1.0]      # vibration : non, petite, forte
+const TREMBLE := 0.022                            # m, au plus
+const TREMBLE_DEG := 0.28
+const LONGUEUR_ONDE := 2.6                        # m de route par secousse : plus vite = plus serré
+
 const PART_INCLINAISON := 0.6                     # la tête penche moins que la moto
 
 const TOUR_PAR_ECRAN := 3.6                       # rad pour un doigt qui traverse la hauteur de l'écran
@@ -27,7 +38,11 @@ var paysage := false
 var champ_arriere := 70.0
 var distance := 6.0
 var hauteur := 2.6
+var hauteur_choisie := 1                          # place dans HAUTEURS
+var vibration := 2                                # place dans FORCES
 
+var _bosses := FastNoiseLite.new()
+var _chemin := 0.0        # m roulés, pour les secousses
 var _cap := 0.0
 var _part := 1.0          # part de la distance utilisée
 var _tour := 0.0          # vue libre : direction du regard
@@ -38,15 +53,19 @@ var _champ := 70.0
 
 func _init() -> void:
 	far = 3000.0
+	_bosses.frequency = 1.0 / LONGUEUR_ONDE
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF      # placée à chaque image
 
 
 ## poids : 1 = se place tout de suite, plus petit = suit en douceur.
 func suivre(moto: MotoPhysique, poids: float) -> void:
 	if libre:
+		h_offset = 0.0
+		v_offset = 0.0
 		_placer_librement(moto)
 		return
-	fov = CHAMP_GUIDON if guidon else champ_arriere
+	var vite := smoothstep(VITESSES.x, VITESSES.y, moto.vitesse)
+	fov = CHAMP_GUIDON + OUVERTURE_GUIDON * vite if guidon else champ_arriere + OUVERTURE * vite
 	var pose := moto.get_global_transform_interpolated()      # là où la moto est dessinée, même entre deux calculs
 	var tourne := pose.basis.get_euler()
 	if guidon:
@@ -55,15 +74,26 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 		position = pose.origin + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * (YEUX + DESCENTE_BOULE * smoothstep(0.0, 1.0, moto.part_boule))
 		basis = (moto_droite * Basis(Vector3.BACK, moto.inclinaison * PART_INCLINAISON)
 				* Basis(Vector3.RIGHT, -deg_to_rad(lerpf(REGARD_BAS_DEG, 6.0, moto.part_boule))))
+		_trembler(moto.vitesse)
 		return
 	_cap = lerp_angle(_cap, tourne.y, poids)
 	var cible := pose.origin + Vector3(0, 1.1, 0)
-	var place := pose.origin + Vector3(sin(_cap), 0.0, cos(_cap)) * distance + Vector3(0, hauteur - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
+	var place := pose.origin + Vector3(sin(_cap), 0.0, cos(_cap)) * distance * lerpf(1.0, RAPPROCHE, vite) + Vector3(0, hauteur + HAUTEURS[hauteur_choisie] - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
 	var libre := _part_libre(cible, place, moto)
 	# Se rapproche vite, s'éloigne en douceur, et ne traverse jamais un mur.
 	_part = minf(lerpf(_part, libre["large"], poids if libre["large"] > _part else sqrt(poids)), libre["mur"])
 	position = cible.lerp(place, _part)
 	look_at(cible)
+	_trembler(moto.vitesse)
+
+
+## Les défauts de la route passent dans l'image : rien à l'arrêt, le carré de la vitesse ensuite.
+func _trembler(vitesse: float) -> void:
+	_chemin += vitesse * get_process_delta_time()
+	var force := FORCES[vibration] * minf(pow(vitesse / VITESSES.y, 2.0), 1.5)
+	h_offset = _bosses.get_noise_2d(_chemin, 40.0) * TREMBLE * 0.5 * force
+	v_offset = _bosses.get_noise_2d(_chemin, 0.0) * TREMBLE * force
+	rotate_object_local(Vector3.BACK, deg_to_rad(_bosses.get_noise_2d(_chemin, 80.0) * TREMBLE_DEG * force))
 
 
 ## Entre dans la vue libre, en partant de derrière le scooter.

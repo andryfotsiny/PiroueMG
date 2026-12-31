@@ -1,17 +1,23 @@
 class_name SonRoues
 extends AudioStreamPlayer3D
-## Le bruit des pneus sur le béton et des plaquettes de frein. Il écoute la moto et ne change rien.
+## Le bruit des pneus sur la route, des plaquettes de frein et du vent dans le casque. Il écoute la moto et ne change rien.
 ## Sons fabriqués par outils/creer_sons.py, pas encore ceux du vrai G6.
 
 const PNEUS := preload("res://moto/moteur/sons/pneus.wav")
 const FREINS := preload("res://moto/moteur/sons/freins.wav")
+const VENT := preload("res://moto/moteur/sons/vent.wav")
 const VOLUME_DB := -7.0
-const VITESSE_FORTE := 14.0              # m/s : les pneus font leur bruit le plus fort (50 km/h)
+const VITESSE_FORTE := 14.0              # m/s (50 km/h) : le bruit des pneus vaut 1
+const PNEUS_PLUS_VITE := 0.7             # en plus quand on atteint VITESSE_VENT
+const VITESSE_VENT := 29.0               # m/s (105 km/h) : le vent souffle à pleine force
+const FORCE_VENT := 2.0
+const VENT_BAISSE := 0.75                # couché derrière le guidon, on l'entend moins
 const PART_FREIN_ARRIERE := 0.6          # l'arrière seul frotte moins fort
 const RAYON := 0.24                      # m : le bruit du frein change un peu à chaque tour de roue
 
 var force_pneus := 0.0                   # 0 .. 1
 var force_freins := 0.0
+var force_vent := 0.0
 var _numeros: Array[int] = []
 var _angle := 0.0
 
@@ -23,11 +29,11 @@ func _ready() -> void:
 	volume_db = VOLUME_DB
 	max_db = VOLUME_DB + 1.0
 	var voix := AudioStreamPolyphonic.new()
-	voix.polyphony = 2
+	voix.polyphony = 3
 	stream = voix
 	play()
 	var lecture := get_stream_playback() as AudioStreamPlaybackPolyphonic
-	for boucle: AudioStreamWAV in [PNEUS, FREINS]:
+	for boucle: AudioStreamWAV in [PNEUS, FREINS, VENT]:
 		if boucle.loop_mode == AudioStreamWAV.LOOP_DISABLED:
 			boucle.loop_end = roundi(boucle.get_length() * boucle.mix_rate)
 			boucle.loop_mode = AudioStreamWAV.LOOP_FORWARD
@@ -38,11 +44,14 @@ func _process(dt: float) -> void:
 	var allure := absf(_moto.vitesse)
 	var vite := clampf(allure / VITESSE_FORTE, 0.0, 1.0)
 	_angle = fposmod(_angle + allure / RAYON * dt, TAU)
-	force_pneus = vite
+	var tres_vite := clampf((allure - VITESSE_FORTE) / (VITESSE_VENT - VITESSE_FORTE), 0.0, 1.3)
+	force_pneus = vite + PNEUS_PLUS_VITE * tres_vite
+	force_vent = FORCE_VENT * pow(minf(allure / VITESSE_VENT, 1.2), 2.2) * lerpf(1.0, VENT_BAISSE, _moto.part_boule)
 	var serre := maxf(_moto.serrage.x, _moto.serrage.y * PART_FREIN_ARRIERE)
 	force_freins = serre * smoothstep(0.1, 1.2, allure) * lerpf(0.5, 1.0, vite) * (1.0 + 0.12 * sin(_angle))
-	_regler(0, force_pneus, lerpf(0.75, 1.2, vite))
+	_regler(0, force_pneus, lerpf(0.75, 1.2, vite) + 0.25 * tres_vite)
 	_regler(1, force_freins, lerpf(0.8, 1.1, vite))
+	_regler(2, force_vent, lerpf(0.8, 1.25, minf(allure / VITESSE_VENT, 1.2)))
 
 
 func _regler(voix: int, force: float, hauteur: float) -> void:

@@ -21,6 +21,10 @@ const CREPI: Array[Color] = [Color("efe6d3"), Color("e3cfa9"), Color("d9b48c"), 
 const MURS: Array[Color] = [Color("ffffff"), Color("f0dccb"), Color("e2c4b4"), Color("fbe9d2")]
 const MURS_HANGAR: Array[Color] = [Color("e9e5da"), Color("d8d3c6"), Color("cdbfa6"), Color("dfe3e2")]
 const VITRE := Color(0.2, 0.18, 0.17)
+const BORNES_VUES := 330.0               # m, jusqu'au milieu du morceau
+const HAUT_BORNE := 0.8
+const HAUT_POTEAU := 7.0
+const BOIS := Color("6f5a45")
 const CHEMIN_TERRE := Color("a8714c")
 const CHEMIN_DUR := Color("77736a")
 
@@ -29,6 +33,7 @@ var _morceaux: Dictionary
 var _hangar: ArrayMesh
 var _crepies: Array[Mesh] = []           # les deux maisons, avec des murs clairs sans briques
 var _touffe: Mesh
+var _reperes: Array[Mesh] = []           # borne, poteau : formes simples, estimées
 var _rond: Mesh
 var _carre: Mesh
 var _eau := ShaderMaterial.new()
@@ -40,6 +45,7 @@ func preparer(route: RouteReelle) -> void:
 	_route = route
 	_morceaux = (load(FICHIER) as JSON).data["morceaux"]
 	_hangar = _creer_hangar()
+	_reperes = [_creer_borne(), _creer_poteau()]
 	for nom: String in ["maison_toit", "maison_plate"]:
 		_crepies.append(_creer_crepie(Paysage3D.modeles()[nom]))
 	_touffe = Paysage3D.touffe()
@@ -58,6 +64,7 @@ func calculer(c: int, l: int) -> Dictionary:
 		return r
 	_calculer_maisons(m["maisons"], r)
 	_calculer_arbres(m["arbres"], c, l, r)
+	_calculer_reperes(m["reperes"], r)
 	if not (m["eau"] as Array).is_empty():
 		r["eau"] = _calculer_eau(m["eau"])
 	if not (m["chemins"] as Array).is_empty():
@@ -96,6 +103,23 @@ func _calculer_maisons(n: Array, r: Dictionary) -> void:
 	r["maisons"] = lots
 	r["murs"] = murs
 	r["tailles"] = tailles
+
+
+## Bornes et poteaux : posés sur la terre du bord, tournés vers la route. Un poteau arrête la moto, une borne non.
+func _calculer_reperes(n: Array, r: Dictionary) -> void:
+	var lots: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]
+	for k in range(0, n.size(), 4):
+		var i := int(n[k + 1])
+		var droite := _route.droites[i]
+		var p := _route.points[i] + droite * float(n[k + 2]) * float(n[k + 3])
+		var part := clampf((float(n[k + 3]) - _route.largeur / 2.0) / RouteReelle.BAS_COTE, 0.0, 1.0)
+		p.y = lerpf(_route.points[i].y, _route.relief.hauteur(p), part) - 0.05
+		var pose := Transform3D(Basis(droite, Vector3.UP, droite.cross(Vector3.UP)), p)
+		_ajouter(lots[int(n[k])], pose, Color.WHITE)
+		if int(n[k]) == 1:
+			r["murs"].append(pose.translated(Vector3(0, 1.5, 0)))
+			r["tailles"].append(Vector3(0.3, 3.0, 0.3))
+	r["reperes"] = lots
 
 
 func _calculer_arbres(n: Array, c: int, l: int, r: Dictionary) -> void:
@@ -173,6 +197,10 @@ func poser(parent: Node3D, r: Dictionary) -> void:
 	var sortes: Array[Mesh] = [modeles["maison_toit"], modeles["maison_plate"], _hangar, _crepies[0], _crepies[1]]
 	for i in 5:
 		_repeter(parent, sortes[i], r["maisons"][i])
+	for i in 2:
+		var dessin := _repeter(parent, _reperes[i], r["reperes"][i])
+		if dessin != null and i == 0:
+			dessin.visibility_range_end = BORNES_VUES
 	var murs: Array[Transform3D] = r["murs"]
 	if not murs.is_empty():
 		var corps := StaticBody3D.new()
@@ -247,6 +275,40 @@ func poser_herbe(parent: Node3D, t: Array) -> void:
 	_repeter(parent, _touffe, t[0])
 
 
+## Blanche avec le haut rouge. Pas de chiffre : aucune photo d'une vraie borne pour l'instant.
+func _creer_borne() -> ArrayMesh:
+	var lot := RouteReelle3D.Lot.new()
+	_boite(lot, Vector3(-0.09, -0.3, -0.07), Vector3(0.09, HAUT_BORNE - 0.2, 0.07), Piste3D.PIEDS)
+	_boite(lot, Vector3(-0.09, HAUT_BORNE - 0.2, -0.07), Vector3(0.09, HAUT_BORNE, 0.07), Piste3D.ROUGE)
+	return _finir(lot)
+
+
+## Poteau en bois avec sa traverse, sans fils.
+func _creer_poteau() -> ArrayMesh:
+	var lot := RouteReelle3D.Lot.new()
+	_boite(lot, Vector3(-0.1, -0.4, -0.1), Vector3(0.1, HAUT_POTEAU, 0.1), BOIS)
+	_boite(lot, Vector3(-0.75, HAUT_POTEAU - 0.6, -0.06), Vector3(0.75, HAUT_POTEAU - 0.48, 0.06), BOIS)
+	return _finir(lot)
+
+
+## Quatre côtés et le dessus.
+static func _boite(lot: RouteReelle3D.Lot, a: Vector3, b: Vector3, c: Color) -> void:
+	var bas: Array[Vector3] = [Vector3(a.x, a.y, b.z), Vector3(b.x, a.y, b.z), Vector3(b.x, a.y, a.z), Vector3(a.x, a.y, a.z)]
+	var haut := Vector3(0, b.y - a.y, 0)
+	for i in 4:
+		var p := bas[i]
+		var q := bas[(i + 1) % 4]
+		lot.quad(p, p + haut, q + haut, q, c, c, 0.0, 1.0, 0.0, 1.0)
+	lot.quad(bas[0] + haut, bas[3] + haut, bas[2] + haut, bas[1] + haut, c, c, 0.0, 1.0, 0.0, 1.0)
+
+
+static func _finir(lot: RouteReelle3D.Lot) -> ArrayMesh:
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, lot.tableaux())
+	m.surface_set_material(0, Materiaux.sommets(0.9))
+	return m
+
+
 ## Le même modèle, mais les briques deviennent un mur uni : la couleur vient de chaque maison.
 func _creer_crepie(modele: Mesh) -> ArrayMesh:
 	var m := ArrayMesh.new()
@@ -284,7 +346,4 @@ func _creer_hangar() -> ArrayMesh:
 		var fin := Vector3(0.5 * s, 0.8, -0.5 * s)
 		lot.quad(bas, Vector3(0.5 * s, 1.1, 0), Vector3(0.5 * s, 1.1, 0), fin, mur, mur, 0.0, 1.0, 0.0, 1.0)
 		lot.quad(Vector3(-0.52 * s, 0.78, 0.54 * s), Vector3(-0.52 * s, 1.12, 0), Vector3(0.52 * s, 1.12, 0), Vector3(0.52 * s, 0.78, 0.54 * s), tole, tole, 0.0, 1.0, 0.0, 1.0)
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, lot.tableaux())
-	m.surface_set_material(0, Materiaux.sommets(0.9))
-	return m
+	return _finir(lot)

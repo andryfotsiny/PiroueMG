@@ -45,7 +45,7 @@ func tenue(kmh):
 	var pire={}; var sortie={}; var t=0
 	while b._indice_route<R.arrivee-10 and t<30000:
 		var i=b._indice_route; var but=b.route.points[mini(i+maxi(int(v*.55/R.pas),2),b.route.points.size()-1)]-m.position; var e=wrapf(atan2(-but.x,-but.z)-m.cap,-PI,PI)
-		m.direction=clampf(atan(2.0*sin(e)*m.reglages.empattement/but.length())/lerpf(m.reglages.guidon_lent,m.reglages.guidon_rapide,minf(v/m.reglages.vitesse_max,1.0)),-1,1); m.vitesse=v; m.moteur_tourne=false
+		m.direction=clampf(atan(2.0*sin(e)*m.reglages.empattement/but.length())/lerpf(m.reglages.guidon_lent,m.reglages.guidon_rapide,minf(v/m.reglages.vitesse_guidon,1.0)),-1,1); m.vitesse=v; m.moteur_tourne=false
 		await physics_frame; t+=1; var k=snappedf((i-R.depart)*R.pas/1000.0,.05); pire[k]=maxf(pire.get(k,0.0),b.mesure.adherence); sortie[k]=maxf(sortie.get(k,0.0),R.eloignement(m.position))
 	var fort=[]; for k in pire: if pire[k]>.8: fort.append("%.2f"%k)
 	var hors=[]; for k in sortie: if sortie[k]>R.largeur/2: hors.append("%.2f"%k)

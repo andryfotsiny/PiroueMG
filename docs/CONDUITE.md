@@ -40,10 +40,65 @@ Les 12 virages : km 0,7 ; 1,1 ; 1,5 ; 1,7 ; 1,9 ; 2,15 ; 2,35 ; 2,5 ; 2,8 ; 3,0 
 
 Le scooter roule pareil dans les deux cas. **Pas encore mesuré sur le S22.** Le jeu reste à 60 en attendant.
 
-## À savoir pour l'étape 2
+## Étape 1 : la sensation de vitesse
+
+La force du scooter n'a pas changé. Toutes les valeurs sont estimées.
+
+| | À 30 km/h et moins | À 105 km/h |
+|---|---|---|
+| Image, vue arrière (RN7) | 66° | 80° |
+| Image, vue guidon | 76° | 86° |
+| Caméra derrière | 4,2 m | rapprochée de 14 % |
+| Vibration de l'image | rien ou presque | environ 2 cm (« Forte », réglage de départ) |
+| Vent | rien ou presque | 5 fois plus fort qu'à 50 km/h |
+| Pneus | | 1,7 fois plus forts qu'à 50 km/h |
+
+- Options, « Caméra » : hauteur basse (1,6 m), normale (2,2 m) ou haute (2,9 m), et vibration (non, petite, forte).
+- Bord de la RN7 : 188 bornes et 99 poteaux, « décor estimé ». Un poteau arrête la moto, une borne non.
+- Goudron plus contrasté, aussi sur la piste d'essai.
+- PC, en roulant à 105, moyenne de 5 passages : 59 images/s avant, 67 après. L'écart entre deux passages est plus grand que ça :
+  pas de ralentissement visible, rien de plus. **S22 : pas encore mesuré.**
+
+## Étape 2 : le gaz donne une force (31 décembre 2026)
+
+Avant, le gaz choisissait une vitesse à atteindre. Maintenant il donne une force. L'air, les pneus et la montée la retiennent :
+la vitesse s'arrête de monter quand les deux sont égales. `vitesse_max` est la coupure du moteur (122 km/h), pas un but.
+
+| Sur du plat, scooter d'origine | Avant | Maintenant | Cible du ticket |
+|---|---|---|---|
+| 0 à 80 km/h | 12,0 s | 9,6 s | 9 à 11 s |
+| Vitesse maximale assis | 86 km/h | 107 km/h | 105 à 112 |
+| Vitesse maximale baissé | 91 km/h | 112 km/h | |
+| Montée de 5 %, plein gaz | | 94 km/h | |
+| Descente de 3 %, plein gaz | | 115 km/h | |
+| Arrêt depuis 50 km/h | 13 m | 13 m | |
+
+Vitesse tenue sur du plat : un quart de gaz 63 km/h, moitié 82, trois quarts 96.
+RN7 plein gaz sans freiner : 102 à 112 km/h, et le scooter sort de la route au km 4,85. Ailleurs il tourne encore trop facilement :
+l'adhérence n'a pas de limite avant l'étape 3.
+
+Les deux montages extrêmes du garage, trouvés par calcul, puis roulés en vrai dans le jeu :
+
+| | Le plus lent | D'origine | Le plus rapide |
+|---|---|---|---|
+| Vitesse maximale sur du plat | 102 km/h | 107 | 132 |
+| 0 à 80 km/h, piste droite | 10,3 s | 9,6 s | 6,5 s |
+| 500 m, piste droite | 24,4 s | 23,7 s | 20,1 s |
+| Arrêt après la ligne (mur à 100 m) | 45 m | | 76 m |
+| RN7 plein gaz sans freiner | 98 à 108 km/h | 102 à 112 | sort de la route et tape le décor |
+
+Le plus lent : galets légers et pneus tendres. Le plus rapide : piston 63, culasse sport, papillon large, filtre sport, boîtier libre,
+galets lourds, engrenages longs, échappement Tsiory bleu (32 mm, court, titane, sans chicane), jantes et carénages légers.
+
+Valeurs, toutes **estimées** et choisies pour tomber dans la cible : 8,3 kW à la roue, air 0,28 assis et 0,24 baissé, pneus 1,8 % du poids.
+Seule indication trouvée pour le G6 : environ 14 ch et 10,8 N·m sur un seul site.
+La cour garde sa petite limite. Essai : `outils/essais/force.gd`.
+
+## La question des 125 km/h
 
 Michel : son G6 d'origine, sans limiteur et sans kit, atteint 125 km/h sur une longue ligne droite (lu sur le scooter ou au GPS : inconnu).
-Avec nos valeurs estimées de l'air et des pneus, 125 km/h demanderait 13 à 16 kW à la roue ; le jeu en a 7,5. Une au moins de ces valeurs est donc fausse.
+Le jeu en donne 107 assis et 112 baissé, sur du plat. À 125, il faudrait environ 13 kW à la roue, plus que les 14 ch annoncés au moteur.
+Un compteur de scooter montre souvent plus que la vraie vitesse : à vérifier au GPS, puis on règle.
 
 ## Se servir des mesures
 

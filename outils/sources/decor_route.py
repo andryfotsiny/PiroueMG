@@ -1,7 +1,8 @@
 """Le décor de la RN7 d'après OpenStreetMap, en mètres. Utilisé par preparer_route.py.
 
 Placés par OpenStreetMap : bâtiments, bois, rangées d'arbres, rizières, cultures, eau, petites routes.
-Estimés : hauteur et sorte des maisons, place exacte de chaque arbre, largeur des ruisseaux et des chemins, buissons isolés.
+Estimés : hauteur et sorte des maisons, place exacte de chaque arbre, largeur des ruisseaux et des chemins, buissons isolés,
+bornes et poteaux du bord (aucun n'est dans OpenStreetMap).
 """
 import collections
 import math
@@ -194,12 +195,24 @@ class Decor:
                 if self.loin((x, y)) > 8 and self.sol[j, k] in (0, 2, 4) and not self.sur_pont[j, k] and planter(BUISSON if h.random() < .8 else JEUNE, x, y): self.compte["bord de route (estimé)"] += 1
         return r
 
+    def reperes(self):
+        """Estimés : une borne tous les 50 m de chaque côté, en quinconce, et un poteau tous les 45 m à gauche. [sorte, point de route, côté, écart]"""
+        s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(self.Q, axis=0).T))]); r = []
+        for sorte, pas, debut, cote, ecart in ((0, 50, 0, 1, 4.1), (0, 50, 25, -1, 4.1), (1, 45, 12, -1, 6.6)):
+            for d in np.arange(debut, s[-1], pas):
+                i = min(int(np.searchsorted(s, d)), len(self.Q) - 2); v = self.Q[i + 1] - self.Q[i]; x, y = self.Q[i] + np.array([v[1], -v[0]]) / np.hypot(*v) * cote * ecart
+                j, k = self.case(x, y)
+                if not self.sur_pont[max(j - 1, 0):j + 2, max(k - 1, 0):k + 2].any() and self.loin((x, y)) > ecart - .5 and self.libre(x, y, .4):
+                    r.append((sorte, i, cote, ecart, x, y)); self.compte["poteaux (estimé)" if sorte else "bornes (estimé)"] += 1
+        return r
+
     def ranger(self, cases, zero):
         """Tout, rangé par morceau de sol : « colonne,ligne » -> listes de nombres."""
-        T = collections.defaultdict(lambda: {"maisons": [], "arbres": [], "eau": [], "chemins": []}); pas = self.xs[1] - self.xs[0]; r2 = lambda v: round(float(v), 2)
+        T = collections.defaultdict(lambda: {"maisons": [], "arbres": [], "eau": [], "chemins": [], "reperes": []}); pas = self.xs[1] - self.xs[0]; r2 = lambda v: round(float(v), 2)
         cle = lambda x, y: "%d,%d" % ((x - self.xs[0]) // (pas * cases), (y - self.ys[0]) // (pas * cases))
         for s, x, y, l, w, a, h, c in self.maisons_faites: T[cle(x, y)]["maisons"] += [s, r2(x), r2(y), r2(l), r2(w), round(a, 3), r2(h), c, int(self.loin((x, y)) < 170)]
         for s, x, y, t in self.arbres_faits: T[cle(x, y)]["arbres"] += [s, r2(x), r2(y), r2(t)]
+        for s, i, c, e, x, y in self.reperes_faits: T[cle(x, y)]["reperes"] += [s, i, c, e]
         for l, c in self.cases:
             T["%d,%d" % (c // cases, l // cases)]["eau"] += [int(c), int(l)] + [int(round((self.niveau[b, a] - zero) * 100)) for a, b in ((c, l), (c + 1, l), (c + 1, l + 1), (c, l + 1))]
         for large, dur, p in self.voies:
@@ -210,4 +223,4 @@ class Decor:
         return dict(T)
 
     def tout(self, F, G):
-        self.sols(); F = self.eau(F, G); self.chemins(); self.maisons_faites = self.maisons(); self.arbres_faits = self.arbres(); return F
+        self.sols(); F = self.eau(F, G); self.chemins(); self.maisons_faites = self.maisons(); self.arbres_faits = self.arbres(); self.reperes_faits = self.reperes(); return F

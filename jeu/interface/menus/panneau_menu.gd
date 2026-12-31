@@ -47,3 +47,25 @@ func ajouter_ligne(nom: String, reglage: Control) -> void:
 	reglage.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(reglage)
 	contenu.add_child(ligne)
+
+
+## Des boutons côte à côte, un seul choisi. Chaque choix est gardé tout de suite.
+func choix(noms: Array[String], actuel: int, changer: Callable) -> HBoxContainer:
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 12)
+	var groupe := ButtonGroup.new()
+	for i in noms.size():
+		var b := StyleMenu.bouton(noms[i], func() -> void:
+			changer.call(i)
+			_garder())
+		b.toggle_mode = true
+		b.button_group = groupe
+		b.set_pressed_no_signal(i == actuel)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ligne.add_child(b)
+	return ligne
+
+
+func _garder() -> void:
+	ReglagesJoueur.actuels().appliquer(get_viewport())
+	ReglagesJoueur.actuels().enregistrer()

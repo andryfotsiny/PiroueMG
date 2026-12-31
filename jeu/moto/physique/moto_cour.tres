@@ -8,6 +8,7 @@ vitesse_max = 6.0
 empattement = 1.26
 guidon_lent = 0.6
 guidon_rapide = 0.25
+vitesse_guidon = 6.0
 inclinaison_max_deg = 38.0
 part_moteur = 0.7
 vitesse_bridee = true

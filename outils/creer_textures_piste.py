@@ -21,7 +21,7 @@ def goudron():
     taches = nuages(T, 3, 1.8, grossier=2)
     _, f = cellules(T, 3, 4, deforme=[nuages(T, 5, 1.8, grossier=4) * 12, nuages(T, 6, 1.8, grossier=4) * 12])
     fissure = np.clip(1 - f / 1.3, 0, 1) * np.clip(nuages(T, 7, 2.0, grossier=2), 0, 1)
-    png("goudron", gris(0.74 + 0.16 * caillou * (0.4 + clair) + 0.02 * taches - 0.22 * fissure))
+    png("goudron", gris(0.64 + 0.27 * caillou * (0.25 + clair) + 0.03 * taches - 0.22 * fissure))
     relief("goudron", 1.1 * caillou * (0.5 + 0.5 * clair) - 1.2 * fissure, 0.5)
 
 

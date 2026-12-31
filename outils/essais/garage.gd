@@ -107,7 +107,7 @@ func suite():
 	print("origine ",m0)
 	for a in Ameliorations.donnees()["ameliorations"]:
 		var L: Array[String]=[a["id"]]; print("piece %s "%a["id"],BancEssai.mesurer(Ameliorations.appliquer(base,L)))
-	ok("origine 86 km/h, 6,4 s",absf(m0["vitesse"]-86)<1.5 and absf(m0["temps"]-6.4)<.3)
+	ok("origine 106 km/h, 5,8 s",absf(m0["vitesse"]-106)<1.5 and absf(m0["temps"]-5.8)<.3)
 	var ecran=root.get_visible_rect(); var dedans=true
 	for c in g.find_children("*","Button",true,false): dedans=dedans and ecran.encloses(c.get_global_rect())
 	await clic(bt(p,"›")); ok("flèche : famille suivante",p._categorie=="transmission")
@@ -134,10 +134,10 @@ func suite():
 	doigt(false,.5); await att(1.5); ok("gaz lâché : ralentit seul",g.moto.gaz==0 and g.moto.vitesse<v1 and g.etape==2)
 	while g.moto.vitesse>0: await att(.1)
 	await att(.2); doigt(true,.98); await att(6.5); print("plein gaz ",M.map(func(l): return l.text)); await img("g2.png"); ok("sur place, la roue tourne",g.moto.position==pos and g.moto.vitesse>16 and g._angle==ang)
-	await att(9.0); var L1: Array[String]=["piston_63"]; var m1=BancEssai.mesurer(Ameliorations.appliquer(base,L1))
+	await att(26.0); var L1: Array[String]=["piston_63"]; var m1=BancEssai.mesurer(Ameliorations.appliquer(base,L1))
 	print("direct ",g.pointe*3.6," ",g.meilleur_temps); ok("plein gaz = calcul",absf(g.pointe*3.6-m1["vitesse"])<.6 and absf(g.meilleur_temps-m1["temps"])<.05)
 	print("fond ",M.map(func(l): return l.text)); ok("couple et puissance au fond",g.moteur.couple()>11 and g.moteur.couple()<12.5)
-	var c=base.duplicate(); c.force_en_bas=.9; var bas=BancEssai.mesurer(c); c=base.duplicate(); c.force_en_haut=1.1; c.vitesse_max*=pow(1.1,1.0/3.0); var haut=BancEssai.mesurer(c)
+	var c=base.duplicate(); c.force_en_bas=.9; var bas=BancEssai.mesurer(c); c=base.duplicate(); c.force_en_haut=1.1; var haut=BancEssai.mesurer(c)
 	print("moins en bas ",bas," plus en haut ",haut); ok("moins en bas : départ plus lent, même pointe",bas["temps"]>m0["temps"]+.1 and absf(bas["vitesse"]-m0["vitesse"])<.3); ok("plus en haut : pointe plus haute",haut["vitesse"]>m0["vitesse"]+1)
 	doigt(false,.5); await clic(p._arreter); ok("Arrêter freine",g.etape==3); await img("g3.png")
 	while g.etape!=0: await att(.1)

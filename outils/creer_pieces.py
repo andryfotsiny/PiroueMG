@@ -166,8 +166,8 @@ ENTRETIEN = [
 
 
 def performances(choix):
-    """Mêmes forces que moto_physique.gd, plein gaz, pilote assis. La pointe suit la racine cubique de la puissance,
-    car l'air freine de plus en plus fort. Renvoie (vitesse maximale km/h, temps de 0 à 60 km/h, freinage depuis 50 km/h)."""
+    """Mêmes forces que moto_physique.gd, plein gaz, pilote assis : la vitesse maximale est celle où l'air
+    et les pneus mangent toute la force. Renvoie (vitesse maximale km/h, temps de 0 à 60 km/h, freinage depuis 50 km/h)."""
     e = {}
     for a in AMELIORATIONS:
         if a["id"] in choix:
@@ -175,8 +175,8 @@ def performances(choix):
                 e[k] = e.get(k, 0) + v
     plus = lambda k: 1 + e.get(k, 0) / 100
     poids = 128 + 65 + e.get("poids", 0)
-    puissance, poussee = 7500 * plus("puissance"), 700 * plus("poussee")
-    limite = 25 * plus("puissance") ** (1 / 3) * plus("vitesse")
+    puissance, poussee = 8300 * plus("puissance"), 700 * plus("poussee")
+    limite, en_haut = 34 * plus("vitesse"), plus("vitesse") ** 2.75
     prise = 0.55 + e.get("depart", 0)
     v = t = 0.0
     dt, a60 = 0.005, None
@@ -184,8 +184,11 @@ def performances(choix):
         t += dt
         colle = min(t / prise, 1)
         reste = min(max((limite - v) / (0.06 * limite), 0), 1)
+        tours = 2400 + v * 3.6 * 55 + 1300 * max(1 - v / limite, 0)
+        x = min(max((tours - 5200) / 1800, 0), 1)
+        reste *= 1 + (en_haut - 1) * x * x * (3 - 2 * x)      # la force en haut, comme courbe_moteur.gd
         force = min(poussee, puissance / max(v, 0.1)) * reste * colle * colle
-        v = max(v + ((force - 0.33 * v * v) / poids - 0.030 * 9.81) * dt, 0)
+        v = max(v + ((force - 0.28 * v * v) / poids - 0.018 * 9.81) * dt, 0)
         if a60 is None and v * 3.6 >= 60:
             a60 = t
     # Freinage depuis 50 km/h : le pilote serre les deux leviers en un quart de seconde
@@ -194,7 +197,7 @@ def performances(choix):
     un_seul = 0.42 / (1 - bascule) + 0.58 / (1 + bascule)
     while f > 0:
         x = min(x + dt / 0.25, 1)
-        f -= (serrage * mu * 9.81 * (un_seul * x * (1 - x) + x * x) + 0.030 * 9.81 + 0.33 * f * f / poids + 0.7 * (f > 3.3)) * dt
+        f -= (serrage * mu * 9.81 * (un_seul * x * (1 - x) + x * x) + 0.018 * 9.81 + 0.28 * f * f / poids + 0.7 * (f > 3.3)) * dt
         arret += max(f, 0) * dt
     return v * 3.6, a60, arret
 

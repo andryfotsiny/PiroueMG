@@ -141,7 +141,7 @@ func _rouler(gaz: float, av: bool, ar: bool, v0: float, duree: float) -> Array:
 	var r=[a40,d,m.vitesse*3.6]; m.free(); return r
 
 func _conduite_reelle() -> void:
-	var r=_rouler(1.0,false,false,0.0,40.0); _dire(r[0]>3.0 and r[0]<5.0,"0 a 40 km/h en %.1f s"%r[0]); _dire(r[2]>78.0 and r[2]<92.0,"vitesse de pointe %d km/h"%r[2])
+	var r=_rouler(1.0,false,false,0.0,40.0); _dire(r[0]>3.0 and r[0]<5.0,"0 a 40 km/h en %.1f s"%r[0]); _dire(r[2]>104.0 and r[2]<112.0,"vitesse de pointe %d km/h"%r[2])
 	var v=50/3.6; var deux=_rouler(0,true,true,v,30)[1]; var av=_rouler(0,true,false,v,30)[1]; var ar=_rouler(0,false,true,v,30)[1]
 	_dire(deux>11.0 and deux<16.0 and deux<av-2.0 and av<ar-4.0,"arret a 50 km/h : deux %.0f m, avant %.0f m, arriere %.0f m"%[deux,av,ar])
 	_dire(_rouler(1.0,true,true,0.0,2.0)[2]==0.0,"plein gaz, freins serres : elle ne bouge pas")

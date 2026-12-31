@@ -49,10 +49,10 @@ class Pieces(unittest.TestCase):
 
     def test_moto_reste_un_scooter(self):
         vitesse, temps, arret = p.performances([])
-        self.assertAlmostEqual(arret, 13.0, delta=0.3)      # même chiffre que le banc du jeu
-        self.assertAlmostEqual(vitesse, 86, delta=2)      # comme dans le jeu, pilote assis
+        self.assertAlmostEqual(arret, 13.3, delta=0.3)      # même chiffre que le banc du jeu
+        self.assertAlmostEqual(vitesse, 107, delta=2)      # comme dans le jeu, pilote assis
         plus_vite = p.performances([a["id"] for a in p.AMELIORATIONS if a["id"] != "galets_legers"])
-        self.assertLess(plus_vite[0], 115)
+        self.assertLess(plus_vite[0], 135)
         self.assertLess(p.performances(["piston_63"])[1], temps)
 
 

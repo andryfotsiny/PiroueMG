@@ -86,7 +86,7 @@ def preparer():
         "pas": PAS, "depart": ind(0), "arrivee": ind(LONGUEUR), "ponts": [[ind(a), ind(b)] for a, b in ponts],
         "points": [[round(float(a), 2), round(float(b), 2), round(float(c - zero), 3)] for (a, b), c in zip(Q, h)],
         "relief": pose(xs, ys, FINE, F) | {"sols": "".join(map(str, decor.sol.ravel()))}, "horizon": pose(lx, ly, LARGE, H)}, open(SORTIE, "w"), ensure_ascii=False, separators=(",", ":"))
-    json.dump({"credit": "© les contributeurs d'OpenStreetMap", "estime": "sorte et hauteur des maisons, place de chaque arbre, buissons, largeur des chemins et des ruisseaux",
+    json.dump({"credit": "© les contributeurs d'OpenStreetMap", "estime": "sorte et hauteur des maisons, place de chaque arbre, buissons, largeur des chemins et des ruisseaux, bornes et poteaux",
                "morceaux": decor.ranger(CASES, zero)}, open(DECOR, "w"), ensure_ascii=False, separators=(",", ":"))
     print(dict(decor.compte), "cases d'eau", len(decor.cases), "chemins", sum(len(v[2]) for v in decor.voies))
     pas = np.hypot(*np.diff(Q, axis=0).T); cap = np.unwrap(np.arctan2(*np.diff(Q, axis=0).T[::-1])); courbe = abs(np.diff(cap)) / PAS

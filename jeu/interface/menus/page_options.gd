@@ -5,6 +5,7 @@ extends PanneauMenu
 var _reglages := ReglagesJoueur.actuels()
 var _placement: PlacerTouches
 var _graphismes: PageGraphismes
+var _camera: PageCamera
 
 
 func _init() -> void:
@@ -16,20 +17,21 @@ func _ready() -> void:
 	graphismes.add_theme_constant_override("separation", 12)
 	graphismes.add_child(StyleMenu.bouton("Régler les graphismes", _ouvrir_graphismes))
 	graphismes.get_child(0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	graphismes.add_child(StyleMenu.bouton("Caméra", _ouvrir_camera, 200))
 	graphismes.add_child(_bouton_mesures())
 	ajouter_ligne("Graphismes", graphismes)
-	ajouter_ligne("Moment", _choix(["Jour", "Soir"], int(_reglages.soir),
+	ajouter_ligne("Moment", choix(["Jour", "Soir"], int(_reglages.soir),
 			func(i: int) -> void: _reglages.soir = i == 1))
 	ajouter_ligne("Son", _curseur_du_son())
-	var tailles := _choix(["Petits", "Normaux", "Grands"], _reglages.taille_boutons,
+	var tailles := choix(["Petits", "Normaux", "Grands"], _reglages.taille_boutons,
 			func(i: int) -> void: _reglages.taille_boutons = i as ReglagesJoueur.Taille)
 	tailles.add_child(StyleMenu.bouton("Placer les touches", _placer_les_touches, 290))
 	ajouter_ligne("Touches", tailles)
-	ajouter_ligne("Côté du gaz", _choix(["À droite", "À gauche"], int(_reglages.gaucher),
+	ajouter_ligne("Côté du gaz", choix(["À droite", "À gauche"], int(_reglages.gaucher),
 			func(i: int) -> void: BoutonsTactiles.choisir_cote(_reglages, i == 1)))
-	ajouter_ligne("Tourner avec", _choix(["Volant à l'écran", "Gyroscope"], int(_reglages.gyroscope),
+	ajouter_ligne("Tourner avec", choix(["Volant à l'écran", "Gyroscope"], int(_reglages.gyroscope),
 			func(i: int) -> void: _reglages.gyroscope = i == 1))
-	ajouter_ligne("Force du gyroscope", _choix(["Douce", "Normale", "Vive"], _reglages.sensibilite,
+	ajouter_ligne("Force du gyroscope", choix(["Douce", "Normale", "Vive"], _reglages.sensibilite,
 			func(i: int) -> void: _reglages.sensibilite = i as ReglagesJoueur.Sensibilite))
 	contenu.add_theme_constant_override("separation", 8)           # 7 lignes : il faut que tout tienne
 	contenu.add_child(StyleMenu.etiquette(
@@ -53,6 +55,11 @@ func _ouvrir_graphismes() -> void:
 	add_child(_graphismes)
 
 
+func _ouvrir_camera() -> void:
+	_camera = PageCamera.new()
+	add_child(_camera)
+
+
 func _placer_les_touches() -> void:
 	_placement = PlacerTouches.new()
 	add_child(_placement)
@@ -64,24 +71,10 @@ func fermer() -> void:
 		_placement.fermer()
 	elif is_instance_valid(_graphismes) and not _graphismes.is_queued_for_deletion():
 		_graphismes.fermer()
+	elif is_instance_valid(_camera) and not _camera.is_queued_for_deletion():
+		_camera.fermer()
 	else:
 		super()
-
-
-func _choix(noms: Array[String], actuel: int, changer: Callable) -> HBoxContainer:
-	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", 12)
-	var groupe := ButtonGroup.new()
-	for i in noms.size():
-		var b := StyleMenu.bouton(noms[i], func() -> void:
-			changer.call(i)
-			_garder())
-		b.toggle_mode = true
-		b.button_group = groupe
-		b.set_pressed_no_signal(i == actuel)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ligne.add_child(b)
-	return ligne
 
 
 func _curseur_du_son() -> HBoxContainer:
@@ -122,8 +115,3 @@ func _rond() -> Texture2D:
 			var r := Vector2(x + 0.5 - T / 2.0, y + 0.5 - T / 2.0).length()
 			image.set_pixel(x, y, Color(StyleMenu.TEXTE, clampf(T / 2.0 - r, 0.0, 1.0)))
 	return ImageTexture.create_from_image(image)
-
-
-func _garder() -> void:
-	_reglages.appliquer(get_viewport())
-	_reglages.enregistrer()

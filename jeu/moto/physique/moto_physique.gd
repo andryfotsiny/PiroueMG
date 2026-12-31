@@ -16,9 +16,9 @@ const DUREE_BOULE := 0.6                 # s pour se baisser ou se relever
 # Moteur et variateur
 const LACHE_EMBRAYAGE := 3.3             # m/s : en dessous, sans gaz, le moteur ne retient plus (12 km/h)
 const FREIN_MOTEUR := 0.7                # m/s² gaz coupé
-const ROULEMENT := 0.030                 # frottement des pneus et des roulements, part du poids (estimé)
-const AIR := 0.33                        # newtons par (m/s)² : pilote assis (estimé)
-const AIR_BOULE := 0.27                  # pilote baissé
+const ROULEMENT := 0.018                 # frottement des pneus et des roulements, part du poids (estimé)
+const AIR := 0.28                        # newtons par (m/s)² : pilote assis (estimé)
+const AIR_BOULE := 0.24                  # pilote baissé
 # Freins : la limite est l'adhérence, et le poids passe sur l'avant quand on freine
 const PART_AVANT := 0.42                 # part du poids sur la roue avant à l'arrêt (estimé)
 const HAUTEUR_POIDS := 0.60              # m, centre de gravité avec le pilote (estimé)
@@ -27,12 +27,12 @@ const POUSSEE_PIEDS := 1.5               # m/s² en marche arrière
 # Virages
 const PART_PENCHE := 0.9                 # le corps du pilote fait le reste
 const VITESSE_PENCHER := 1.6             # rad/s au plus
-const PART_VITESSE_PETIT_GAZ := 0.2      # part de la vitesse maximale avec un tout petit gaz
+const PART_VITESSE_PETIT_GAZ := 0.2      # cour : part de la limite avec un tout petit gaz
 
 @export var reglages: ReglagesMoto
 
 # Commandes, écrites de l'extérieur
-var gaz := 0.0             # 0 .. 1 : plus on tire, plus elle accélère et plus elle va vite
+var gaz := 0.0             # 0 .. 1 : plus on tire, plus la roue pousse fort
 var frein_avant := false
 var frein_arriere := false
 var frein: bool:           # les deux ensemble, comme le demande le manuel
@@ -69,7 +69,7 @@ func _physics_process(dt: float) -> void:
 
 	# Plus on va vite, moins le guidon tourne.
 	var angle_guidon := braquage * lerpf(reglages.guidon_lent, reglages.guidon_rapide,
-			minf(absf(vitesse) / reglages.vitesse_max, 1.0))
+			minf(absf(vitesse) / reglages.vitesse_guidon, 1.0))
 	var vitesse_lacet := _tourner(vitesse * tan(angle_guidon) / reglages.empattement, dt)   # rad/s
 	if absf(vitesse) > 1.0:
 		angle_guidon = atan(vitesse_lacet * reglages.empattement / vitesse)
@@ -112,8 +112,11 @@ func boule_possible() -> bool:
 	return vitesse > VITESSE_BOULE and not frein and not recul
 
 
-## Vitesse la plus haute avec le gaz tiré comme maintenant. Baissé, l'air freine moins.
+## Vitesse où le moteur ne pousse plus. Sur la route c'est sa coupure, et le gaz n'y change rien : la vitesse vient
+## de la force, de l'air et de la pente. Dans la cour c'est la petite limite du lieu, que le gaz règle.
 func plafond() -> float:
+	if not reglages.vitesse_bridee:
+		return reglages.vitesse_max
 	return reglages.vitesse_max * lerpf(PART_VITESSE_PETIT_GAZ, 1.0, gaz) * (1.0 + reglages.gain_boule * part_boule)
 
 

@@ -115,7 +115,8 @@ Aucune demande pour l'instant : on construit d'abord avec la vidéo.
   Temps, vitesses et freinages : valeurs du jeu, sans mesure sur le vrai G6. Images/s sur le S22 : piste nue, de nuit : 61,5. Avec le paysage, de jour, tous les effets allumés : 56,1 (un seul passage, 0 perdue). Objectif 60 pas encore atteint.
 - **RN7** : largeur (6 m), lignes peintes, terre du bord, parapets, piles des ponts et couleurs du sol estimés. Hauteurs d'un satellite, à 30 m
   près : la bosse au km 0,2 est à vérifier. Largeur : 6 m, choisis par Michel, qui a lu 5 à 6 m
-  pour la plateforme dans un document de la Banque mondiale (document pas encore vérifié). Décor estimé : maisons de 5 sortes, arbres,
+  pour la plateforme dans un document de la Banque mondiale (document pas encore vérifié). Bornes et poteaux : formes simples et places
+  inventées, sans photo ; pas de chiffre sur les bornes ni de fils entre les poteaux. Vent calculé, pas enregistré. Décor estimé : maisons de 5 sortes, arbres,
   buissons ; aucune photo de la RN7. Pylônes, arrêt de bus et 7 bâtiments trop près de la route : pas dessinés. Largeur des ruisseaux estimée,
   bord de l'eau un peu en escalier vu d'en haut, et le ruisseau du km 0,97 s'arrête juste avant le pont. Une trace GPS et des vidéos corrigeront la route.
   S22, de jour, tous les effets, km 0,1 à 1,3 : 59 images/s,
