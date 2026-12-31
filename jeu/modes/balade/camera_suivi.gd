@@ -23,16 +23,10 @@ const TREMBLE := 0.022                            # m, au plus
 const TREMBLE_DEG := 0.28
 const LONGUEUR_ONDE := 2.6                        # m de route par secousse : plus vite = plus serré
 
-# Freinage fort : la caméra continue sur sa lancée. Accélération : elle reste un peu derrière. Puis elle revient doucement
-const FREINAGE := Vector2(2.0, 7.0)               # m/s² : début et plein effet
-const ACCELERATION := Vector2(0.4, 3.0)           # m/s² : début et plein effet
-const RECULE := 0.35                              # m
-const VERS_RECUL := 2.5                           # par seconde
-const AVANCE := 0.55                              # m
+# Freinage, accélération, virage, bosses et chocs : les valeurs sont dans ce fichier
+const REGLAGES := preload("res://modes/balade/reglages_camera.tres")
 const AVANCE_GUIDON := 0.05                       # m : la tête part vers l'avant
-const PLONGE_DEG := 2.0
-const VERS_AVANT := 7.0                           # par seconde
-const VERS_ARRIERE := 2.2
+const PLONGE_GUIDON_DEG := 2.0
 
 const PART_INCLINAISON := 0.6                     # la tête penche moins que la moto
 
@@ -80,8 +74,15 @@ var vibration := 2                                # place dans FORCES
 var _bosses := FastNoiseLite.new()
 var _chemin := 0.0        # m roulés, pour les secousses
 var _cap := 0.0
-var avance := 0.0         # 0 .. 1 : effet du freinage
+var mouvement := 2        # place dans REGLAGES.forces
+var avance := 0.0         # 0 .. 1 : effet du freinage ; dépasse un peu avant de se calmer
 var recule := 0.0         # 0 .. 1 : effet de l'accélération
+var _penche := 0.0        # rad : inclinaison du scooter, suivie par le ressort
+var _haut := 0.0          # m : bosses et chocs
+var _freinage := Ressort.new(REGLAGES.ressort_freinage.x, REGLAGES.ressort_freinage.y)
+var _acceleration := Ressort.new(REGLAGES.ressort_acceleration.x, REGLAGES.ressort_acceleration.y)
+var _virage := Ressort.new(REGLAGES.ressort_virage.x, REGLAGES.ressort_virage.y)
+var _secousse := Ressort.new(REGLAGES.ressort_bosses.x, REGLAGES.ressort_bosses.y)
 var _part := 1.0          # part de la distance utilisée
 var _tour := 0.0          # vue libre : direction du regard
 var _montee := 0.0        # vue libre : hauteur de la caméra (scooter), ou regard vers le haut (paysage)
@@ -102,9 +103,9 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 		v_offset = 0.0
 		_placer_librement(moto)
 		return
-	_suivre_les_forces(moto, poids)
+	_suivre_les_forces(moto, poids >= 1.0, get_process_delta_time())
 	var vite := smoothstep(VITESSES.x, VITESSES.y, moto.vitesse)
-	fov = CHAMP_GUIDON + OUVERTURE_GUIDON * vite if guidon else champ_arriere + OUVERTURE * vite
+	fov = CHAMP_GUIDON + OUVERTURE_GUIDON * vite if guidon else champ_arriere + OUVERTURE * vite + REGLAGES.ouverture_deg * recule
 	var pose := moto.get_global_transform_interpolated()      # là où la moto est dessinée, même entre deux calculs
 	var tourne := pose.basis.get_euler()
 	if guidon:
@@ -112,7 +113,7 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 		var moto_droite := Basis(Vector3.UP, tourne.y) * Basis(Vector3.RIGHT, tourne.x)
 		position = pose.origin + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * (YEUX + Vector3.FORWARD * AVANCE_GUIDON * avance + DESCENTE_BOULE * smoothstep(0.0, 1.0, moto.part_boule))
 		basis = (moto_droite * Basis(Vector3.BACK, moto.inclinaison * PART_INCLINAISON)
-				* Basis(Vector3.RIGHT, -deg_to_rad(lerpf(REGARD_BAS_DEG, 6.0, moto.part_boule) + PLONGE_DEG * avance)))
+				* Basis(Vector3.RIGHT, -deg_to_rad(lerpf(REGARD_BAS_DEG, 6.0, moto.part_boule) + PLONGE_GUIDON_DEG * avance)))
 		_trembler(moto.vitesse, moto.suspension.rugosite)
 		return
 	_cap = lerp_angle(_cap, tourne.y, poids)
@@ -130,7 +131,7 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 		cible = cible.lerp(vise + Vector3(0, HAUT_CHUTE, 0), part)
 		_passer_a_cote(cible, distance + recul_chute, hauteur + monte - HAUT_CHUTE, moto)
 		cap += _angle_cote
-	var place := milieu + Vector3(sin(cap), 0.0, cos(cap)) * (recul_chute + distance * lerpf(1.0, RAPPROCHE, vite) - AVANCE * avance + RECULE * recule) + Vector3(0, monte + hauteur + HAUTEURS[hauteur_choisie] - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
+	var place := milieu + Vector3(sin(cap), 0.0, cos(cap)) * (recul_chute + distance * lerpf(1.0, RAPPROCHE, vite) - REGLAGES.avance * avance + REGLAGES.recul * recule) + Vector3(0, _haut + monte + hauteur + HAUTEURS[hauteur_choisie] - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
 	if pilote_tombe.is_valid() and moto.hauteur_du_sol.is_valid():
 		place.y = maxf(place.y, float(moto.hauteur_du_sol.call(place)) + AU_SOL)
 	var libre := _part_libre(cible, place, moto)
@@ -138,6 +139,9 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 	_part = minf(lerpf(_part, libre["large"], poids if libre["large"] > _part else sqrt(poids)), libre["mur"])
 	position = cible.lerp(place, _part)
 	look_at(cible)
+	rotate_y(_penche * REGLAGES.part_regard)
+	rotate_object_local(Vector3.RIGHT, deg_to_rad(REGLAGES.cabre_deg * recule - REGLAGES.pique_deg * avance))
+	rotate_object_local(Vector3.BACK, _penche * REGLAGES.part_penchee)
 	_trembler(moto.vitesse, moto.suspension.rugosite)
 
 
@@ -206,12 +210,41 @@ func _viser_pilote(scooter: Vector3) -> Vector3:
 	return Vector3(lui.x, _vise_y, lui.z) + vers
 
 
-func _suivre_les_forces(moto: MotoPhysique, poids: float) -> void:
-	var voulue := smoothstep(FREINAGE.x, FREINAGE.y, moto.freine) if moto.vitesse > 0.5 else 0.0
-	var rapidite := VERS_AVANT if voulue > avance else VERS_ARRIERE
-	avance = voulue if poids >= 1.0 else lerpf(avance, voulue, 1.0 - exp(-rapidite * get_process_delta_time()))
-	voulue = smoothstep(ACCELERATION.x, ACCELERATION.y, moto.accelere) if moto.vitesse > 0.5 and not moto.reglages.vitesse_bridee else 0.0
-	recule = voulue if poids >= 1.0 else lerpf(recule, voulue, 1.0 - exp(-VERS_RECUL * get_process_delta_time()))
+## Chaque mouvement a son ressort. Freinage : la caméra continue sur sa lancée. Accélération : elle reste derrière.
+## Puis elle revient, dépasse un peu et se calme.
+func _suivre_les_forces(moto: MotoPhysique, pose_directe: bool, dt: float) -> void:
+	var roule := moto.vitesse > 0.5 and not moto.a_terre
+	var frein := _effet(moto.freine, REGLAGES.freinage) if roule else 0.0
+	var elan := _effet(moto.accelere, REGLAGES.acceleration) if roule and not moto.reglages.vitesse_bridee else 0.0
+	var virage := moto.inclinaison if roule else 0.0
+	var bosse := clampf(moto.suspension.hauteur() * REGLAGES.bosses, -REGLAGES.bosses_max, REGLAGES.bosses_max) if roule else 0.0
+	if pose_directe:
+		_freinage.poser(frein)
+		_acceleration.poser(elan)
+		_virage.poser(virage)
+		_secousse.poser(bosse)
+	else:
+		_freinage.avancer(frein, dt)
+		_acceleration.avancer(elan, dt)
+		_virage.avancer(virage, dt)
+		_secousse.avancer(bosse, dt)
+	var force := REGLAGES.forces[mouvement]
+	avance = _freinage.valeur * force
+	recule = _acceleration.valeur * force
+	_penche = _virage.valeur * force
+	_haut = _secousse.valeur * force
+
+
+## 0 au début, 1 à plein effet, en proportion entre les deux.
+static func _effet(valeur: float, bornes: Vector2) -> float:
+	return clampf(inverse_lerp(bornes.x, bornes.y, valeur), 0.0, 1.0)
+
+
+## Le scooter tape quelque chose. perdue : m/s perdus d'un coup.
+func cogner(perdue: float) -> void:
+	var coup := minf(perdue, REGLAGES.choc_max)
+	_freinage.pousser(coup * REGLAGES.coup_avant)
+	_secousse.pousser(-coup * REGLAGES.coup_haut)
 
 
 ## Les défauts de la route passent dans l'image : rien à l'arrêt, le carré de la vitesse ensuite.

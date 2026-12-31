@@ -7,6 +7,7 @@ enum Taille { PETITS, NORMAUX, GRANDS }
 enum Sensibilite { DOUCE, NORMALE, VIVE }
 enum Hauteur { BASSE, NORMALE, HAUTE }
 enum Vibration { NON, PETITE, FORTE }
+enum Mouvement { NON, DOUX, FORT }
 enum Niveau { DEBUTANT, REALISTE }
 
 const FICHIER := "user://reglages.tres"
@@ -46,6 +47,10 @@ const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourn
 @export var vibration := Vibration.FORTE:         # l'image tremble un peu quand on roule vite
 	set(v):
 		vibration = v
+		emit_changed()
+@export var mouvement_camera := Mouvement.FORT:   # freinage, accélération, virages, bosses
+	set(v):
+		mouvement_camera = v
 		emit_changed()
 @export var niveau := Niveau.REALISTE:            # débutant : elle glisse sans tomber
 	set(v):

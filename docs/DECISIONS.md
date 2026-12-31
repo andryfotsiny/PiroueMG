@@ -328,3 +328,5 @@
 164. **Après une chute, la caméra suit le pilote, pas le scooter** (étape C4), et ne tourne que si le scooter le cache.
     Monter la caméra ne suffisait pas : contre un mur, le scooter est juste entre elle et lui.
 165. **C'est le joueur qui choisit quand se relever.** Sans réponse, on se relève seul, pour ne jamais rester bloqué.
+166. **La caméra bouge avec des ressorts calculés exactement**, pas avec un lissage : elle peut dépasser, et le résultat ne dépend pas des images/s.
+    Ses réglages sont dans un seul fichier, et le joueur peut réduire ou couper le mouvement (mal au cœur).

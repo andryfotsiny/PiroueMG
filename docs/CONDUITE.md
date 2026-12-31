@@ -288,6 +288,19 @@ Au moment de la chute, un objet de 128 kg (`moto/physique/scooter_tombe.gd`) pre
   Les deux caméras ne montrent pas la même image : l'écart ne prouve pas que la nouvelle est plus rapide, seulement qu'elle ne ralentit pas ici.
 - S22, bouton touché à l'écran : relevé, et toujours à l'arrêt 3 s après, dans une descente de 6,1 %.
 
+## Caméra vivante, partie A : la vue arrière (31 décembre 2026)
+
+- Chaque mouvement a son **ressort** (`partage/ressort.gd`) : il va vers la valeur voulue, dépasse un peu, puis se calme. Le calcul est exact :
+  même mouvement à 30, 60 et 120 images/s.
+- **Tous les réglages sont dans `modes/balade/reglages_camera.tres`** (explications dans `reglages_camera.gd`). Ils sont estimés.
+- Freinage : dès 0,5 m/s², jusqu'à 0,6 m vers l'avant et 2,5° vers le bas. Accélération : 0,45 m en arrière, 1° vers le haut, image 2° plus ouverte.
+- Virage : la caméra penche de 30 % du scooter et regarde un peu vers l'intérieur. Bosses et chocs : un coup dans le ressort.
+- Mesuré sur PC, avec le dépassement : départ plein gaz 0,52 m ; freinage fort 0,68 m et 2,8° ; frein arrière seul 0,46 m ; bosses 1,1 cm (goudron), 2,8 cm (terre).
+- Option « Mouvement caméra » : Non, Doux (la moitié), Fort (par défaut). Elle est à part de « Vibration ».
+- La vue guidon garde ses petits mouvements, mais ils passent déjà par le ressort du freinage. Le reste (tête, horizon, corps du pilote) : partie B.
+- Essai : `outils/essais/camera.gd`.
+- **S22, même trajet dans le village, 40 °C** (gaz, deux virages, frein) : 53,5 images/s sans mouvement, 54,5 avec « Fort ». Pas de coût visible.
+
 ## La question des 125 km/h
 
 Michel : son G6 d'origine, sans limiteur et sans kit, atteint 125 km/h sur une longue ligne droite (lu sur le scooter ou au GPS : inconnu).

@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="ReglagesCamera" format=3]
+
+[ext_resource type="Script" path="res://modes/balade/reglages_camera.gd" id="1"]
+
+[resource]
+script = ExtResource("1")

@@ -61,6 +61,11 @@ func avancer(chemin: float, vitesse: float, sol: float, tenue: float, dt: float)
 	appui = minf(instant, appui + RACCROCHE * dt)
 
 
+## Hauteur du scooter sur ses amortisseurs, en m, à cause des bosses.
+func hauteur() -> float:
+	return (_caisse.x + _caisse.y) / 2.0
+
+
 func reposer() -> void:
 	appui = 1.0
 	_sol = Vector2.ZERO

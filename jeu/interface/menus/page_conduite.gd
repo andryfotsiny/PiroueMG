@@ -1,6 +1,6 @@
 class_name PageConduite
 extends PanneauMenu
-## Le niveau de conduite, puis la caméra : sa hauteur derrière le scooter, et la vibration quand on roule vite. S'applique tout de suite.
+## Le niveau de conduite, puis la caméra : sa hauteur derrière le scooter, ses mouvements, et la vibration quand on roule vite. S'applique tout de suite.
 
 var _reglages := ReglagesJoueur.actuels()
 
@@ -21,7 +21,9 @@ func _ready() -> void:
 	contenu.add_theme_constant_override("separation", 12)
 	ajouter_ligne("Hauteur de la caméra", choix(["Basse", "Normale", "Haute"], _reglages.hauteur_camera,
 			func(i: int) -> void: _reglages.hauteur_camera = i as ReglagesJoueur.Hauteur))
+	ajouter_ligne("Mouvement caméra", choix(["Non", "Doux", "Fort"], _reglages.mouvement_camera,
+			func(i: int) -> void: _reglages.mouvement_camera = i as ReglagesJoueur.Mouvement))
 	ajouter_ligne("Vibration", choix(["Non", "Petite", "Forte"], _reglages.vibration,
 			func(i: int) -> void: _reglages.vibration = i as ReglagesJoueur.Vibration))
 	contenu.add_child(StyleMenu.etiquette(
-			"Plus la caméra est basse, plus la route semble aller vite.", 22, StyleMenu.TEXTE_DOUX))
+			"Mal au cœur ? Choisis Doux ou Non. Caméra basse : la route semble aller plus vite.", 22, StyleMenu.TEXTE_DOUX))

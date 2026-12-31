@@ -100,6 +100,8 @@ func _ready() -> void:
 	add_child(camera)
 	camera.hauteur_choisie = ReglagesJoueur.actuels().hauteur_camera
 	camera.vibration = ReglagesJoueur.actuels().vibration
+	camera.mouvement = ReglagesJoueur.actuels().mouvement_camera
+	moto.cogne.connect(camera.cogner)
 	vue_libre.tourner.connect(camera.tourner_librement)
 	vue_libre.zoomer.connect(camera.zoomer)
 	vue_libre.paysage_choisi.connect(camera.regarder_paysage)
@@ -155,6 +157,7 @@ func _appliquer_choix() -> void:
 	if camera != null:
 		camera.hauteur_choisie = r.hauteur_camera
 		camera.vibration = r.vibration
+		camera.mouvement = r.mouvement_camera
 
 
 ## Option « Mesures » : elle s'allume et s'éteint aussi pendant la balade.
