@@ -33,27 +33,27 @@ Calculé avec les mêmes forces que le jeu, plein gaz, pilote assis. Une seule a
 
 | Amélioration | Remplace | Ouverte à | Vitesse maximale | 0 à 60 km/h | Arrêt depuis 50 km/h |
 |---|---|---|---|---|---|
-| **D'origine** |  |  | 107 km/h | 5,8 s | 13,4 m |
-| Piston 63 mm (kit 170) | piston | 20 km | 112 km/h | 5,1 s | 13,4 m |
-| Culasse sport | culasse | 35 km | 108 km/h | 5,7 s | 13,4 m |
-| Papillon large | injection et papillon | 35 km | 108 km/h | 5,7 s | 13,4 m |
-| Filtre sport | filtre à air | 5 km | 107 km/h | 5,7 s | 13,4 m |
-| Variateur sport | variateur | 10 km | 107 km/h | 5,5 s | 13,4 m |
-| Galets légers | galets du variateur | 2 km | 103 km/h | 5,7 s | 13,4 m |
-| Galets lourds | galets du variateur | 2 km | 110 km/h | 6,0 s | 13,4 m |
-| Embrayage sport | embrayage | 10 km | 107 km/h | 5,7 s | 13,4 m |
-| Engrenages longs | engrenages de la roue | 35 km | 112 km/h | 5,9 s | 13,4 m |
-| Sans limiteur (boîtier) | boîtier électronique | 20 km | 113 km/h | 5,6 s | 13,4 m |
+| **D'origine** |  |  | 107 km/h | 5,8 s | 13,5 m |
+| Piston 63 mm (kit 170) | piston | 20 km | 112 km/h | 5,1 s | 13,5 m |
+| Culasse sport | culasse | 35 km | 108 km/h | 5,7 s | 13,5 m |
+| Papillon large | injection et papillon | 35 km | 108 km/h | 5,7 s | 13,5 m |
+| Filtre sport | filtre à air | 5 km | 107 km/h | 5,7 s | 13,5 m |
+| Variateur sport | variateur | 10 km | 107 km/h | 5,5 s | 13,5 m |
+| Galets légers | galets du variateur | 2 km | 103 km/h | 5,7 s | 13,5 m |
+| Galets lourds | galets du variateur | 2 km | 110 km/h | 6,0 s | 13,5 m |
+| Embrayage sport | embrayage | 10 km | 107 km/h | 5,7 s | 13,5 m |
+| Engrenages longs | engrenages de la roue | 35 km | 112 km/h | 5,9 s | 13,5 m |
+| Sans limiteur (boîtier) | boîtier électronique | 20 km | 113 km/h | 5,6 s | 13,5 m |
 | ~~Pot sport~~ | remplacé par 3 échappements au choix, voir `ATELIER.md` | | | | |
-| Grand disque avant | disque et étrier avant | 20 km | 107 km/h | 5,8 s | 13,1 m |
-| Plaquettes sport | plaquettes de frein | 5 km | 107 km/h | 5,8 s | 13,1 m |
-| Fourche ferme | fourche avant | 10 km | 107 km/h | 5,8 s | 13,4 m |
-| Amortisseurs sport | amortisseurs arrière | 20 km | 107 km/h | 5,8 s | 13,4 m |
-| Pneus tendres (avant et arrière) | pneu arrière | 10 km | 106 km/h | 5,8 s | 12,8 m |
-| Jantes légères | jantes | 20 km | 107 km/h | 5,7 s | 13,4 m |
-| Carénages légers | flancs et arrière | 35 km | 107 km/h | 5,7 s | 13,4 m |
-| Selle une place | selle | 20 km | 107 km/h | 5,7 s | 13,4 m |
-| **Tout, pour la vitesse** |  |  | 130 km/h | 4,5 s | 12,2 m |
+| Grand disque avant | disque et étrier avant | 20 km | 107 km/h | 5,8 s | 13,3 m |
+| Plaquettes sport | plaquettes de frein | 5 km | 107 km/h | 5,8 s | 13,3 m |
+| Fourche ferme | fourche avant | 10 km | 107 km/h | 5,8 s | 13,5 m |
+| Amortisseurs sport | amortisseurs arrière | 20 km | 107 km/h | 5,8 s | 13,5 m |
+| Pneus tendres (avant et arrière) | pneu arrière | 10 km | 106 km/h | 5,8 s | 13,4 m |
+| Jantes légères | jantes | 20 km | 107 km/h | 5,7 s | 13,5 m |
+| Carénages légers | flancs et arrière | 35 km | 107 km/h | 5,7 s | 13,5 m |
+| Selle une place | selle | 20 km | 107 km/h | 5,7 s | 13,5 m |
+| **Tout, pour la vitesse** |  |  | 130 km/h | 4,5 s | 13,0 m |
 
 Certaines changent autre chose : la fourche plonge moins, les amortisseurs laissent pencher plus.
 Culasse sport, papillon large et engrenages longs demandent d'abord le piston de 63.

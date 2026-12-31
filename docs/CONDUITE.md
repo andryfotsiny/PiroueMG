@@ -38,7 +38,17 @@ Les 12 virages : km 0,7 ; 1,1 ; 1,5 ; 1,7 ; 1,9 ; 2,15 ; 2,35 ; 2,5 ; 2,8 ; 3,0 
 | 60 calculs | 106 à 126 | saccadée : l'écart entre deux images varie d'environ 100 % |
 | 120 calculs, avec interpolation | 103 à 128 | régulière : 0 % |
 
-Le scooter roule pareil dans les deux cas. **Pas encore mesuré sur le S22.** Le jeu reste à 60 en attendant.
+Le scooter roule pareil dans les deux cas.
+
+Sur le S22 (31 décembre 2026, étapes 1 à 3 comprises, de jour, tous les effets, RN7 du km 0 au km 1, 58 km/h, une minute chacun) :
+
+| | Images/s | Images de plus de 25 ms |
+|---|---|---|
+| 60 calculs | 58,8 | 25 sur 3528 |
+| 120 calculs | 57,5 | 82 sur 3450 |
+
+Avant ces étapes : environ 59. Le jeu **reste à 60**. Les 120 ont été mesurés en deuxième, téléphone un peu plus chaud.
+Pas mesuré sur le S22 : le reste de la route, 105 km/h, la nuit.
 
 ## Étape 1 : la sensation de vitesse
 
@@ -57,7 +67,7 @@ La force du scooter n'a pas changé. Toutes les valeurs sont estimées.
 - Bord de la RN7 : 188 bornes et 99 poteaux, « décor estimé ». Un poteau arrête la moto, une borne non.
 - Goudron plus contrasté, aussi sur la piste d'essai.
 - PC, en roulant à 105, moyenne de 5 passages : 59 images/s avant, 67 après. L'écart entre deux passages est plus grand que ça :
-  pas de ralentissement visible, rien de plus. **S22 : pas encore mesuré.**
+  pas de ralentissement visible, rien de plus. S22 : voir l'étape 0.
 
 ## Étape 2 : le gaz donne une force (31 décembre 2026)
 
@@ -109,7 +119,7 @@ Si on relâche, il raccroche. Sinon, il tombe. Toutes les valeurs sont estimées
 | Chute | glisse trop longue |
 | Rayon le plus serré | 22 m à 50 km/h, 98 m à 105 km/h |
 
-Direction à fond à 80 km/h : chute après 1,6 s. Plein frein en plein virage : chute après 1,6 s. Plein frein tout droit : rien ne glisse.
+Direction à fond à 80 km/h : chute après 1,6 s. Plein frein en plein virage : chute après 0,4 s (étape 4). Plein frein tout droit : pas de chute.
 
 RN7 sans jamais freiner, niveau Réaliste (essai automatique) :
 
@@ -130,6 +140,29 @@ RN7 sans jamais freiner, niveau Réaliste (essai automatique) :
 - Après 3 chutes en 3 minutes, une fenêtre propose le niveau Débutant, une seule fois par balade.
 - La cour garde son ancienne tenue de route.
 - Essai : `outils/essais/glisse.gd` (`KMH=60`, `80`, `105` ou `freine` pour la RN7).
+
+## Étape 4 : deux freins (31 décembre 2026)
+
+Chaque levier serre sa roue (`moto/physique/freins.gd`). Freiner envoie le poids sur l'avant : 42 % à l'arrêt, 80 % au plus fort.
+Une roue trop freinée se bloque. Toutes les valeurs sont estimées.
+
+Garder le doigt sur le frein serre 70 % en un quart de seconde, puis de plus en plus fort pendant une seconde.
+
+| Niveau Réaliste, sans ABS | Résultat |
+|---|---|
+| 50 à 0 km/h, les deux freins | 13,1 m (cible 12 à 16), l'arrière dérape un peu |
+| Avant seul | 16,6 m |
+| Arrière seul | 26,7 m |
+| 100 à 0 km/h, les deux | 45,5 m |
+| Terre, avant à fond (50 km/h) | roue bloquée, chute en 0,8 s |
+| Terre, arrière seul | dérape 31 m, sans chute |
+| Virage à 60 km/h, avant à fond | chute en 0,8 s |
+| Virage à 60 km/h, arrière à fond | chute en 1,4 s |
+
+- **ABS** : aucune roue bloquée. 13,1 m sur le sec, 17,9 m sur la terre, debout même en virage. C'est un ABS simple, meilleur qu'un vrai en virage.
+- **Débutant** : ABS toujours mis, et un seul levier serre les deux freins (14,2 m). **Réaliste** : ABS éteint au départ, au choix
+  (Options, « Niveau et caméra »). ABS et type des freins du vrai G6 de Michel : **inconnus**.
+- La cour garde ses freins d'avant. Essai : `outils/essais/freins.gd`.
 
 ## La question des 125 km/h
 

@@ -51,6 +51,10 @@ const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourn
 	set(v):
 		niveau = v
 		emit_changed()
+@export var avec_abs := false:                    # niveau Réaliste ; Débutant l'a toujours. ABS du vrai G6 : inconnu
+	set(v):
+		avec_abs = v
+		emit_changed()
 @export var mesures := false:                    # test : chiffres à l'écran et fichier CSV
 	set(v):
 		mesures = v

@@ -50,7 +50,7 @@ func _process(dt: float) -> void:
 	_angle = fposmod(_angle + allure / RAYON * dt, TAU)
 	var tres_vite := clampf((allure - VITESSE_FORTE) / (VITESSE_VENT - VITESSE_FORTE), 0.0, 1.3)
 	force_pneus = vite + PNEUS_PLUS_VITE * tres_vite
-	var glisse := 0.0 if _moto.a_terre else smoothstep(0.05, 0.5, _moto.pneus.glisse)
+	var glisse := 0.0 if _moto.a_terre else maxf(smoothstep(0.05, 0.5, _moto.pneus.glisse), maxf(_moto.freins.bloque.x, _moto.freins.bloque.y * 0.8) * smoothstep(1.0, 4.0, allure))
 	var goudron := smoothstep(0.7, 0.95, _moto.sol)
 	force_crisse = 0.9 * glisse * goudron
 	force_pneus += glisse * (1.0 - goudron)                     # sur la terre, ça ne crisse pas : ça racle

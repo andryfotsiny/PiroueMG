@@ -21,6 +21,7 @@ const HAUT_COLONNE := Vector3(0, 1.01, -0.36)
 const AXE_DIRECTION := Vector3(0, 0.78, 0.325)       # le guidon tourne autour de cet axe
 
 var sur_banc := false
+var roues_bloquees := Vector2.ZERO  # avant, arrière : 1 = la roue ne tourne plus
 var _vitesse := 0.0
 var _direction: Node3D             # guidon, fourche, roue avant et mains
 var _roues: Array[Node3D] = []     # arrière, avant
@@ -66,7 +67,7 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	for i in 1 if sur_banc else 2:         # au banc, seule la roue arrière tourne
-		_roues[i].rotate_x(-_vitesse / RAYONS[i] * dt)
+		_roues[i].rotate_x(-_vitesse / RAYONS[i] * dt * (1.0 - roues_bloquees[1 - i]))      # _roues : arrière, avant
 	mouvements.moteur_coupe = _tours < TOURS_MOTEUR_COUPE and not pilote.recul
 	mouvements.tours = _tours
 	mouvements.avancer(_vitesse, dt)

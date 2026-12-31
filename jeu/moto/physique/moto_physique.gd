@@ -29,6 +29,7 @@ const POUSSEE_PIEDS := 1.5               # m/s² en marche arrière
 # Virages
 const PART_PENCHE := 0.9                 # le corps du pilote fait le reste
 const VITESSE_PENCHER := 1.6             # rad/s au plus
+const PERTE_BLOQUEE := Vector2(0.6, 0.25)     # part du virage perdue quand la roue avant ou arrière est bloquée
 const BEQUILLE_AVANT := 2.0              # degrés : elle commence à frotter juste avant reglages.inclinaison_max_deg
 const TROP_DEMANDE := 1.25               # sans aide, le pilote peut demander plus que les pneus, et tomber (estimé)
 const TROP_DEMANDE_AIDE := 1.12          # avec l'aide, juste un peu de glisse
@@ -69,6 +70,8 @@ var hauteur_du_sol := Callable()     # (lieu) -> m. Vide = tout est plat, comme 
 var adherence_du_sol := Callable()   # (lieu) -> part de l'adhérence du goudron sec. Vide = du goudron partout
 var sol := 1.0
 var pneus := Pneus.new()
+var freins := Freins.new()
+var avec_abs := true       # une roue ne se bloque jamais
 var aide := true           # niveau Débutant : elle glisse, mais ne tombe pas
 var a_terre := false
 var freine := 0.0          # m/s² donnés par les freins en ce moment
@@ -127,6 +130,7 @@ func placer(endroit: Vector3, nouveau_cap: float) -> void:
 	freine = 0.0
 	accelere = 0.0
 	pneus.reposer()
+	freins.relacher()
 	_lire_pente()
 	rotation.x = asin(pente)
 	embrayage = 0.0
@@ -151,11 +155,15 @@ func plafond() -> float:
 ## Toutes les forces, divisées par le poids total. « recul » freine d'abord, puis le pilote pousse avec les pieds.
 func avancer_vitesse(dt: float) -> void:
 	var poids := reglages.poids + reglages.poids_pilote
-	serrage.x = move_toward(serrage.x, 1.0 if frein_avant or (recul and vitesse > 0.0) else 0.0, dt / DUREE_SERRAGE)
-	serrage.y = move_toward(serrage.y, 1.0 if frein_arriere or (recul and vitesse > 0.0) else 0.0, dt / DUREE_SERRAGE)
-	freine = freinage()
-	if aide:
-		freine = minf(freine, pneus.reste_pour_freiner(_en_travers, adherence()))
+	var retenir := recul and vitesse > 0.0
+	var voulu := Vector2(float(frein_avant or retenir), float(frein_arriere or retenir))
+	if reglages.vitesse_bridee:                  # la cour garde ses freins simples
+		serrage.x = move_toward(serrage.x, voulu.x, dt / DUREE_SERRAGE)
+		serrage.y = move_toward(serrage.y, voulu.y, dt / DUREE_SERRAGE)
+		freine = freinage()
+	else:
+		serrage = Freins.serrer(serrage, voulu, dt)
+		freine = freins.avancer(serrage, reglages, adherence(), _en_travers, vitesse, avec_abs or aide, aide, dt)
 	var retient := freine
 	var pousse := _force_moteur(dt) / poids
 	_en_long = pousse - freine
@@ -196,7 +204,7 @@ func adherence() -> float:
 	return reglages.adherence * sol
 
 
-## m/s² donnés par les freins. L'avant freine le plus, car le poids passe dessus ; l'arrière seul est faible.
+## La cour : m/s² donnés par les freins. L'avant freine le plus, car le poids passe dessus ; l'arrière seul est faible.
 func freinage() -> float:
 	var mu := adherence()
 	var bascule := mu * HAUTEUR_POIDS / reglages.empattement
@@ -232,13 +240,13 @@ func _tenir(lacet: float, dt: float) -> float:
 	if reglages.vitesse_bridee or sur_banc:
 		return lacet
 	_en_travers = lacet * vitesse
-	pneus.avancer(_en_long, _en_travers, adherence(), vitesse, aide, dt)
+	pneus.avancer(_en_long, _en_travers, adherence(), vitesse, aide, freins.bloque, dt)
 	if not aide and pneus.glisse >= 1.0:
 		tomber()
 		return 0.0
 	if vitesse < Pneus.VITESSE_MIN:
 		return lacet
-	var au_plus := pneus.reste_pour_tourner(_en_long, adherence()) / vitesse
+	var au_plus := pneus.reste_pour_tourner(_en_long, adherence()) * (1.0 - PERTE_BLOQUEE.dot(freins.bloque)) / vitesse
 	return clampf(lacet, -au_plus, au_plus)
 
 
@@ -258,6 +266,7 @@ func tomber() -> void:
 	part_boule = 0.0
 	embrayage = 0.0
 	serrage = Vector2.ZERO
+	freins.relacher()
 	boule_changee.emit(0.0)
 	tombee.emit()
 

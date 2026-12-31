@@ -307,3 +307,6 @@
 150. **La caméra avance au freinage**, à la demande de Michel. Rien dans la conduite n'en dépend.
 151. **La béquille touche à 46°, pas à 36-38°** : Michel ne l'a jamais vue frotter sur le goudron. Les pneus glissent bien avant. (Remplace le ticket.)
 152. **La caméra recule à l'accélération**, et **3 chutes en 3 minutes proposent le niveau Débutant** : demandés par Michel. Réaliste reste au départ.
+153. **Deux freins séparés** (étape 4) : le poids passe sur l'avant, une roue peut se bloquer. À l'avant on tombe vite, à l'arrière on dérape.
+    Sur le sec et tout droit, l'avant ne bloque pas : avec un bouton, on ne peut pas doser aussi bien qu'avec un vrai levier.
+154. **ABS** : toujours mis en Débutant, au choix en Réaliste et éteint au départ. Celui du vrai G6 est inconnu.

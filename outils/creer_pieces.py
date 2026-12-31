@@ -191,13 +191,15 @@ def performances(choix):
         v = max(v + ((force - 0.28 * v * v) / poids - 0.018 * 9.81) * dt, 0)
         if a60 is None and v * 3.6 >= 60:
             a60 = t
-    # Freinage depuis 50 km/h : le pilote serre les deux leviers en un quart de seconde
+    # Freinage depuis 50 km/h, les deux leviers, comme freins.gd avec l'ABS
     mu, serrage = 0.9 * plus("adherence"), min(0.8 * plus("freinage"), 0.98)
-    bascule, f, arret, x = mu * 0.60 / 1.26, 50 / 3.6, 0.0, 0.0
-    un_seul = 0.42 / (1 - bascule) + 0.58 / (1 + bascule)
+    f, arret, x, transfert = 50 / 3.6, 0.0, 0.0, 0.0
     while f > 0:
-        x = min(x + dt / 0.25, 1)
-        f -= (serrage * mu * 9.81 * (un_seul * x * (1 - x) + x * x) + 0.018 * 9.81 + 0.28 * f * f / poids + 0.7 * (f > 3.3)) * dt
+        x = min(x + dt * (0.7 / 0.25 if x < 0.7 else 0.3), 1)
+        avant = 0.42 + transfert * 0.60 / (1.26 * 9.81)
+        total = sum(min(x * k * serrage, 0.95 * mu * 9.81 * part) for k, part in ((7.5, avant), (3.75, 1 - avant)))
+        transfert += (total - transfert) * (1 - math.exp(-10 * dt))
+        f -= (total + 0.018 * 9.81 + 0.28 * f * f / poids + 0.7 * (f > 3.3)) * dt
         arret += max(f, 0) * dt
     return v * 3.6, a60, arret
 

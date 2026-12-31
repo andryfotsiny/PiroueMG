@@ -31,7 +31,7 @@ func suite():
 	for i in 180: m.vitesse=105/3.6; await physics_frame
 	print("à 105 km/h : %.2f m par seconde"%((m.distance-d0)/3.0)); ok("105 km/h = 29,2 m par seconde",absf((m.distance-d0)/3.0-29.17)<.2 and absf(p0.distance_to(m.position)-87.5)<1.0)
 	# adhérence : freinage fort à plat, puis virage tenu
-	poser(b,1180); await images(3); b.mesure.plus_forte=0.0; m.vitesse=20.0; Input.action_press("frein_avant"); Input.action_press("frein_arriere"); await images(50); var frein=b.mesure.adherence; var attendu=(m.freinage()+MotoPhysique.FREIN_MOTEUR)/9.81; Input.action_release("frein_avant"); Input.action_release("frein_arriere")
+	poser(b,1180); await images(3); b.mesure.plus_forte=0.0; m.vitesse=20.0; Input.action_press("frein_avant"); Input.action_press("frein_arriere"); await images(50); var frein=b.mesure.adherence; var attendu=(m.freine+MotoPhysique.FREIN_MOTEUR)/9.81; Input.action_release("frein_avant"); Input.action_release("frein_arriere")
 	print("freinage : %.2f mesuré, %.2f donné par les freins et le moteur"%[frein,attendu]); ok("adhérence du freinage juste",absf(frein-attendu)<.02)
 	m.adherence_du_sol=Callable(); poser(b,1180); Input.action_press("gauche",0.7)
 	for i in 90: m.vitesse=20.0; await physics_frame

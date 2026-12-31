@@ -138,6 +138,7 @@ func _appliquer_choix() -> void:
 	visuel.choisir_reflets(r.effet("reflets"), r.effet("retroviseurs"))
 	(moto.get_node("Effets") as EffetsScooter).choisir_effets(r.effet("fumee"), r.effet("poussiere"), r.effet("contact"), r.soir)
 	moto.aide = r.niveau == ReglagesJoueur.Niveau.DEBUTANT
+	moto.avec_abs = r.avec_abs
 	reflets.allumer(r.effet("reflets"))
 	reflets.refaire()
 	_montrer_mesures(r.mesures)
@@ -460,6 +461,7 @@ func _physics_process(_dt: float) -> void:
 		moto.boule = _boule
 		boutons.boule = _boule
 	visuel.commander(moto.gaz, moto.serrage, moto.recul)
+	visuel.roues_bloquees = moto.freins.bloque
 	# En vue libre la moto freine seule : le feu stop s'éteint quand elle est arrêtée.
 	visuel.freiner(moto.frein and (not camera.libre or absf(moto.vitesse) > 0.1))
 

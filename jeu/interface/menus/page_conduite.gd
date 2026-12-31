@@ -14,6 +14,11 @@ func _ready() -> void:
 			func(i: int) -> void: _reglages.niveau = i as ReglagesJoueur.Niveau))
 	contenu.add_child(StyleMenu.etiquette(
 			"Débutant : le scooter glisse, mais ne tombe pas. Réaliste : il peut tomber.", 22, StyleMenu.TEXTE_DOUX))
+	ajouter_ligne("ABS (en Réaliste)", choix(["Non", "Oui"], int(_reglages.avec_abs),
+			func(i: int) -> void: _reglages.avec_abs = i == 1))
+	contenu.add_child(StyleMenu.etiquette(
+			"Avec l'ABS, les roues ne se bloquent pas. En Débutant, il est toujours mis.", 22, StyleMenu.TEXTE_DOUX))
+	contenu.add_theme_constant_override("separation", 12)
 	ajouter_ligne("Hauteur de la caméra", choix(["Basse", "Normale", "Haute"], _reglages.hauteur_camera,
 			func(i: int) -> void: _reglages.hauteur_camera = i as ReglagesJoueur.Hauteur))
 	ajouter_ligne("Vibration", choix(["Non", "Petite", "Forte"], _reglages.vibration,

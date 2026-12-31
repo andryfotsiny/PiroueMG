@@ -30,7 +30,7 @@ func suite():
 	poser(80,false); x=await tenir(80,90,part(.75)); ok("penché fort sans freiner : tient",x[0]<0 and x[1]==0.0)
 	x=await tenir(80,120,part(.75),true); print("puis plein frein : tombe après %.1f s, glisse %.2f"%[x[0],x[1]]); ok("freiner à fond en plein virage fait tomber",x[0]>.3)
 	poser(80,true); await tenir(80,90,part(.75)); x=await tenir(80,120,part(.75),true); ok("débutant : l'aide garde un peu de frein, sans chute",x[0]<0 and m.vitesse*3.6<60)
-	poser(100,false); var p0=m.position; x=await tenir(100,400,0.0,true); print("arrêt depuis 100 : %.0f m"%p0.distance_to(m.position)); ok("plein frein tout droit : ne glisse pas",x[0]<0 and x[1]==0.0 and m.vitesse==0)
+	poser(100,false); var p0=m.position; x=await tenir(100,400,0.0,true); print("arrêt depuis 100 : %.0f m"%p0.distance_to(m.position)); ok("plein frein tout droit : pas de chute",x[0]<0 and x[1]<.4 and m.vitesse==0)
 	var terre=Pneus.SOLS["terre"]; poser(60,false,terre); x=await tenir(60,240,part(.7)); print("terre, même virage que sur le goudron : glisse %.2f, chute %.1f s"%[x[1],x[0]]); ok("la terre glisse",x[1]>.2)
 	poser(60,false,terre); x=await tenir(60,120,part(.4)); ok("terre, doucement : tient",x[1]==0.0)
 	# béquille
