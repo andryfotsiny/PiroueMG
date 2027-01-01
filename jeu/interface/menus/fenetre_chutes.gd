@@ -49,7 +49,7 @@ func _ready() -> void:
 
 func ouvrir(chutes: int) -> void:
 	_texte.text = ("%d chutes en peu de temps. En Débutant, le scooter glisse mais ne tombe pas : c'est bien pour apprendre.\n"
-			+ "Tu peux changer quand tu veux : Options, « Niveau et caméra ».") % chutes
+			+ "Tu peux changer quand tu veux : Réglages, « Conduite ».") % chutes
 	visible = true
 
 

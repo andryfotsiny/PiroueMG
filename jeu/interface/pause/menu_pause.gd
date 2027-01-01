@@ -7,8 +7,11 @@ signal ouvrir_options
 signal revenir_au_depart
 signal menu_principal
 signal quitter
+signal reglages_ouverts(oui: bool)       # le jeu cache ses boutons pour qu'on le voie derrière
 
-var _options: PageOptions
+var _options: PageReglages
+var _voile := ColorRect.new()
+var _centre := CenterContainer.new()
 
 
 func _init() -> void:
@@ -19,16 +22,14 @@ func _init() -> void:
 
 func _ready() -> void:
 	ouvrir_options.connect(_ouvrir_options)
-	var voile := ColorRect.new()
-	voile.color = Color(0, 0, 0, 0.6)
-	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(voile)
-	var centre := CenterContainer.new()
-	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(centre)
+	_voile.color = Color(0, 0, 0, 0.6)
+	_voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_voile)
+	_centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_centre)
 	var colonne := VBoxContainer.new()
 	colonne.add_theme_constant_override("separation", 18)
-	centre.add_child(colonne)
+	_centre.add_child(colonne)
 	var titre := Label.new()
 	titre.text = "PAUSE"
 	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -36,17 +37,25 @@ func _ready() -> void:
 	colonne.add_child(titre)
 	_bouton(colonne, "Reprendre", reprendre)
 	_bouton(colonne, "Revenir au départ", revenir_au_depart)
-	_bouton(colonne, "Options", ouvrir_options)
+	_bouton(colonne, "Réglages", ouvrir_options)
 	_bouton(colonne, "Menu principal", menu_principal)
 	_bouton(colonne, "Quitter", quitter)
 
 
 func _ouvrir_options() -> void:
-	_options = PageOptions.new()
+	_options = PageReglages.new(true)
+	_options.ferme.connect(_laisser_la_place.bind(false))
 	add_child(_options)
+	_laisser_la_place(true)
 
 
-## Ferme la page Options si elle est ouverte. Répond vrai si elle l'était.
+func _laisser_la_place(oui: bool) -> void:
+	_voile.visible = not oui
+	_centre.visible = not oui
+	reglages_ouverts.emit(oui)
+
+
+## Ferme la page Réglages si elle est ouverte. Répond vrai si elle l'était.
 func fermer_options() -> bool:
 	if not is_instance_valid(_options) or _options.is_queued_for_deletion():
 		return false

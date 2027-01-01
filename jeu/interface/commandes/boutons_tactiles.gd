@@ -259,7 +259,7 @@ func _glisser(doigt: int, pos: Vector2) -> void:
 
 func _tourner(place: float) -> void:
 	_volant = place
-	var force := pow(maxf(absf(place) - REPOS_VOLANT, 0.0) / (1.0 - REPOS_VOLANT), DOUCEUR_VOLANT)
+	var force := pow(maxf(absf(place) - REPOS_VOLANT, 0.0) / (1.0 - REPOS_VOLANT), DOUCEUR_VOLANT * ReglagesJoueur.actuels().courbe_volant())
 	for action: String in ["gauche", "droite"]:
 		if force > 0.0 and (place < 0.0) == (action == "gauche"):
 			Input.action_press(action, force)

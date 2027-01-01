@@ -201,11 +201,6 @@ func _calculer_grille(g: RouteReelle.Grille, c0: int, l0: int, c1: int, l1: int)
 func _calculer_route(i0: int, i1: int) -> Array:
 	var goudron := Lot.new()
 	var terre := Lot.new()
-	var demi := route.largeur / 2.0
-	var ligne := demi - Piste3D.BORD - Piste3D.TRAIT
-	var trait_ := Piste3D.TRAIT
-	var v := RouteReelle.VOIE * 0.4                # les traces de roues suivent la largeur de la voie
-	var x: Array[float] = [-demi, -ligne - trait_, -ligne, -4.0 * v, -3.0 * v, -2.0 * v, -v, -trait_ / 2.0, trait_ / 2.0, v, 2.0 * v, 3.0 * v, 4.0 * v, ligne, ligne + trait_, demi]
 	var use := [4, 5, 10, 11]                      # les roues passent ici
 	for i in range(i0, i1):
 		var a := route.points[i] + Vector3(0, DESSUS, 0)
@@ -214,6 +209,9 @@ func _calculer_route(i0: int, i1: int) -> Array:
 		var db := route.droites[i + 1]
 		var s0 := i * route.pas
 		var s1 := s0 + route.pas
+		var x := _coupe(i)
+		var y := _coupe(i + 1)                     # la route s'élargit dans les villages
+		var demi := x[-1]
 		var teinte := 0.95 + 0.1 * _hasard(i)
 		for k in x.size() - 1:
 			var cg := (Piste3D.USE if k in use else Piste3D.GOUDRON) * teinte
@@ -221,14 +219,14 @@ func _calculer_route(i0: int, i1: int) -> Array:
 			if k in [1, 13] or (k == 7 and i % 2 == 0):
 				cg = Piste3D.BLANC * teinte
 				cd = cg
-			goudron.quad(a + da * x[k], b + db * x[k], b + db * x[k + 1], a + da * x[k + 1], cg, cd, x[k], x[k + 1], s0, s1)
+			goudron.quad(a + da * x[k], b + db * y[k], b + db * y[k + 1], a + da * x[k + 1], cg, cd, x[k], x[k + 1], s0, s1)
 		if route.sur_un_pont(i) and route.sur_un_pont(i + 1):
 			continue
 		for cote: float in [-1.0, 1.0]:
 			var pa := _bord(i, cote)
 			var pb := _bord(i + 1, cote)
 			var qa := a + da * demi * cote
-			var qb := b + db * demi * cote
+			var qb := b + db * y[-1] * cote
 			var fin := RouteReelle.BAS_COTE + demi
 			if cote < 0.0:
 				terre.quad(pa, pb, qb, qa, Piste3D.TERRE, Piste3D.TERRE, -fin, -demi, s0, s1)
@@ -237,9 +235,18 @@ func _calculer_route(i0: int, i1: int) -> Array:
 	return [goudron.tableaux(), terre.tableaux()] if terre.sommets.size() > 0 else [goudron.tableaux()]
 
 
+## Le goudron en travers au point i : bords, lignes blanches et traces de roues, de gauche à droite.
+func _coupe(i: int) -> Array[float]:
+	var demi := route.largeurs[i] / 2.0
+	var ligne := demi - Piste3D.BORD - Piste3D.TRAIT
+	var trait_ := Piste3D.TRAIT
+	var v := route.largeurs[i] * RouteReelle.VOIE * 0.4                # les traces de roues suivent la largeur de la voie
+	return [-demi, -ligne - trait_, -ligne, -4.0 * v, -3.0 * v, -2.0 * v, -v, -trait_ / 2.0, trait_ / 2.0, v, 2.0 * v, 3.0 * v, 4.0 * v, ligne, ligne + trait_, demi]
+
+
 ## Le bord de la terre n'est pas droit. Il finit un peu sous le sol, pour ne pas faire de marche.
 func _bord(i: int, cote: float) -> Vector3:
-	var p := route.points[i] + route.droites[i] * cote * (route.largeur / 2.0 + RouteReelle.BAS_COTE * (0.8 + 0.4 * _hasard(i * 2 + int(cote))))
+	var p := route.points[i] + route.droites[i] * cote * (route.largeurs[i] / 2.0 + RouteReelle.BAS_COTE * (0.8 + 0.4 * _hasard(i * 2 + int(cote))))
 	p.y = route.relief.hauteur(p) - 0.02
 	return p
 
@@ -251,7 +258,7 @@ static func _hasard(n: int) -> float:
 ## Tablier, parapets et piles. Formes estimées : aucune photo de ces ponts pour l'instant.
 func _pont(p: Vector2i) -> void:
 	var lot := Lot.new()
-	var demi := route.largeur / 2.0
+	var demi := route.largeurs[p.x] / 2.0
 	var corps := StaticBody3D.new()
 	for i in range(p.x, p.y):
 		var a := route.points[i]
@@ -300,6 +307,6 @@ func _pont(p: Vector2i) -> void:
 ## Un mur bas rouge et blanc à chaque bout : la route continue en vrai, pas dans le jeu.
 func _barrieres() -> void:
 	for i: int in [6, route.points.size() - 7]:
-		var b := Piste3D.barriere(route.largeur + RouteReelle.BAS_COTE * 2.0)
+		var b := Piste3D.barriere(route.largeurs[i] + RouteReelle.BAS_COTE * 2.0)
 		b.transform = Transform3D(Basis.looking_at(route.droites[i].cross(Vector3.UP)), route.points[i])
 		add_child(b)

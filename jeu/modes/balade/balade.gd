@@ -44,6 +44,7 @@ var ambiance: Ambiance
 var compteur: Compteur
 var boutons: BoutonsTactiles
 var menu: MenuPause
+var _caches: Array[CanvasLayer] = []     # ce que les réglages cachent
 var materiel: ListeMateriel     # la fenêtre du matériel, pendant un essai
 var vue_libre: VueLibre
 var fenetre_chutes := FenetreChutes.new()
@@ -77,6 +78,7 @@ func _ready() -> void:
 	ambiance = Ambiance.new()
 	add_child(ambiance)
 	ReglagesJoueur.actuels().changed.connect(_appliquer_choix)
+	ReglagesJoueur.actuels().camera_changee.connect(_regler_la_vue)
 	terrain = TerrainPlat.new()
 	add_child(terrain)
 	_creer_monde()
@@ -156,11 +158,22 @@ func _appliquer_choix() -> void:
 	reflets.allumer(r.effet("reflets"))
 	reflets.refaire()
 	_montrer_mesures(r.mesures)
-	if camera != null:
-		camera.hauteur_choisie = r.hauteur_camera
-		camera.vibration = r.vibration
-		camera.mouvement = r.mouvement_camera
-		camera.distance_choisie = r.distance_camera
+	for morceau: MultiMeshInstance3D in get_tree().get_nodes_in_group(Paysage3D.HERBE):
+		Paysage3D.suivre_les_reglages(morceau)
+	_regler_la_vue()
+
+
+func _regler_la_vue() -> void:
+	if camera == null:
+		return
+	var r := ReglagesJoueur.actuels()
+	camera.hauteur_choisie = r.hauteur_camera
+	camera.vibration = r.vibration
+	camera.mouvement = r.mouvement_camera
+	camera.distance_choisie = r.distance_camera
+	camera.ouverture = r.ouverture_vue()
+	if get_tree().paused and not moto.a_terre:      # le changement se voit derrière le menu
+		camera.suivre(moto, 1.0)
 
 
 ## Option « Mesures » : elle s'allume et s'éteint aussi pendant la balade.
@@ -328,6 +341,7 @@ func _creer_menu() -> void:
 	menu = MenuPause.new()
 	add_child(menu)
 	menu.reprendre.connect(_mettre_en_pause.bind(false))
+	menu.reglages_ouverts.connect(_cacher_l_ecran)
 	menu.quitter.connect(func() -> void: get_tree().quit())
 	menu.menu_principal.connect(func() -> void:
 		get_tree().paused = false
@@ -369,6 +383,16 @@ func _montrer_materiel() -> void:
 	if not Ameliorations.memes(r.pieces_essai, r.pieces_montees):
 		choix.push_front(GARDER)
 	materiel.ouvrir(r.pieces_essai, r.pieces_montees, choix)
+
+
+## Pendant les réglages : plus de compteur ni de boutons, seulement le jeu. Puis chacun revient comme il était.
+func _cacher_l_ecran(oui: bool) -> void:
+	if oui:
+		_caches.assign(get_children().filter(func(n: Node) -> bool: return n is CanvasLayer and n != menu and (n as CanvasLayer).visible))
+	for c: CanvasLayer in _caches:
+		c.visible = not oui
+	if not oui:
+		_caches.clear()
 
 
 func _mettre_en_pause(oui: bool) -> void:

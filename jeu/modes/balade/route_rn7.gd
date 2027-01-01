@@ -28,7 +28,7 @@ func _creer_monde() -> void:
 		var pres := PackedVector2Array()
 		var loin := PackedVector2Array()
 		for i in range(0, rn7.points.size(), 4):
-			for bande: Array in [[pres, rn7.largeur / 2.0], [loin, TERRE_AUTOUR]]:
+			for bande: Array in [[pres, rn7.largeurs[i] / 2.0], [loin, TERRE_AUTOUR]]:
 				var p: Vector3 = rn7.points[i] + rn7.droites[i] * cote * float(bande[1])
 				(bande[0] as PackedVector2Array).append(Vector2(p.x, p.z))
 		loin.reverse()

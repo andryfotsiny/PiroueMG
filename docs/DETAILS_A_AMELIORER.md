@@ -113,9 +113,10 @@ Aucune demande pour l'instant : on construit d'abord avec la vidéo.
 - Piste d'essai : couleurs du goudron, de la terre et du sol estimées. Portiques, bornes et mur du fond inventés. 
   Paysage : plantes, maisons, collines et montagne inventées ; tailles, distances et couleurs estimées. On traverse les arbres.
   Temps, vitesses et freinages : valeurs du jeu, sans mesure sur le vrai G6. Images/s sur le S22 : piste nue, de nuit : 61,5. Avec le paysage, de jour, tous les effets allumés : 56,1 (un seul passage, 0 perdue). Objectif 60 pas encore atteint.
-- **RN7** : largeur (6 m), lignes peintes, terre du bord, parapets, piles des ponts et couleurs du sol estimés. Hauteurs d'un satellite, à 30 m
-  près : la bosse au km 0,2 est à vérifier. Largeur : 6 m, choisis par Michel, qui a lu 5 à 6 m
-  pour la plateforme dans un document de la Banque mondiale (document pas encore vérifié). Bornes et poteaux : formes simples et places
+- **RN7** : largeur (6 m, et 7 m dans trois villages), lignes peintes, terre du bord, parapets, piles des ponts et couleurs du sol estimés. Hauteurs d'un satellite, à 30 m
+  près : la bosse au km 0,2 est à vérifier. Largeur en campagne : 6 m, choisis par Michel, qui a lu 5 à 6 m
+  pour la plateforme dans un document de la Banque mondiale (document pas encore vérifié). Villages : là où les maisons d'OpenStreetMap touchent la route ; leurs 7 m n'ont aucune source.
+  Au km 4,2, un mur est à 0,6 m du goudron. Bornes et poteaux : formes simples et places
   inventées, sans photo ; pas de chiffre sur les bornes ni de fils entre les poteaux. Vent calculé, pas enregistré. Décor estimé : maisons de 5 sortes, arbres,
   buissons ; aucune photo de la RN7. Pylônes, arrêt de bus et 7 bâtiments trop près de la route : pas dessinés. Largeur des ruisseaux estimée,
   bord de l'eau un peu en escalier vu d'en haut, et le ruisseau du km 0,97 s'arrête juste avant le pont. Une trace GPS et des vidéos corrigeront la route.

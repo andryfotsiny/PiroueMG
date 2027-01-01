@@ -41,7 +41,7 @@ func suite():
 	# les 5 km
 	poser(b,R.depart); b.pilote=PiloteAuto.new(); var large=0.0; var haut=0.0; var n_max=0; var trou=0; var t=0
 	while b._indice_route<R.arrivee and t<36000:
-		await physics_frame; t+=1; large=maxf(large,absf(R.eloignement(m.position)-RouteReelle.VOIE)); haut=maxf(haut,absf(m.position.y-b.route.points[b._indice_route].y)); n_max=maxi(n_max,b.route_3d.nombre_de_morceaux())
+		await physics_frame; t+=1; large=maxf(large,absf(R.eloignement(m.position)-R.largeur(m.position)*RouteReelle.VOIE)); haut=maxf(haut,absf(m.position.y-b.route.points[b._indice_route].y)); n_max=maxi(n_max,b.route_3d.nombre_de_morceaux())
 		if t%60==0: trou+=int(not b.route_3d._morceaux.has(Vector3i(0,(b._indice_route+20)/RouteReelle3D.TRONCON,0)))
 	print("5 km en %.0f s, écart %.2f m, hauteur %.2f m, %d morceaux au plus sur %d"%[t/60.0,large,haut,n_max,b.route_3d._centres.size()])
 	ok("5 km faits sans sortir de la voie",b._indice_route>=R.arrivee and large<1.4); ok("toujours posé sur la route",haut<.3); ok("jamais de trou devant",trou==0); ok("les morceaux loin sont enlevés",n_max<b.route_3d._centres.size()*.75)

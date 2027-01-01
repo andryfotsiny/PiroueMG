@@ -58,7 +58,7 @@ Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `
 | `jeu/interface/compteur/` | vitesse, distance, images par seconde |
 | `jeu/interface/vue_libre/` | gestes et boutons de la vue libre (regarder autour du scooter, ou le paysage) |
 | `jeu/interface/pause/` | menu de pause |
-| `jeu/interface/menus/` | menu principal, options, pilote, galerie |
+| `jeu/interface/menus/` | menu principal, réglages (`page_reglages.gd`, une ligne = `ligne_reglage.gd`), pilote, galerie |
 | `outils/essais/` | essais automatiques du jeu : `GODOT=chemin outils/essais/lancer.sh` |
 | `outils/photos/` | convertit les photos `.heic` du téléphone en `.jpg` |
 | `outils/blender/` | construit le scooter, ses échappements, le pilote, les deux maisons, le passage, le garage et les murs de la cour. Pièces communes : `pieces.py`, règles : `GUIDE_DECOR.md` : `blender --background --python outils/blender/creer_moto.py` |

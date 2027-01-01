@@ -4,7 +4,7 @@ extends RefCounted
 ## préparé par outils/sources/preparer_route.py. Sait donner la hauteur du sol à n'importe quel endroit.
 
 const FICHIER := "res://donnees/route_rn7.json"
-const VOIE := 1.5                        # m à droite du milieu, le quart de la largeur : on roule à droite
+const VOIE := 0.25                       # part de la largeur, à droite du milieu : on roule à droite
 const BAS_COTE := 3.0                    # m de terre de chaque côté, estimé
 const FENETRE := 25                      # points regardés autour du dernier endroit connu
 
@@ -68,7 +68,7 @@ class Grille:
 var points: Array[Vector3] = []          # le milieu de la route, tous les `pas` mètres
 var droites := PackedVector3Array()      # vers la droite, à plat, à chaque point
 var pas := 3.0
-var largeur := 6.0
+var largeurs := PackedFloat32Array()     # du goudron, à chaque point : 6 m en campagne, 7 m dans les villages
 var depart := 0
 var arrivee := 0
 var ponts: Array[Vector2i] = []          # premier et dernier point
@@ -83,7 +83,6 @@ static func charger() -> RouteReelle:
 	var d: Dictionary = (load(FICHIER) as JSON).data
 	var r := RouteReelle.new()
 	r.pas = d["pas"]
-	r.largeur = d["largeur"]
 	r.depart = int(d["depart"])
 	r.arrivee = int(d["arrivee"])
 	r.credit = d["credit"]
@@ -94,9 +93,37 @@ static func charger() -> RouteReelle:
 		r.droites.append(Vector3(-v.z, 0.0, v.x).normalized())
 	for p: Array in d["ponts"]:
 		r.ponts.append(Vector2i(int(p[0]), int(p[1])))
+	r._calculer_largeurs(d)
 	r.relief = Grille.new(d["relief"])
 	r.horizon = Grille.new(d["horizon"])
 	return r
+
+
+## Un village est plus large. La route s'élargit doucement avant et se resserre après.
+func _calculer_largeurs(d: Dictionary) -> void:
+	largeurs.resize(points.size())
+	for i in points.size():
+		var part := 0.0
+		for v: Array in d["villages"]:
+			var dehors := maxf(maxf(float(v[0]) - i, i - float(v[1])), 0.0) * pas
+			part = maxf(part, 1.0 - dehors / float(d["passage"]))
+		largeurs[i] = lerpf(d["largeur"], d["largeur_village"], smoothstep(0.0, 1.0, part))
+
+
+## Largeur du goudron à cet endroit.
+func largeur(p: Vector3) -> float:
+	var i := _plus_proche(p)
+	return _largeur_apres(i, (p - points[i]).dot(_vers_avant(i)))
+
+
+func _vers_avant(i: int) -> Vector3:
+	return Vector3(droites[i].z, 0.0, -droites[i].x)
+
+
+## `avance` : m après le point i (ou avant, si négatif).
+func _largeur_apres(i: int, avance: float) -> float:
+	var voisin := clampi(i + (1 if avance > 0.0 else -1), 0, points.size() - 1)
+	return lerpf(largeurs[i], largeurs[voisin], clampf(absf(avance) / pas, 0.0, 1.0))
 
 
 ## La voie de droite, pour le départ, le pilote automatique et les kilomètres.
@@ -105,8 +132,8 @@ func voie() -> DonneesRoute:
 	v.source = "osm"
 	v.revetement = "goudron"
 	for i in points.size():
-		v.points.append(points[i] + droites[i] * VOIE)
-		v.largeurs.append(largeur)
+		v.points.append(points[i] + droites[i] * largeurs[i] * VOIE)
+		v.largeurs.append(largeurs[i])
 		v.reel.append(true)
 	return v
 
@@ -121,11 +148,10 @@ func sur_un_pont(i: int) -> bool:
 ## Hauteur du sol : le goudron, puis la terre du bord qui descend un peu, puis le relief.
 func hauteur(p: Vector3) -> float:
 	var i := _plus_proche(p)
-	var bord := largeur / 2.0
 	var a := points[i]
-	var le_long := Vector3(droites[i].z, 0.0, -droites[i].x)          # vers l'avant
 	var ecart := p - a
-	var avance := ecart.dot(le_long)
+	var avance := ecart.dot(_vers_avant(i))
+	var bord := _largeur_apres(i, avance) / 2.0
 	var cote := absf(ecart.dot(droites[i]))
 	if cote > bord + BAS_COTE or absf(avance) > pas * 2.0:
 		return relief.hauteur(p)
@@ -139,8 +165,10 @@ func hauteur(p: Vector3) -> float:
 ## Ce que le sol tient, en part du goudron sec : le bord de la route est en terre.
 func adherence(p: Vector3) -> float:
 	var i := _plus_proche(p)
-	var cote := absf((p - points[i]).dot(droites[i]))
-	return lerpf(Pneus.SOLS["goudron"], Pneus.SOLS["terre"], smoothstep(largeur / 2.0, largeur / 2.0 + 0.3, cote))
+	var ecart := p - points[i]
+	var cote := absf(ecart.dot(droites[i]))
+	var bord := _largeur_apres(i, ecart.dot(_vers_avant(i))) / 2.0
+	return lerpf(Pneus.SOLS["goudron"], Pneus.SOLS["terre"], smoothstep(bord, bord + 0.3, cote))
 
 
 ## Distance à plat jusqu'au milieu de la route.

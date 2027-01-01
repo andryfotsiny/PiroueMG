@@ -333,3 +333,15 @@
 167. **La caméra est proche par défaut.** Le pilote prend plus de place à l'image et la route défile plus vite. Normale et Loin restent au choix.
 168. **Le corps du pilote suit les forces, pas les touches** : une roue bloquée ou un frein seul le poussent moins qu'un vrai gros freinage.
 169. **En vue libre, on conduit encore.** Un doigt qui tourne la caméra n'appuie jamais sur une touche en passant dessus.
+170. **RN7 : 7 m dans les villages, 6 m ailleurs** (choix de Michel, complète la 141). Villages : km 0 à 0,7, km 3,4 à 3,6, km 4,1 à 4,4. La route
+    s'élargit sur 40 m ; les ponts restent à 6 m. Estimé. Les largeurs sont dans `route_rn7.json`, écrites par `preparer_route.py`. Essai : `largeur.gd`.
+171. **Un seul menu Réglages, en cinq onglets** (Caméra, Conduite, Commandes, Graphismes, Son) à la place des trois pages d'options. Une ligne par réglage,
+    son explication à droite. Pendant une balade, le jeu se voit derrière : assombri, pas flouté, car un flou coûterait des images par seconde.
+172. **« Réinitialiser » demande deux appuis** et ne touche que l'onglet ouvert. « Commandes » remet aussi les boutons déplacés à leur place.
+173. **Fluide, Équilibré, Beau** sont les anciens « Tout éteint », « Normal » et « Tout allumé » : les choix déjà gardés restent bons.
+174. **Angle de vue** : 8° de plus ou de moins que l'angle du lieu, au bout du curseur. Au milieu, rien ne change. Vue de derrière et vue guidon.
+175. **Sensibilité du volant à l'écran** : elle change le début du geste, pas la fin. À fond, le scooter tourne pareil en Douce et en Vive, pour pouvoir
+    toujours éviter un mur. Le même réglage sert au gyroscope.
+176. **Trois voies de son** (Moteur, Vent, Chocs) dans `default_bus_layout.tres`. Pneus, freins, klaxon et clignotants suivent le volume général. Le jeu est muet
+    en pause : le menu joue donc un petit bout du son quand on lâche son curseur.
+177. **Herbe : Non, Peu (4 touffes sur 10), Normale.** On cache une partie des touffes déjà placées : rien à recalculer. « Fluide » met Peu.

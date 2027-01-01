@@ -5,11 +5,12 @@ extends Control
 signal ferme
 
 var contenu: VBoxContainer
+var fond := ColorRect.new()
+var retour: Button
 
 
 func _init(titre: String) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var fond := ColorRect.new()
 	fond.color = StyleMenu.FOND
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
@@ -28,7 +29,8 @@ func _init(titre: String) -> void:
 	var nom := StyleMenu.etiquette(titre, 46, StyleMenu.TEXTE, true)
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tete.add_child(nom)
-	tete.add_child(StyleMenu.bouton("Retour", fermer, 190))
+	retour = StyleMenu.bouton("Retour", fermer, 190)
+	tete.add_child(retour)
 
 
 func fermer() -> void:
@@ -47,23 +49,6 @@ func ajouter_ligne(nom: String, reglage: Control) -> void:
 	reglage.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(reglage)
 	contenu.add_child(ligne)
-
-
-## Des boutons côte à côte, un seul choisi. Chaque choix est gardé tout de suite.
-func choix(noms: Array[String], actuel: int, changer: Callable) -> HBoxContainer:
-	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", 12)
-	var groupe := ButtonGroup.new()
-	for i in noms.size():
-		var b := StyleMenu.bouton(noms[i], func() -> void:
-			changer.call(i)
-			_garder())
-		b.toggle_mode = true
-		b.button_group = groupe
-		b.set_pressed_no_signal(i == actuel)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ligne.add_child(b)
-	return ligne
 
 
 func _garder() -> void:

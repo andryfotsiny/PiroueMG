@@ -23,6 +23,14 @@ class RouteRn7(unittest.TestCase):
         self.assertIn("Copernicus", self.r["credit_altitude"])
         self.assertEqual(self.r["largeur_precision"], "estimée")
 
+    def test_villages_plus_larges_mais_pas_les_ponts(self):
+        r = self.r
+        self.assertEqual((r["largeur"], r["largeur_village"], len(r["villages"])), (6.0, 7.0, 3))
+        marge = r["passage"] / r["pas"]
+        for a, b in r["villages"]:
+            for c, d in r["ponts"]:
+                self.assertTrue(b + marge < c or d < a - marge)
+
     def test_cinq_kilometres_sans_saut(self):
         p = self.r["points"][self.r["depart"]:self.r["arrivee"] + 1]
         pas = [math.dist(a[:2], b[:2]) for a, b in zip(p, p[1:])]

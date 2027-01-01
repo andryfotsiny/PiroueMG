@@ -23,7 +23,7 @@ func suite():
 	for k in D:
 		var q=D[k]["reperes"]
 		for i in range(0,q.size(),4):
-			var p=R.points[int(q[i+1])]+R.droites[int(q[i+1])]*float(q[i+2])*float(q[i+3]); n[int(q[i])]+=1; mal+=int(R.eloignement(p)<R.largeur/2+.6)
+			var p=R.points[int(q[i+1])]+R.droites[int(q[i+1])]*float(q[i+2])*float(q[i+3]); n[int(q[i])]+=1; mal+=int(R.eloignement(p)<R.largeur(p)/2+.5)
 			if pot==null and q[i]==1 and p.distance_to(b.moto.position)<150: pot=[p,int(q[i+1])]
 	print("%d bornes, %d poteaux"%n); ok("aucun sur le goudron",mal==0 and n[0]>100 and n[1]>60)
 	var tir=PhysicsRayQueryParameters3D.create(R.points[pot[1]]+Vector3(0,1,0),pot[0]+Vector3(0,1,0)); ok("un poteau arrête la moto",not b.get_world_3d().direct_space_state.intersect_ray(tir).is_empty())

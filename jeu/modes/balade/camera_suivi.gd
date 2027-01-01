@@ -65,6 +65,7 @@ var guidon := false
 var libre := false
 var paysage := false
 var champ_arriere := 70.0
+var ouverture := 0.0                              # degrés en plus ou en moins, choisis par le joueur
 var distance := 6.0
 var hauteur := 2.6
 var hauteur_choisie := 1                          # place dans HAUTEURS
@@ -106,7 +107,7 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 		return
 	_suivre_les_forces(moto, poids >= 1.0, get_process_delta_time())
 	var vite := smoothstep(VITESSES.x, VITESSES.y, moto.vitesse)
-	fov = CHAMP_GUIDON + OUVERTURE_GUIDON * vite if guidon else champ_arriere + OUVERTURE * vite + REGLAGES.ouverture_deg * recule
+	fov = ouverture + (CHAMP_GUIDON + OUVERTURE_GUIDON * vite if guidon else champ_arriere + OUVERTURE * vite + REGLAGES.ouverture_deg * recule)
 	var pose := moto.get_global_transform_interpolated()      # là où la moto est dessinée, même entre deux calculs
 	var tourne := pose.basis.get_euler()
 	if guidon:

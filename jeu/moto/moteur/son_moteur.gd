@@ -30,6 +30,7 @@ var _force := 0.0
 
 
 func _ready() -> void:
+	bus = &"Moteur"
 	unit_size = 5.0                      # m : à cette distance, le son a sa force normale
 	attenuation_filter_cutoff_hz = 20500.0
 	var voix := AudioStreamPolyphonic.new()

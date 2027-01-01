@@ -29,23 +29,17 @@ func glisser(p,q):          # souris -> doigt emule, comme sur le PC
 func bt(n,t):
 	for b in n.find_children("*","Button",true,false):
 		if b.text==t: return b
+func onglet(P,nom): await clic(P.onglets[P.ONGLETS.find(nom)]); await att(.05)
+func apres(P,nom): await clic(P.lignes[nom].find_child("Apres",true,false))
 func suite():
 	var m=current_scene; var r=ReglagesJoueur.actuels()
 	print("ecran ",root.get_visible_rect().size); await img("n1.png")
 	ok("COURSE ouverte",not m.cartes["COURSE"].disabled)
 	await clic(m.cartes["RANDONNÉE"]); ok("RANDONNEE ne lance rien",current_scene==m and m._page==null)
 	await clic(m.cartes["MULTIJOUEUR"]); ok("MULTI ne lance rien",m._page==null); ok("GARAGE ouvert",not m.cartes["GARAGE"].disabled)
-	await clic(m.cartes["OPTIONS"]); ok("page options",m._page is PageOptions)
-	await img("n2.png"); await clic(bt(m._page,"Régler les graphismes")); var gr=m._page._graphismes; ok("page graphismes",gr!=null and r.mode_graphique==1 and root.msaa_3d==1)
-	await clic(gr._modes[2]); var tous=true; for n in r.EFFETS: tous=tous and r.effet(n) and gr._effets[n].text.ends_with("OUI")
-	ok("tout allume",tous); await img("n9.png")
-	await clic(gr._modes[0]); ok("tout eteint",is_equal_approx(root.scaling_3d_scale,.7) and root.msaa_3d==0 and not r.effet("ombres"))
-	await clic(gr._effets["ombres"]); ok("un seul effet : au choix",r.mode_graphique==3 and r.effet("ombres") and not r.effet("reflets") and not gr._modes[0].button_pressed); await img("n10.png")
-	m._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.1); ok("retour ferme seulement les graphismes",m._page!=null and not is_instance_valid(gr)); await att(.4)
-	var sl=m._page.find_children("*","HSlider",true,false)[0]; await clic(sl); ok("son %.2f"%r.volume,absf(r.volume-.5)<.06 and absf(AudioServer.get_bus_volume_db(0)-linear_to_db(r.volume))<.1)
-	await clic(bt(m._page,"Grands")); await clic(bt(m._page,"À gauche")); ok("commandes",r.taille_boutons==2 and r.gaucher)
-	await clic(bt(m._page,"Gyroscope")); await clic(bt(m._page,"Vive")); ok("gyroscope",r.gyroscope and r.sensibilite==2); await img("n2b.png")
-	await clic(bt(m._page,"Placer les touches")); var pl=m._page._placement; var T=pl.touches; await img("n7.png")
+	await clic(m.cartes["RÉGLAGES"]); var P=m._page; ok("page réglages",P is PageReglages and P.onglets.size()==5 and P.fond.color.a==1.0)
+	await onglet(P,"Commandes"); await apres(P,"Taille des boutons"); await apres(P,"Côté du gaz"); await apres(P,"Tourner avec"); await apres(P,"Sensibilité"); ok("commandes",r.taille_boutons==2 and r.gaucher and r.gyroscope and r.sensibilite==2)
+	await apres(P,"Place des boutons"); var pl=P._placement; var T=pl.touches; await img("n7.png")
 	var r0=T.rectangle("recul"); await glisser(r0.get_center(),r0.get_center()+Vector2(180,-260)); var r1=T.rectangle("recul")
 	ok("touche deplacee",(r1.get_center()-r0.get_center()).distance_to(Vector2(180,-260))<2.0 and T.choisie=="recul" and T.doigts.is_empty())
 	await clic(bt(pl,"Plus grand")); await clic(bt(pl,"Plus grand")); ok("touche agrandie",T.rectangle("recul").size.x>r1.size.x*1.2)
@@ -54,13 +48,14 @@ func suite():
 	var g=ResourceLoader.load(ReglagesJoueur.FICHIER,"",ResourceLoader.CACHE_MODE_IGNORE); ok("places gardees",g.places.has("recul") and g.tailles["recul"]>1.2)
 	await glisser(T.rectangle("vue").get_center(),T.rectangle("pause").get_center()); ok("touches collees : prevenu",pl._aide.text==PlacerTouches.COLLEES)
 	m._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.1); ok("retour ferme seulement les touches",m._page!=null and not is_instance_valid(pl)); await att(.4)
-	await clic(bt(m._page,"Placer les touches")); pl=m._page._placement; await clic(bt(pl,"Tout remettre")); ok("tout remettre",r.places.is_empty() and r.tailles.is_empty() and not pl.touches.collees()); await clic(bt(pl,"Terminé"))
+	await apres(P,"Place des boutons"); pl=P._placement; await clic(bt(pl,"Tout remettre")); ok("tout remettre",r.places.is_empty() and r.tailles.is_empty() and not pl.touches.collees()); await clic(bt(pl,"Terminé"))
+	await onglet(P,"Graphismes"); await apres(P,"Ombres du soleil"); await apres(P,"Ombres du soleil"); ok("un effet changé : au choix",r.mode_graphique==3 and r.effet("ombres"))
 	await clic(bt(m._page,"Retour")); ok("fermee",m._page==null)
 	await clic(m.cartes["PILOTE"]); m._page.find_children("*","LineEdit",true,false)[0].text="Essai"; m._page.find_children("*","LineEdit",true,false)[0].text_changed.emit("Essai"); await img("n3.png")
 	m._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.1); ok("retour telephone ferme la page",m._page==null and m.cartes["PILOTE"].sous_titre=="Essai")
 	await clic(m.cartes["GALERIE"]); await clic(bt(m._page,">")); ok("galerie",m._page._place==1); await img("n4.png"); await clic(bt(m._page,"Retour"))
 	await clic(m.cartes["COURSE"]); ok("cartes de la course",m._page is PageCartes and m._page.cartes.size()==3 and m._page.cartes["rn7"].disabled); await clic(bt(m._page,"Retour"))
-	await clic(m.cartes["BALADE"]); ok("cartes de la balade",m._page is PageCartes and m._page.cartes.size()==2); await clic(m._page.cartes["cour"])
+	await clic(m.cartes["BALADE"]); ok("cartes de la balade",m._page is PageCartes and m._page.cartes.size()==2); await clic(m._page.cartes["rn7"])
 	for i in 150:          # le chargement prend le temps qu'il faut, 15 s au plus
 		if current_scene!=null and current_scene.get("moto")!=null: break
 		await att(.1)
@@ -76,8 +71,12 @@ func suite():
 	Input.action_press("gaz"); await att(2.0); Input.action_release("gaz"); await img("n5.png")
 	b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); ok("retour double = pause",paused); b._mettre_en_pause(true); await att(.1); await img("n6.png"); ok("distance gardee %.1f"%r.distance_totale,absf(r.distance_totale-b.moto.distance)<.01)
 	await clic(bt(b.menu,"Menu principal")); await att(.4); ok("retour au menu",current_scene.get("cartes")!=null and not paused)
-	var f=ResourceLoader.load(ReglagesJoueur.FICHIER,"",ResourceLoader.CACHE_MODE_IGNORE); ok("fichier garde",f.nom_pilote=="Essai" and f.mode_graphique==3 and f.effets["ombres"] and not f.effets["reflets"] and f.gaucher and f.gyroscope and f.sensibilite==2 and f.distance_totale>1)
-	await clic(current_scene.cartes["BALADE"]); await clic(current_scene._page.cartes["cour"]); await att(1.2); ok("2e balade",current_scene.get("moto")!=null and not paused); quit()
+	var f=ResourceLoader.load(ReglagesJoueur.FICHIER,"",ResourceLoader.CACHE_MODE_IGNORE); ok("fichier garde",f.nom_pilote=="Essai" and f.mode_graphique==3 and f.effets["ombres"] and f.effets["reflets"] and f.gaucher and f.gyroscope and f.sensibilite==2 and f.distance_totale>1)
+	await clic(current_scene.cartes["BALADE"]); await clic(current_scene._page.cartes["rn7"])
+	for i in 150:
+		if current_scene!=null and current_scene.get("moto")!=null: break
+		await att(.1)
+	await att(.5); ok("2e balade",current_scene.get("moto")!=null and not paused); quit()
 
 func doigt(i,p,on):
 	var ev=InputEventScreenTouch.new(); ev.index=i; ev.pressed=on; ev.position=p; root.push_input(ev); await att(.08)

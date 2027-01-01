@@ -22,26 +22,31 @@ var force_freins := 0.0
 var force_vent := 0.0
 var force_crisse := 0.0
 var force_frotte := 0.0
+var _voix: Array[AudioStreamPlaybackPolyphonic] = []      # une par bruit
 var _numeros: Array[int] = []
+var _vent := AudioStreamPlayer3D.new()   # à part : le joueur règle son volume
 var _angle := 0.0
 
 @onready var _moto: MotoPhysique = get_parent()
 
 
 func _ready() -> void:
-	unit_size = 5.0
-	volume_db = VOLUME_DB
-	max_db = VOLUME_DB + 1.0
-	var voix := AudioStreamPolyphonic.new()
-	voix.polyphony = 5
-	stream = voix
-	play()
-	var lecture := get_stream_playback() as AudioStreamPlaybackPolyphonic
+	_vent.bus = &"Vent"
+	add_child(_vent)
+	for lecteur: AudioStreamPlayer3D in [self, _vent]:
+		lecteur.unit_size = 5.0
+		lecteur.volume_db = VOLUME_DB
+		lecteur.max_db = VOLUME_DB + 1.0
+		var voix := AudioStreamPolyphonic.new()
+		voix.polyphony = 5
+		lecteur.stream = voix
+		lecteur.play()
 	for boucle: AudioStreamWAV in [PNEUS, FREINS, VENT, CRISSE, FROTTE]:
 		if boucle.loop_mode == AudioStreamWAV.LOOP_DISABLED:
 			boucle.loop_end = roundi(boucle.get_length() * boucle.mix_rate)
 			boucle.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		_numeros.append(lecture.play_stream(boucle, 0.0, -80.0))
+		_voix.append((_vent if boucle == VENT else self).get_stream_playback() as AudioStreamPlaybackPolyphonic)
+		_numeros.append(_voix[-1].play_stream(boucle, 0.0, -80.0))
 
 
 func _process(dt: float) -> void:
@@ -66,6 +71,5 @@ func _process(dt: float) -> void:
 
 
 func _regler(voix: int, force: float, hauteur: float) -> void:
-	var lecture := get_stream_playback() as AudioStreamPlaybackPolyphonic
-	lecture.set_stream_volume(_numeros[voix], linear_to_db(maxf(force, 0.0001)))
-	lecture.set_stream_pitch_scale(_numeros[voix], hauteur)
+	_voix[voix].set_stream_volume(_numeros[voix], linear_to_db(maxf(force, 0.0001)))
+	_voix[voix].set_stream_pitch_scale(_numeros[voix], hauteur)

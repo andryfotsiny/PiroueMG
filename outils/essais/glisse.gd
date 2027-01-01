@@ -79,5 +79,5 @@ func tenue():
 		if not m.a_terre: b.moteur.demarrer()          # une chute cale le moteur
 		var avant=m.a_terre; await physics_frame; t+=1; g=maxf(g,m.pneus.glisse); j=(b._indice_route-R.depart)*R.pas/1000.0
 		if m.a_terre and not avant: chutes.append("%.2f"%j)
-		if R.eloignement(m.position)>R.largeur/2+.4: hors["%.1f"%j]=1
+		if R.eloignement(m.position)>R.largeur(m.position)/2+.4: hors["%.1f"%j]=1
 	print("RN7 %s : %.0f s, km %.1f, plus forte glisse %.2f, %d chute(s) aux km %s, hors du goudron aux km %s"%[k,t/60.0,j,g,chutes.size(),chutes,hors.keys()]); quit()

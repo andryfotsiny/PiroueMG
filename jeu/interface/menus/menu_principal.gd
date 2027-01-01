@@ -85,7 +85,7 @@ func _petites_cartes() -> Control:
 	_ajouter(ligne, CarteMenu.creer_simple("PILOTE", "pilote"), func() -> void: _ouvrir(PagePilote.new()))
 	_ajouter(ligne, CarteMenu.creer_simple("GALERIE", "galerie"), func() -> void:
 		_ouvrir(PageGalerie.new(CAPTURES)))
-	_ajouter(ligne, CarteMenu.creer_simple("OPTIONS", "options"), func() -> void: _ouvrir(PageOptions.new()))
+	_ajouter(ligne, CarteMenu.creer_simple("RÉGLAGES", "options"), func() -> void: _ouvrir(PageReglages.new()))
 	_ajouter(ligne, CarteMenu.creer_simple("QUITTER", "quitter"), func() -> void: get_tree().quit())
 	return ligne
 

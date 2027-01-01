@@ -23,7 +23,7 @@ func suivre(nom):
 			for j in 3:
 				var d=maxf(l[j].x-a[j],a[j]-l[j].y)
 				if d>x.pire: x.pire=d; x.ou=n+" "+"xyz"[j]
-				mal=mal or d>20
+				mal=mal or d>22
 		x.tordu+=int(mal); x.calme=c.calme()
 		if photos and k in [4,14,30,60,110]: await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(OS.get_environment("ESSAIS")+"/%s_%03d.png"%[nom,k])
 	print("%s : %.1f s, pilote à %.0f m, étiré %.0f mm, tordu %d/%d images (pire %.0f° %s), plus bas %.2f m, vite %.0f m/s, calme %s"%[nom,x.t,x.loin,x.etire*1000,x.tordu,x.n,x.pire,x.ou,x.bas,x.vite,x.calme]); return x

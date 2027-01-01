@@ -10,6 +10,9 @@ enum Distance { PROCHE, NORMALE, LOIN }
 enum Vibration { NON, PETITE, FORTE }
 enum Mouvement { NON, DOUX, FORT }
 enum Niveau { DEBUTANT, REALISTE }
+enum Herbe { NON, PEU, NORMALE }
+
+signal camera_changee                            # à part de « changed » : un curseur peut bouger sans tout refaire
 
 const FICHIER := "user://reglages.tres"
 const NOM_PILOTE := "Pilote"
@@ -29,10 +32,17 @@ const EFFETS := {                                # effet -> nom dans le menu, po
 const EFFETS_NORMAUX := ["ombres", "reflets", "fumee", "poussiere", "contact", "relief", "lissage", "nettete"]
 const ECHELLE_BOUTONS := [0.85, 1.0, 1.3]
 const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourner à fond
+const COURBE_VOLANT := [1.45, 1.0, 0.7]          # sous 1 : il tourne plus dès le début du geste. À fond, c'est pareil
+const PART_HERBE := [0.0, 0.4, 1.0]
+const OUVERTURE_VUE := 8.0                       # degrés en plus ou en moins au bout du curseur
 
 @export var mode_graphique := Mode.NORMAL
 @export var effets: Dictionary[String, bool] = {}       # seulement pour le mode AU_CHOIX
+@export var herbe := Herbe.NORMALE                      # pareil
 @export_range(0.0, 1.0) var volume := 0.8
+@export_range(0.0, 1.0) var volume_moteur := 1.0
+@export_range(0.0, 1.0) var volume_vent := 1.0
+@export_range(0.0, 1.0) var volume_chocs := 1.0
 @export var taille_boutons := Taille.NORMAUX
 @export var gaucher := false                     # gaz à gauche, direction à droite
 @export var places: Dictionary[String, Vector2] = {}      # touche déplacée -> son milieu, en part de l'écran
@@ -44,19 +54,23 @@ const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourn
 @export var hauteur_camera := Hauteur.NORMALE:    # vue derrière le scooter
 	set(v):
 		hauteur_camera = v
-		emit_changed()
+		camera_changee.emit()
 @export var distance_camera := Distance.PROCHE:   # vue derrière le scooter
 	set(v):
 		distance_camera = v
-		emit_changed()
+		camera_changee.emit()
 @export var vibration := Vibration.FORTE:         # l'image tremble un peu quand on roule vite
 	set(v):
 		vibration = v
-		emit_changed()
+		camera_changee.emit()
+@export_range(0.0, 1.0) var angle_de_vue := 0.5:  # 0 étroit, 1 large
+	set(v):
+		angle_de_vue = v
+		camera_changee.emit()
 @export var mouvement_camera := Mouvement.FORT:   # freinage, accélération, virages, bosses
 	set(v):
 		mouvement_camera = v
-		emit_changed()
+		camera_changee.emit()
 @export var niveau := Niveau.REALISTE:            # débutant : elle glisse sans tomber
 	set(v):
 		niveau = v
@@ -152,8 +166,17 @@ func appliquer(ecran: Viewport) -> void:
 	ecran.scaling_3d_scale = 1.0 if effet("nettete") else NETTETE_BASSE
 	ecran.msaa_3d = Viewport.MSAA_2X if effet("lissage") else Viewport.MSAA_DISABLED
 	Materiaux.choisir_relief(effet("relief"))
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
-	AudioServer.set_bus_mute(0, volume <= 0.0)
+	_regler_son("Master", volume)
+	_regler_son("Moteur", volume_moteur)
+	_regler_son("Vent", volume_vent)
+	_regler_son("Chocs", volume_chocs)
+
+
+## Les voies du son sont dans default_bus_layout.tres. Les autres bruits passent directement dans « Master ».
+func _regler_son(voie: String, part: float) -> void:
+	var i := AudioServer.get_bus_index(voie)
+	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(part, 0.0001)))
+	AudioServer.set_bus_mute(i, part <= 0.0)
 
 
 func effet(nom: String) -> bool:
@@ -169,19 +192,51 @@ func choisir_mode(mode: int) -> void:
 	emit_changed()
 
 
-## Les autres effets gardent leur état, et le mode devient « au choix ».
+## La quantité d'herbe du mode choisi.
+func herbe_du_mode() -> Herbe:
+	match mode_graphique:
+		Mode.ETEINT: return Herbe.PEU
+		Mode.AU_CHOIX: return herbe
+	return Herbe.NORMALE
+
+
+func part_herbe() -> float:
+	return PART_HERBE[herbe_du_mode()]
+
+
+func changer_herbe(combien: Herbe) -> void:
+	_passer_au_choix()
+	herbe = combien
+	emit_changed()
+
+
 func changer_effet(nom: String, oui: bool) -> void:
+	_passer_au_choix()
+	effets[nom] = oui
+	emit_changed()
+
+
+## Les autres effets et l'herbe gardent leur état, et le mode devient « au choix ».
+func _passer_au_choix() -> void:
 	var etats: Dictionary[String, bool] = {}
 	for autre: String in EFFETS:
 		etats[autre] = effet(autre)
-	etats[nom] = oui
+	herbe = herbe_du_mode()
 	effets = etats
 	mode_graphique = Mode.AU_CHOIX
-	emit_changed()
 
 
 func echelle_boutons() -> float:
 	return ECHELLE_BOUTONS[taille_boutons]
+
+
+func courbe_volant() -> float:
+	return COURBE_VOLANT[sensibilite]
+
+
+## Degrés à ajouter à l'image.
+func ouverture_vue() -> float:
+	return (angle_de_vue - 0.5) * 2.0 * OUVERTURE_VUE
 
 
 func angle_gyroscope() -> float:

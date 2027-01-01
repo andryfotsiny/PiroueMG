@@ -26,7 +26,7 @@ Calculé avec la vraie conduite du jeu, sur du plat, plein gaz, sans pièce du g
 | 80 km/h | 0,71 | 0 | non |
 | 105 km/h | 0,93 | 12 | 40 cm, au km 4,9 |
 
-Mesuré avec la route à 6 m. À 7 m, l'adhérence demandée était la même.
+Mesuré avec la route à 6 m partout. À 7 m, l'adhérence demandée était la même. Depuis, trois villages sont à 7 m.
 
 Les 12 virages : km 0,7 ; 1,1 ; 1,5 ; 1,7 ; 1,9 ; 2,15 ; 2,35 ; 2,5 ; 2,8 ; 3,0 ; 3,4 ; 4,85.
 **C'est la cause du « trop facile »** : dans ces virages le jeu donne plus que ce que ses pneus peuvent tenir.
@@ -63,7 +63,7 @@ La force du scooter n'a pas changé. Toutes les valeurs sont estimées.
 | Vent | rien ou presque | 5 fois plus fort qu'à 50 km/h |
 | Pneus | | 1,7 fois plus forts qu'à 50 km/h |
 
-- Options, « Caméra » : hauteur basse (1,6 m), normale (2,2 m) ou haute (2,9 m), et vibration (non, petite, forte).
+- Réglages, « Caméra » : hauteur basse (1,6 m), normale (2,2 m) ou haute (2,9 m), et vibration (non, petite, forte).
 - Bord de la RN7 : 188 bornes et 99 poteaux, « décor estimé ». Un poteau arrête la moto, une borne non.
 - Goudron plus contrasté, aussi sur la piste d'essai.
 - PC, en roulant à 105, moyenne de 5 passages : 59 images/s avant, 67 après. L'écart entre deux passages est plus grand que ça :
@@ -131,7 +131,7 @@ RN7 sans jamais freiner, niveau Réaliste (essai automatique) :
 | 105 km/h, en freinant avant les virages | 0 | non |
 
 - **Débutant** : il glisse sans tomber, et l'aide lâche un peu le frein en virage. **Réaliste** (réglage de départ) : il peut tomber.
-  Options, « Niveau et caméra ».
+  Réglages, « Conduite ».
 - Après une chute : debout au même endroit, à l'arrêt. Sur la piste, on repart de la ligne.
 - La moitié du volant donne maintenant la moitié du virage. Avant, à 60 km/h, un quart du volant suffisait pour pencher à fond.
 - Au clavier, la touche s'arrête à 80 % : sinon elle ferait tomber à chaque virage.
@@ -161,7 +161,7 @@ Garder le doigt sur le frein serre 70 % en un quart de seconde, puis de plus en 
 
 - **ABS** : aucune roue bloquée. 13,1 m sur le sec, 17,9 m sur la terre, debout même en virage. C'est un ABS simple, meilleur qu'un vrai en virage.
 - **Débutant** : ABS toujours mis, et un seul levier serre les deux freins (14,2 m). **Réaliste** : ABS éteint au départ, au choix
-  (Options, « Niveau et caméra »). ABS et type des freins du vrai G6 de Michel : **inconnus**.
+  (Réglages, « Conduite »). ABS et type des freins du vrai G6 de Michel : **inconnus**.
 - La cour garde ses freins d'avant. Essai : `outils/essais/freins.gd`.
 
 ## Étape 5A : pencher avec du poids (31 décembre 2026)
@@ -296,7 +296,7 @@ Au moment de la chute, un objet de 128 kg (`moto/physique/scooter_tombe.gd`) pre
 - Freinage : dès 0,5 m/s², jusqu'à 0,6 m vers l'avant et 2,5° vers le bas. Accélération : 0,45 m en arrière, 1° vers le haut, image 2° plus ouverte.
 - Virage : la caméra penche de 30 % du scooter et regarde un peu vers l'intérieur. Bosses et chocs : un coup dans le ressort.
 - Mesuré sur PC, avec le dépassement : départ plein gaz 0,52 m ; freinage fort 0,68 m et 2,8° ; frein arrière seul 0,46 m ; bosses 1,1 cm (goudron), 2,8 cm (terre).
-- Option « Mouvement caméra » : Non, Doux (la moitié), Fort (par défaut). Elle est à part de « Vibration ».
+- Réglage « Mouvement » : Non, Doux (la moitié), Fort (par défaut). Il est à part de « Secousses » (avant : « Vibration »).
 - La vue guidon garde ses petits mouvements, mais ils passent déjà par le ressort du freinage. Le reste : partie B.
 - Essai : `outils/essais/camera.gd`.
 - **S22, même trajet dans le village, 40 °C** (gaz, deux virages, frein) : 53,5 images/s sans mouvement, 54,5 avec « Fort ». Pas de coût visible.
@@ -326,5 +326,5 @@ Un compteur de scooter montre souvent plus que la vraie vitesse : à vérifier a
 
 ## Se servir des mesures
 
-Options, « Mesures : OUI ». Les chiffres s'affichent à gauche (TEST les cache) et chaque balade écrit un fichier CSV dans `user://mesures`.
+Réglages, « Conduite », « Chiffres de test : Oui ». Les chiffres s'affichent à gauche (TEST les cache) et chaque balade écrit un fichier CSV dans `user://mesures`.
 Les places y sont en mètres du jeu, pas en GPS. Le bouton « Calculs » passe de 60 à 120.

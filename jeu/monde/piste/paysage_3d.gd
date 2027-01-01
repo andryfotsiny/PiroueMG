@@ -9,6 +9,7 @@ const DOSSIER := "res://monde/piste"
 const AVANT := 40.0                              # m de paysage derrière le départ
 const FOND := 720.0                              # m : fin du paysage détaillé, après le mur
 # Herbe
+const HERBE := "herbe"                           # groupe : tous les morceaux d'herbe, ici et sur la RN7
 const MORCEAU_HERBE := 30.0                      # m
 const TOUFFES := 850                             # par morceau et par côté
 const HERBE_LARGE := 26.0                        # m, à partir du bas-côté
@@ -103,7 +104,16 @@ func _herbe(bord: float) -> void:
 			morceau.position.z = z - MORCEAU_HERBE / 2.0
 			morceau.visibility_range_end = HERBE_VISIBLE
 			add_child(morceau)
+			suivre_les_reglages(morceau)
 		z -= MORCEAU_HERBE
+
+
+## Le joueur choisit combien de touffes sont dessinées. Elles sont placées au hasard : en cacher une partie éclaircit partout.
+static func suivre_les_reglages(morceau: MultiMeshInstance3D) -> void:
+	morceau.add_to_group(HERBE)
+	var part := ReglagesJoueur.actuels().part_herbe()
+	morceau.visible = part > 0.0
+	morceau.multimesh.visible_instance_count = ceili(morceau.multimesh.instance_count * part)
 
 
 ## Douze brins qui s'ouvrent vers le dehors. UV.y : 0 au pied, 1 au bout.

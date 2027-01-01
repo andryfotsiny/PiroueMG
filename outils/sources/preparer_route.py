@@ -18,6 +18,9 @@ PAS = 3.0             # m entre deux points : un trait de la ligne du milieu
 MARGE = 90.0          # m de route avant le départ et après l'arrivée
 ARRONDI = 9.0         # m : adoucit les coins du tracé
 LARGEUR = 6.0         # estimée : absente d'OpenStreetMap ; Michel a lu 5 à 6 m (Banque mondiale, document non vérifié)
+LARGEUR_VILLAGE = 7.0 # estimée, choisie par Michel
+VILLAGES = [(-MARGE, 700.0), (3380.0, 3600.0), (4080.0, 4400.0)]     # m après le départ : là où les maisons d'OpenStreetMap touchent la route
+PASSAGE = 40.0        # m pour passer d'une largeur à l'autre, avant et après le village
 PLATEAU, PENTE = 16.0, 60.0          # m : le sol suit la route, puis rejoint l'altitude
 SOUS_ROUTE = 0.12     # m : le sol passe juste sous le goudron
 FINE, AUTOUR = 10.0, 320.0
@@ -82,7 +85,8 @@ def preparer():
     json.dump({
         "source": "osm", "credit": "© les contributeurs d'OpenStreetMap",
         "credit_altitude": "Copernicus DEM GLO-30 © DLR 2010-2014, © Airbus 2014-2018, fourni par l'UE et l'ESA",
-        "revetement": "goudron", "largeur": LARGEUR, "largeur_precision": "estimée", "hauteur_ponts": "estimée",
+        "revetement": "goudron", "largeur": LARGEUR, "largeur_village": LARGEUR_VILLAGE,
+        "villages": [[ind(a), ind(b)] for a, b in VILLAGES], "passage": PASSAGE, "largeur_precision": "estimée", "hauteur_ponts": "estimée",
         "pas": PAS, "depart": ind(0), "arrivee": ind(LONGUEUR), "ponts": [[ind(a), ind(b)] for a, b in ponts],
         "points": [[round(float(a), 2), round(float(b), 2), round(float(c - zero), 3)] for (a, b), c in zip(Q, h)],
         "relief": pose(xs, ys, FINE, F) | {"sols": "".join(map(str, decor.sol.ravel()))}, "horizon": pose(lx, ly, LARGE, H)}, open(SORTIE, "w"), ensure_ascii=False, separators=(",", ":"))

@@ -13,6 +13,7 @@ var dernier := {}                        # nom -> [force, depuis] : sert aussi a
 
 
 func _ready() -> void:
+	bus = &"Chocs"
 	unit_size = 8.0
 	var voix := AudioStreamPolyphonic.new()
 	voix.polyphony = 6

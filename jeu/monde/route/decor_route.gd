@@ -112,7 +112,7 @@ func _calculer_reperes(n: Array, r: Dictionary) -> void:
 		var i := int(n[k + 1])
 		var droite := _route.droites[i]
 		var p := _route.points[i] + droite * float(n[k + 2]) * float(n[k + 3])
-		var part := clampf((float(n[k + 3]) - _route.largeur / 2.0) / RouteReelle.BAS_COTE, 0.0, 1.0)
+		var part := clampf((float(n[k + 3]) - _route.largeurs[i] / 2.0) / RouteReelle.BAS_COTE, 0.0, 1.0)
 		p.y = lerpf(_route.points[i].y, _route.relief.hauteur(p), part) - 0.05
 		var pose := Transform3D(Basis(droite, Vector3.UP, droite.cross(Vector3.UP)), p)
 		_ajouter(lots[int(n[k])], pose, Color.WHITE)
@@ -256,12 +256,12 @@ func calculer_herbe(n: int) -> Array:
 	var lot := PackedFloat32Array()
 	var debut := n * POINTS_HERBE
 	var fin := mini(debut + POINTS_HERBE, _route.points.size() - 1)
-	var bord := _route.largeur / 2.0 + RouteReelle.BAS_COTE - 0.5
 	for i in TOUFFES * 2:
 		var k := hasard.randi_range(debut, fin - 1)
 		var loin := HERBE_LARGE * pow(hasard.randf(), 1.5)
 		if _route.sur_un_pont(k) or _route.sur_un_pont(k + 1):
 			continue
+		var bord := _route.largeurs[k] / 2.0 + RouteReelle.BAS_COTE - 0.5
 		var p := _route.points[k].lerp(_route.points[k + 1], hasard.randf()) + _route.droites[k] * (1.0 if i % 2 else -1.0) * (bord + loin)
 		p.y = _route.relief.hauteur(p)
 		if _route.relief.sorte(p) == 1:
@@ -272,7 +272,9 @@ func calculer_herbe(n: int) -> Array:
 
 
 func poser_herbe(parent: Node3D, t: Array) -> void:
-	_repeter(parent, _touffe, t[0])
+	var morceau := _repeter(parent, _touffe, t[0])
+	if morceau != null:
+		Paysage3D.suivre_les_reglages(morceau)
 
 
 ## Blanche avec le haut rouge. Pas de chiffre : aucune photo d'une vraie borne pour l'instant.
