@@ -257,6 +257,40 @@ def nappe(nom, lignes, mat, vives=None, epais=0.006, niveaux=2):
     return o
 
 
+def facettes(nom, points, faces, mat, vives=(), niveaux=2, pli=0.9, epais=0.004, angle=28):
+    """Coque anguleuse : des points nommés, des faces, et les chemins de points où l'arête reste vive.
+    Le côté gauche est ajouté en miroir. `mat` : un nom, ou un nom par face."""
+    noms = list(points)
+    pts = [points[n] for n in noms]
+    gauche = [i if abs(p[0]) < 1e-6 else len(pts) + k for k, (i, p) in enumerate((i, p) for i, p in enumerate(pts))]
+    tout = pts + [(-x, h, z) for x, h, z in pts]
+    fs = [tuple(noms.index(n) for n in f.split()) for f in faces]
+    ms = [mat] * len(fs) if isinstance(mat, str) else list(mat)
+    o = objet(nom, tout, fs + [tuple(gauche[i] for i in reversed(f)) for f in fs], ms + ms if not isinstance(mat, str) else mat, angle)
+    aretes = set()
+    for chemin in vives:
+        c = [noms.index(n) for n in chemin.split()]
+        for i, j in zip(c, c[1:]):
+            aretes |= {frozenset((i, j)), frozenset((gauche[i], gauche[j]))}
+    plis = o.data.attributes.new("crease_edge", "FLOAT", "EDGE")
+    for e in o.data.edges:
+        plis.data[e.index].value = pli if frozenset(e.vertices) in aretes else 0.0
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(o.data)
+    bm.free()
+    if niveaux:
+        arrondir(o, niveaux, angle)
+    milieu = b(tuple(sum(q[k] for q in tout) / len(tout) for k in range(3))) + Vector((0, -0.06, 0))
+    if sum(f.normal.dot(f.center - milieu) * f.area for f in o.data.polygons) < 0:
+        o.data.flip_normals()
+    if epais:
+        modifier(o, "SOLIDIFY", thickness=epais, offset=-1)
+        lisser(o, angle)
+    return o
+
+
 def texte(nom, mot, taille, centre, droite, haut, mat, penche=0.0, gras=0.0):
     """Mot en relief, posé au point `centre` ; `droite` et `haut` donnent le sens de lecture."""
     c = bpy.data.curves.new(nom, "FONT")

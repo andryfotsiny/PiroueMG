@@ -15,8 +15,6 @@ const ROUTE_JSON := "res://donnees/route.json"
 const MENU := "res://interface/menus/menu_principal.tscn"
 const LIEU_JSON := "res://donnees/lieu.json"
 const GARAGE := "res://garage/garage.tscn"
-const REGLAGES_LIBRES := preload("res://moto/physique/moto_simple.tres")
-const REGLAGES_COUR := preload("res://moto/physique/moto_cour.tres")
 const POINT_DEPART_COUR := 5       # 2,5 m après le début : la caméra a la place derrière la moto
 const CHAMP_VIDEO := 44.8          # angle vertical de la vidéo, en degrés
 const GARDER := "Garder ce montage"
@@ -34,6 +32,8 @@ const PART_TOUCHE := 0.8           # au clavier, on tourne tout ou rien : la tou
 const SCENE_MOTO := preload("res://moto/moto.tscn")
 
 var route: DonneesRoute
+var reglages_libres := MotoChoisie.fiche.route
+var reglages_cour := MotoChoisie.fiche.cour
 var moto: MotoPhysique
 var moteur: MoteurScooter
 var visuel: MotoVisuel
@@ -223,11 +223,11 @@ func _creer_moto() -> void:
 ## La cour a une petite limite de vitesse. Sans limiteur, le scooter y garde toute sa force.
 func _reglages_du_lieu(pieces: Array[String]) -> ReglagesMoto:
 	if not _dans_la_cour():
-		return REGLAGES_LIBRES
+		return reglages_libres
 	if not Ameliorations.sans_limiteur(pieces):
-		return REGLAGES_COUR
-	var libres := REGLAGES_LIBRES.duplicate() as ReglagesMoto
-	libres.guidon_lent = REGLAGES_COUR.guidon_lent          # la cour est étroite : le guidon tourne autant
+		return reglages_cour
+	var libres := reglages_libres.duplicate() as ReglagesMoto
+	libres.guidon_lent = reglages_cour.guidon_lent          # la cour est étroite : le guidon tourne autant
 	return libres
 
 
@@ -337,10 +337,19 @@ func _revenir_sur_la_route() -> void:
 	camera.suivre(moto, 1.0)
 
 
+## Encore par terre, il se relève d'abord.
+func _reparer() -> void:
+	_mettre_en_pause(false)
+	(moto.get_node("Casse") as CasseScooter).reparer()
+	if moto.a_terre:
+		_finir_chute()
+
+
 func _creer_menu() -> void:
 	menu = MenuPause.new()
 	add_child(menu)
 	menu.reprendre.connect(_mettre_en_pause.bind(false))
+	menu.reparer.connect(_reparer)
 	menu.reglages_ouverts.connect(_cacher_l_ecran)
 	menu.quitter.connect(func() -> void: get_tree().quit())
 	menu.menu_principal.connect(func() -> void:
@@ -399,6 +408,8 @@ func _mettre_en_pause(oui: bool) -> void:
 	boutons.relacher()
 	menu.visible = oui
 	get_tree().paused = oui
+	if oui:
+		menu.montrer_reparer((moto.get_node("Casse") as CasseScooter).abimee())
 	if oui:
 		_garder_distance()
 

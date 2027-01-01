@@ -8,7 +8,6 @@ enum Etape { REPOS, DEMARRE, LIBRE, FREINE }     # LIBRE : c'est le joueur qui t
 
 const PISTE := "res://modes/course/course.tscn"
 const MENU := "res://interface/menus/menu_principal.tscn"
-const BASE := preload("res://moto/physique/moto_simple.tres")
 const SCENE_MOTO := preload("res://moto/moto.tscn")
 const DUREE_DEMARRAGE := 1.6             # s : le moteur prend et se calme au ralenti
 const VISEE := Vector3(0, 0.45, 0.0)
@@ -23,6 +22,7 @@ const DECALAGE_COTES := 0.27              # m : la fiche des cotes couvre la dro
 const MARGE_COURBE := Vector2(70, 18)
 const DIRECT_PAR_SECONDE := 8.0          # mises à jour des mesures : plus vite, on ne peut pas les lire
 
+var base := MotoChoisie.fiche.route
 var moto: MotoPhysique
 var moteur: MoteurScooter
 var visuel: MotoVisuel
@@ -80,7 +80,7 @@ func _monter(montage: Array[String], en_mouvement := false) -> void:
 		visuel.echappement.remplacer(pot)
 	else:
 		visuel.echappement.montrer(pot)
-	moto.reglages = Ameliorations.appliquer(BASE, montage)
+	moto.reglages = Ameliorations.appliquer(base, montage)
 	visuel.mouvements.plongee = moto.reglages.plongee
 
 
@@ -91,7 +91,7 @@ func _creer_interface() -> void:
 	ecran.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ecran.gui_input.connect(_tourner_autour)
 	couche.add_child(ecran)
-	page = PageAmeliorer.new(BASE)
+	page = PageAmeliorer.new(base)
 	page.essai_demande.connect(lancer_essai)
 	page.depart_demande.connect(_partir_rouler)
 	page.arret_demande.connect(_arreter)

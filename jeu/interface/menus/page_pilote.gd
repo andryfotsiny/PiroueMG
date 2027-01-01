@@ -25,4 +25,4 @@ func _ready() -> void:
 	ajouter_ligne("Nom", champ)
 	ajouter_ligne("Distance totale", StyleMenu.etiquette(
 			ReglagesJoueur.texte_distance(_reglages.distance_totale), 34, StyleMenu.VERT))
-	ajouter_ligne("Scooter", StyleMenu.etiquette("Kymco G6", 34, StyleMenu.VERT))
+	ajouter_ligne("Scooter", StyleMenu.etiquette(MotoChoisie.fiche.nom, 34, StyleMenu.VERT))

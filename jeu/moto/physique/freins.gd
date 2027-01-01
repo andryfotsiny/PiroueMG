@@ -31,7 +31,7 @@ static func serrer(leviers: Vector2, voulu: Vector2, dt: float) -> Vector2:
 func avancer(leviers: Vector2, r: ReglagesMoto, adherence: float, en_travers: float, vitesse: float, avec_abs: bool, couples: bool, dt: float) -> float:
 	if couples:
 		leviers = Vector2(maxf(leviers.x, leviers.y * COUPLE), maxf(leviers.y, leviers.x * COUPLE))
-	var avant := clampf(MotoPhysique.PART_AVANT + _transfert * MotoPhysique.HAUTEUR_POIDS / (r.empattement * G), 0.0, 1.0)
+	var avant := clampf(r.part_avant + _transfert * r.hauteur_poids / (r.empattement * G), 0.0, 1.0)
 	var poids := Vector2(avant, 1.0 - avant)
 	var tout := adherence * G
 	var en_long := sqrt(maxf(tout * tout - en_travers * en_travers, pow(TRAVERS_MINI * tout, 2.0)))

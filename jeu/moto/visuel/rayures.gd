@@ -18,12 +18,14 @@ static var _matiere: StandardMaterial3D
 
 var nombre := 0
 var _pieces: Array[MeshInstance3D] = []
+var _boites := {}                        # pièce -> la boîte autour d'elle
 var _dessins := {}                       # pièce -> [MeshInstance3D, sommets, normales, images, couleurs, triangles]
 
 
 func installer(pieces: Array[MeshInstance3D]) -> void:
 	_pieces = pieces
 	for p in pieces:
+		_boites[p] = p.mesh.get_aabb()
 		p.mesh.generate_triangle_mesh()      # gardé par le modèle : préparé une seule fois, au chargement
 
 
@@ -38,7 +40,7 @@ func rayer(lieu: Vector3, vers: Vector3, glisse: Vector3, force: float, pres := 
 	var piece: MeshInstance3D = null
 	var loin := pres
 	for p in _pieces:
-		if p.is_visible_in_tree():
+		if p.is_visible_in_tree() and _boites[p].grow(pres).has_point(p.global_transform.affine_inverse() * lieu):      # les autres sont trop loin
 			var touche := _toucher(p, lieu, vers)
 			if not touche.is_empty() and absf(touche["loin"]) < loin:
 				loin = absf(touche["loin"])
@@ -122,12 +124,20 @@ static func modele_vide() -> ArrayMesh:
 			PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN]), PackedColorArray([COULEUR, COULEUR, COULEUR]), PackedInt32Array([0, 1, 2])])
 
 
+## Scooter réparé : plus une trace.
+func effacer() -> void:
+	for d: Array in _dessins.values():
+		(d[0] as MeshInstance3D).queue_free()
+	_dessins.clear()
+	nombre = 0
+
+
 func _dessin_de(piece: MeshInstance3D) -> Array:
 	if not _dessins.has(piece):
 		var dessin := MeshInstance3D.new()
 		dessin.material_override = matiere()
 		dessin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		dessin.layers = piece.layers
+		dessin.layers = RefletsCour.SCOOTER
 		piece.add_child(dessin)
 		_dessins[piece] = [dessin, PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedColorArray(), PackedInt32Array()]
 	return _dessins[piece]

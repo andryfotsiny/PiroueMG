@@ -2,33 +2,29 @@ class_name MotoVisuel
 extends Node3D
 ## Le dessin du scooter. C'est lui qui penche. Le pilote est assis dessus (moto/pilote/).
 ##
-## Le modèle est construit dans Blender par outils/blender/creer_moto.py, aux dimensions du Kymco G6.
+## Le fichier 3D, ses cotes et la liste de ses pièces viennent de la fiche de la moto (moto/fiches/).
 ## Repère : x à droite, y en haut, avant = -z, origine au sol entre les deux roues.
 
 signal clignotant_battu(allume: bool)       # à chaque fois que les clignotants s'allument ou s'éteignent
 
-const MODELE := preload("res://moto/visuel/scooter_g6.glb")
-const RAYONS := [0.243, 0.229]     # m : pneu arrière 130/70-12, pneu avant 110/70-12
 const PERIODE_CLIGNOTANT := 0.7    # secondes, allumé puis éteint
 const DUREE_ESSAI_VOYANTS := 1.2   # secondes au démarrage
 const DUREE_CONTROLE_MOTEUR := 3.0  # le voyant du moteur s'éteint après le démarrage (manuel)
 const TOURS_MOTEUR_PARTI := 1000.0
 const TOURS_MOTEUR_COUPE := 100.0
 
-# Mêmes valeurs que dans creer_moto.py.
-const DECALAGE := 0.055            # m : recule le modèle pour que le zéro soit au milieu des roues
-const HAUT_COLONNE := Vector3(0, 1.01, -0.36)
-const AXE_DIRECTION := Vector3(0, 0.78, 0.325)       # le guidon tourne autour de cet axe
-
+var fiche := MotoChoisie.fiche
 var sur_banc := false
 var roues_bloquees := Vector2.ZERO  # avant, arrière : 1 = la roue ne tourne plus
 var _vitesse := 0.0
 var _direction: Node3D             # guidon, fourche, roue avant et mains
 var _roues: Array[Node3D] = []     # arrière, avant
+var _rayons: Array[float] = [fiche.rayon_arriere, fiche.rayon_avant]
 var mouvements := MouvementsScooter.new()   # suspension et béquille
 var pilote := Pilote.new()
 
 var ecran := EcranCompteur.new()   # l'image du compteur
+var lots := LotsPieces.new()
 var feux := FeuxScooter.new()
 var aspect := AspectScooter.new()
 var retroviseurs := Retroviseurs.new()
@@ -46,8 +42,8 @@ var _tourne_depuis := 0.0
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF      # roues, fourche, pilote : bougés à chaque image
-	var modele := MODELE.instantiate()
-	modele.position.z = DECALAGE
+	var modele := fiche.modele.instantiate()
+	modele.position.z = fiche.decalage()
 	add_child(modele)
 	_direction = modele.get_node("Direction")
 	_roues = [modele.get_node("GroupeMoteur/RoueArriere"), modele.get_node("Direction/RoueAvant")]
@@ -56,18 +52,19 @@ func _ready() -> void:
 	mouvements.installer(modele)
 	_poser_ecran()
 	add_child(feux)
-	feux.installer([modele.get_node("Carenages"), _direction])
-	aspect.installer(modele, _direction)
+	feux.installer(_pieces(func(p: PieceMoto) -> bool: return p.lampe))
+	aspect.installer(modele, _direction.get_node("VerrePhare"))
 	add_child(retroviseurs)
-	retroviseurs.installer(_direction, [_direction.get_node("RetroviseurGauche"), _direction.get_node("RetroviseurDroit")])
+	retroviseurs.installer(_direction, _deux_retros())
 	RefletsCour.ranger(modele)
+	lots.installer(fiche, modele)
 	echappement.installer(modele.get_node("GroupeMoteur"))
 	tourner_guidon(0.0)
 
 
 func _process(dt: float) -> void:
 	for i in 1 if sur_banc else 2:         # au banc, seule la roue arrière tourne
-		_roues[i].rotate_x(-_vitesse / RAYONS[i] * dt * (1.0 - roues_bloquees[1 - i]))      # _roues : arrière, avant
+		_roues[i].rotate_x(-_vitesse / _rayons[i] * dt * (1.0 - roues_bloquees[1 - i]))      # _roues : arrière, avant
 	mouvements.moteur_coupe = _tours < TOURS_MOTEUR_COUPE and not pilote.recul
 	mouvements.tours = _tours
 	mouvements.avancer(_vitesse, dt)
@@ -161,7 +158,7 @@ func _actualiser_ecran(dt: float) -> void:
 
 ## Tourne le guidon et la roue avant. Le pilote garde les mains dessus.
 func tourner_guidon(radians: float) -> void:
-	_direction.basis = Basis(AXE_DIRECTION.normalized(), radians)
+	_direction.basis = Basis(fiche.axe_direction.normalized(), radians)
 	pilote.braquage = radians
 
 
@@ -189,13 +186,36 @@ func choisir_reflets(reflets: bool, vivants: bool) -> void:
 	retroviseurs.actif = vivants
 
 
-## Ce qui peut toucher le sol, couché : carénages, guidon, selle, carters et échappement.
+## Ce qui peut toucher le sol, couché : tête, phare, nez, carénages, guidon, selle, carters et échappement.
 func pieces_rayables() -> Array[MeshInstance3D]:
-	var modele := _direction.get_parent()
-	var pieces: Array[MeshInstance3D] = [_direction as MeshInstance3D]
-	for nom: String in ["Carenages", "Selle", "GroupeMoteur/Moteur", "GroupeMoteur/Transmission"]:
-		pieces.append(modele.get_node(nom))
-	return pieces + echappement.pieces()
+	return _pieces(func(p: PieceMoto) -> bool: return p.se_raye) + echappement.pieces()
+
+
+func _deux_retros() -> Array[MeshInstance3D]:
+	return [_direction.get_node("RetroviseurGauche"), _direction.get_node("RetroviseurDroit")]
+
+
+## Une pièce du dessin, par son nom dans la fiche.
+func dessin_de(chemin: String) -> MeshInstance3D:
+	return _direction.get_parent().get_node(chemin)
+
+
+## Remet en place tout ce qui s'est détaché.
+func reparer() -> void:
+	for p in fiche.pieces:
+		if p.seuil > 0.0:
+			dessin_de(p.chemin).visible = true
+	retroviseurs.remettre(_deux_retros())
+	lots.regrouper()
+
+
+## Les pièces de la fiche qui passent ce tri, dans l'ordre de la fiche.
+func _pieces(garder: Callable) -> Array[MeshInstance3D]:
+	var trouvees: Array[MeshInstance3D] = []
+	for p in fiche.pieces:
+		if garder.call(p):
+			trouvees.append(dessin_de(p.chemin))
+	return trouvees
 
 
 ## La couleur d'une matière du modèle.

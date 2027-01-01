@@ -62,6 +62,16 @@ func enlever(cote: int) -> MeshInstance3D:
 	return piece
 
 
+func glaces() -> Array[MeshInstance3D]:
+	return _glaces
+
+
+## Scooter réparé : les deux sont de nouveau là.
+func remettre(glaces: Array[MeshInstance3D]) -> void:
+	_glaces = glaces
+	_posee = false
+
+
 func _process(_dt: float) -> void:
 	var montre := actif and vue_guidon
 	var posee := _posee

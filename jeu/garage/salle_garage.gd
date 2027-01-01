@@ -57,7 +57,7 @@ func _poser_tapis() -> void:
 
 ## Deux rouleaux sous la roue arrière : ils la touchent juste.
 func _poser_rouleaux() -> void:
-	var rayon: float = MotoVisuel.RAYONS[0]
+	var rayon: float = MotoChoisie.fiche.rayon_arriere
 	var ecart := sqrt(pow(rayon + RAYON_ROULEAU, 2) - pow(rayon + 0.01, 2))
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color("9a9698")
@@ -72,7 +72,7 @@ func _poser_rouleaux() -> void:
 		var rouleau := _poser(forme, m)
 		var pose := Node3D.new()
 		pose.rotation.z = PI / 2.0               # couché, en travers de la roue
-		pose.position = Vector3(0, -0.01, MouvementsScooter.Z_ARRIERE + MotoVisuel.DECALAGE + cote * ecart)
+		pose.position = Vector3(0, -0.01, MotoChoisie.fiche.z_arriere + MotoChoisie.fiche.decalage() + cote * ecart)
 		add_child(pose)
 		rouleau.reparent(pose, false)
 		rouleaux.append(rouleau)

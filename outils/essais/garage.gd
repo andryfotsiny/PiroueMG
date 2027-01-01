@@ -85,7 +85,7 @@ func suite_essai(g,p,r):          # « Essayer » part rouler ; la fenêtre du m
 	await clic(bt(b.compteur,"ESSAI : MATÉRIEL (2)")); await clic(bt(L,"Retour au garage")); await att(1.2); g=current_scene; p=g.page
 	ok("retour au garage, sur la pièce essayée",p.choisie==bleu and p._monter.text=="Enlever" and p._familles.values().filter(func(x): return x.button_pressed).size()==1 and not r.en_essai and not paused); await img("m5.png")
 	await clic(bt(p,"Moteur")); await clic(p.cartes["boitier_libre"]); await img("m6.png"); r.commencer_essai(["boitier_libre"] as Array[String],"boitier_libre"); change_scene_to_file("res://modes/balade/balade.tscn"); await att(2.5); b=current_scene
-	ok("sans limiteur : plus de petite limite dans la cour",b.moto.reglages.vitesse_max>25 and b.moto.reglages.part_moteur==1.0 and b.moto.reglages.guidon_lent==b.REGLAGES_COUR.guidon_lent)
+	ok("sans limiteur : plus de petite limite dans la cour",b.moto.reglages.vitesse_max>25 and b.moto.reglages.part_moteur==1.0 and b.moto.reglages.guidon_lent==b.reglages_cour.guidon_lent)
 	b.moteur.demarrer(); await att(1.2); Input.action_press("gaz",1.0); var vm=0.0
 	for i in 60: await att(.05); vm=maxf(vm,b.moto.vitesse)
 	Input.action_release("gaz"); print("sans limiteur, plus vite dans la cour : ",vm*3.6," km/h"); ok("il dépasse 22 km/h",vm>6.5)
@@ -95,7 +95,7 @@ func suite_essai(g,p,r):          # « Essayer » part rouler ; la fenêtre du m
 	change_scene_to_file("res://interface/menus/menu_principal.tscn"); await att(.8); ok("menu : l'essai est fini",not r.en_essai)
 func suite():
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_MOUSE_PASSTHROUGH,true)      # la vraie souris ne gêne pas l'essai
-	var g=current_scene; var p=g.page; var r=ReglagesJoueur.actuels(); var base=g.BASE
+	var g=current_scene; var p=g.page; var r=ReglagesJoueur.actuels(); var base=g.base
 	if OS.get_environment("PART")=="essai": await suite_essai(g,p,r); quit(); return
 	if OS.get_environment("PART")=="pots":      # les échappements et les montages, à part : les deux moitiés tournent ensemble
 		await suite_pots(g,p,r,base,root.get_visible_rect()); r.pieces_montees=["pot:vorona_rond:32:long:titane:sans"] as Array[String]

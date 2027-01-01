@@ -1,7 +1,6 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://moto/physique/moto_physique.gd" id="1"]
-[ext_resource type="Resource" path="res://moto/physique/moto_simple.tres" id="2"]
 [ext_resource type="Script" path="res://moto/visuel/moto_visuel.gd" id="3"]
 [ext_resource type="Script" path="res://moto/moteur/moteur_scooter.gd" id="4"]
 [ext_resource type="Script" path="res://moto/moteur/son_moteur.gd" id="5"]
@@ -19,7 +18,6 @@ height = 1.85
 
 [node name="Moto" type="CharacterBody3D"]
 script = ExtResource("1")
-reglages = ExtResource("2")
 
 [node name="Forme" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.55, 0)

@@ -71,6 +71,12 @@ func jeter(nombre: int, lieu: Vector3, normale: Vector3, elan: Vector3, couleurs
 	set_process(true)
 
 
+func ramasser() -> void:
+	_vole.fill(false)
+	_suivant = 0
+	multimesh.visible_instance_count = 0
+
+
 func en_vol() -> int:
 	return _vole.count(true)
 

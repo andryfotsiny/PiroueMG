@@ -1,0 +1,381 @@
+[gd_resource type="Resource" script_class="FicheMoto" load_steps=50 format=3]
+
+[ext_resource type="Script" path="res://moto/fiches/fiche_moto.gd" id="fiche"]
+[ext_resource type="Script" path="res://moto/fiches/piece_moto.gd" id="piece"]
+[ext_resource type="PackedScene" path="res://moto/visuel/scooter_g6.glb" id="modele"]
+[ext_resource type="Resource" path="res://moto/physique/moto_simple.tres" id="route"]
+[ext_resource type="Resource" path="res://moto/physique/moto_cour.tres" id="cour"]
+[ext_resource type="AudioStream" path="res://moto/moteur/sons/moteur_2000.wav" id="son_2000"]
+[ext_resource type="AudioStream" path="res://moto/moteur/sons/moteur_3000.wav" id="son_3000"]
+[ext_resource type="AudioStream" path="res://moto/moteur/sons/moteur_5000.wav" id="son_5000"]
+[ext_resource type="AudioStream" path="res://moto/moteur/sons/moteur_7200.wav" id="son_7200"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("piece")
+chemin = "Direction"
+lot = "Direction/LotTete"
+attache = Vector3(0, 1.01, -0.36)
+seuil = 0.0
+masse = 6.0
+se_raye = true
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("piece")
+chemin = "Direction/TeteAvant"
+lot = "Direction/LotTete"
+attache = Vector3(0, 0.93, -0.5)
+seuil = 9.0
+masse = 0.7
+se_raye = true
+porte = Array[String](["Direction/VerrePhare"])
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("piece")
+chemin = "Direction/TeteArriere"
+lot = "Direction/LotTete"
+attache = Vector3(0, 0.95, -0.36)
+seuil = 0.0
+masse = 0.6
+se_raye = true
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("piece")
+chemin = "Direction/VerrePhare"
+attache = Vector3(0, 0.94, -0.55)
+seuil = 7.0
+masse = 0.3
+se_raye = true
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("piece")
+chemin = "FaceAvant"
+lot = "LotAvant"
+attache = Vector3(0, 0.72, -0.6)
+seuil = 8.0
+masse = 0.8
+se_raye = true
+porte = Array[String](["Ecusson"])
+
+[sub_resource type="Resource" id="p5"]
+script = ExtResource("piece")
+chemin = "Ecusson"
+lot = "LotAvant"
+attache = Vector3(0, 0.74, -0.67)
+seuil = 7.0
+masse = 0.3
+se_raye = true
+
+[sub_resource type="Resource" id="p6"]
+script = ExtResource("piece")
+chemin = "OptiqueGauche"
+lot = "LotAvant"
+attache = Vector3(-0.15, 0.62, -0.66)
+seuil = 7.0
+masse = 0.5
+se_raye = true
+lampe = true
+
+[sub_resource type="Resource" id="p7"]
+script = ExtResource("piece")
+chemin = "OptiqueDroite"
+lot = "LotAvant"
+attache = Vector3(0.15, 0.62, -0.66)
+seuil = 7.0
+masse = 0.5
+se_raye = true
+lampe = true
+
+[sub_resource type="Resource" id="p8"]
+script = ExtResource("piece")
+chemin = "AileGauche"
+lot = "LotAvant"
+attache = Vector3(-0.17, 0.5, -0.6)
+seuil = 8.0
+masse = 0.4
+se_raye = true
+
+[sub_resource type="Resource" id="p9"]
+script = ExtResource("piece")
+chemin = "AileDroite"
+lot = "LotAvant"
+attache = Vector3(0.17, 0.5, -0.6)
+seuil = 8.0
+masse = 0.4
+se_raye = true
+
+[sub_resource type="Resource" id="p10"]
+script = ExtResource("piece")
+chemin = "Tablier"
+lot = "LotFixe"
+attache = Vector3(0, 0.6, -0.42)
+seuil = 0.0
+masse = 2.0
+se_raye = true
+
+[sub_resource type="Resource" id="p11"]
+script = ExtResource("piece")
+chemin = "Carenages"
+lot = "LotFixe"
+attache = Vector3(0, 0.6, 0.3)
+seuil = 0.0
+masse = 2.0
+se_raye = true
+
+[sub_resource type="Resource" id="p12"]
+script = ExtResource("piece")
+chemin = "Plancher"
+lot = "LotFixe"
+attache = Vector3(0, 0.3, -0.1)
+seuil = 0.0
+masse = 1.8
+se_raye = true
+
+[sub_resource type="Resource" id="p13"]
+script = ExtResource("piece")
+chemin = "Direction/LevierGauche"
+lot = "Direction/LotTete"
+attache = Vector3(-0.215, 0.973, -0.385)
+seuil = 5.0
+masse = 0.1
+se_raye = true
+
+[sub_resource type="Resource" id="p14"]
+script = ExtResource("piece")
+chemin = "Direction/LevierDroit"
+lot = "Direction/LotTete"
+attache = Vector3(0.215, 0.973, -0.385)
+seuil = 5.0
+masse = 0.1
+se_raye = true
+
+[sub_resource type="Resource" id="p15"]
+script = ExtResource("piece")
+chemin = "FlancGauche"
+lot = "LotArriere"
+attache = Vector3(-0.17, 0.62, 0.3)
+seuil = 9.0
+masse = 0.9
+se_raye = true
+
+[sub_resource type="Resource" id="p16"]
+script = ExtResource("piece")
+chemin = "FlancDroit"
+lot = "LotArriere"
+attache = Vector3(0.17, 0.62, 0.3)
+seuil = 9.0
+masse = 0.9
+se_raye = true
+
+[sub_resource type="Resource" id="p17"]
+script = ExtResource("piece")
+chemin = "Aileron"
+lot = "LotArriere"
+attache = Vector3(0, 0.9, 0.66)
+seuil = 9.0
+masse = 1.0
+se_raye = true
+porte = Array[String](["FeuArriere"])
+
+[sub_resource type="Resource" id="p18"]
+script = ExtResource("piece")
+chemin = "FeuArriere"
+lot = "LotArriere"
+attache = Vector3(0, 0.94, 0.81)
+seuil = 7.0
+masse = 0.2
+se_raye = true
+lampe = true
+
+[sub_resource type="Resource" id="p19"]
+script = ExtResource("piece")
+chemin = "BlocFume"
+lot = "LotArriere"
+attache = Vector3(0, 0.8, 0.7)
+seuil = 7.0
+masse = 0.5
+se_raye = true
+lampe = true
+
+[sub_resource type="Resource" id="p20"]
+script = ExtResource("piece")
+chemin = "Bavette"
+lot = "LotArriere"
+attache = Vector3(0, 0.64, 0.7)
+seuil = 7.0
+masse = 0.6
+se_raye = true
+
+[sub_resource type="Resource" id="p21"]
+script = ExtResource("piece")
+chemin = "Selle"
+lot = "LotFixe"
+attache = Vector3(0, 0.7, -0.1)
+seuil = 0.0
+masse = 3.5
+se_raye = true
+
+[sub_resource type="Resource" id="p22"]
+script = ExtResource("piece")
+chemin = "GroupeMoteur/Moteur"
+lot = "GroupeMoteur/LotBas"
+attache = Vector3(0, 0.3, 0.05)
+seuil = 0.0
+masse = 25.0
+se_raye = true
+
+[sub_resource type="Resource" id="p23"]
+script = ExtResource("piece")
+chemin = "GroupeMoteur/Transmission"
+lot = "GroupeMoteur/LotBas"
+attache = Vector3(-0.06, 0.3, 0.12)
+seuil = 0.0
+masse = 12.0
+se_raye = true
+
+[sub_resource type="Resource" id="p24"]
+script = ExtResource("piece")
+chemin = "Direction/Phare"
+lot = "Direction/LotTete"
+attache = Vector3(0, 0.94, -0.5)
+seuil = 0.0
+masse = 0.6
+lampe = true
+
+[sub_resource type="Resource" id="p25"]
+script = ExtResource("piece")
+chemin = "Direction/RetroviseurGauche"
+attache = Vector3(-0.19, 1.073, -0.384)
+seuil = 3.0
+masse = 0.4
+
+[sub_resource type="Resource" id="p26"]
+script = ExtResource("piece")
+chemin = "Direction/RetroviseurDroit"
+attache = Vector3(0.19, 1.073, -0.384)
+seuil = 3.0
+masse = 0.4
+
+[sub_resource type="Resource" id="p27"]
+script = ExtResource("piece")
+chemin = "GroupeMoteur/GardeBoueArriere"
+lot = "GroupeMoteur/LotBas"
+attache = Vector3(0, 0.45, 0.55)
+seuil = 11.0
+masse = 0.5
+
+[sub_resource type="Resource" id="p28"]
+script = ExtResource("piece")
+chemin = "Direction/FourcheBasse"
+attache = Vector3(0, 0.43, -0.6)
+seuil = 0.0
+masse = 4.0
+
+[sub_resource type="Resource" id="p29"]
+script = ExtResource("piece")
+chemin = "Direction/RoueAvant"
+attache = Vector3(0, 0.23, -0.685)
+seuil = 0.0
+masse = 7.0
+
+[sub_resource type="Resource" id="p30"]
+script = ExtResource("piece")
+chemin = "GroupeMoteur/RoueArriere"
+attache = Vector3(0, 0.243, 0.575)
+seuil = 0.0
+masse = 8.0
+
+[sub_resource type="Resource" id="p31"]
+script = ExtResource("piece")
+chemin = "AmortisseursHaut"
+attache = Vector3(0, 0.6, 0.56)
+masse = 1.0
+
+[sub_resource type="Resource" id="p32"]
+script = ExtResource("piece")
+chemin = "AmortisseursBas"
+attache = Vector3(0, 0.262, 0.672)
+masse = 1.0
+
+[sub_resource type="Resource" id="p33"]
+script = ExtResource("piece")
+chemin = "Ressorts"
+attache = Vector3(0, 0.6, 0.56)
+masse = 1.0
+
+[sub_resource type="Resource" id="p34"]
+script = ExtResource("piece")
+chemin = "BequilleLaterale"
+attache = Vector3(-0.15, 0.18, -0.02)
+masse = 1.0
+
+[sub_resource type="Resource" id="p35"]
+script = ExtResource("piece")
+chemin = "Bequilles"
+lot = "LotFixe"
+attache = Vector3(0, 0.3, 0.05)
+masse = 3.0
+
+[sub_resource type="Resource" id="p36"]
+script = ExtResource("piece")
+chemin = "Direction/EcranCompteur"
+attache = Vector3(0, 1.04, -0.36)
+masse = 0.3
+
+[sub_resource type="Resource" id="p37"]
+script = ExtResource("piece")
+chemin = "GroupeMoteur/Admission"
+lot = "GroupeMoteur/LotBas"
+attache = Vector3(-0.05, 0.4, 0.2)
+masse = 2.0
+
+[sub_resource type="Resource" id="p38"]
+script = ExtResource("piece")
+chemin = "GroupeMoteur/BequilleCentrale"
+lot = "GroupeMoteur/LotBas"
+attache = Vector3(0, 0.12, 0.15)
+masse = 2.0
+
+[sub_resource type="Resource" id="p39"]
+script = ExtResource("piece")
+chemin = "GroupeMoteur/Echappement"
+attache = Vector3(0.05, 0.25, 0.05)
+masse = 4.0
+
+[resource]
+script = ExtResource("fiche")
+nom = "Kymco G6"
+modele = ExtResource("modele")
+cotes = Vector3(0.735, 1.115, 1.85)
+route = ExtResource("route")
+cour = ExtResource("cour")
+forme = Vector2(0.32, 1.85)
+tours_boucles = Array[float]([2000.0, 3000.0, 5000.0, 7200.0])
+boucles = Array[AudioStreamWAV]([ExtResource("son_2000"), ExtResource("son_3000"), ExtResource("son_5000"), ExtResource("son_7200")])
+rayon_avant = 0.229
+rayon_arriere = 0.243
+z_avant = -0.685
+z_arriere = 0.575
+axe_direction = Vector3(0, 0.78, 0.325)
+pivot_moteur = Vector3(0, 0.3, 0.05)
+amortisseur_bas = Vector3(0, 0.262, 0.672)
+amortisseur_haut = Vector3(0, 0.6, 0.56)
+bequille_pliee = Vector3(-0.015, -0.004, -0.215)
+bequille_posee = Vector3(-0.4, -0.669, -0.626)
+bequille_frotte = Vector3(0.27, 0.06, 0.22)
+assis = Vector3(0, 0.87, 0.15)
+assis_arret = Vector3(0, 0.862, 0.045)
+pied_plancher = Vector3(0.125, 0.4385, -0.165)
+pied_sol = Vector3(0.285, 0.07, 0)
+prise = Vector3(0.302, -0.045, 0)
+milieu = Vector3(0, 0.45, 0.08)
+blocs = Array[AABB]([AABB(-0.2, 0.19, -0.04, 0.4, 0.72, 0.84), AABB(-0.26, 0.16, 0.2, 0.52, 0.28, 0.64), AABB(-0.19, 0.12, -0.4, 0.38, 0.22, 0.6), AABB(-0.18, 0.27, -0.69, 0.36, 0.56, 0.34), AABB(-0.37, 0.905, -0.38, 0.74, 0.1, 0.1)])
+bloc_guidon = 4
+retro = Vector3(0.294, 1.273, -0.285)
+demi_retro = Vector3(0.06, 0.083, 0.025)
+roue_avant = Vector3(0, 0.24, -0.68)
+roue_arriere = Vector3(0, 0.24, 0.67)
+taille_roue = Vector2(0.24, 0.05)
+demi_boite = Vector3(0.2, 1.25, 0.95)
+pieces = Array[ExtResource("piece")]([SubResource("p0"), SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6"), SubResource("p7"), SubResource("p8"), SubResource("p9"), SubResource("p10"), SubResource("p11"), SubResource("p12"), SubResource("p13"), SubResource("p14"), SubResource("p15"), SubResource("p16"), SubResource("p17"), SubResource("p18"), SubResource("p19"), SubResource("p20"), SubResource("p21"), SubResource("p22"), SubResource("p23"), SubResource("p24"), SubResource("p25"), SubResource("p26"), SubResource("p27"), SubResource("p28"), SubResource("p29"), SubResource("p30"), SubResource("p31"), SubResource("p32"), SubResource("p33"), SubResource("p34"), SubResource("p35"), SubResource("p36"), SubResource("p37"), SubResource("p38"), SubResource("p39")])
+lot_entier = "LotEntier"
+parts_entier = Array[String](["LotAvant", "LotArriere", "LotFixe"])

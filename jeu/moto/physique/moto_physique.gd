@@ -24,11 +24,7 @@ const DUREE_BOULE := 0.6                 # s pour se baisser ou se relever
 const LACHE_EMBRAYAGE := 3.3             # m/s : en dessous, sans gaz, le moteur ne retient plus (12 km/h)
 const FREIN_MOTEUR := 0.7                # m/s² gaz coupé
 const ROULEMENT := 0.018                 # frottement des pneus et des roulements, part du poids (estimé)
-const AIR := 0.28                        # newtons par (m/s)² : pilote assis (estimé)
-const AIR_BOULE := 0.24                  # pilote baissé
 # Freins : la limite est l'adhérence, et le poids passe sur l'avant quand on freine
-const PART_AVANT := 0.42                 # part du poids sur la roue avant à l'arrêt (estimé)
-const HAUTEUR_POIDS := 0.60              # m, centre de gravité avec le pilote (estimé)
 const DUREE_SERRAGE := 0.25              # s : on serre doucement, puis fort (manuel, page 5-4)
 const POUSSEE_PIEDS := 1.5               # m/s² en marche arrière
 # Virages
@@ -104,6 +100,15 @@ var _en_travers := 0.0     # et pour tourner
 var pente := 0.0           # sinus de l'angle, positif quand ça monte
 
 
+func _ready() -> void:
+	if reglages == null:
+		reglages = MotoChoisie.fiche.route
+	if has_node("Forme"):
+		var forme := (get_node("Forme") as CollisionShape3D).shape as CapsuleShape3D
+		forme.radius = MotoChoisie.fiche.forme.x
+		forme.height = MotoChoisie.fiche.forme.y
+
+
 func _physics_process(dt: float) -> void:
 	if a_terre:
 		_suivre_la_chute()
@@ -114,6 +119,7 @@ func _physics_process(dt: float) -> void:
 	_lire_pente()
 	sol = adherence_du_sol.call(position) if adherence_du_sol.is_valid() else 1.0
 	if not reglages.vitesse_bridee and not sur_banc:
+		suspension.ecart = reglages.empattement
 		suspension.avancer(distance, vitesse, sol, reglages.tenue, dt)
 	avancer_vitesse(dt)
 
@@ -211,7 +217,7 @@ func avancer_vitesse(dt: float) -> void:
 		vitesse = maxf(vitesse - POUSSEE_PIEDS * dt, -reglages.vitesse_recul)
 		return
 	if vitesse >= 0.0:
-		var air := lerpf(AIR, AIR_BOULE, part_boule) * vitesse * vitesse / poids
+		var air := lerpf(reglages.air, reglages.air_boule, part_boule) * vitesse * vitesse / poids
 		retient += ROULEMENT * G + air
 		if gaz <= 0.0:
 			retient += FREIN_MOTEUR * smoothstep(LACHE_EMBRAYAGE - 0.6, LACHE_EMBRAYAGE + 0.6, vitesse)
@@ -232,7 +238,7 @@ func _force_moteur(dt: float) -> float:
 	var limite := plafond()
 	var reste := clampf((limite - vitesse) / (0.06 * limite), 0.0, 1.0)
 	var force := minf(reglages.poussee_max, reglages.puissance / maxf(vitesse, 0.1))
-	force *= CourbeMoteur.facteur(reglages, CourbeMoteur.tours_en_roulant(vitesse, gaz, limite))
+	force *= CourbeMoteur.facteur(reglages, CourbeMoteur.tours_en_roulant(reglages, vitesse, gaz, limite))
 	return force * gaz * reglages.part_moteur * reste * embrayage * embrayage
 
 
@@ -244,9 +250,9 @@ func adherence() -> float:
 ## La cour : m/s² donnés par les freins. L'avant freine le plus, car le poids passe dessus ; l'arrière seul est faible.
 func freinage() -> float:
 	var mu := adherence()
-	var bascule := mu * HAUTEUR_POIDS / reglages.empattement
-	var avant_seul := mu * G * PART_AVANT / (1.0 - bascule)
-	var arriere_seul := mu * G * (1.0 - PART_AVANT) / (1.0 + bascule)
+	var bascule := mu * reglages.hauteur_poids / reglages.empattement
+	var avant_seul := mu * G * reglages.part_avant / (1.0 - bascule)
+	var arriere_seul := mu * G * (1.0 - reglages.part_avant) / (1.0 + bascule)
 	var ensemble := mu * G
 	var x := serrage.x
 	var y := serrage.y
@@ -322,6 +328,11 @@ func tomber() -> void:
 	tombee.emit()
 
 
+## Le dessin est remis à neuf par CasseScooter.reparer().
+func reparer() -> void:
+	retros = [true, true]
+
+
 func _perdre_retro(cote: int, elan: Vector3, force: float) -> void:
 	retros[cote] = false
 	retro_casse.emit(cote, elan, force)
@@ -369,7 +380,7 @@ func _pencher(cible: float, dt: float) -> void:
 	inclinaison += _penche_vite * dt
 	_contre = 0.0
 	if not aide and not sur_banc:
-		_contre = -clampf(pousse * HAUTEUR_POIDS, -CONTRE_MAX, CONTRE_MAX) / maxf(vitesse, 1.0) * smoothstep(4.0, 9.0, vitesse)
+		_contre = -clampf(pousse * reglages.hauteur_poids, -CONTRE_MAX, CONTRE_MAX) / maxf(vitesse, 1.0) * smoothstep(4.0, 9.0, vitesse)
 
 
 ## Très lentement, une moto se balance un peu et le guidon corrige. Ne change pas le chemin. Radians.

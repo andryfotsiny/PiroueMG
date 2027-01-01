@@ -88,3 +88,5 @@ Repère : 60 images/s sur le S22. Mesuré avec environ 220 000 à 245 000 triang
 7. Ajouter ici ce qu'on a appris.
 
 Rien d'inventé : ce qu'on ne voit pas reste simple, et c'est noté dans `DETAILS_A_AMELIORER.md`.
+
+**Erreur à ne pas refaire (scooter en pièces) :** plus de pièces = plus de dessins par image. On garde les pièces séparées pour la casse, mais on les montre regroupées. Le regroupement se fait dans Blender, jamais pendant le jeu.

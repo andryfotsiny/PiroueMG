@@ -8,13 +8,13 @@ const G := 9.81
 const PETITE := Vector2(3.0, 0.004)      # longueur et hauteur, en m, d'une petite bosse sur le goudron
 const GRANDE := Vector2(12.0, 0.010)     # et d'une longue
 const TERRE := 2.5                       # la terre : bosses plus hautes
-const ECART := 1.26                      # m entre les roues
 const BATTEMENTS := 2.2                  # par seconde, comme à l'image
 const AMORTI := 0.38
 const APPUI_MINI := 0.4
 const RACCROCHE := 0.5                   # par seconde : un pneu allégé met du temps à bien coller de nouveau
 const VITESSE_MIN := 2.0                 # m/s
 
+var ecart := 1.26                       # m entre les roues, donné par la moto
 var rugosite := 1.0                      # 1 = goudron
 var appui := 1.0                         # part du poids sur les pneus : moins de 1 = ils tiennent moins
 var _bruit := FastNoiseLite.new()
@@ -34,7 +34,7 @@ static func rugosite_de(sol: float) -> float:
 
 ## Hauteur du sol sous la roue avant et la roue arrière, en m, après « chemin » mètres.
 func bosses(chemin: float) -> Vector2:
-	return Vector2(_bosse(chemin), _bosse(chemin - ECART)) * rugosite
+	return Vector2(_bosse(chemin), _bosse(chemin - ecart)) * rugosite
 
 
 func _bosse(x: float) -> float:

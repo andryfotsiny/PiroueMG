@@ -11,20 +11,15 @@ const REGLAGES := preload("res://moto/pilote/reglages_pilote.tres")
 const DOIGTS := ["index", "middle", "ring", "pinky"]
 
 # Bassin
-const ASSIS := Vector3(0, 0.870, 0.150)
-const ASSIS_ARRET := Vector3(0, 0.862, 0.045)       # il avance sur la selle pour toucher le sol
 const RECUL_BOULE := Vector3(0, -0.008, 0.055)
-# Pieds : place de la cheville
+# Pieds
 const CHEVILLE := 0.070                              # hauteur de la cheville au-dessus de la semelle
-const PIED_PLANCHER := Vector3(0.125, 0.4385, -0.165)
-const PIED_SOL := Vector3(0.285, CHEVILLE, 0.0)
 const PENCHE_BEQUILLE := 5.0                         # posé sur la béquille latérale
 const PENCHE_ARRET := 2.5                            # le scooter penche un peu vers le pied posé
 # Marche arrière : chaque pied pousse sur 25 cm, l'un après l'autre
 const POUSSEE := 0.25
 const LEVEE := 0.07
 # Mains
-const PRISE := Vector3(0.302, 0.0, 0.0)              # milieu de la poignée, depuis le guidon
 const POIGNET_GAZ := 35.0
 const DOIGTS_FERMES := [58.0, 72.0, 42.0]
 const DOIGTS_LEVIER := [-28.0, 12.0, 20.0]            # deux doigts tendus vers le levier ...
@@ -43,6 +38,7 @@ var inclinaison := 0.0                               # radians, + = gauche
 var bequille := 0.0                                  # 1 : le scooter repose sur sa béquille
 var guidon := Transform3D.IDENTITY
 
+var _fiche := MotoChoisie.fiche                      # où il s'assoit, pose ses pieds et tient le guidon
 var _g := {"gaz": 0.0, "frein": 0.0, "arret": 1.0, "recul": 0.0, "virage": 0.0, "main_l": 0.0, "main_r": 0.0}
 var _pieds: Array[float] = [1.0, 0.0]                # 0 sur le plancher, 1 au sol
 var _pas := 0.0                                      # mètres reculés
@@ -180,7 +176,7 @@ func _poser_buste() -> void:
 	var en_arriere := _vers_arriere.valeur * couche
 	var souffle := sin(_temps * TAU * 0.27)
 
-	var bassin := ASSIS.lerp(ASSIS_ARRET, arret) + RECUL_BOULE * boule + Vector3(0, -REGLAGES.tasse * en_arriere, REGLAGES.glisse_arriere * en_arriere - REGLAGES.glisse_avant * en_avant)
+	var bassin := _fiche.assis.lerp(_fiche.assis_arret, arret) + RECUL_BOULE * boule + Vector3(0, -REGLAGES.tasse * en_arriere, REGLAGES.glisse_arriere * en_arriere - REGLAGES.glisse_avant * en_avant)
 	bassin.x += -0.045 * smoothstep(0.2, 1.0, _pieds[0]) * (1.0 - arriere)
 	bassin.x += 0.035 * sin(_pas / POUSSEE * PI) * arriere           # il s'appuie sur le pied qui pousse
 	var penche := Basis(Vector3.BACK, virage * 0.22)
@@ -189,7 +185,7 @@ func _poser_buste() -> void:
 	_sk.set_bone_pose(i, racine.affine_inverse() * Transform3D(penche * _avant(-6.0 + 16.0 * boule) * _repos[i], bassin))
 
 	# Le dos : total réparti sur trois os
-	var avant := 18.0 - REGLAGES.penche_arriere_deg * en_arriere + REGLAGES.penche_avant_deg * en_avant + 44.0 * boule - 4.0 * arret + 0.5 * souffle
+	var avant := 21.0 - REGLAGES.penche_arriere_deg * en_arriere + REGLAGES.penche_avant_deg * en_avant + 44.0 * boule - 4.0 * arret + 0.5 * souffle
 	# En reculant il se tourne vers la gauche, sauf si le guidon éloigne la poignée gauche : il suit alors le guidon.
 	var loin := clampf(-braquage / 0.6, 0.0, 1.0) * arriere
 	avant += 9.0 * loin
@@ -225,8 +221,8 @@ func _poser_pieds(dt: float, pousse: bool) -> void:
 		# D'abord sur le côté, puis vers le bas : le pied contourne le plancher.
 		var cote := smoothstep(0.0, 0.6, p)
 		var bas := smoothstep(0.3, 1.0, p)
-		var lieu := Vector3(lerpf(PIED_PLANCHER.x, PIED_SOL.x, cote), lerpf(PIED_PLANCHER.y, PIED_SOL.y, bas) + 0.03 * sin(p * PI),
-				lerpf(PIED_PLANCHER.z, PIED_SOL.z, cote))
+		var lieu := Vector3(lerpf(_fiche.pied_plancher.x, _fiche.pied_sol.x, cote), lerpf(_fiche.pied_plancher.y, _fiche.pied_sol.y, bas) + 0.03 * sin(p * PI),
+				lerpf(_fiche.pied_plancher.z, _fiche.pied_sol.z, cote))
 		if k == 0:                                                       # il laisse la place à la béquille
 			lieu += Vector3(0.03, 0.0, 0.08) * bequille * bas
 		var pointe := 0.0
@@ -270,7 +266,7 @@ func _poser_mains() -> void:
 		var rotation_: Basis = voulu * (main["repere"] as Basis).transposed()
 		var m: MembresPilote.Membre = _membres.membres["bras" + c]
 		m.tour = rotation_
-		m.cible = (guidon * Vector3(s * PRISE.x, PRISE.y, PRISE.z)
+		m.cible = (guidon * Vector3(s * _fiche.prise.x, _fiche.prise.y, _fiche.prise.z)
 				- voulu.x * main["longueur"] * 0.80 - rotation_ * (main["paume"] as Vector3) * 0.034)
 		m.pli = Vector3(s * lerpf(0.62, 0.36, boule), lerpf(0.90, 0.72, boule), 0.20)
 		for d: String in DOIGTS:

@@ -352,3 +352,25 @@
 181. **Les rayures sont des bandes fines collées sur les pièces**, pas une image sur tout le scooter : 48 au plus, environ 400 triangles et 3 dessins. On lance un
     rayon du sol (ou du mur) vers le scooter, et seule une pièce à moins de 11 cm est rayée. Elles partent à la balade suivante.
 182. **Toute nouvelle matière qui apparaît en roulant est dessinée une fois au chargement** (`_preparer` dans `casse_scooter.gd`). Sinon le téléphone se bloque ; le PC ne le montre pas.
+183. **Tête du G6 refaite en 4 pièces** (ticket moto, étape 1) : `TeteAvant` (coque rouge), `TeteArriere` (coque noire, compteur), `Phare` (intérieur), `VerrePhare`.
+    Elles sont sous `Direction` et tournent avec le guidon. 13 points calculés en 3D sur 3 photos de Michel ; profil et intérieur du phare d'après des photos d'autres G6.
+184. **La tête, le guidon et les rétroviseurs descendent de 4,5 cm** (`BAISSE` dans `creer_moto.py`). Les 3 photos calées disent la même chose, et la tête touche presque le nez.
+    Le haut du compteur est à 1,065 m, le manuel donne 1,115 m de hauteur totale : les photos décident. Le pilote se penche de 3° de plus pour garder les mains sur les poignées.
+185. **Nez du G6 refait en 7 pièces** (ticket moto, étape 2) : `FaceAvant`, `Ecusson`, `OptiqueGauche`, `OptiqueDroite`, `AileGauche`, `AileDroite`, `Tablier` (l'intérieur noir et le côté jambes).
+    Points calculés en 3D sur les photos 130, 437 et 442. L'emblème G6 est redessiné d'après la photo 437. Le scooter a 69 000 triangles, moins qu'avant le ticket (69 750), mais plus de morceaux à dessiner : images/s à mesurer sur le S22.
+186. **Arrière du G6 refait en 6 pièces** (ticket moto, étape 3) : `FlancGauche`, `FlancDroit`, `Aileron`, `FeuArriere`, `BlocFume`, `Bavette`. Points calculés sur les photos 146, 157, 358 et 407.
+    L'aileron suit la photo de Michel, pas celle des pièces démontées : c'est un autre modèle. `Carenages` ne garde que le centre noir et le plancher.
+187. **Chaque pièce du nez et de l'arrière a son point d'attache** (`ATTACHES` dans `creer_moto.py`), prêt pour la casse. Les vraies vis ne sont pas mesurées : places estimées.
+188. **Rétroviseurs, selle et leviers refaits d'après les photos** (ticket moto, étape 4). Rétroviseurs environ 10 cm plus hauts et plus grands qu'avant : la place des chocs (`RETROS`) suit.
+    `LevierGauche`, `LevierDroit` et `Plancher` deviennent des pièces à part. L'autocollant « 150 » est redessiné, pas copié.
+189. **Une fiche par moto** (ticket moto, étape 5) : `jeu/moto/fiches/g6.tres`. Cotes, conduite, courbe du moteur, son, place du pilote, formes de la chute et liste des 40 pièces (attache, coup qui la détache, poids, se raye, lampe).
+    `moto_choisie.gd` est le seul code qui nomme la moto. Aucune valeur n'a changé : la conduite donne les mêmes chiffres qu'avant. L'essai `fiche.gd` compare la fiche au fichier 3D.
+190. **Pas encore dans la fiche** : le dessin du compteur, le son des gros calibres et la liste des pièces du garage (`pieces.json`). On les y mettra avec la deuxième moto.
+191. **Casse pièce par pièce** (ticket moto, étape 6). Un choc touche les pièces proches de l'obstacle ; celles qui dépassent leur limite (`seuil` dans la fiche) partent, une pour 5 m/s de choc.
+    Certaines en emportent d'autres (`porte`) : la face avant part avec l'écusson. 8 débris au plus, rétroviseurs compris. Visuel seulement : la conduite ne change pas.
+192. **Ne partent jamais** : selle, plancher, tablier, arrière du guidon (il porte le compteur) et phare. Sans eux, le pilote flotterait ou on ne verrait plus la vitesse. Dessous, tout est fermé : pas de trou.
+193. **« Réparer le scooter »** est dans le menu pause, seulement si le scooter est abîmé. Il remet les pièces, enlève rayures et débris. Par terre, il relève aussi.
+194. **Pièces regroupées tant que rien n'est cassé.** Avec 40 pièces séparées, la glissade tombait de 58 à 50 images/s sur S22. Blender fait maintenant aussi de gros morceaux (`Lot…` dans le fichier 3D) ; `lots_pieces.gd` montre les lots, et les vraies pièces seulement là où ça casse.
+    Regrouper pendant le jeu a été essayé : Godot perd alors les versions simplifiées des pièces, et dessine 90 000 triangles de plus. Le fichier 3D passe de 2,1 à 5,2 Mo.
+    Mesuré sur S22, avant le ticket puis après : route 59 et 59, chocs contre un mur 59 et 59, glissade 58 et 57 images/s.
+195. **Chercher où rayer est étalé** : 3 essais par image au lieu de 12 d'un coup, et les pièces trop loin du sol sont ignorées tout de suite.

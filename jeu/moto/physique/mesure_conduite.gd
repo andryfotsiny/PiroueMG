@@ -63,7 +63,7 @@ func _physics_process(dt: float) -> void:
 ## En travers : elle tourne. Un pneu n'a qu'une adhérence pour les deux, donc on les compose.
 static func demandee(m: MotoPhysique, acceleration: float, lacet: float) -> float:
 	var poids := m.reglages.poids + m.reglages.poids_pilote
-	var air := lerpf(MotoPhysique.AIR, MotoPhysique.AIR_BOULE, m.part_boule) * m.vitesse * absf(m.vitesse) / poids
+	var air := lerpf(m.reglages.air, m.reglages.air_boule, m.part_boule) * m.vitesse * absf(m.vitesse) / poids
 	var en_long := 0.0 if m.vitesse == 0.0 else acceleration + MotoPhysique.G * m.pente + air + MotoPhysique.G * MotoPhysique.ROULEMENT * signf(m.vitesse)
 	return Vector2(en_long, m.vitesse * lacet).length() / MotoPhysique.G
 

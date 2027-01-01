@@ -107,8 +107,8 @@ func _tours_voulus() -> float:
 	var kmh := maxf(_moto.vitesse, 0.0) * 3.6            # en marche arrière, le pilote pousse avec les pieds
 	var gaz := gaz_utile()
 	if gaz <= 0.0:                                       # sous 12 km/h l'embrayage lâche : ralenti
-		var roule := CourbeMoteur.tours_en_roulant(_moto.vitesse, 0.0, _moto.plafond())
+		var roule := CourbeMoteur.tours_en_roulant(_moto.reglages, _moto.vitesse, 0.0, _moto.plafond())
 		return lerpf(r.tours_ralenti, roule * 0.85, smoothstep(8.0, 16.0, kmh))
 	if _moto.frein:                                      # les tours montent, mais la moto reste retenue
 		return lerpf(r.tours_ralenti, TOURS_FREIN, gaz)
-	return minf(CourbeMoteur.tours_en_roulant(_moto.vitesse, gaz, _moto.plafond()), r.tours_max)
+	return minf(CourbeMoteur.tours_en_roulant(_moto.reglages, _moto.vitesse, gaz, _moto.plafond()), r.tours_max)

@@ -39,7 +39,7 @@ func suite():
 	b._bouton_feu.pressed.emit(); Input.action_press("frein_arriere"); Input.action_press("gaz",1.0); await att(1.5); ok("frein serré : on peut donner du gaz au rouge",b._feu.en_marche and b.moto.vitesse==0); print('glisse ',.95-b.moto.position.z); lacher()
 	b._lancer_feu(); Input.action_press("frein_arriere"); Input.action_press("gaz",1.0); while not b._depart_donne: await physics_frame
 	Input.action_release("frein_arriere"); await att(6.5); lacher(); var elan=b._chrono.a_vitesse.get(60,-1.0); print("départ frein + gaz : 0 à 60 en %.2f s"%elan); ok("départ frein + gaz un peu plus rapide",elan>5.0 and elan<6.24)
-	b._lancer_feu(); await courir(true,"c3"); var c=b._chrono; var o=ChronoCourse.calculer(Ameliorations.appliquer(b.REGLAGES_LIBRES,[]),500,c.freine_de)
+	b._lancer_feu(); await courir(true,"c3"); var c=b._chrono; var o=ChronoCourse.calculer(Ameliorations.appliquer(b.reglages_libres,[]),500,c.freine_de)
 	print("origine en roulant ",c.a_vitesse,c.a_distance," pointe %.1f, frein de %.1f : %.2f m"%[c.pointe,c.freine_de,c.freinage]); print("origine calculée  ",o.a_vitesse,o.a_distance," pointe %.1f, %.2f m"%[o.pointe,o.freinage])
 	var ecart=0.0
 	for d in o.a_distance: ecart=maxf(ecart,absf(c.a_distance[d]-o.a_distance[d]))
@@ -57,4 +57,4 @@ func suite():
 	b._changer_longueur(); b._lancer_feu(); await courir(); ok("300 m",b._chrono.longueur==300 and not b._chrono.a_distance.has(500) and textes().size()==28 and b._chrono.temps==b._chrono.a_distance[300]); b._fiche.fermer(); await att(.2)
 	b._lancer_feu(); while not b._depart_donne: await physics_frame
 	Input.action_press("gaz",1.0); await att(3.0); lacher(); Input.action_press("frein_avant"); await att(5.0); lacher(); ok("arrêté en route : pas de fiche",not b._fiche.visible and b._bouton_feu.visible and b._grand_temps.text=="")
-	b._changer_longueur(); var t0=Time.get_ticks_usec(); ChronoCourse.calculer(Ameliorations.appliquer(b.REGLAGES_LIBRES,[]),500,85); print("calcul de l'origine : %.0f ms"%((Time.get_ticks_usec()-t0)/1000.0)); quit()
+	b._changer_longueur(); var t0=Time.get_ticks_usec(); ChronoCourse.calculer(Ameliorations.appliquer(b.reglages_libres,[]),500,85); print("calcul de l'origine : %.0f ms"%((Time.get_ticks_usec()-t0)/1000.0)); quit()

@@ -1,15 +1,11 @@
 class_name SonMoteur
 extends AudioStreamPlayer3D
-## Le bruit du vrai G6 de Michel, placé à l'endroit du moteur. Il écoute moteur_scooter.gd et ne change rien.
+## Le bruit du moteur, enregistré sur le vrai (fiche de la moto), placé à l'endroit du moteur. Il écoute moteur_scooter.gd et ne change rien.
 ##
 ## Quatre boucles à des tours différents (outils/decouper_sons.py) jouent ensemble. On n'entend que les deux
 ## plus proches des tours actuels, jouées un peu plus vite ou un peu plus lentement pour tomber juste.
 ## Toutes avancent d'une explosion en même temps : ne jamais limiter leur vitesse, sinon elles se décalent.
 
-const TOURS: Array[float] = [2000.0, 3000.0, 5000.0, 7200.0]
-const BOUCLES: Array[AudioStreamWAV] = [
-	preload("res://moto/moteur/sons/moteur_2000.wav"), preload("res://moto/moteur/sons/moteur_3000.wav"),
-	preload("res://moto/moteur/sons/moteur_5000.wav"), preload("res://moto/moteur/sons/moteur_7200.wav")]
 ## Le premier son du jeu, calculé (outils/creer_son_gros_calibre.py) : mêmes tours, même longueur, même départ.
 const GROS: Array[AudioStreamWAV] = [
 	preload("res://moto/moteur/sons/gros_2000.wav"), preload("res://moto/moteur/sons/gros_3000.wav"),
@@ -34,12 +30,12 @@ func _ready() -> void:
 	unit_size = 5.0                      # m : à cette distance, le son a sa force normale
 	attenuation_filter_cutoff_hz = 20500.0
 	var voix := AudioStreamPolyphonic.new()
-	voix.polyphony = TOURS.size() * 3 + 2          # les huit boucles, les quatre anciennes qui s'arrêtent, le démarreur
+	voix.polyphony = MotoChoisie.fiche.tours_boucles.size() * 3 + 2          # les huit boucles, les quatre anciennes qui s'arrêtent, le démarreur
 	stream = voix
 	play()
 	var lecture := get_stream_playback() as AudioStreamPlaybackPolyphonic
 	_moteur.demarre.connect(func() -> void: lecture.play_stream(DEMARREUR))
-	_numeros = _lancer(BOUCLES, lecture)
+	_numeros = _lancer(MotoChoisie.fiche.boucles, lecture)
 
 
 func _lancer(boucles: Array[AudioStreamWAV], lecture: AudioStreamPlaybackPolyphonic) -> Array[int]:
@@ -56,7 +52,7 @@ func _lancer(boucles: Array[AudioStreamWAV], lecture: AudioStreamPlaybackPolypho
 func _preparer_gros_son(lecture: AudioStreamPlaybackPolyphonic) -> void:
 	for numero: int in _numeros:
 		lecture.stop_stream(numero)
-	_numeros = _lancer(BOUCLES, lecture)
+	_numeros = _lancer(MotoChoisie.fiche.boucles, lecture)
 	_gros = _lancer(GROS, lecture)
 
 
@@ -75,8 +71,8 @@ func _process(dt: float) -> void:
 	var gros := _moto.reglages.gros_son
 	if gros > 0.0 and _gros.is_empty():
 		_preparer_gros_son(lecture)
-	for i in TOURS.size():
-		var vitesse := maxf(tours / TOURS[i] * grave, 0.01)
+	for i in MotoChoisie.fiche.tours_boucles.size():
+		var vitesse := maxf(tours / MotoChoisie.fiche.tours_boucles[i] * grave, 0.01)
 		_regler(lecture, _numeros[i], parts[i] * cos(gros * PI / 2.0), vitesse)
 		if not _gros.is_empty():
 			_regler(lecture, _gros[i], parts[i] * sin(gros * PI / 2.0), vitesse)
@@ -91,9 +87,9 @@ func _regler(lecture: AudioStreamPlaybackPolyphonic, numero: int, part: float, v
 static func melange(tours: float) -> Array[float]:
 	var parts: Array[float] = [0.0, 0.0, 0.0, 0.0]
 	var i := 0
-	while i < TOURS.size() - 2 and tours > TOURS[i + 1]:
+	while i < MotoChoisie.fiche.tours_boucles.size() - 2 and tours > MotoChoisie.fiche.tours_boucles[i + 1]:
 		i += 1
-	var place := clampf(log(maxf(tours, 1.0) / TOURS[i]) / log(TOURS[i + 1] / TOURS[i]), 0.0, 1.0)
+	var place := clampf(log(maxf(tours, 1.0) / MotoChoisie.fiche.tours_boucles[i]) / log(MotoChoisie.fiche.tours_boucles[i + 1] / MotoChoisie.fiche.tours_boucles[i]), 0.0, 1.0)
 	parts[i] = cos(place * PI / 2.0)
 	parts[i + 1] = sin(place * PI / 2.0)
 	return parts

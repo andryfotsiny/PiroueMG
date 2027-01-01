@@ -13,7 +13,6 @@ const FUMEE_JOUR := Color(0.86, 0.87, 0.90)
 const POUSSIERE_JOUR := Color(0.76, 0.66, 0.52)
 const PART_SOIR := 0.22                  # le soir, fumée et poussière sont sombres elles aussi
 const BAISSE := 0.35                     # par seconde
-const BEQUILLE := Vector3(0.27, 0.06, 0.22)          # là où elle touche la route, à gauche ou à droite (estimé)
 const ETINCELLES := Color(3.0, 1.7, 0.55)
 const VITESSE_ETINCELLES := 5.0          # m/s
 const PLUS_COUCHE := 1.5                 # part de la poussière d'une roue (estimé)
@@ -94,7 +93,7 @@ func _process(dt: float) -> void:
 	_regler(_fumee, force_fumee, FUMEE_JOUR, dt)
 
 	var cote := -signf(_moto.inclinaison)                        # penchée à gauche, c'est la gauche qui touche
-	_etincelles.global_transform = Transform3D(_moto.global_basis, _moto.global_transform * Vector3(BEQUILLE.x * cote, BEQUILLE.y, BEQUILLE.z))
+	_etincelles.global_transform = Transform3D(_moto.global_basis, _moto.global_transform * (MotoChoisie.fiche.bequille_frotte * Vector3(cote, 1, 1)))
 	if _moto.a_terre:
 		_etincelles.global_transform = _place_du_contact()
 	_etincelles.emitting = _moto.frottement() > 0.3 and _moto.vitesse > VITESSE_ETINCELLES and _moto.sol > 0.9

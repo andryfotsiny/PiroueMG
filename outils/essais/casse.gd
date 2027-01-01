@@ -48,7 +48,7 @@ func suite():
 		var t=await choc(30,0); var s=await choc(60,0,"s"); var c=await choc(105,0,"c")
 		ok("105 km/h : les deux rétroviseurs cassent, plein d'éclats",c.retros==[false,false] and c.eclats>=12); ok("plus vite = plus d'éclats",t.eclats<s.eclats and s.eclats<=c.eclats)
 		b.visuel.vue_guidon(true); b.visuel.retroviseurs.actif=true; for i in 4: await process_frame
-		ok("rétroviseurs vivants : pas d'erreur sans glace",b.visuel.retroviseurs._glaces==[null,null]); m.placer(b.route.points[181],m.cap); m.tomber(); await physics_frame; ok("déjà cassés : plus dans les chocs",m.scooter_tombe._retros==[null,null]); await create_timer(1.2).timeout; ok("rien à casser deux fois",C.morceaux.size()==2)
+		ok("rétroviseurs vivants : pas d'erreur sans glace",b.visuel.retroviseurs._glaces==[null,null]); m.placer(b.route.points[181],m.cap); m.tomber(); await physics_frame; ok("déjà cassés : plus dans les chocs",m.scooter_tombe._retros==[null,null]); await create_timer(1.2).timeout; ok("rien à casser deux fois",C.morceaux.filter(func(q): return q.mass<.45 and q.get_child_count()>0).size()<=C.MORCEAUX_AU_PLUS and m.retros==[false,false])
 		await neuf(); ok("balade suivante : scooter neuf",m.retros==[true,true] and b.visuel.retroviseurs._glaces.all(func(g): return g.visible))
 	if q!="1":
 		var l=await glisse(8,.3); ok("petite chute lente : rien ne casse",l.retros==[true,true] and l.eclats==0)

@@ -4,12 +4,14 @@ extends CanvasLayer
 
 signal reprendre
 signal ouvrir_options
+signal reparer
 signal revenir_au_depart
 signal menu_principal
 signal quitter
 signal reglages_ouverts(oui: bool)       # le jeu cache ses boutons pour qu'on le voie derrière
 
 var _options: PageReglages
+var _bouton_reparer: Button
 var _voile := ColorRect.new()
 var _centre := CenterContainer.new()
 
@@ -28,7 +30,7 @@ func _ready() -> void:
 	_centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_centre)
 	var colonne := VBoxContainer.new()
-	colonne.add_theme_constant_override("separation", 18)
+	colonne.add_theme_constant_override("separation", 12)
 	_centre.add_child(colonne)
 	var titre := Label.new()
 	titre.text = "PAUSE"
@@ -37,9 +39,15 @@ func _ready() -> void:
 	colonne.add_child(titre)
 	_bouton(colonne, "Reprendre", reprendre)
 	_bouton(colonne, "Revenir au départ", revenir_au_depart)
+	_bouton_reparer = _bouton(colonne, "Réparer le scooter", reparer)
 	_bouton(colonne, "Réglages", ouvrir_options)
 	_bouton(colonne, "Menu principal", menu_principal)
 	_bouton(colonne, "Quitter", quitter)
+
+
+## Le bouton « Réparer » ne sert que si le scooter est abîmé.
+func montrer_reparer(oui: bool) -> void:
+	_bouton_reparer.visible = oui
 
 
 func _ouvrir_options() -> void:
@@ -70,11 +78,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			reprendre.emit()
 
 
-func _bouton(parent: Control, texte: String, annonce: Signal) -> void:
+func _bouton(parent: Control, texte: String, annonce: Signal) -> Button:
 	var b := Button.new()
 	b.text = texte
-	b.custom_minimum_size = Vector2(460, 84)
+	b.custom_minimum_size = Vector2(460, 78)
 	b.add_theme_font_size_override("font_size", 38)
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(func() -> void: annonce.emit())
 	parent.add_child(b)
+	return b

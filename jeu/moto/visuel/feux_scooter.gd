@@ -67,7 +67,9 @@ func installer(pieces: Array[MeshInstance3D]) -> void:
 func _preparer(piece: MeshInstance3D, surface: int, modele: StandardMaterial3D) -> void:
 	var nom := modele.resource_name
 	var couleur: Color = LAMPES[nom][0]
-	var matiere := modele.duplicate() as StandardMaterial3D
+	var matiere: StandardMaterial3D = _matieres.get(nom)       # la même lampe peut être dans deux pièces, à gauche et à droite
+	if matiere == null:
+		matiere = modele.duplicate()
 	matiere.emission_enabled = true
 	matiere.emission_texture = null
 	matiere.emission = couleur

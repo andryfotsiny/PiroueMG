@@ -65,7 +65,7 @@ func _installer_reflets() -> void:
 
 
 func _reglages_du_lieu(_pieces: Array[String]) -> ReglagesMoto:
-	return REGLAGES_LIBRES
+	return reglages_libres
 
 
 func _afficher_lieu() -> void:
@@ -224,7 +224,7 @@ func _mesurer(dt: float) -> void:
 
 
 func _montrer_resultats() -> void:
-	var origine := ChronoCourse.calculer(Ameliorations.appliquer(REGLAGES_LIBRES, []), _chrono.longueur, _chrono.freine_de)
+	var origine := ChronoCourse.calculer(Ameliorations.appliquer(reglages_libres, []), _chrono.longueur, _chrono.freine_de)
 	boutons.relacher()
 	_garder_distance()
 	_grand_temps.text = ""

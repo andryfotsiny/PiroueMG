@@ -6,7 +6,6 @@ extends Node3D
 signal pose                                          # le nouvel échappement est en place
 
 const MODELES := preload("res://moto/visuel/echappements.glb")
-const PIVOT := Vector3(0, 0.30, 0.05)                # le même que dans mouvements.gd
 const EXPOSE := Vector3(0.42, 0.02, 0.10)            # m : à côté du scooter, côté droit
 const SORTIE := Vector3(0.45, 0.0, 0.05)             # m : par où une pièce s'en va, et arrive
 const DUREE := 0.45                                  # s par mouvement
@@ -41,7 +40,7 @@ func installer(groupe: Node3D) -> void:
 	for piece: MeshInstance3D in modeles.find_children("*", "MeshInstance3D", true, false):
 		_maillages[String(piece.name)] = piece.mesh
 	modeles.free()
-	position = -PIVOT
+	position = -MotoChoisie.fiche.pivot_moteur
 	groupe.add_child(self)
 	_monte = _assembler(_id)
 

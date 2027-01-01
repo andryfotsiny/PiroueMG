@@ -16,7 +16,7 @@ func arret(kmh,levier,aide,abs_,sol=1.0,pousse=0.0,d=0.0):
 		m.frein_avant=levier&1 and appuie; m.frein_arriere=levier&2 and appuie
 		await physics_frame; t+=1; g=maxf(g,m.pneus.glisse); av=maxf(av,m.freins.bloque.x); ar=maxf(ar,m.freins.bloque.y); fort=maxf(fort,m.freine); transfert=maxf(transfert,m.freins._transfert)
 		if m.a_terre: return {"chute":t/60.0,"m":-1.0,"av":av,"ar":ar,"g":g,"fort":fort}
-	return {"chute":-1.0,"m":m.distance-p0,"av":av,"ar":ar,"g":g,"fort":fort,"avant":MotoPhysique.PART_AVANT+transfert*MotoPhysique.HAUTEUR_POIDS/(m.reglages.empattement*9.81)}
+	return {"chute":-1.0,"m":m.distance-p0,"av":av,"ar":ar,"g":g,"fort":fort,"avant":m.reglages.part_avant+transfert*m.reglages.hauteur_poids/(m.reglages.empattement*9.81)}
 func dire(n,x): print("%s : %s, roue avant bloquée %.0f %%, arrière %.0f %%, glisse %.2f"%[n,"%.1f m"%x.m if x.m>=0 else "CHUTE après %.1f s"%x.chute,x.av*100,x.ar*100,x.g])
 func suite():
 	b=current_scene; m=b.moto; b.set_physics_process(false); var t=Pneus.SOLS["terre"]

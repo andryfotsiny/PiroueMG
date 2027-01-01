@@ -23,6 +23,17 @@ extends Resource
 @export var cylindree := 149.0           ## cm³ (manuel), affichée au garage
 @export var choc_chute := 15.0           ## km/h vers l'obstacle : à partir d'ici, la moto tombe (estimé)
 @export var choc_ejecte := 30.0          ## km/h vers l'obstacle : à partir d'ici, le pilote est éjecté (estimé)
+@export var air := 0.28                  ## newtons par (m/s)² : pilote assis (estimé)
+@export var air_boule := 0.24            ## pilote baissé
+@export var part_avant := 0.42           ## part du poids sur la roue avant à l'arrêt (estimé)
+@export var hauteur_poids := 0.60        ## m, centre de gravité avec le pilote (estimé)
+# Courbe du moteur : tours par minute, et part du couple maximal à ces tours (estimé)
+@export var courbe_tours: Array[float] = [1500.0, 2500.0, 3500.0, 4500.0, 5500.0, 6500.0, 7500.0, 8500.0, 9500.0]
+@export var courbe_parts: Array[float] = [0.55, 0.72, 0.84, 0.92, 0.98, 1.0, 1.0, 0.98, 0.92]
+# Courroie : tours par minute en roulant
+@export var tours_depart := 2400.0       ## la courroie commence à tirer
+@export var tours_par_kmh := 55.0        ## ajoutés par km/h : 3500 à 20 km/h, 7300 à 90 km/h
+@export var tours_effort := 1300.0       ## en plus, à plein gaz, tant que la vitesse monte
 # Changés par les pièces du garage (moto/pieces/ameliorations.gd)
 @export var prise_embrayage := 0.55      ## s pour que l'embrayage colle au départ (estimé)
 @export var serrage := 0.9               ## force des freins : 0,8 = d'origine sur la route

@@ -262,7 +262,7 @@
    "fiche": "Ils coupent le vent et protègent les jambes.",
    "origine": "rouge",
    "source": "photos de Michel",
-   "objet_3d": "Carenages"
+   "objet_3d": "FaceAvant"
   },
   {
    "id": "flancs",
@@ -271,7 +271,7 @@
    "fiche": "La coque autour de la selle.",
    "origine": "rouge et noir",
    "source": "photos de Michel",
-   "objet_3d": "Carenages"
+   "objet_3d": "FlancGauche"
   },
   {
    "id": "selle",
@@ -307,7 +307,7 @@
    "fiche": "Pour voir et être vu.",
    "origine": "inconnu",
    "source": "manuel et photos de Michel",
-   "objet_3d": "Carenages"
+   "objet_3d": "FeuArriere"
   }
  ],
  "ameliorations": [

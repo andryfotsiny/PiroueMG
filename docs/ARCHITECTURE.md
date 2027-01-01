@@ -47,6 +47,7 @@ Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `
 | `jeu/monde/terrain/` | sol (plat pour l'instant) |
 | `jeu/monde/decor/lieu/` | construit la cour (dessin et collisions) à partir de `lieu.json` |
 | `jeu/monde/ambiance/` | ciel, brouillard, soleil, jour ou soir, photos de la cour pour les reflets |
+| `jeu/moto/fiches/` | une fiche par moto (`g6.tres`) : cotes, conduite, pilote, chute et liste des pièces. `moto_choisie.gd` dit laquelle on utilise |
 | `jeu/moto/physique/` | mouvement, réglages (`moto_simple.tres`) et chronomètre du banc (`banc_essai.gd`) |
 | `jeu/moto/pieces/` | améliorations : lit `donnees/pieces.json` et change une copie des réglages |
 | `jeu/garage/` | le garage : scooter sur le banc, page des améliorations, courbe du moteur en direct |

@@ -10,11 +10,12 @@ import math
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
-from formes import (arrondir, b, bande, biseau, boule, bruit, courbe, ecusson, fondre, joindre, matiere, miroir, nappe, objet, origine,
+from formes import (arrondir, b, bande, biseau, boule, bruit, courbe, ecusson, facettes, fondre, joindre, matiere, miroir, nappe, objet, origine,
                     peau, plaque, poser, ressort, texte, texte_sur, tourne, triangles, tube)
 
 RACINE = Path(__file__).resolve().parents[2]
@@ -23,6 +24,7 @@ SORTIE = RACINE / "jeu/moto/visuel/scooter_g6.glb"
 # roues est 5,5 cm devant le zéro : le jeu recule tout le modèle d'autant (DECALAGE dans moto_visuel.gd).
 AVANT, ARRIERE = (0, 0.23, -0.685), (0, 0.243, 0.575)    # pneus 110/70-12 et 130/70-12
 HAUT_COLONNE = (0, 1.01, -0.36)          # mêmes valeurs que dans moto_visuel.gd
+BAISSE = 0.045                           # m : sur les photos 130, 437 et 442, la tête, le guidon et les rétroviseurs sont plus bas
 # Points autour desquels les pièces bougent : mêmes valeurs que dans mouvements.gd
 PIVOT_MOTEUR = (0, 0.30, 0.05)           # estimé : le moteur et la roue arrière montent ensemble
 AMORTISSEUR_BAS, AMORTISSEUR_HAUT = (0, 0.262, 0.672), (0, 0.600, 0.560)
@@ -50,12 +52,20 @@ def matieres():
     for nom in ("cligno_avant_gauche", "cligno_avant_droit", "cligno_arriere_gauche", "cligno_arriere_droit"):
         matiere(nom, "20130e", 0.1, 0.22)
     matiere("miroir", "b9c6d2", 1.0, 0.06)
+    matiere("cuir", "141518", 0.0, 0.38)                       # le dessus de la selle, plus brillant que les côtés
+    matiere("bleu_clair", "3fa4dc", 0.0, 0.4)
+    matiere("sticker", "e8402f", 0.0, 0.4)
     matiere("selle", "1a1a1c", 0.0, 0.55)
     matiere("couture", "c08a5a", 0.0, 0.7)
     matiere("casque", "e9e9e9", 0.0, 0.18)
     matiere("argent", "626366", 0.5, 0.36)
     matiere("clair", "a9b1b3", 0.4, 0.35)
     matiere("carbone", "2c2e33", 0.3, 0.35)
+    f = matiere("verre_fume", "15141c", 0.0, 0.05)              # transparent ; le jeu le règle
+    f.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.45
+    matiere("noir_phare", "0c0c0d", 0.1, 0.3)
+    v = matiere("verre", "ece6d2", 0.0, 0.05)                   # transparent, un peu jauni comme le vrai ; le jeu le règle
+    v.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.10
     matiere("ecran", "8f957f", 0.0, 0.3, 0.35)
 
 
@@ -96,75 +106,161 @@ def profil(z, large, haut, bas, epaule=0.05):
                    (large * 0.95, (haut + bas) / 2 - 0.01, z), (large * 0.72, bas, z), (0, bas, z)])
 
 
-def coque_arriere():
-    """Panneaux séparés. Les points viennent du calcul 3D fait sur 7 photos (voir docs/DECISIONS.md, 39)."""
-    p = [peau("coeur", [profil(-0.05, 0.085, 0.64, 0.37), profil(0.05, 0.115, 0.65, 0.36), profil(0.20, 0.145, 0.69, 0.38), profil(0.40, 0.150, 0.77, 0.50),
-                        profil(0.56, 0.152, 0.86, 0.60), profil(0.66, 0.134, 0.885, 0.68)], "plastique", vives={2: 0.5, 8: 0.5, 4: 0.5, 6: 0.5})]
+def coeur():
+    """Le centre noir, sous la selle."""
+    return [peau("coeur", [profil(-0.05, 0.085, 0.64, 0.37), profil(0.05, 0.115, 0.65, 0.36), profil(0.20, 0.145, 0.69, 0.38), profil(0.40, 0.150, 0.77, 0.50),
+                           profil(0.56, 0.148, 0.85, 0.60), profil(0.63, 0.138, 0.858, 0.67), profil(0.675, 0.122, 0.850, 0.68)], "plastique", vives={2: 0.5, 8: 0.5, 4: 0.5, 6: 0.5})]
+
+
+# Emblème G6 du flanc, relevé sur la photo 157 : place (z, hauteur) de chaque point, à gauche.
+BADGE = {"bord": [(0.2057, 0.5876), (0.3102, 0.6442), (0.3163, 0.6386), (0.3224, 0.6541), (0.3897, 0.6897), (0.3883, 0.6711), (0.3752, 0.6377), (0.3425, 0.6193), (0.3321, 0.619), (0.3321, 0.6122), (0.3181, 0.6029), (0.2959, 0.5932), (0.2375, 0.5859)],
+         "g": [(0.2112, 0.5898), (0.3085, 0.6412), (0.3154, 0.6232), (0.3277, 0.614), (0.3181, 0.6068), (0.2959, 0.5971), (0.2376, 0.5889)],
+         "six": [(0.3146, 0.6289), (0.3242, 0.6503), (0.3881, 0.686), (0.3849, 0.6719), (0.3726, 0.6414), (0.3425, 0.6232)],
+         "g1": [(0.272, 0.6109), (0.3102, 0.6423), (0.3163, 0.6223), (0.2899, 0.6194)],
+         "g2": [(0.2567, 0.6025), (0.2783, 0.6121), (0.3128, 0.6153), (0.2871, 0.6066)],
+         "six1": [(0.332, 0.6401), (0.3372, 0.6488), (0.3866, 0.6738), (0.3833, 0.6672), (0.3415, 0.6452)],
+         "s": [(0.3829, 0.6361), (0.3937, 0.6534), (0.431, 0.6806), (0.4074, 0.6482), (0.4226, 0.6496), (0.394, 0.6355)], "trait": [(0.2949, 0.5744), (0.3831, 0.6246), (0.4342, 0.6547), (0.3847, 0.6285)],
+         "six2": [(0.3364, 0.6345), (0.3673, 0.6526), (0.3605, 0.641), (0.3451, 0.6319)]}
+
+
+def la_plus_proche(cibles, p):
+    """Celle des pièces dont la surface est la plus près de p."""
+    return min(cibles, key=lambda c: (c.closest_point_on_mesh(b(p))[1] - b(p)).length)
+
+
+def autocollant(cibles, s, place):
+    """Le petit « 150 » bleu et son mot rouge, sous l'emblème."""
+    e = (0, 0.47 * -s, 0.88 * -s)
+    return [texte_sur(la_plus_proche(cibles, place(*lieu)), "sticker", mot, taille, place(*lieu), e, (0, 0.88, -0.47), mat, 0.0020, penche=0.35, gras=0.0006)
+            for mot, taille, lieu, mat in (("150", 0.020, (0.3189, 0.5852), "bleu_clair"), ("VVAC", 0.018, (0.359, 0.6169), "sticker"))]
+
+
+def badge_flanc(cibles, s):
+    """La pointe est toujours à gauche du mot : vers l'avant d'un côté, vers l'arrière de l'autre."""
+    e, n = Vector((0.88, 0.47)), Vector((-0.47, 0.88))
+    def place(z, h):
+        if s < 0:
+            return (-0.197, h, z)
+        q = Vector((z, h)) - Vector(BADGE["bord"][0])
+        r = Vector((0.408, 0.684)) - e * q.dot(e) + n * q.dot(n)
+        return (0.197, r.y, r.x)
+    def forme(nom, mat, bas, haut):
+        pts = [place(z, h) for z, h in BADGE[nom]]
+        m = len(pts)
+        o = objet(nom, [poser(la_plus_proche(cibles, q), q, bas) for q in pts] + [poser(la_plus_proche(cibles, q), q, haut) for q in pts],
+                  [tuple(range(m)), tuple(range(m, 2 * m))] + [(i, (i + 1) % m, m + (i + 1) % m, m + i) for i in range(m)], mat, 20)
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(o.data)
+        bm.free()
+        return o
+    return [forme("bord", "noir_brillant", 0.0, 0.0020)] + [forme(nom, "casque", 0.0, 0.0034) for nom in ("g", "six")] + [forme(nom, "noir_brillant", 0.001, 0.0040) for nom in ("g1", "g2", "six1", "six2")] \
+        + [forme("s", "sticker", 0.0, 0.0022), forme("trait", "sticker", 0.0, 0.0018)] + autocollant(cibles, s, place)
+
+
+def flanc(s):
+    """Un côté de l'arrière : rouge, vitre fumée, grande lame grise. Points calculés sur les photos 146, 157, 358 et 407."""
+    p = []
+    def cote(points):
+        return [(s * x, h, z) for x, h, z in points]
+    def panneau(nom, haut, bas, mat, bombe=0.008, **k):
+        p.append(bande(nom, cote(haut), cote(bas), mat, bombe, **k))
+        return p[-1]
+    # Vitre fumée du côté : elle part en pointe et rejoint celle de derrière
+    panneau("fume", [(0.184, 0.720, 0.455), (0.178, 0.795, 0.560), (0.166, 0.842, 0.615), (0.143, 0.872, 0.664)],
+            [(0.187, 0.622, 0.450), (0.181, 0.676, 0.535), (0.169, 0.724, 0.618), (0.150, 0.744, 0.675)], "noir_brillant", 0.004)
+    # Rouge : l'aile finit en lance sur la vitre, puis le bas du flanc
+    aile_rouge = panneau("aile", [(0.120, 0.474, -0.022), (0.146, 0.548, 0.020), (0.162, 0.618, 0.119), (0.170, 0.672, 0.255), (0.174, 0.722, 0.348), (0.180, 0.764, 0.45), (0.179, 0.790, 0.55), (0.169, 0.815, 0.623)],
+                         [(0.122, 0.458, -0.020), (0.160, 0.500, 0.070), (0.180, 0.532, 0.150), (0.189, 0.565, 0.260), (0.192, 0.606, 0.390), (0.191, 0.674, 0.484), (0.183, 0.738, 0.570), (0.170, 0.808, 0.625)], "rouge", 0.010)
+    bas_rouge = panneau("bas_flanc", [(0.179, 0.546, 0.120), (0.188, 0.562, 0.190), (0.191, 0.584, 0.260), (0.191, 0.632, 0.385)],
+            [(0.177, 0.365, 0.085), (0.187, 0.356, 0.140), (0.192, 0.378, 0.205), (0.193, 0.585, 0.392)], "rouge", 0.008)
+    panneau("garniture", [(0.121, 0.456, -0.018), (0.154, 0.494, 0.065), (0.172, 0.522, 0.120)], [(0.119, 0.438, -0.015), (0.150, 0.452, 0.050), (0.170, 0.456, 0.108)], "argent", 0.004)
+    for i in range(3):
+        h = 0.425 - 0.022 * i
+        p.append(tube("ouie", cote([(0.112, h, -0.01), (0.150, h - 0.010, 0.060 - 0.006 * i)]), 0.007, "noir_brillant", 6, 0.6))
+    # Grande lame grise, finie en pointe, et son filet clair
+    panneau("lame", [(0.195, 0.374, 0.215), (0.197, 0.480, 0.310), (0.194, 0.575, 0.392), (0.190, 0.648, 0.484), (0.178, 0.698, 0.586), (0.154, 0.748, 0.674)],
+            [(0.191, 0.350, 0.196), (0.195, 0.376, 0.270), (0.191, 0.464, 0.395), (0.184, 0.540, 0.490), (0.172, 0.616, 0.568), (0.153, 0.728, 0.666)], "argent", 0.008)
+    p.append(tube("filet_flanc", courbe(cote([(0.194, 0.650, 0.478), (0.183, 0.699, 0.586), (0.155, 0.751, 0.676)]), 5), [0.003] + [0.0065] * 9 + [0.005], "clair", 6, 0.7))
+    # Fourchette grise : elle revient vers la bavette, avec son bord clair et son creux noir
+    panneau("fourchette", [(0.180, 0.622, 0.530), (0.172, 0.656, 0.590), (0.157, 0.672, 0.630), (0.132, 0.656, 0.667), (0.104, 0.640, 0.698)],
+            [(0.180, 0.575, 0.530), (0.172, 0.592, 0.590), (0.157, 0.604, 0.635), (0.132, 0.602, 0.682), (0.104, 0.592, 0.712)], "argent", 0.003)
+    panneau("creux", [(0.183, 0.624, 0.550), (0.177, 0.640, 0.595), (0.164, 0.648, 0.628)], [(0.183, 0.606, 0.550), (0.177, 0.618, 0.595), (0.163, 0.642, 0.632)], "noir_brillant", 0.001)
+    panneau("bord_clair", [(0.161, 0.682, 0.634), (0.136, 0.667, 0.670), (0.112, 0.653, 0.704)], [(0.150, 0.664, 0.640), (0.124, 0.647, 0.678), (0.099, 0.630, 0.708)], "clair", 0.0)
+    return p + badge_flanc([aile_rouge, bas_rouge], s)
+
+
+def aileron():
+    """La poignée du passager et son dessus, épais, creusé en V derrière. Bout calculé sur les photos 146, 157 et 358."""
+    p = []
+    # Chaque coupe : dehors en haut, dedans en haut, dedans en bas, dehors en bas
+    coupes = [((0.184, 0.706, 0.346), 0.016, 0.022), ((0.198, 0.752, 0.392), 0.026, 0.048), ((0.203, 0.800, 0.455), 0.030, 0.054), ((0.199, 0.857, 0.555), 0.031, 0.052),
+              ((0.181, 0.914, 0.668), 0.034, 0.050), ((0.147, 0.948, 0.745), 0.042, 0.046), ((0.104, 0.968, 0.796), 0.046, 0.038), ((0.075, 0.977, 0.815), 0.040, 0.027)]
+    for s in (-1, 1):
+        anneaux = []
+        for (x, h, z), large, haut in coupes:
+            anneaux.append([(s * (x - 0.006), h, z), (s * (x - large), h - 0.003, z - 0.010), (s * (x - large + 0.006), h - haut, z - 0.008), (s * (x - 0.004), h - haut, z), (s * x, h - 0.010, z)])
+        p.append(peau("poignee", anneaux, "rouge", 1, vives={0: 0.6, 3: 0.7, 4: 0.5}))
+    # Dessus : il descend vers la selle au milieu et laisse un trou de chaque côté
+    p.append(nappe("plateau", [[(0, 0.898, 0.640), (0.040, 0.899, 0.640), (0.075, 0.898, 0.645), (0.088, 0.896, 0.655)],
+                               [(0, 0.922, 0.702), (0.040, 0.926, 0.703), (0.078, 0.928, 0.706), (0.098, 0.928, 0.716)],
+                               [(0, 0.937, 0.752), (0.040, 0.944, 0.752), (0.085, 0.950, 0.752), (0.128, 0.950, 0.752)],
+                               [(0, 0.953, 0.812), (0.034, 0.964, 0.814), (0.066, 0.975, 0.815), (0.076, 0.974, 0.812)]], "rouge", {0: 0.7}, 0.010))
+    p.append(nappe("dessous", [[(0, 0.908, 0.813), (0.034, 0.927, 0.810), (0.066, 0.946, 0.808), (0.076, 0.948, 0.808)],
+                               [(0, 0.904, 0.785), (0.040, 0.913, 0.782), (0.080, 0.922, 0.776), (0.110, 0.926, 0.768)],
+                               [(0, 0.896, 0.740), (0.040, 0.898, 0.735), (0.080, 0.900, 0.722), (0.100, 0.900, 0.705)]], "rouge_sombre", {0: 0.7}, 0.006))
+    return p
+
+
+def feu_arriere():
+    """Le feu en V dans la tranche de l'aileron : cadre noir, bande claire en haut, onze petites lampes."""
+    haut = [(0, 0.955, 0.822), (0.034, 0.965, 0.823), (0.068, 0.976, 0.823)]
+    milieu = [(0, 0.938, 0.834), (0.034, 0.952, 0.831), (0.067, 0.966, 0.826)]
+    bas = [(0, 0.912, 0.820), (0.034, 0.931, 0.817), (0.066, 0.951, 0.813)]
+    def vers(a, c, k):
+        return [tuple(Vector(u).lerp(Vector(v), k)) for u, v in zip(a, c)]
+    def recule(l, d):
+        return [(x, h, z - d) for x, h, z in l]
+    p = [nappe("cadre_feu", [recule(haut, 0.003), recule(milieu, 0.005), recule(bas, 0.003)], "noir_phare", {0: 1.0}, 0.008, 1)]
+    def dedans(l, k=0.93):
+        return [(x * k, h - 0.0005 * (x > 0.05), z) for x, h, z in l]
+    p.append(nappe("feu_central", [dedans(vers(haut, milieu, 0.12)), dedans(vers(haut, milieu, 0.6)), dedans(vers(milieu, bas, 0.12))], "feu", {0: 1.0}, 0.004, 1))
+    p.append(nappe("feu_bas", [dedans(vers(milieu, bas, 0.10)), dedans(vers(milieu, bas, 0.5)), dedans(vers(milieu, bas, 0.90))], "rouge_sombre", {0: 1.0}, 0.003, 1))
+    feu = p[-1]
+    for i in range(-5, 6):
+        t = abs(i) / 5 * 0.90
+        q = Vector(vers(milieu, bas, 0.52)[0]).lerp(Vector(vers(milieu, bas, 0.52)[2]), t)
+        p.append(boule("led", poser(feu, (math.copysign(q.x, i), q.y, q.z + 0.004), 0.0008), (0.0036, 0.0036, 0.0022), "feu_stop", 8))
+    return p
+
+
+def bloc_fume():
+    """Derrière : bordure rouge, grande vitre fumée au bas en W, clignotants dedans, joues grises dessous."""
+    p = []
     for s in (-1, 1):
         def cote(points):
             return [(s * x, h, z) for x, h, z in points]
-        def panneau(nom, haut, bas, mat, bombe=0.008, **k):
-            p.append(bande(nom, cote(haut), cote(bas), mat, bombe, **k))
-        # Rouge : l'aile qui monte vers l'arrière, puis le bas du flanc
-        panneau("aile", [(0.120, 0.474, -0.022), (0.146, 0.548, 0.020), (0.162, 0.618, 0.119), (0.170, 0.672, 0.255), (0.172, 0.722, 0.348), (0.170, 0.778, 0.45), (0.163, 0.828, 0.55), (0.155, 0.852, 0.628)],
-                [(0.122, 0.458, -0.020), (0.160, 0.500, 0.070), (0.180, 0.532, 0.150), (0.189, 0.565, 0.260), (0.190, 0.618, 0.375), (0.183, 0.692, 0.490), (0.167, 0.782, 0.592), (0.156, 0.835, 0.640)], "rouge", 0.012)
-        panneau("flanc", [(0.179, 0.546, 0.120), (0.188, 0.562, 0.190), (0.191, 0.584, 0.260), (0.191, 0.632, 0.385)],
-                [(0.177, 0.365, 0.085), (0.187, 0.356, 0.140), (0.192, 0.378, 0.205), (0.193, 0.585, 0.392)], "rouge", 0.008)
-        panneau("garniture", [(0.121, 0.456, -0.018), (0.154, 0.494, 0.065), (0.172, 0.522, 0.120)], [(0.119, 0.438, -0.015), (0.150, 0.452, 0.050), (0.170, 0.456, 0.108)], "argent", 0.004)
-        for i in range(3):
-            h = 0.425 - 0.022 * i
-            p.append(tube("ouie", cote([(0.112, h, -0.01), (0.150, h - 0.010, 0.060 - 0.006 * i)]), 0.007, "noir_brillant", 6, 0.6))
-        # Bande rouge qui passe sous la poignée et borde le haut de la vitre fumée
-        panneau("bordure", [(0.172, 0.742, 0.40), (0.166, 0.812, 0.52), (0.152, 0.878, 0.63), (0.108, 0.904, 0.735), (0.055, 0.914, 0.785), (0.0, 0.916, 0.800)],
-                [(0.174, 0.722, 0.40), (0.168, 0.790, 0.52), (0.154, 0.856, 0.63), (0.112, 0.884, 0.735), (0.056, 0.894, 0.785), (0.0, 0.896, 0.798)], "rouge", 0.003, epais=0.012)
-        # Grande lame grise, vitre fumée au-dessus, filet argenté entre les deux
-        panneau("lame", [(0.195, 0.374, 0.215), (0.197, 0.480, 0.310), (0.194, 0.575, 0.392), (0.190, 0.652, 0.482), (0.173, 0.702, 0.590), (0.149, 0.755, 0.692)],
-                [(0.191, 0.350, 0.196), (0.195, 0.376, 0.270), (0.191, 0.464, 0.395), (0.183, 0.540, 0.498), (0.167, 0.612, 0.590), (0.140, 0.690, 0.690)], "argent", 0.008)
-        panneau("fume", [(0.189, 0.664, 0.474), (0.176, 0.752, 0.555), (0.158, 0.832, 0.635), (0.134, 0.874, 0.680)],
-                [(0.190, 0.654, 0.484), (0.175, 0.706, 0.585), (0.158, 0.738, 0.650), (0.147, 0.764, 0.692)], "noir_brillant", 0.004)
-        p.append(tube("filet_flanc", courbe(cote([(0.196, 0.655, 0.478), (0.180, 0.706, 0.588), (0.152, 0.760, 0.694)]), 5), 0.0045, "metal", 6))
-        # Fourchette grise : elle revient vers la bavette, avec son bord clair et son creux noir
-        panneau("fourchette", [(0.180, 0.622, 0.530), (0.174, 0.660, 0.600), (0.163, 0.678, 0.640), (0.132, 0.652, 0.690), (0.104, 0.630, 0.712)],
-                [(0.180, 0.575, 0.530), (0.174, 0.592, 0.600), (0.163, 0.606, 0.655), (0.132, 0.602, 0.705), (0.104, 0.592, 0.725)], "argent", 0.003)
-        panneau("creux", [(0.183, 0.624, 0.560), (0.177, 0.640, 0.610), (0.168, 0.648, 0.645)], [(0.183, 0.606, 0.560), (0.177, 0.618, 0.610), (0.167, 0.642, 0.650)], "noir_brillant", 0.001)
-        panneau("bord_clair", [(0.168, 0.692, 0.648), (0.142, 0.667, 0.690), (0.116, 0.642, 0.722)], [(0.150, 0.674, 0.656), (0.124, 0.648, 0.698), (0.098, 0.622, 0.728)], "metal", 0.0)
-        # Poignée du passager : large au milieu, elle se resserre jusqu'au feu
-        panneau("poignee_arriere", [(0.172, 0.700, 0.345), (0.199, 0.752, 0.395), (0.202, 0.800, 0.455), (0.198, 0.858, 0.555), (0.178, 0.925, 0.680), (0.132, 0.968, 0.785), (0.078, 0.993, 0.838)],
-                [(0.172, 0.692, 0.347), (0.199, 0.712, 0.402), (0.202, 0.757, 0.472), (0.198, 0.812, 0.565), (0.180, 0.880, 0.690), (0.136, 0.928, 0.792), (0.082, 0.958, 0.842)], "rouge", 0.006, epais=0.024)
-        # Autocollant G6
-        d, h = ((0, 0.42, 1), (0, 1, 0)) if s < 0 else ((0, -0.42, -1), (0, 1, 0))
-        p.append(texte("g6_ombre", "G6", 0.088, (s * 0.2010, 0.612, 0.262), d, h, "noir_brillant", 0.35, 0.006))
-        p.append(texte("g6", "G6", 0.088, (s * 0.2025, 0.612, 0.262), d, h, "casque", 0.35, 0.0015))
-    # Dessus rouge entre les poignées : trou derrière la selle, bord creusé en V, feu dans la tranche
-    p.append(nappe("plateau", [[(0, 0.936, 0.690), (0.045, 0.938, 0.688), (0.095, 0.938, 0.690), (0.180, 0.916, 0.668)],
-                               [(0, 0.950, 0.745), (0.045, 0.956, 0.747), (0.095, 0.958, 0.748), (0.156, 0.946, 0.738)],
-                               [(0, 0.968, 0.826), (0.035, 0.978, 0.834), (0.070, 0.990, 0.842), (0.082, 0.990, 0.838)]], "rouge", {0: 0.7}, 0.014))
-    p.append(nappe("dessous", [[(0, 0.930, 0.836), (0.032, 0.946, 0.838), (0.066, 0.966, 0.842), (0.082, 0.962, 0.838)],
-                               [(0, 0.918, 0.815), (0.040, 0.925, 0.808), (0.080, 0.930, 0.800), (0.125, 0.930, 0.785)],
-                               [(0, 0.908, 0.765), (0.045, 0.908, 0.755), (0.095, 0.904, 0.735), (0.145, 0.892, 0.690)]], "rouge_sombre", {0: 0.7}, 0.006))
-    p.append(nappe("feu_central", [[(0, 0.968, 0.832), (0.034, 0.978, 0.840), (0.068, 0.989, 0.847)], [(0, 0.949, 0.847), (0.032, 0.962, 0.848), (0.064, 0.977, 0.849)],
-                                   [(0, 0.931, 0.843), (0.030, 0.946, 0.844), (0.060, 0.965, 0.845)]], "feu", {0: 1.0}, 0.006, 1))
-    for i in range(-4, 5):                                      # petites lampes du feu
-        x = 0.0125 * i
-        p.append(boule("led", (x, 0.941 + 0.45 * abs(x), 0.8475), (0.0035, 0.0035, 0.002), "feu_stop", 8))
-    # Grande vitre fumée : penchée, bas en W
-    p.append(nappe("vitre", [[(0, 0.897, 0.796), (0.056, 0.895, 0.783), (0.108, 0.884, 0.735), (0.140, 0.866, 0.660)],
-                             [(0, 0.846, 0.778), (0.060, 0.844, 0.768), (0.114, 0.834, 0.728), (0.148, 0.822, 0.662)],
-                             [(0, 0.790, 0.748), (0.058, 0.786, 0.744), (0.112, 0.786, 0.716), (0.150, 0.776, 0.676)],
-                             [(0, 0.742, 0.716), (0.055, 0.722, 0.722), (0.084, 0.776, 0.728), (0.148, 0.762, 0.694)]], "noir_brillant", {0: 0.3, 1: 0.9, 2: 0.9}, 0.006, 1))
+        p.append(bande("bordure", cote([(0.187, 0.775, 0.470), (0.184, 0.818, 0.565), (0.165, 0.864, 0.635), (0.120, 0.894, 0.715), (0.060, 0.905, 0.770), (-0.004, 0.907, 0.786)]),
+                       cote([(0.187, 0.735, 0.475), (0.182, 0.796, 0.566), (0.163, 0.846, 0.637), (0.118, 0.880, 0.717), (0.060, 0.893, 0.772), (-0.004, 0.896, 0.788)]), "rouge", 0.003, epais=0.012))
+    p.append(nappe("vitre", [[(0, 0.897, 0.790), (0.056, 0.893, 0.776), (0.108, 0.882, 0.728), (0.144, 0.866, 0.664)],
+                             [(0, 0.846, 0.773), (0.060, 0.844, 0.762), (0.114, 0.834, 0.722), (0.150, 0.822, 0.666)],
+                             [(0, 0.785, 0.743), (0.056, 0.782, 0.736), (0.106, 0.786, 0.708), (0.152, 0.778, 0.672)],
+                             [(0, 0.727, 0.712), (0.050, 0.704, 0.692), (0.083, 0.765, 0.711), (0.151, 0.749, 0.673)]], "noir_brillant", {0: 0.3, 1: 0.9, 2: 0.9}, 0.006, 1))
     vitre = p[-1]
-    def trait(points, rayon=0.0016, mat="gris"):
-        p.append(tube("trait_vitre", [poser(vitre, q, 0.0006) for q in courbe(points, 4)], rayon, mat, 5))
+    def trait(points, rayon=0.0016, mat="gris", n=4):
+        p.append(tube("trait_vitre", [poser(vitre, q, 0.0006) for q in courbe(points, n)], rayon, mat, 5))
     trait([(-0.052, 0.880, 0.79), (-0.030, 0.835, 0.79), (0.030, 0.835, 0.79), (0.052, 0.880, 0.79)])
     trait([(-0.030, 0.835, 0.79), (-0.022, 0.800, 0.77), (0, 0.782, 0.76), (0.022, 0.800, 0.77), (0.030, 0.835, 0.79)])
     for s in (-1, 1):                                           # clignotants derrière la vitre
-        trait([(s * 0.066, 0.888, 0.78), (s * 0.072, 0.835, 0.76), (s * 0.070, 0.775, 0.74)])
-        haut, bas = [[(s * x, h, z) for x, h, z in l] for l in (((0.080, 0.880, 0.770), (0.108, 0.873, 0.735), (0.134, 0.860, 0.670)), ((0.080, 0.802, 0.755), (0.112, 0.798, 0.722), (0.144, 0.792, 0.675)))]
+        trait([(s * 0.066, 0.886, 0.78), (s * 0.072, 0.835, 0.76), (s * 0.070, 0.775, 0.74)])
+        haut, bas = [[(s * x, h, z) for x, h, z in l] for l in (((0.082, 0.870, 0.755), (0.100, 0.865, 0.735), (0.116, 0.857, 0.715)), ((0.082, 0.802, 0.740), (0.104, 0.800, 0.722), (0.122, 0.794, 0.704)))]
         p.append(bande("cligno", haut, bas, "cligno_arriere_" + ("droit" if s > 0 else "gauche"), 0.003, cible=vitre))
-    # Joues noires sous la vitre, jusqu'au bec
-    p.append(nappe("joues", [[(0, 0.744, 0.706), (0.055, 0.724, 0.712), (0.086, 0.776, 0.718), (0.147, 0.760, 0.688)],
-                             [(0, 0.690, 0.700), (0.055, 0.690, 0.704), (0.095, 0.710, 0.712), (0.146, 0.700, 0.680)],
-                             [(0, 0.640, 0.690), (0.055, 0.640, 0.694), (0.095, 0.640, 0.700), (0.135, 0.640, 0.676)]], "gris", {1: 0.9, 2: 0.9}, 0.006, 1))
+    w = [(0.151, 0.749, 0.675), (0.083, 0.765, 0.713), (0.050, 0.704, 0.694)]
+    p.append(tube("bord_w", [(-x, h, z) for x, h, z in w] + [(0, 0.727, 0.714)] + w[::-1], 0.0028, "gris", 5))
+    p.append(nappe("joues", [[(0, 0.729, 0.703), (0.050, 0.706, 0.684), (0.084, 0.768, 0.706), (0.153, 0.752, 0.671)],
+                             [(0, 0.690, 0.690), (0.052, 0.682, 0.680), (0.095, 0.708, 0.690), (0.147, 0.700, 0.652)],
+                             [(0, 0.640, 0.680), (0.052, 0.640, 0.678), (0.095, 0.640, 0.680), (0.135, 0.640, 0.648)]], "gris", {1: 0.9, 2: 0.9}, 0.006, 1))
     return p
 
 
@@ -173,10 +269,10 @@ def bavette():
     def z(h):
         return 0.735 + (0.645 - h) * 0.515
     # Bec : large en haut, il finit en bout coupé
-    p = [peau("bec", [[(-x0, h0, z0), (-x0 * 0.45, h0 + 0.012, z0), (x0 * 0.45, h0 + 0.012, z0), (x0, h0, z0), (x0 * 0.92, h1, z0 - 0.02), (-x0 * 0.92, h1, z0 - 0.02)]
-                      for x0, h0, z0, h1 in ((0.118, 0.714, 0.700, 0.650), (0.096, 0.694, 0.756, 0.622), (0.062, 0.662, 0.806, 0.604), (0.034, 0.636, 0.836, 0.604))],
+    p = [peau("bec", [[(-x0, h0 - 0.006, z0), (-x0 * 0.78, h0 + 0.012, z0), (-x0 * 0.56, h0 + 0.004, z0), (x0 * 0.56, h0 + 0.004, z0), (x0 * 0.78, h0 + 0.012, z0), (x0, h0 - 0.006, z0), (x0 * 0.92, h1, z0 - 0.02), (-x0 * 0.92, h1, z0 - 0.02)]
+                      for x0, h0, z0, h1 in ((0.123, 0.702, 0.665, 0.640), (0.100, 0.686, 0.718, 0.616), (0.068, 0.654, 0.764, 0.598), (0.037, 0.624, 0.794, 0.592))],
               "plastique", 0)]
-    biseau(p[0], 0.008)
+    biseau(p[0], 0.004)
     demi = [(0.118, 0.645), (0.112, 0.560), (0.092, 0.480), (0.086, 0.440), (0.101, 0.405), (0.082, 0.345), (0.045, 0.300), (0, 0.272)]
     contour = [(x, h, z(h)) for x, h in demi] + [(-x, h, z(h)) for x, h in reversed(demi) if x > 0]
     p.append(plaque("bavette", contour, 0.024, "plastique", 0.006))
@@ -198,26 +294,28 @@ def bavette():
 
 
 def selle():
-    def coupe(z, large, haut, bas):
-        return miroir([(0, haut, z), (large * 0.62, haut - 0.002, z), (large * 0.96, haut - 0.026, z), (large, bas, z), (0, bas, z)])
-    siege = peau("selle", [coupe(-0.150, 0.060, 0.722, 0.650), coupe(-0.105, 0.098, 0.768, 0.615), coupe(0.05, 0.134, 0.788, 0.610), coupe(0.18, 0.152, 0.793, 0.650),
-                           coupe(0.270, 0.156, 0.822, 0.690), coupe(0.330, 0.153, 0.900, 0.722), coupe(0.44, 0.146, 0.946, 0.775), coupe(0.555, 0.128, 0.964, 0.850),
-                           coupe(0.625, 0.100, 0.960, 0.902), coupe(0.652, 0.070, 0.944, 0.915)], "selle", vives={3: 0.6, 5: 0.6})
+    """Contour calculé sur les photos 157 et 407 : assise creuse, dossier qui monte, dos droit."""
+    # z, demi-largeur, dessus, couture du côté, bas
+    coupes = [(-0.150, 0.070, 0.730, 0.708, 0.655), (-0.110, 0.106, 0.768, 0.742, 0.620), (0.0, 0.130, 0.787, 0.764, 0.610), (0.10, 0.145, 0.800, 0.775, 0.615), (0.20, 0.153, 0.822, 0.788, 0.645),
+              (0.258, 0.155, 0.847, 0.806, 0.685), (0.300, 0.153, 0.892, 0.836, 0.710), (0.345, 0.151, 0.920, 0.857, 0.735), (0.440, 0.148, 0.943, 0.889, 0.785), (0.530, 0.139, 0.960, 0.915, 0.825),
+              (0.592, 0.121, 0.968, 0.932, 0.860), (0.628, 0.100, 0.957, 0.937, 0.880), (0.640, 0.090, 0.938, 0.922, 0.888)]
+    siege = peau("selle", [miroir([(0, t, z), (l * 0.60, t - 0.004, z), (l * 0.93, c, z), (l, c - 0.030, z), (l * 0.97, b_, z), (0, b_, z)]) for z, l, t, c, b_ in coupes], lambda i, j: "cuir" if j in (0, 1, 8, 9) else "selle", vives={2: 0.75, 8: 0.75, 4: 0.5, 6: 0.5})
     p = [siege]
-    def fil(points, rayon, mat):
-        p.append(tube("couture", [poser(siege, q, 0.0012) for q in courbe(points, 10)], rayon, mat, 5))
-    # Coutures claires : tour du dossier, puis descente sur le côté
-    fil([(-0.166, 0.665, 0.200), (-0.158, 0.78, 0.270), (-0.105, 0.90, 0.325), (0, 0.905, 0.332), (0.105, 0.90, 0.325), (0.158, 0.78, 0.270), (0.166, 0.665, 0.200)], 0.0030, "couture")
-    fil([(-0.142, 0.875, 0.325), (-0.140, 0.925, 0.46), (-0.118, 0.945, 0.58), (-0.070, 0.94, 0.645), (0.070, 0.94, 0.645), (0.118, 0.945, 0.58), (0.140, 0.925, 0.46), (0.142, 0.875, 0.325)], 0.0030, "couture")
-    for i in range(5):                                          # surpiqûres : droites devant, en pointe derrière
-        z = -0.06 + 0.055 * i
-        fil([(-0.085, 0.80, z), (0, 0.80, z - 0.012), (0.085, 0.80, z)], 0.0022, "noir_brillant")
-    for i in range(4):
-        z = 0.375 + 0.055 * i
-        fil([(-0.100, 0.98, z + 0.035), (0, 0.98, z), (0.100, 0.98, z + 0.035)], 0.0022, "noir_brillant")
+    def fil(points, rayon, mat, n=8):
+        p.append(tube("couture", [poser(siege, q, 0.0010) for q in courbe(points, n)], rayon, mat, 5))
+    # Jonc clair : le tour du dossier, puis le travers qui descend des deux côtés
+    tour = [(l * 0.93, c, z) for z, l, t, c, b_ in coupes[6:12]]
+    fil([(-x, h, z) for x, h, z in tour] + [(0, 0.948, 0.640)] + tour[::-1], 0.0032, "couture", 5)
+    fil([(-0.158, 0.690, 0.206), (-0.156, 0.767, 0.240), (-0.142, 0.836, 0.300), (-0.085, 0.905, 0.312), (0, 0.908, 0.316), (0.085, 0.905, 0.312), (0.142, 0.836, 0.300), (0.156, 0.767, 0.240), (0.158, 0.690, 0.206)], 0.0032, "couture", 5)
+    for i in range(7):                                          # surpiqûres de l'assise, penchées vers l'avant
+        z = -0.075 + 0.042 * i
+        fil([(-0.112, 0.80, z + 0.022), (0, 0.83, z), (0.112, 0.80, z + 0.022)], 0.0019, "noir_brillant", 5)
+    for i in range(6):                                          # dossier : en pointe
+        z = 0.345 + 0.046 * i
+        fil([(-0.108, 0.97, z + 0.040), (-0.050, 1.0, z + 0.012), (0, 1.0, z), (0.050, 1.0, z + 0.012), (0.108, 0.97, z + 0.040)], 0.0019, "noir_brillant", 4)
     for s in (-1, 1):
-        d = (0, 0.55, 1) if s < 0 else (0, -0.55, -1)
-        p.append(texte_sur(siege, "selle_mot", "KYMCO", 0.040, (s * 0.16, 0.795, 0.36), d, (0, 1, 0), "plastique", 0.0015))
+        d = (0, 0.42, 1) if s < 0 else (0, -0.42, -1)
+        p.append(texte_sur(siege, "selle_mot", "KYMCO", 0.040, (s * 0.16, 0.822, 0.370), d, (0, 1, 0), "plastique", 0.0015))
     return p
 
 
@@ -237,73 +335,143 @@ def plancher():
     return p
 
 
-def tablier():
-    """Avant du scooter en panneaux séparés, comme le vrai. Points mesurés en 3D sur les photos."""
-    # Grand panneau rouge du milieu : arête centrale, puis pli, puis bord ; en bas, bout coupé
-    face = nappe("face", [[(0, 0.850, -0.570), (0.060, 0.846, -0.556), (0.115, 0.840, -0.530), (0.150, 0.838, -0.510), (0.176, 0.832, -0.486)],
-                          [(0, 0.795, -0.625), (0.058, 0.788, -0.612), (0.106, 0.780, -0.585), (0.152, 0.778, -0.552), (0.184, 0.774, -0.510)],
-                          [(0, 0.720, -0.697), (0.050, 0.712, -0.685), (0.088, 0.706, -0.660), (0.140, 0.714, -0.602), (0.183, 0.732, -0.535)],
-                          [(0, 0.638, -0.778), (0.042, 0.628, -0.760), (0.070, 0.622, -0.742), (0.098, 0.634, -0.702), (0.118, 0.652, -0.655)],
-                          [(0, 0.558, -0.838), (0.038, 0.550, -0.818), (0.058, 0.545, -0.803), (0.070, 0.548, -0.785), (0.078, 0.556, -0.765)],
-                          [(0, 0.468, -0.890), (0.030, 0.460, -0.871), (0.041, 0.456, -0.866), (0.046, 0.453, -0.861), (0.049, 0.450, -0.855)],
-                          [(0, 0.390, -0.920), (0.024, 0.401, -0.902), (0.032, 0.405, -0.898), (0.035, 0.406, -0.894), (0.037, 0.408, -0.888)]],
-                 "rouge", {0: 1.0, 1: 0.2, 2: 1.0, 3: 0.4}, 0.008, 2)
+# Le nez : 20 points calculés en 3D sur les photos 130, 437 et 442 (écart de 1 à 5 pixels), côté droit.
+NEZ = {
+    "c0": (0, 0.846, -0.564), "c1": (0, 0.790, -0.618), "c2": (0, 0.715, -0.690), "c3": (0, 0.655, -0.748), "c4": (0, 0.618, -0.791), "c5": (0, 0.500, -0.880), "c6": (0, 0.392, -0.938),
+    "k0": (0.125, 0.829, -0.541), "k1": (0.106, 0.788, -0.592), "k2": (0.086, 0.715, -0.674), "k3": (0.072, 0.652, -0.738), "k4": (0.066, 0.620, -0.766), "k5": (0.044, 0.503, -0.860), "k6": (0.026, 0.404, -0.926),
+    "a0": (0.163, 0.826, -0.534), "a1": (0.138, 0.782, -0.572), "a2": (0.109, 0.712, -0.650), "a3": (0.086, 0.650, -0.728),
+    "e0": (0.177, 0.828, -0.502), "e1": (0.181, 0.732, -0.552), "e2": (0.130, 0.672, -0.664), "e3": (0.077, 0.611, -0.768), "e4": (0.053, 0.500, -0.852), "e5": (0.033, 0.407, -0.920),
+}
+
+
+def face_avant():
+    """Le grand panneau rouge : arête au milieu, pli étroit, puis facette haute où se pose l'emblème."""
+    faces = ["c0 k0 k1 c1", "c1 k1 k2 c2", "c2 k2 k3 c3", "c3 k3 k4 c4", "c4 k4 k5 c5", "c5 k5 k6 c6", "k0 a0 a1 k1", "k1 a1 a2 k2", "k2 a2 a3 k3", "k3 a3 e3 k4",
+             "a0 e0 e1 a1", "a1 e1 e2 a2", "a2 e2 e3 a3", "k4 e3 e4 k5", "k5 e4 e5 k6"]
+    face = facettes("face", NEZ, faces, "rouge", ["c0 c1 c2 c3 c4 c5 c6", "k0 k1 k2 k3 k4 k5 k6", "a0 a1 a2 a3 e3", "c0 k0 a0 e0 e1 e2 e3 e4 e5 k6 c6"], 2, 0.95, 0.007, 16)
     p = [face]
-    # Intérieur noir : tient les panneaux et ferme l'avant
+    # Emblème G6, à gauche seulement, comme sur le vrai : dessin relevé sur la photo 437, posé sur la facette
+    c = [-0.33620, 0.66750, -1.19766]
+    r = [(-0.88674, -0.31048, 0.34250), (0.27694, -0.95001, -0.14419), (0.37014, -0.03301, 0.92839)]
+    def sur_face(x, y, dessus):
+        u, v = 160 + x / 1.2 - 750, 540 + y / 1.2 - 1000
+        d = Vector([r[0][k] * u / 1357 + r[1][k] * v / 1357 + r[2][k] for k in range(3)])
+        touche, q, n, _ = face.ray_cast(b(c), b(d).normalized())
+        if not touche:
+            return poser(face, Vector(c) + d * 0.72, dessus)
+        q = q + n * dessus
+        return (q.x, q.z, -q.y)
+    contour = [(630, 405), (720, 240), (745, 212), (738, 180), (795, 105), (815, 150), (830, 195), (820, 225), (785, 236), (800, 262), (780, 300), (740, 340)]
+    mx, my = sum(q[0] for q in contour) / 12, sum(q[1] for q in contour) / 12
+    def dessin(nom, pts, mat, bas, haut, k=1.0):
+        pts = [(mx + (x - mx) * k, my + (y - my) * k) for x, y in pts]
+        n = len(pts)
+        o = objet(nom, [sur_face(x, y, bas) for x, y in pts] + [sur_face(x, y, haut) for x, y in pts], [tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], mat, 20)
+        p.append(o)
+    dessin("emblème_bord", contour, "noir_brillant", -0.001, 0.0025, 1.07)
+    dessin("emblème", contour, "metal", 0.001, 0.0045)
+    dessin("emblème_6", [(800, 138), (814, 180), (793, 212), (768, 204)], "noir_brillant", 0.003, 0.0052)
+    dessin("emblème_g", [(698, 322), (726, 262), (776, 254), (764, 288)], "noir_brillant", 0.003, 0.0052)
+    return p
+
+
+def ecusson_avant():
+    """La plaque en carbone, son bord noir et le logo."""
+    bord = {"t": (0, 0.852, -0.579), "1": (0.112, 0.833, -0.547), "2": (0.076, 0.793, -0.606), "3": (0.057, 0.730, -0.680), "4": (0.039, 0.666, -0.748), "5": (0, 0.628, -0.787)}
+    axe = {"m1": (0, 0.808, -0.625), "m2": (0, 0.732, -0.702), "m3": (0, 0.672, -0.757)}
+    def dedans(n, h, z, k=0.80):
+        x, hh, zz = bord[n]
+        return (x * k, hh + (h - hh) * (1 - k) * 0.5, zz + (z - zz) * (1 - k) - 0.002)
+    pts = dict(bord, **axe, i1=(0.088, 0.834, -0.558), i2=dedans("2", 0.79, -0.645), i3=dedans("3", 0.73, -0.704), i4=dedans("4", 0.672, -0.757, 0.72), i5=(0, 0.643, -0.780))
+    faces = ["t i1 i2 m1", "m1 i2 i3 m2", "m2 i3 i4 m3", "m3 i4 i5", "1 2 i2 i1", "2 3 i3 i2", "3 4 i4 i3", "4 5 i5 i4", "t 1 i1"]
+    mats = ["carbone"] * 4 + ["noir_brillant"] * 4 + ["carbone"]
+    p = [facettes("carbone", pts, faces, mats, ["t m1 m2 m3 i5 5", "i1 i2 i3 i4 i5", "t 1 2 3 4 5"], 0, 1.0, 0.007, 16)]
+    logo = (0, 0.805, -0.6325)
+    p.append(boule("logo", logo, (0.027, 0.0120, 0.0075), "etrier", 18))
+    p.append(texte("logo_k", "K", 0.019, (0, logo[1] + 0.0045, logo[2] - 0.0068), (-1, 0, 0), (0, 1, 0.5), "casque", 0.0, 0.001))
+    return p
+
+
+# Optique : bord du haut et bord du bas, de l'arrière vers le bout
+OPTIQUE = ([(0.178, 0.721, -0.573), (0.133, 0.667, -0.668), (0.081, 0.606, -0.770), (0.064, 0.532, -0.828), (0.049, 0.458, -0.879)],
+           [(0.180, 0.690, -0.580), (0.174, 0.614, -0.668), (0.154, 0.580, -0.718), (0.101, 0.515, -0.803), (0.050, 0.452, -0.880)])
+
+
+def optique(s):
+    """Un verre fumé devant un fond noir : feu de jour avec ses petites lampes, lame claire et clignotant."""
+    haut, bas = courbe(OPTIQUE[0], 6), courbe(OPTIQUE[1], 6)
+    def dans(u, v, fond=0.0):
+        """u : 0 à l'arrière, 1 au bout. v : 0 en haut, 1 en bas. fond : m derrière le verre."""
+        a = min(u * (len(haut) - 1), len(haut) - 1.001)
+        k = int(a)
+        m = haut[k].lerp(haut[k + 1], a - k).lerp(bas[k].lerp(bas[k + 1], a - k), v)
+        m.x += 0.011 * math.sin(math.pi * v) - 0.75 * fond
+        m.z += 0.65 * fond - 0.004 * math.sin(math.pi * v)
+        return (s * m.x, m.y, m.z)
+    def ruban(nom, mat, points, fond, epais=0.0):
+        """points : (u, v du haut, v du bas)"""
+        n = len(points)
+        o = objet(nom, [dans(u, v0, fond) for u, v0, _ in points] + [dans(u, v1, fond - epais) for u, _, v1 in points], [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], mat, 40)
+        if sum(f.normal.dot(b((s, 0.2, -1))) * f.area for f in o.data.polygons) < 0:
+            o.data.flip_normals()
+        return o
+    def grille(nom, mat, fond, nu=16, nv=6):
+        o = objet(nom, [dans(i / nu, k / nv, fond * min(1, 6 * (k / nv) * (1 - k / nv) + 0.15)) for k in range(nv + 1) for i in range(nu + 1)],
+                  [(k * (nu + 1) + i, k * (nu + 1) + i + 1, (k + 1) * (nu + 1) + i + 1, (k + 1) * (nu + 1) + i) for k in range(nv) for i in range(nu)], mat, 30)
+        if sum(f.normal.dot(b((s, 0.2, -1))) * f.area for f in o.data.polygons) < 0:
+            o.data.flip_normals()
+        return o
+    p = [grille("fond_optique", "noir_phare", 0.022)]
+    p.append(ruban("lame", "clair", [(0.34, 0.03, 0.05), (0.42, 0.04, 0.16), (0.52, 0.05, 0.24), (0.62, 0.06, 0.26), (0.70, 0.08, 0.20), (0.74, 0.10, 0.12)], 0.006))
+    milieu = [(0.03, 0.10, 0.20), (0.15, 0.10, 0.22), (0.30, 0.10, 0.24), (0.42, 0.20, 0.34), (0.55, 0.28, 0.44), (0.68, 0.30, 0.50), (0.76, 0.24, 0.55), (0.88, 0.22, 0.60), (0.97, 0.30, 0.62)]
+    p.append(ruban("feu_jour", "feu_position", milieu, 0.008, 0.002))
+    for i in range(12):                                         # petites lampes le long du feu de jour
+        u = 0.06 + 0.86 * i / 11
+        k = next(q for q in range(len(milieu) - 1) if milieu[q + 1][0] >= u)
+        f = (u - milieu[k][0]) / (milieu[k + 1][0] - milieu[k][0])
+        v = (1 - f) * sum(milieu[k][1:]) / 2 + f * sum(milieu[k + 1][1:]) / 2
+        p.append(boule("lampe", dans(u, v, 0.006), (0.0034, 0.0034, 0.0026), "gris", 6))
+    nom = "cligno_avant_" + ("droit" if s > 0 else "gauche")
+    p.append(ruban("clignotant", nom, [(0.36, 0.50, 0.66), (0.44, 0.52, 0.80), (0.52, 0.56, 0.84), (0.58, 0.62, 0.80)], 0.012))
+    p.append(grille("verre_fume", "verre_fume", 0.0))
+    for ligne in (haut, bas):                                   # joint noir tout autour
+        p.append(tube("joint", [(s * q.x, q.y, q.z) for q in ligne], 0.0032, "noir_phare", 5))
+    return p
+
+
+def aile(s):
+    """Le côté du nez : bande argentée, aile rouge avec son pli, puis le bas qui passe au-dessus de la roue."""
+    def cote(points):
+        return [(s * x, h, z) for x, h, z in points]
+    p = [bande("bande_argent", cote([(0.178, 0.640, -0.630), (0.176, 0.610, -0.668), (0.155, 0.575, -0.721), (0.102, 0.510, -0.806), (0.051, 0.447, -0.883), (0.035, 0.410, -0.919)]),
+               cote([(0.180, 0.630, -0.628), (0.179, 0.604, -0.660), (0.146, 0.550, -0.740), (0.106, 0.490, -0.818), (0.067, 0.431, -0.896), (0.041, 0.400, -0.918)]), "clair", 0.002)]
+    pts = {"h": (0.181, 0.652, -0.532), "i1": (0.183, 0.606, -0.655), "i2": (0.149, 0.549, -0.742), "i3": (0.109, 0.489, -0.820), "i4": (0.069, 0.430, -0.898),
+           "p1": (0.194, 0.598, -0.592), "p2": (0.193, 0.548, -0.662), "p3": (0.168, 0.497, -0.742), "p4": (0.122, 0.455, -0.815), "b4": (0.064, 0.413, -0.894), "b3": (0.114, 0.436, -0.816),
+           "b2": (0.160, 0.466, -0.742), "b1": (0.184, 0.498, -0.668)}
+    faces = ["h i1 p2 p1", "i1 i2 p3 p2", "i2 i3 p4 p3", "i3 i4 b4 p4", "p4 b4 b3", "p3 p4 b3 b2", "p2 p3 b2 b1", "p1 p2 b1"]
+    o = facettes("aile", pts, faces, "rouge", ["h i1 i2 i3 i4 b4", "h p1 p2 p3 p4 b4", "b4 b3 b2 b1 p1"], 2, 0.9, 0.006, 20)
+    bm = bmesh.new()                                            # `facettes` fait les deux côtés : on garde celui-ci
+    bm.from_mesh(o.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.x * s < 0], context="VERTS")
+    bm.to_mesh(o.data)
+    bm.free()
+    p.append(o)
+    p.append(bande("arche", cote([(0.192, 0.575, -0.596), (0.191, 0.500, -0.545), (0.189, 0.425, -0.490), (0.186, 0.355, -0.440), (0.183, 0.300, -0.400)]),
+                   cote([(0.166, 0.470, -0.725), (0.170, 0.438, -0.640), (0.164, 0.365, -0.560), (0.157, 0.280, -0.490), (0.152, 0.200, -0.424)]), "rouge", 0.006, epais=0.010))
+    return p
+
+
+def tablier():
+    """L'intérieur noir qui tient les panneaux, et le côté des jambes : vide-poche, bouchon d'essence, clé."""
     def coupe(h, x, milieu, avant, arriere):
         return miroir([(0, h, milieu), (0.092, h, milieu), (x - 0.022, h, avant), (x, h, avant + 0.022), (x, h, arriere), (0, h, arriere)])
-    p.append(peau("interieur", [coupe(0.868, 0.140, -0.480, -0.470, -0.430), coupe(0.835, 0.164, -0.520, -0.495, -0.410), coupe(0.740, 0.172, -0.540, -0.530, -0.400),
-                                coupe(0.640, 0.166, -0.600, -0.640, -0.395), coupe(0.550, 0.168, -0.640, -0.700, -0.385), coupe(0.500, 0.166, -0.600, -0.700, -0.380), coupe(0.445, 0.172, -0.415, -0.620, -0.370),
+    p = [peau("interieur", [coupe(0.868, 0.140, -0.480, -0.470, -0.430), coupe(0.835, 0.164, -0.520, -0.495, -0.410), coupe(0.740, 0.178, -0.540, -0.552, -0.400),
+                                coupe(0.640, 0.166, -0.600, -0.640, -0.395), coupe(0.560, 0.160, -0.640, -0.690, -0.385), coupe(0.522, 0.166, -0.600, -0.700, -0.380), coupe(0.472, 0.172, -0.415, -0.620, -0.370),
                                 coupe(0.370, 0.174, -0.385, -0.545, -0.345), coupe(0.290, 0.168, -0.370, -0.455, -0.330), coupe(0.215, 0.140, -0.365, -0.420, -0.330)],
-                  "plastique", 1, vives={3: 0.6, 7: 0.6, 2: 0.4, 8: 0.4}))
-    # Écusson en carbone avec le logo
-    def arete(h):                                               # la surface vue de face, au milieu
-        _, q, _, _ = face.ray_cast(b((0.0005, h, -2)), b((0, 0, 1)))
-        return (0, h, -q.y - 0.007)
-    demi = [(0.848, -0.570, 0.114), (0.812, -0.605, 0.090), (0.768, -0.645, 0.074), (0.690, -0.720, 0.047), (0.634, -0.770, 0.003)]
-    p.append(nappe("carbone", [[poser(face, (x * k, h, z), 0.006) if k else arete(h) for k in (0, 0.33, 0.66, 0.9, 1.0)] for h, z, x in [tuple(q) for q in courbe(demi, 4)]],
-                   "carbone", {0: 1.0, 4: 0.6}, 0.006, 1))
-    p.append(tube("bord_carbone", [poser(face, (s * x, h, z), 0.004) for s, l in ((-1, demi), (1, demi[::-1])) for h, z, x in l], 0.0045, "noir_brillant", 6))
-    logo = poser(face, (0, 0.806, -0.62), 0.0075)
-    p.append(boule("logo", logo, (0.026, 0.0125, 0.0125), "etrier", 18))
-    p.append(texte("logo_k", "K", 0.019, (0, logo[1] + 0.0045, logo[2] - 0.0120), (-1, 0, 0), (0, 1, 0.38), "casque", 0.0, 0.001))
-    for s in (-1, 1):
-        def cote(points):
-            return [(s * x, h, z) for x, h, z in points]
-        def panneau(nom, haut, bas, mat, bombe=0.004, **k):
-            p.append(bande(nom, cote(haut), cote(bas), mat, bombe, **k))
-        # Optique fumée en losange, cadre gris, feu de jour blanc avec ses petites lampes
-        panneau("cadre_optique", [(0.187, 0.738, -0.528), (0.140, 0.684, -0.618), (0.090, 0.612, -0.712), (0.060, 0.520, -0.812), (0.047, 0.452, -0.868)],
-                [(0.189, 0.700, -0.520), (0.178, 0.618, -0.610), (0.128, 0.530, -0.735), (0.080, 0.468, -0.825), (0.049, 0.440, -0.870)], "gris", 0.002)
-        panneau("optique", [(0.189, 0.726, -0.534), (0.143, 0.672, -0.626), (0.096, 0.602, -0.718), (0.066, 0.520, -0.812), (0.052, 0.462, -0.868)],
-                [(0.192, 0.700, -0.526), (0.182, 0.620, -0.616), (0.131, 0.534, -0.742), (0.084, 0.474, -0.830), (0.054, 0.450, -0.872)], "noir_brillant", 0.006)
-        optique = p[-1]
-        panneau("feu_jour", [(0.160, 0.684, -0.604), (0.124, 0.622, -0.698), (0.098, 0.572, -0.760), (0.070, 0.500, -0.836)],
-                [(0.167, 0.674, -0.602), (0.133, 0.610, -0.698), (0.106, 0.558, -0.762), (0.074, 0.490, -0.840)], "feu_position", 0.002, rangs=1)
-        for i in range(9):                                      # petites lampes le long du feu de jour
-            t = i / 8
-            q = Vector((0.170, 0.664, -0.606)).lerp(Vector((0.082, 0.492, -0.836)), t)
-            p.append(boule("led_jour", poser(optique, (s * (q.x + 0.004 + 0.012 * math.sin(math.pi * t)), q.y, q.z), 0.0), (0.0042, 0.0042, 0.0042), "gris", 8))
-        p.append(tube("fond_optique", cote([(0.183, 0.690, -0.545), (0.176, 0.625, -0.630), (0.130, 0.548, -0.745)]), [0.004, 0.006, 0.003], "carbone", 6))
-        p.append(bande("cligno", cote([(0.177, 0.664, -0.575), (0.160, 0.638, -0.625), (0.138, 0.600, -0.688)]), cote([(0.186, 0.640, -0.580), (0.172, 0.606, -0.635), (0.146, 0.568, -0.700)]),
-                       "cligno_avant_" + ("droit" if s > 0 else "gauche"), 0.003, cible=optique))
-        # Bande argentée
-        panneau("bande_argent", [(0.186, 0.640, -0.565), (0.183, 0.606, -0.620), (0.134, 0.520, -0.752), (0.086, 0.460, -0.838), (0.048, 0.438, -0.880)],
-                [(0.188, 0.628, -0.562), (0.186, 0.580, -0.628), (0.137, 0.486, -0.768), (0.084, 0.430, -0.858), (0.037, 0.407, -0.896)], "clair", 0.002)
-        # Aile rouge : détachée, pointe en haut vers les jambes, bout coupé près du nez
-        panneau("aile_avant", [(0.176, 0.660, -0.492), (0.189, 0.622, -0.565), (0.188, 0.576, -0.632), (0.139, 0.482, -0.772), (0.086, 0.426, -0.860), (0.060, 0.413, -0.890)],
-                [(0.180, 0.640, -0.496), (0.194, 0.560, -0.575), (0.193, 0.500, -0.655), (0.150, 0.430, -0.760), (0.094, 0.406, -0.846), (0.060, 0.400, -0.886)], "rouge", 0.007, epais=0.012)
-        # Bas du tablier rouge : il passe en arche au-dessus de la roue et rejoint le plancher
-        panneau("arche", [(0.190, 0.505, -0.652), (0.189, 0.440, -0.605), (0.187, 0.365, -0.548), (0.184, 0.305, -0.478), (0.181, 0.282, -0.436)],
-                [(0.152, 0.428, -0.752), (0.150, 0.404, -0.640), (0.150, 0.345, -0.545), (0.152, 0.255, -0.468), (0.152, 0.198, -0.424)], "rouge", 0.010, epais=0.010)
-        # Catadioptre orange, à plat sur le côté noir
-        p.append(tube("catadioptre", [(s * 0.172, 0.488, -0.572), (s * 0.184, 0.488, -0.574)], [0.025, 0.022], "orange", 20))
-        p.append(tube("catadioptre_bord", [(s * 0.170, 0.488, -0.572), (s * 0.180, 0.488, -0.573)], 0.029, "plastique", 20))
-        q = (s * 0.166, 0.785, -0.545)
-        if s > 0:                                               # l'emblème n'est qu'à gauche, comme sur le vrai
-            continue
-        p.append(texte_sur(face, "g6_avant_fond", "G6", 0.062, q, (-0.5, 0.75, 0.7) if s < 0 else (-0.5, -0.75, -0.7), (0, 1, 0.3), "noir_brillant", 0.0035, penche=0.3, gras=0.005))
-        p.append(texte_sur(face, "g6_avant", "G6", 0.062, q, (-0.5, 0.75, 0.7) if s < 0 else (-0.5, -0.75, -0.7), (0, 1, 0.3), "metal", 0.005, penche=0.3, gras=0.001))
+                  "plastique", 1, vives={3: 0.6, 7: 0.6, 2: 0.4, 8: 0.4})]
+    for s in (-1, 1):                                           # catadioptre orange, à plat sur le côté noir
+        p.append(tube("catadioptre", [(s * 0.170, 0.505, -0.500), (s * 0.186, 0.505, -0.501)], [0.025, 0.022], "orange", 20))
+        p.append(tube("catadioptre_bord", [(s * 0.168, 0.505, -0.500), (s * 0.182, 0.505, -0.501)], 0.029, "plastique", 20))
     # Côté jambes : vide-poche, bouchon d'essence à gauche, clé à droite
     p.append(peau("vide_poche", [miroir([(0, h, -0.39), (l, h, -0.39), (l * 1.02, h, z + 0.02), (l * 0.75, h, z), (0, h, z)])
                                  for h, l, z in ((0.37, 0.092, -0.300), (0.55, 0.092, -0.312), (0.70, 0.118, -0.292), (0.725, 0.120, -0.290))], "plastique", 1, vives={1: 0.5, 7: 0.5}))
@@ -470,6 +638,32 @@ def bequilles():
 
 # --- Partie qui tourne avec le guidon --------------------------------------------------------------------
 
+def baisser(objets):
+    """Descend le haut de la direction à sa vraie place (voir BAISSE)."""
+    for o in objets:
+        o.data.transform(Matrix.Translation((0, 0, -BAISSE)))
+    return objets
+
+
+def barre():
+    """Le guidon : cintre, poignées, commandes, leviers."""
+    p = []
+    for s in (-1, 1):
+        p.append(tube("cintre", [(s * 0.12, 1.015, -0.375), (s * 0.24, 1.01, -0.36)], 0.012, "plastique", 10))
+        p.append(tube("poignee", [(s * 0.238, 1.01, -0.36), (s * 0.244, 1.01, -0.36), (s * 0.360, 1.01, -0.36), (s * 0.3675, 1.01, -0.36)],
+                      [0.020, 0.0165, 0.0165, 0.019], "pneu", 14))
+        p.append(biseau(objet("commandes", *pave((s * 0.212, 1.018, -0.362), (0.030, 0.026, 0.030)), "plastique"), 0.008))
+        p.append(boule("bouton", (s * 0.205, 1.026, -0.336), (0.008, 0.006, 0.006), "gris", 10))
+        p.append(tube("pied_retro", [(s * 0.186, 1.060, -0.384), (s * 0.190, 1.120, -0.384)], [0.014, 0.012], "plastique", 10))      # il reste quand le rétroviseur casse
+    return p
+
+
+def levier(s):
+    """Levier de frein : avant à droite, arrière à gauche. Une boule au bout, comme le vrai."""
+    c = courbe([(s * 0.215, 1.018, -0.385), (s * 0.255, 1.012, -0.418), (s * 0.345, 1.006, -0.425)], 5)
+    return [tube("levier", c, 0.0062, "metal", 8), boule("bout_levier", tuple(c[-1]), (0.0095, 0.0095, 0.0095), "metal", 10)]
+
+
 def direction():
     """Rend deux pièces : ce qui est tenu par le cadre, et le bas de la fourche qui monte et descend avec la roue."""
     p, basse = [], []
@@ -486,31 +680,61 @@ def direction():
                 a = math.radians(-14 + 28 * ((i + k) % 2) + 22 * s)
                 h = 0.272 + 0.0115 * i + 0.0055 * k
                 basse.append(objet("damier", *pave((x + 0.0262 * math.sin(a), h, z(h, 0.0285 * math.cos(a))), (0.0050, 0.0040, 0.0010)), "metal"))
-        basse.append(texte("manchon_mot", "NISK", 0.030, (s * 0.1138, 0.325, z(0.325)), (0, 1 / n, pente / n), (0, -pente / n, 1 / n) if s > 0 else (0, pente / n, -1 / n), "casque", 0.2, 0.0008))
+        basse.append(texte("manchon_mot", "DISK", 0.030, (s * 0.1138, 0.325, z(0.325)), (0, 1 / n, pente / n), (0, -pente / n, 1 / n) if s > 0 else (0, pente / n, -1 / n), "casque", 0.2, 0.0008))
         p.append(tube("tube", [(x, 0.34, z(0.34)), (x, 0.60, z(0.60))], 0.015, "metal", 12))
     basse.append(tube("axe", [(-0.100, 0.23, AVANT[2]), (0.100, 0.23, AVANT[2])], 0.011, "metal", 10))
     p.append(tube("te", [(-0.09, 0.59, z(0.59)), (0.09, 0.59, z(0.59))], 0.020, "plastique", 10))
     p.append(tube("colonne", [(0, 0.60, z(0.60)), (0, 0.80, z(0.80)), (0, 0.88, -0.41), (0, 0.96, -0.395)], [0.020, 0.022, 0.050, 0.066], "plastique", 14))
     basse.append(biseau(objet("etrier", *pave((0.092, 0.300, z(0.300) + 0.045), (0.020, 0.036, 0.024)), "etrier"), 0.006))
-    # Tête de fourche : phare, compteur, commandes. Coupe anguleuse, bouts droits.
+    p += baisser(barre())
+    return p, basse
+
+
+# Tête du guidon : 13 points calculés en 3D sur les photos 130, 437 et 442, le profil d'après une photo de G6 pareil.
+# Hauteurs avant d'être descendues de BAISSE.
+TETE = {
+    # couronne rouge, du V vers le compteur
+    "V": (0, 1.039, -0.567), "f1": (0.030, 1.053, -0.552), "f2": (0.064, 1.066, -0.532), "f3": (0.104, 1.071, -0.502), "J": (0.131, 1.072, -0.485),
+    "C0": (0, 1.093, -0.496), "C1": (0.038, 1.085, -0.487), "t2": (0.068, 1.088, -0.483), "t3": (0.108, 1.084, -0.468),
+    "r0": (0, 1.106, -0.440), "r1": (0.036, 1.105, -0.440), "r2": (0.072, 1.102, -0.435), "r3": (0.112, 1.097, -0.428), "Jr": (0.138, 1.092, -0.420),
+    # joue : le long du phare, au milieu, puis contre l'aile
+    "M": (0.104, 1.002, -0.531), "B": (0.069, 0.932, -0.562),
+    "Jm": (0.160, 1.081, -0.458), "Mm": (0.143, 1.014, -0.512), "Bm": (0.114, 0.950, -0.534),
+    "Fh": (0.189, 1.079, -0.430), "Fm": (0.170, 1.027, -0.466), "Fb": (0.160, 0.975, -0.496),
+    # aile et bout
+    "Wh": (0.212, 1.077, -0.416), "Wm": (0.189, 1.033, -0.486),
+    "Eh": (0.226, 1.068, -0.402), "Em": (0.224, 1.030, -0.428), "El": (0.216, 0.988, -0.430),
+    "Gh": (0.229, 1.064, -0.368), "Gm": (0.228, 1.022, -0.370), "Gl": (0.220, 0.984, -0.372),
+    "s1": (0.163, 1.089, -0.400), "s2": (0.192, 1.083, -0.385), "s3": (0.214, 1.077, -0.374),
+    # dessous
+    "u0": (0.066, 0.924, -0.470), "u1": (0.110, 0.929, -0.450), "u2": (0.156, 0.944, -0.425), "u3": (0.208, 0.962, -0.398), "u4": (0.214, 0.962, -0.372),
+}
+
+
+def tete_avant():
+    """La coque rouge : couronne en V, joues à facettes, ailes, dessous et devant du cou."""
+    faces = ["V C1 C0", "V f1 C1", "f1 f2 t2 C1", "f2 f3 t3 t2", "f3 J t3", "C0 C1 r1 r0", "C1 t2 r2 r1", "t2 t3 r3 r2", "t3 J Jr r3",
+             "J M Mm Jm", "M B Bm Mm", "Jm Mm Fm Fh", "Mm Bm Fb Fm", "Fh Fm Wm Wh", "Fm Fb Wm", "Wh Wm Em Eh", "Wm Fb El Em",
+             "Eh Em Gm Gh", "Em El Gl Gm", "J Jm s1 Jr", "Jm Fh s2 s1", "Fh Wh s3 s2", "Wh Eh Gh s3", "B u0 u1 Bm", "Bm u1 u2 Fb", "Fb u2 u3 El", "El u3 u4 Gl"]
+    vives = ["V C0 r0", "V C1 r1", "V f1 f2 f3 J", "C0 C1 t2 t3 J", "J M B", "J Jr", "J Jm Fh Wh Eh Gh", "Fh Fm Fb", "Wh Wm Fb", "Eh Em El", "B Bm Fb El Gl", "B u0", "r0 r1 r2 r3 Jr s1 s2 s3 Gh Gm Gl u4 u3 u2 u1 u0"]
+    p = [facettes("coque", TETE, faces, "rouge", vives, 2, 1.0, angle=14)]
+    for s in (-1, 1):                                           # double nervure le long du phare
+        for dx, r in ((0.0015, 0.0030), (0.0085, 0.0022)):
+            p.append(tube("nervure", courbe([(s * (x + dx), h, z - 0.0005 + dx * 0.55) for x, h, z in (TETE["J"], TETE["M"], TETE["B"])], 5), r, "rouge", 6))
+        p.append(biseau(objet("creux_levier", *pave((s * 0.2235, 1.014, -0.388), (0.0065, 0.018, 0.018)), "noir_phare"), 0.003))
+    cou = {"a": (0, 0.940, -0.535), "b": (0.050, 0.940, -0.528), "c": (0.082, 0.945, -0.425), "d": (0, 0.820, -0.500), "e": (0.040, 0.820, -0.492), "f": (0.070, 0.815, -0.440)}
+    p.append(facettes("cou", cou, ["a d e b", "b e f c"], "rouge", ["a d", "b e", "a b c f e d"], 2, 0.85))
+    return p
+
+
+def tete_arriere():
+    """La coque noire, côté pilote : elle porte le compteur et descend derrière le cou."""
     def coupe(z, large, haut, bas):
-        return miroir([(0, haut, z), (large * 0.55, haut - 0.010, z), (large, haut - 0.066, z), (large * 0.96, bas + (haut - bas) * 0.18, z), (large * 0.45, bas, z), (0, bas, z)])
-    def couleur(ligne, cote):
-        return "rouge" if ligne >= 2 and min(cote, 9 - cote) <= 3 else "plastique"
-    tete = peau("tete", [coupe(-0.283, 0.100, 1.060, 0.965), coupe(-0.312, 0.158, 1.082, 0.950), coupe(-0.375, 0.210, 1.106, 0.930),
-                         coupe(-0.440, 0.214, 1.104, 0.910), coupe(-0.520, 0.168, 1.070, 0.878), coupe(-0.580, 0.128, 1.036, 0.862), coupe(-0.612, 0.085, 1.016, 0.862)],
-                couleur, vives={2: 1.0, 8: 1.0, 1: 0.7, 9: 0.7, 3: 0.9, 7: 0.9, 0: 0.5})
-    p.append(tete)
-    # Phare : un seul grand verre, creusé en V sur le dessus
-    phare = [(0, 0.992, -0.62), (0.058, 1.010, -0.60), (0.122, 1.028, -0.56), (0.114, 0.975, -0.58), (0.078, 0.902, -0.60), (0.034, 0.868, -0.61), (0, 0.862, -0.61),
-             (-0.034, 0.868, -0.61), (-0.078, 0.902, -0.60), (-0.114, 0.975, -0.58), (-0.122, 1.028, -0.56), (-0.058, 1.010, -0.60)]
-    p.append(ecusson("cadre_phare", tete, [(x * 1.07, 0.945 + (h - 0.945) * 1.07, z) for x, h, z in phare], "gris", 0.004, 3))
-    p.append(ecusson("phare", tete, phare, "phare", 0.009, 3))
-    for x in (-0.092, -0.072, -0.052, -0.034, 0.034, 0.052, 0.072, 0.092):
-        haut_f, bas_f = 0.990 + 0.10 * abs(x), 0.878 + 0.75 * max(0, abs(x) - 0.03)
-        p.append(tube("facette", [poser(tete, (x * (1 - 0.35 * k / 4), haut_f + (bas_f - haut_f) * k / 4, -0.61), 0.0092) for k in range(5)], 0.0011, "argent", 5))
-    p.append(ecusson("reflecteur", tete, [(0.034 * math.cos(a), 0.945 + 0.036 * math.sin(a), -0.62) for a in (2 * math.pi * i / 12 for i in range(12))], "ampoule", 0.0105, 1))
-    p.append(boule("ampoule", poser(tete, (0, 0.945, -0.62), 0.012), (0.015, 0.015, 0.007), "ampoule", 14))
+        return miroir([(0, haut, z), (large * 0.55, haut - 0.008, z), (large, haut - 0.034, z), (large * 0.97, bas + (haut - bas) * 0.20, z), (large * 0.45, bas, z), (0, bas, z)])
+    p = [peau("dos", [coupe(-0.283, 0.100, 1.040, 0.965), coupe(-0.312, 0.158, 1.052, 0.950), coupe(-0.375, 0.212, 1.074, 0.936), coupe(-0.430, 0.196, 1.086, 0.934), coupe(-0.470, 0.120, 1.074, 0.934)],
+              "plastique", vives={2: 0.9, 8: 0.9, 3: 0.9, 7: 0.9, 1: 0.5, 9: 0.5})]
+    p.append(peau("cou_noir", [[(x * k, h + dh * (z + 0.40), z + dz) for x, z in ((-0.070, -0.445), (-0.066, -0.365), (-0.040, -0.335), (0.040, -0.335), (0.066, -0.365), (0.070, -0.445))]
+                               for h, k, dz, dh in ((0.960, 1.0, 0.0, 0), (0.900, 0.94, -0.012, 0), (0.810, 0.84, -0.040, 0))], "plastique", 2, vives={i: 0.7 for i in range(6)}))
     # Entourage du compteur ; la face est une pièce à part (face_compteur), dessinée par le jeu
     def tour(k, dessous):
         return [(x, h - dessous, z) for x, h, z in (sur_compteur(0.5 + (u - 0.5) * k, 0.5 + (v - 0.5) * k) for u, v in BOUCLIER)]
@@ -519,31 +743,93 @@ def direction():
         p.append(tube("baguette", [(x, h + 0.001, z) for x, h, z in (sur_compteur(0.5 + s * u, v) for u, v in ((0.555, 0.20), (0.545, 0.36), (0.485, 0.54), (0.345, 0.82), (0.250, 0.95)))],
                       [0.003, 0.0055, 0.0055, 0.0055, 0.003], "clair", 8, 0.7))
     # Housse noire sous le compteur, avec G6 KYMCO
-    p.append(peau("housse", [[(-0.080, 1.070, -0.296), (0.080, 1.070, -0.296), (0.074, 1.062, -0.330), (-0.074, 1.062, -0.330)],
-                             [(-0.078, 1.030, -0.274), (0.078, 1.030, -0.274), (0.074, 1.030, -0.320), (-0.074, 1.030, -0.320)],
-                             [(-0.040, 0.965, -0.284), (0.040, 0.965, -0.284), (0.040, 0.965, -0.320), (-0.040, 0.965, -0.320)]], "selle", 1))
-    p.append(texte("housse_g6", "G6", 0.044, (0, 1.036, -0.2745), (1, 0, 0), (0, 0.9, -0.42), "casque", 0.0, 0.0015))
-    p.append(texte("housse_kymco", "KYMCO", 0.018, (0, 1.006, -0.2745), (1, 0, 0), (0, 1, 0.05), "etrier", 0.0, 0.0006))
-    for s in (-1, 1):
-        p.append(tube("cintre", [(s * 0.12, 1.015, -0.375), (s * 0.24, 1.01, -0.36)], 0.012, "plastique", 10))
-        p.append(tube("poignee", [(s * 0.238, 1.01, -0.36), (s * 0.244, 1.01, -0.36), (s * 0.360, 1.01, -0.36), (s * 0.3675, 1.01, -0.36)],
-                      [0.020, 0.0165, 0.0165, 0.019], "pneu", 14))
-        p.append(biseau(objet("commandes", *pave((s * 0.212, 1.018, -0.362), (0.030, 0.026, 0.030)), "plastique"), 0.008))
-        p.append(boule("bouton", (s * 0.205, 1.026, -0.336), (0.008, 0.006, 0.006), "gris", 10))
-        p.append(tube("levier", courbe([(s * 0.215, 1.018, -0.385), (s * 0.255, 1.012, -0.418), (s * 0.345, 1.006, -0.425)], 5), 0.0065, "metal", 8))
-        p.append(tube("pied_retro", [(s * 0.150, 1.040, -0.380), (s * 0.159, 1.098, -0.386)], 0.012, "plastique", 8, 0.45))      # il reste quand le rétroviseur casse
-    return p, basse
+    p.append(peau("housse", [[(-0.080, 1.058, -0.296), (0.080, 1.058, -0.296), (0.074, 1.050, -0.330), (-0.074, 1.050, -0.330)],
+                             [(-0.078, 1.018, -0.274), (0.078, 1.018, -0.274), (0.074, 1.018, -0.320), (-0.074, 1.018, -0.320)],
+                             [(-0.040, 0.953, -0.284), (0.040, 0.953, -0.284), (0.040, 0.953, -0.320), (-0.040, 0.953, -0.320)]], "selle", 1))
+    p.append(texte("housse_g6", "G6", 0.044, (0, 1.024, -0.2745), (1, 0, 0), (0, 0.9, -0.42), "casque", 0.0, 0.0015))
+    p.append(texte("housse_kymco", "KYMCO", 0.018, (0, 0.994, -0.2745), (1, 0, 0), (0, 1, 0.05), "etrier", 0.0, 0.0006))
+    return p
+
+
+# Le verre, de haut en bas ; chaque ligne va du milieu vers le bord droit
+VERRE = [[(0, 1.037, -0.568), (0.032, 1.051, -0.556), (0.066, 1.063, -0.535), (0.096, 1.068, -0.511), (0.127, 1.069, -0.489)],
+         [(0, 1.006, -0.590), (0.030, 1.014, -0.584), (0.058, 1.020, -0.570), (0.084, 1.020, -0.549), (0.110, 1.020, -0.522)],
+         [(0, 0.966, -0.605), (0.025, 0.970, -0.601), (0.048, 0.973, -0.591), (0.069, 0.974, -0.573), (0.088, 0.975, -0.547)],
+         [(0, 0.911, -0.607), (0.020, 0.913, -0.604), (0.038, 0.917, -0.596), (0.054, 0.924, -0.581), (0.067, 0.931, -0.562)]]
+
+
+def _dans_verre(u, v, recul=0.0):
+    """Point du verre : u de -1 (gauche) à 1 (droite), v de 0 (haut) à 1 (bas), reculé de `recul` mètres."""
+    a = min(abs(u) * 4, 3.9999)
+    c = min(v * 3, 2.9999)
+    i, j = int(c), int(a)
+    q = [Vector(VERRE[i + k][j]).lerp(Vector(VERRE[i + k][j + 1]), a - j) for k in (0, 1)]
+    q = q[0].lerp(q[1], c - i)
+    return (math.copysign(q.x, u) if u else 0.0, q.y, q.z + recul)
+
+
+def verre_phare():
+    o = nappe("verre", VERRE, "verre", {0: 0.5}, 0.0015, 1)
+    return [o]
+
+
+def phare():
+    """L'intérieur : cadre noir, cuvette à facettes, bande striée en bas et ampoule."""
+    def tour(k, recul, bas=1.0):
+        """Le contour du phare, rétréci de k autour du milieu."""
+        bord = [(u / 6, 0) for u in range(-6, 7)] + [(1, v / 6) for v in range(1, 7)] + [(u / 6, 1) for u in range(5, -7, -1)] + [(-1, v / 6) for v in range(5, 0, -1)]
+        return [_dans_verre(u * k, 0.5 + (v - 0.5) * (k if v < 0.5 else k * bas), recul) for u, v in bord]
+    def anneau(nom, a, c, mat, angle=35):
+        n = len(a)
+        o = objet(nom, a + c, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], mat, angle)
+        if sum(f.normal.y * f.area for f in o.data.polygons) < 0:       # vers l'avant
+            o.data.flip_normals()
+        return o
+    bord = tour(0.90, 0.006, 0.80)
+    p = [anneau("cadre", tour(0.995, 0.003), bord, "noir_phare")]
+    # cuvette : facettes plates entre trois contours, pour que chacune renvoie une autre lumière
+    centre = (0, 1.001, -0.492)
+    def vers(q, k, z):
+        return (q[0] * k, centre[1] + (q[1] - centre[1]) * k, q[2] + (z - q[2]) * (1 - k) ** 0.8)
+    fond = [vers(q, 0.72 + 0.05 * (i % 2), -0.497) for i, q in enumerate(bord)]
+    creux = []
+    for q in bord:                                              # un trou rond autour de l'ampoule
+        a = math.atan2(q[1] - centre[1], q[0])
+        creux.append((0.029 * math.cos(a), centre[1] + 0.029 * math.sin(a), -0.488))
+    p += [anneau("cuvette", bord, fond, "phare", 1), anneau("cuvette", fond, creux, "phare", 1)]
+    p.append(objet("fond", [(0.027 * math.cos(a), centre[1] + 0.027 * math.sin(a), -0.489) for a in (2 * math.pi * i / 16 for i in range(16))], [tuple(range(16))], "noir_phare"))
+    n = 22                                                      # bande striée, en bas
+    points = [_dans_verre(-0.70 + 1.4 * i / n, v, 0.011 - 0.003 * (i % 2)) for v in (0.70, 0.86) for i in range(n + 1)]
+    p.append(objet("stries", points, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], "phare", 1))
+    p.append(tube("culot", [(0, centre[1], -0.486), (0, centre[1], -0.510)], [0.012, 0.009], "gris", 10))
+    p.append(boule("ampoule", (0, centre[1], -0.520), (0.008, 0.008, 0.014), "ampoule", 12))
+    return p
+
+
+# Contour de la glace (x, hauteur), calculé sur les photos 130 et 146, moyenne des deux côtés.
+GLACE = [(0.335, 1.400), (0.275, 1.362), (0.235, 1.301), (0.243, 1.235), (0.320, 1.263), (0.354, 1.347)]
 
 
 def retroviseur(s):
-    """Une pièce à part de chaque côté (s = -1 à gauche, 1 à droite) : le jeu la détache quand elle casse."""
-    p = [tube("tige_retro", [(s * 0.158, 1.094, -0.385), (s * 0.160, 1.105, -0.387), (s * 0.196, 1.130, -0.392), (s * 0.258, 1.190, -0.400)], [0.012, 0.012, 0.017, 0.014], "plastique", 8, 0.45)]
-    forme = [(-0.042, -0.040), (-0.052, 0.012), (-0.022, 0.066), (0.030, 0.074), (0.054, 0.020), (0.022, -0.052)]
+    """Une pièce à part de chaque côté (s = -1 à gauche, 1 à droite) : le jeu la détache quand elle casse.
+    Un bras plat percé de deux fentes, une coque à six côtés et la glace."""
+    pied, coude, haut = Vector((0.190, 1.118, -0.384)), Vector((0.196, 1.168, -0.386)), Vector((0.268, 1.262, -0.366))
+    def d(q):
+        return (s * q.x, q.y, q.z)
+    p = [tube("tige_retro", [d(pied), d(coude)], [0.0095, 0.0115], "plastique", 8)]
+    travers = Vector((0.79, -0.61, 0)) * 0.0085                 # les deux longerons du bras, et trois ponts : il reste deux fentes
+    for k in (-1, 1):
+        p.append(tube("longeron", [d(coude + travers * k), d(haut + travers * k)], 0.0042, "plastique", 6, 1.3))
+    for t in (0.04, 0.50, 0.97):
+        q = coude.lerp(haut, t)
+        p.append(tube("pont", [d(q - travers), d(q + travers)], 0.0062, "plastique", 6))
+    p.append(boule("rotule", d(haut), (0.014, 0.014, 0.012), "plastique", 10))
+    mx, mh = sum(x for x, _ in GLACE) / 6, sum(h for _, h in GLACE) / 6
     def retro(k, z):
-        return [(s * (0.278 + x * k * 1.15), 1.222 + y * k * 1.3, -0.405 + z - 0.05 * x) for x, y in forme]
-    p.append(peau("retro", [retro(0.55, -0.030), retro(0.95, -0.018), retro(1.0, 0.0), retro(0.97, 0.006)], "plastique", 1, vives={i: 0.7 for i in range(6)}))
-    p.append(plaque("bord_glace", retro(0.99, 0.0055), 0.002, "plastique", 0))     # le tour noir, visible tout autour
-    p.append(plaque("glace", retro(0.86, 0.0085), 0.002, "miroir", 0))
+        return [(s * (mx + (x - mx) * k), mh + (h - mh) * k, -0.332 + z + 0.06 * (x - mx) - 0.06 * (h - mh)) for x, h in GLACE]
+    p.append(peau("retro", [retro(0.52, -0.034), retro(0.92, -0.020), retro(1.0, 0.0), retro(0.98, 0.006)], "plastique", 1, vives={i: 0.8 for i in range(6)}))
+    p.append(plaque("bord_glace", retro(0.985, 0.0055), 0.002, "plastique", 0))     # le tour noir, visible tout autour
+    p.append(plaque("glace", retro(0.90, 0.0085), 0.002, "miroir", 0))
     return p
 
 
@@ -558,7 +844,7 @@ BOUCLIER = _bouclier()
 
 def sur_compteur(u, v):
     """Point du plan du compteur : 17 cm de large, 14,5 cm de long, penché vers le pilote."""
-    return ((u - 0.5) * 0.172, 1.126 - 0.050 * v, -0.428 + 0.136 * v)
+    return ((u - 0.5) * 0.172, 1.110 - 0.046 * v, -0.428 + 0.136 * v)
 
 
 def face_compteur():
@@ -579,15 +865,14 @@ def pave(c, d):
 
 # --- Assemblage ------------------------------------------------------------------------------------------
 
-def caler_avant(o):
-    """Le nez : 5 mm plus court et 3 cm plus haut, pour la longueur totale et la hauteur données par le manuel."""
-    for v in o.data.vertices:
-        z, h = -v.co.y, v.co.z
-        k = min(max((-0.45 - z) / 0.47, 0.0), 1.0)
-        k = k * k * (3 - 2 * k)
-        v.co.y -= 0.005 * k
-        v.co.z += 0.03 * k * min(max((0.75 - h) / 0.3, 0.0), 1.0)
-    return o
+# Où chaque pièce est fixée : son point d'origine. Les vraies vis ne sont pas mesurées (estimé).
+ATTACHES = {"Tablier": (0, 0.60, -0.42), "FaceAvant": (0, 0.72, -0.60), "Ecusson": (0, 0.74, -0.67), "OptiqueGauche": (-0.15, 0.62, -0.66), "OptiqueDroite": (0.15, 0.62, -0.66),
+            "AileGauche": (-0.17, 0.50, -0.60), "AileDroite": (0.17, 0.50, -0.60), "FlancGauche": (-0.17, 0.62, 0.30), "FlancDroit": (0.17, 0.62, 0.30),
+            "Aileron": (0, 0.90, 0.66), "FeuArriere": (0, 0.94, 0.81), "BlocFume": (0, 0.80, 0.70), "Bavette": (0, 0.64, 0.70), "Plancher": (0, 0.30, -0.10), "Selle": (0, 0.70, -0.10)}
+
+
+def piece(nom, objets):
+    return origine(joindre(nom, objets), ATTACHES[nom])
 
 
 def construire():
@@ -597,7 +882,10 @@ def construire():
     bloc, admission, transmission, (am_haut, am_bas, ressorts), echappement = moteur()
     arriere, garde_boue = bavette()
     fixe, centrale, laterale = bequilles()
-    objets = [caler_avant(joindre("Carenages", coque_arriere() + arriere + plancher() + tablier())), joindre("Selle", selle()), joindre("Bequilles", fixe),
+    objets = [joindre("Carenages", coeur()), piece("Plancher", plancher()), piece("Tablier", tablier()), piece("FaceAvant", face_avant()), piece("Ecusson", ecusson_avant()),
+              piece("OptiqueGauche", optique(-1)), piece("OptiqueDroite", optique(1)), piece("AileGauche", aile(-1)), piece("AileDroite", aile(1)),
+              piece("FlancGauche", flanc(-1)), piece("FlancDroit", flanc(1)), piece("Aileron", aileron()), piece("FeuArriere", feu_arriere()), piece("BlocFume", bloc_fume()), piece("Bavette", arriere),
+              piece("Selle", selle()), joindre("Bequilles", fixe),
               origine(joindre("AmortisseursHaut", am_haut), AMORTISSEUR_HAUT), origine(joindre("AmortisseursBas", am_bas), AMORTISSEUR_BAS),
               origine(joindre("Ressorts", ressorts), AMORTISSEUR_HAUT), origine(joindre("BequilleLaterale", laterale), PIVOT_BEQUILLE)]
     # Le moteur du G6 porte la roue arrière : tout ce groupe tourne autour de son pivot.
@@ -618,15 +906,58 @@ def construire():
     avant = roue("RoueAvant", AVANT, True)
     avant.parent = guidon
     avant.location = avant.location - guidon.location
-    ecran = origine(face_compteur(), HAUT_COLONNE)
+    ecran = origine(baisser([face_compteur()])[0], HAUT_COLONNE)
     ecran.parent = guidon
     ecran.location = (0, 0, 0)
-    retros = [origine(joindre(nom, retroviseur(s)), HAUT_COLONNE) for nom, s in (("RetroviseurGauche", -1), ("RetroviseurDroit", 1))]
+    retros = [origine(joindre(nom, baisser(retroviseur(s))), HAUT_COLONNE) for nom, s in (("RetroviseurGauche", -1), ("RetroviseurDroit", 1))]
     for o in retros:
         o.parent = guidon
         o.location = (0, 0, 0)
-    objets += [guidon, fourche, avant, ecran] + retros
+    tete = [origine(joindre(nom, baisser(pieces)), HAUT_COLONNE) for nom, pieces in
+            (("TeteAvant", tete_avant()), ("TeteArriere", tete_arriere()), ("Phare", phare()), ("VerrePhare", verre_phare()))]
+    for o in tete:
+        o.parent = guidon
+        o.location = (0, 0, 0)
+    leviers = [origine(joindre(nom, baisser(levier(s))), HAUT_COLONNE) for nom, s in (("LevierGauche", -1), ("LevierDroit", 1))]
+    for o in leviers:
+        o.parent = guidon
+        o.location = (0, 0, 0)
+    objets += [guidon, fourche, avant, ecran] + retros + tete + leviers
     return objets
+
+
+# Le même scooter en gros morceaux, moins chers à dessiner. Le jeu les montre tant que rien n'est cassé, puis les pièces.
+# Le nom du lot est aussi dans la fiche de la moto (jeu/moto/fiches/) : l'essai fiche.gd compare les deux.
+LOTS = {"LotAvant": ["FaceAvant", "Ecusson", "OptiqueGauche", "OptiqueDroite", "AileGauche", "AileDroite"],
+        "LotArriere": ["FlancGauche", "FlancDroit", "Aileron", "FeuArriere", "BlocFume", "Bavette"],
+        "LotFixe": ["Carenages", "Plancher", "Tablier", "Selle", "Bequilles"]}
+LOTS["LotEntier"] = LOTS["LotAvant"] + LOTS["LotArriere"] + LOTS["LotFixe"]
+LOT_TETE = ["Direction", "TeteAvant", "TeteArriere", "Phare", "LevierGauche", "LevierDroit"]
+LOT_BAS = ["Moteur", "Admission", "Transmission", "GardeBoueArriere", "BequilleCentrale"]
+
+
+def lot(nom, noms, deplacer):
+    copies = []
+    for n in noms:
+        o = bpy.data.objects[n].copy()
+        o.data = o.data.copy()
+        o.parent = None
+        if deplacer:                                            # chaque pièce a son point d'attache : on revient au zéro du scooter
+            o.data.transform(Matrix.Translation(o.location))
+        o.location = (0, 0, 0)
+        bpy.context.collection.objects.link(o)
+        copies.append(o)
+    return joindre(nom, copies)
+
+
+def regrouper():
+    lots = [lot(nom, noms, True) for nom, noms in LOTS.items()]
+    for nom, noms, parent in (("LotTete", LOT_TETE, "Direction"), ("LotBas", LOT_BAS, "GroupeMoteur")):
+        o = lot(nom, noms, False)
+        o.parent = bpy.data.objects[parent]
+        o.location = bpy.data.objects[noms[0]].location if parent == "GroupeMoteur" else (0, 0, 0)
+        lots.append(o)
+    return lots
 
 
 REGARD, RECUL_FIN = (0.45, 0.45, 1.0), 1.6       # pour regarder.py : d'où on regarde
@@ -634,26 +965,47 @@ REGARD, RECUL_FIN = (0.45, 0.45, 1.0), 1.6       # pour regarder.py : d'où on r
 
 def etapes():
     """Les étapes montrées par regarder.py : (titre, texte, faire, point regardé, distance)."""
-    droit = []
+    return [("Le guidon", "Le cintre, les poignées et deux petits pieds pour les rétroviseurs.", lambda: direction()[0], (0, 1.05, -0.38), 1.6),
+            ("Les leviers de frein", "Deux pièces à part, avec une boule au bout.", lambda: baisser(levier(-1) + levier(1)), (0, 0.98, -0.40), 1.2),
+            ("Les rétroviseurs", "Un bras plat percé de deux fentes, une coque à six côtés et la glace. Mesurés sur tes photos.", lambda: baisser(retroviseur(-1) + retroviseur(1)), (0, 1.15, -0.38), 1.4),
+            ("La selle", "Dessus lisse, côtés mats, jonc clair et surpiqûres.", selle, (0, 0.82, 0.25), 1.4)]
 
-    def cote_droit():
-        droit.extend(retroviseur(1))
-        return droit
 
-    def casser():
-        for o in droit:
-            o.location += b((0.16, -0.10, 0.05))
-        return droit
-    return [("Le guidon", "Avant, guidon et rétroviseurs étaient une seule pièce. Je garde ici le guidon, avec deux petits pieds.", lambda: direction()[0], (0, 1.05, -0.38), 1.6),
-            ("Le rétroviseur gauche", "Une tige, une coque, un tour noir et la glace. Tout est collé ensemble, mais plus au guidon.", lambda: retroviseur(-1), (-0.2, 1.15, -0.38), 1.0),
-            ("Le rétroviseur droit", "Le même, de l'autre côté : le code remplace seulement gauche par droite.", cote_droit, (0.2, 1.15, -0.38), 1.0),
-            ("Il peut partir seul", "Je le décale pour vérifier : il se détache en entier, et le petit pied reste sur le guidon.", casser, (0.22, 1.12, -0.38), 1.1)]
+def etapes_tete():
+    """La tête, pièce par pièce, pour regarder.py."""
+    return [("La coque noire", "Elle porte le compteur, côté pilote, et descend derrière le cou.", lambda: baisser(tete_arriere()), (0, 0.98, -0.40), 1.0),
+            ("L'intérieur du phare", "Un cadre noir, des miroirs plats qui renvoient la lumière, une bande striée et l'ampoule.", lambda: baisser(phare()), (0, 0.95, -0.52), 0.8),
+            ("La coque rouge", "Des points mesurés sur tes photos, reliés par des faces. Les arêtes marquées restent vives.", lambda: baisser(tete_avant()), (0, 0.96, -0.47), 1.0),
+            ("Le verre", "Une peau fine et bombée. Le jeu la rend transparente.", lambda: baisser(verre_phare()), (0, 0.95, -0.52), 0.8)]
+
+
+def etapes_nez():
+    """Le nez, pièce par pièce, pour regarder.py."""
+    vu = (0, 0.63, -0.68)
+    return [("L'intérieur noir", "Il porte tous les panneaux. Côté jambes : vide-poche, bouchon d'essence et clé.", tablier, (0, 0.60, -0.55), 1.5),
+            ("Le panneau rouge", "20 points mesurés sur tes photos. Les arêtes vives font le pli du milieu et les plis des côtés.", face_avant, vu, 1.4),
+            ("L'écusson", "La plaque en carbone, son bord noir en biseau et le logo.", ecusson_avant, (0, 0.74, -0.66), 0.9),
+            ("Les optiques", "Un fond noir, la lame claire, le feu de jour avec ses petites lampes, puis le verre fumé.", lambda: optique(-1) + optique(1), vu, 1.2),
+            ("Les ailes", "La bande argentée, l'aile rouge avec son pli, puis le bas qui passe au-dessus de la roue.", lambda: aile(-1) + aile(1), vu, 1.6)]
+
+
+def etapes_arriere():
+    """L'arrière, pièce par pièce, pour regarder.py."""
+    vu = (0, 0.78, 0.60)
+    return [("Les flancs", "Le rouge finit en lance sur la vitre fumée. Dessous, la grande lame grise et son filet clair.", lambda: flanc(-1) + flanc(1), (0, 0.65, 0.35), 1.8),
+            ("Le bloc fumé", "Une vitre noire pliée, au bas en W. Les clignotants sont dedans.", bloc_fume, vu, 1.2),
+            ("L'aileron", "Deux poignées épaisses qui se rejoignent derrière. Le bord est creusé en V.", aileron, (0, 0.88, 0.62), 1.2),
+            ("Le feu arrière", "Il remplit le V : une bande rouge et onze petites lampes.", feu_arriere, (0, 0.94, 0.81), 0.7),
+            ("Le bec et la bavette", "Le bec passe sous la vitre, la bavette descend derrière la roue.", lambda: bavette()[0], (0, 0.58, 0.75), 1.4)]
 
 
 def enregistrer(objets):
     for o in objets:
         print(f"  {o.name:16s} {triangles(o):6d} triangles, {len(o.data.materials)} matières")
     print("  TOTAL", sum(triangles(o) for o in objets))
+    bpy.context.view_layer.update()
+    for o in regrouper():
+        print(f"  {o.name:16s} {triangles(o):6d} triangles, {len(o.data.materials)} matières (lot)")
     bpy.ops.export_scene.gltf(filepath=str(SORTIE), export_format="GLB", export_apply=True, export_yup=True, export_animations=False,
                               export_cameras=False, export_lights=False)
     fichier = RACINE / "build/scooter_g6.blend"
@@ -681,14 +1033,13 @@ def apercu(objets, dossier):
     cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     sc.collection.objects.link(cam)
     sc.camera = cam
-    vues = {"gauche": ((-3.6, 0.95, 0.0), (0, 0.80, 0), 50), "face": ((0, 1.0, -3.6), (0, 0.80, 0), 50), "cote": ((3.6, 0.95, 0.0), (0, 0.80, 0), 50), "avant": ((1.9, 1.3, -2.7), (0, 0.78, -0.05), 50), "arriere": ((0.35, 1.45, 3.4), (0, 0.80, 0), 50),
-            "arriere34": ((-2.0, 1.1, 2.5), (0, 0.78, 0.05), 50), "guidon": ((0, 1.53, 0.07), (0, 1.12, -1.2), 24), "detail": ((0.6, 0.85, 1.9), (0.02, 0.58, 0.6), 60),
+    vues = {"selle": ((-1.5, 1.35, 0.85), (0, 0.80, 0.25), 55), "retro": ((-0.5, 1.45, 0.75), (-0.08, 1.15, -0.36), 62), "retro_f": ((0.5, 1.25, -1.6), (0.05, 1.13, -0.38), 75), "queue": ((0.3, 1.15, 1.95), (0, 0.80, 0.66), 70), "queue_d": ((1.3, 0.95, 1.35), (0.05, 0.78, 0.55), 62), "queue_g": ((-1.5, 1.05, 0.75), (-0.05, 0.76, 0.50), 62), "gauche": ((-3.6, 0.95, 0.0), (0, 0.80, 0), 50), "face": ((0, 1.0, -3.6), (0, 0.80, 0), 50), "cote": ((3.6, 0.95, 0.0), (0, 0.80, 0), 50), "avant": ((1.9, 1.3, -2.7), (0, 0.78, -0.05), 50), "arriere": ((0.35, 1.45, 3.4), (0, 0.80, 0), 50),
+            "arriere34": ((-2.0, 1.1, 2.5), (0, 0.78, 0.05), 50), "nez": ((0.75, 0.95, -1.9), (0, 0.63, -0.68), 60), "nez_g": ((-0.45, 0.72, -2.0), (0, 0.63, -0.68), 60), "nez_p": ((1.9, 0.65, -0.68), (0, 0.63, -0.68), 60), "tete": ((0.55, 1.18, -1.35), (0, 1.01, -0.48), 70), "tete_f": ((0, 1.0, -1.6), (0, 1.00, -0.48), 90), "tete_p": ((1.5, 1.05, -0.48), (0, 1.00, -0.46), 90), "guidon": ((0, 1.53, 0.07), (0, 1.12, -1.2), 24), "detail": ((0.6, 0.85, 1.9), (0.02, 0.58, 0.6), 60),
             "compteur": ((0, 1.45, 0.05), (0, 1.09, -0.36), 70), "compteur_c": ((-0.75, 1.25, -0.15), (0, 1.07, -0.38), 70),
             "moteur_g": ((-1.5, 0.62, 0.05), (0, 0.29, 0.25), 60), "moteur_d": ((1.45, 0.60, 0.05), (0, 0.29, 0.28), 60)}
     if "--photo" in sys.argv:                                   # même point de vue qu'une photo : nom F L H puis position et 9 cosinus
         i = sys.argv.index("--photo")
         nom, (f, l, h, *v) = sys.argv[i + 1], [float(x) for x in sys.argv[i + 2].split(",")]
-        from mathutils import Matrix
         d, bas, av = b(v[3:6]), b(v[6:9]), b(v[9:12])
         m = Matrix((d, -bas, -av)).transposed().to_4x4()
         m.translation = b(v[:3])

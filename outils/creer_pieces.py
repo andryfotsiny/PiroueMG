@@ -64,13 +64,13 @@ PIECES = [
           FICHE + ", page PDF 55 et photos de Michel", "RoueArriere"),
     piece("jantes", "Jantes", "roues", "Elles portent les pneus. Plus légères, la moto change mieux de vitesse.", "12 pouces ; poids inconnu", FICHE, "RoueAvant"),
 
-    piece("face_avant", "Face avant et tablier", "carénages", "Ils coupent le vent et protègent les jambes.", "rouge", "photos de Michel", "Carenages"),
-    piece("flancs", "Flancs et arrière", "carénages", "La coque autour de la selle.", "rouge et noir", "photos de Michel", "Carenages"),
+    piece("face_avant", "Face avant et tablier", "carénages", "Ils coupent le vent et protègent les jambes.", "rouge", "photos de Michel", "FaceAvant"),
+    piece("flancs", "Flancs et arrière", "carénages", "La coque autour de la selle.", "rouge et noir", "photos de Michel", "FlancGauche"),
     piece("selle", "Selle", "carénages", "La place du pilote et du passager. Le coffre à casque est dessous.", "deux places", "photos de Michel", "Selle"),
     piece("retroviseurs", "Rétroviseurs", "carénages", "Pour voir derrière.", INCONNU, "photos de Michel", "Direction"),
 
     piece("batterie", "Batterie", "électricité", "Elle donne le courant au démarreur.", "12 V, 9 Ah", FICHE),
-    piece("feux", "Phare et feux", "électricité", "Pour voir et être vu.", INCONNU, "manuel et photos de Michel", "Carenages"),
+    piece("feux", "Phare et feux", "électricité", "Pour voir et être vu.", INCONNU, "manuel et photos de Michel", "FeuArriere"),
 ]
 
 

@@ -9,8 +9,6 @@ signal retro_casse(cote: int, elan: Vector3, force: float)        # 0 = gauche, 
 
 const COUCHE_SOL := 8
 const COUCHE_SCOOTER := 16
-const MASSE := 128.0                     # kg, sans le pilote
-const MILIEU := Vector3(0, 0.45, 0.08)   # centre de gravité sans le pilote (estimé)
 # Part du poids. Goudron : des essais publiés donnent de 0,26 à 0,61 selon la moto. Terre : estimé, le plastique y creuse
 const FROTTE_GOUDRON := 0.45
 const FROTTE_TERRE := 0.70
@@ -29,25 +27,14 @@ const COUCHE := 0.5                      # cosinus de l'angle : au-delà de 60°
 const DEBOUT_NORMAL := 0.3               # s : le temps d'une chute ordinaire
 const DUREE_MAX := 9.0                   # s : au-delà, on le compte arrêté
 
-# Formes simples, mesurées sur le dessin du scooter : milieu, puis demi-taille (m). Avant = -z.
-const BLOCS := [
-	[Vector3(0, 0.55, 0.38), Vector3(0.20, 0.36, 0.42)],         # selle et arrière
-	[Vector3(0, 0.30, 0.52), Vector3(0.26, 0.14, 0.32)],         # moteur et pot
-	[Vector3(0, 0.23, -0.10), Vector3(0.19, 0.11, 0.30)],        # plancher
-	[Vector3(0, 0.55, -0.52), Vector3(0.18, 0.28, 0.17)],        # tablier
-	[Vector3(0, 1.00, -0.33), Vector3(0.37, 0.05, 0.05)],        # guidon
-]
-const RETROS: Array[Vector3] = [Vector3(-0.265, 1.22, -0.345), Vector3(0.265, 1.22, -0.345)]      # gauche, droite
-const DEMI_RETRO := Vector3(0.065, 0.07, 0.025)
-const CASSE_RETRO := 3.0                 # m/s : il tape lui-même le sol ou un mur (estimé)
 const PART_FROTTE := 0.2                 # en raclant, le coup compte moins (estimé)
 const CASSE_SECOUSSE := 10.0             # m/s perdus d'un coup : il casse même sans rien toucher (estimé)
-const GUIDON := 4                        # sa place dans BLOCS
 const RACLE := 11.0                      # m/s : le guidon racle le sol si vite qu'il tourne, et le rétroviseur du bas casse (estimé)
 const AU_MILIEU := 0.10                  # m : un coup si près du milieu secoue les deux
-const ROUES: Array[Vector3] = [Vector3(0, 0.24, -0.68), Vector3(0, 0.24, 0.67)]
-const TAILLE_ROUE := Vector2(0.24, 0.05)                         # rayon, largeur : étroite, il ne tient pas debout seul
 
+var _fiche := MotoChoisie.fiche            # ses formes, son milieu, les coups qui cassent
+var _cotes_retros: Array[Vector3] = [_fiche.retro * Vector3(-1, 1, 1), _fiche.retro]      # gauche, droite
+var _casse: Array[float] = [_fiche.piece("Direction/RetroviseurGauche").seuil, _fiche.piece("Direction/RetroviseurDroit").seuil]
 var _hauteur := Callable()
 var _adherence := Callable()
 var _sol := SolChute.new(COUCHE_SOL)
@@ -63,9 +50,9 @@ var _cote := 1.0
 
 
 func _init() -> void:
-	mass = MASSE
+	mass = _fiche.route.poids
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	center_of_mass = MILIEU
+	center_of_mass = _fiche.milieu
 	collision_layer = COUCHE_SCOOTER
 	collision_mask = 1 | COUCHE_SOL | CorpsChute.COUCHE_CORPS
 	continuous_cd = true
@@ -76,14 +63,14 @@ func _init() -> void:
 	physics_material_override = PhysicsMaterial.new()
 	physics_material_override.bounce = REBOND
 	physics_material_override.friction = FROTTE_GOUDRON
-	for b: Array in BLOCS:
+	for b in _fiche.blocs:
 		var boite := BoxShape3D.new()
-		boite.size = b[1] * 2.0
-		_ajouter(boite, Transform3D(Basis.IDENTITY, b[0]))
-	for lieu: Vector3 in ROUES:
+		boite.size = b.size
+		_ajouter(boite, Transform3D(Basis.IDENTITY, b.get_center()))
+	for lieu: Vector3 in [_fiche.roue_avant, _fiche.roue_arriere]:
 		var roue := CylinderShape3D.new()
-		roue.radius = TAILLE_ROUE.x
-		roue.height = TAILLE_ROUE.y
+		roue.radius = _fiche.taille_roue.x
+		roue.height = _fiche.taille_roue.y
 		_ajouter(roue, Transform3D(Basis(Vector3.BACK, PI / 2.0), lieu))
 
 
@@ -100,8 +87,8 @@ func lancer(ou: Node, pose: Transform3D, elan: Vector3, cote: float, choc: Dicti
 	for i in 2:
 		if retros[i]:
 			var boite := BoxShape3D.new()
-			boite.size = DEMI_RETRO * 2.0
-			_retros[i] = _ajouter(boite, Transform3D(Basis.IDENTITY, RETROS[i]))
+			boite.size = _fiche.demi_retro * 2.0
+			_retros[i] = _ajouter(boite, Transform3D(Basis.IDENTITY, _cotes_retros[i]))
 	_cote = cote
 	_hauteur = hauteur
 	_adherence = adherence
@@ -123,11 +110,13 @@ func lancer(ou: Node, pose: Transform3D, elan: Vector3, cote: float, choc: Dicti
 ## Ses formes dépassent un peu celle de la moto qui roule : on recule pour ne pas partir dans le mur.
 func _sortir_du_mur(pose: Transform3D, lieu: Vector3, normale: Vector3) -> Vector3:
 	var trop := 0.0
-	var tout := BLOCS.duplicate()
-	for r: Vector3 in RETROS:
-		tout.append([r, DEMI_RETRO])
-	for r: Vector3 in ROUES:
-		tout.append([r, Vector3(TAILLE_ROUE.y / 2.0, TAILLE_ROUE.x, TAILLE_ROUE.x)])
+	var tout := []
+	for b in _fiche.blocs:
+		tout.append([b.get_center(), b.size / 2.0])
+	for r in _cotes_retros:
+		tout.append([r, _fiche.demi_retro])
+	for r: Vector3 in [_fiche.roue_avant, _fiche.roue_arriere]:
+		tout.append([r, Vector3(_fiche.taille_roue.y / 2.0, _fiche.taille_roue.x, _fiche.taille_roue.x)])
 	for b: Array in tout:
 		var axe := pose.basis.inverse() * normale
 		var demi: Vector3 = b[1]
@@ -142,7 +131,7 @@ func effacer() -> void:
 
 
 func milieu() -> Vector3:
-	return global_transform * MILIEU
+	return global_transform * _fiche.milieu
 
 
 func arrete() -> bool:
@@ -169,15 +158,15 @@ func _integrate_forces(etat: PhysicsDirectBodyState3D) -> void:
 	var somme := Vector3.ZERO
 	var nombre := 0
 	var fort := -1
-	var centre := etat.transform * MILIEU
+	var centre := etat.transform * _fiche.milieu
 	var coups := [0.0, 0.0]
 	for i in etat.get_contact_count():
 		if etat.get_contact_collider_object(i) == _sol:
 			somme += etat.get_contact_local_position(i)
 			nombre += 1
-			if etat.get_contact_local_shape(i) == GUIDON and _avant.length() > RACLE:
+			if etat.get_contact_local_shape(i) == _fiche.bloc_guidon and _avant.length() > RACLE:
 				var bas := 0 if etat.transform.basis.x.y > 0.0 else 1
-				coups[bas] = maxf(coups[bas], CASSE_RETRO + PART_FROTTE * _avant.length())
+				coups[bas] = maxf(coups[bas], _casse[bas] + PART_FROTTE * _avant.length())
 		if fort < 0 or etat.get_contact_impulse(i).length() > etat.get_contact_impulse(fort).length():
 			fort = i
 		for k in 2:
@@ -197,10 +186,10 @@ func _integrate_forces(etat: PhysicsDirectBodyState3D) -> void:
 				if perdu > CASSE_SECOUSSE and (absf(x) < AU_MILIEU or (x > 0.0) == (k == 1)):
 					coups[k] = maxf(coups[k], perdu)
 	for k in 2:
-		if coups[k] > CASSE_RETRO and _retros[k] != null:
+		if coups[k] > _casse[k] and _retros[k] != null:
 			_retros[k].set_deferred("disabled", true)
 			_retros[k] = null
-			retro_casse.emit(k, etat.linear_velocity + etat.angular_velocity.cross(etat.transform.basis * (RETROS[k] - MILIEU)), coups[k])
+			retro_casse.emit(k, etat.linear_velocity + etat.angular_velocity.cross(etat.transform.basis * (_cotes_retros[k] - _fiche.milieu)), coups[k])
 	_avant = etat.linear_velocity
 	_tournait = etat.angular_velocity
 

@@ -52,7 +52,7 @@ func _compteur(b) -> void:
 	Input.action_press("gaz"); await create_timer(.5).timeout; _dire(b.moto.vitesse==0.0,"moteur coupe : le gaz ne fait rien"); Input.action_release("gaz")
 	b._sur_appui("moteur"); await create_timer(1.5).timeout; _dire(m.allume and m.tours>1900.0,"il redemarre")
 	var son=b.moto.get_node("Son"); var tous=son._numeros.size()==4
-	for w in SonMoteur.BOUCLES: tous=tous and w.loop_end>90000
+	for w in MotoChoisie.fiche.boucles: tous=tous and w.loop_end>90000
 	var joue=son.get_stream_playback()
 	for n in son._numeros: tous=tous and joue.is_stream_playing(n)
 	_dire(tous,"les quatre boucles jouent encore")
@@ -113,7 +113,7 @@ func _pilote(b) -> void:
 
 func _mouvements(b) -> void:
 	var v=b.visuel; var m=v.mouvements; var att=func(s): await create_timer(s).timeout
-	var ecart=func(): var e=0.0; for k in 2: e=maxf(e,absf((v.global_transform.affine_inverse()*v._roues[k].global_position).y-v.RAYONS[k])); return e
+	var ecart=func(): var e=0.0; for k in 2: e=maxf(e,absf((v.global_transform.affine_inverse()*v._roues[k].global_position).y-v._rayons[k])); return e
 	b._placer_au_depart(); await att.call(.8); _dire(m.bequille==0.0,"moteur allume : bequille pliee")
 	Input.action_press("gaz"); var haut=0.0; var e=0.0
 	for i in 20: await att.call(.05); haut=maxf(haut,m.arriere); e=maxf(e,ecart.call())
