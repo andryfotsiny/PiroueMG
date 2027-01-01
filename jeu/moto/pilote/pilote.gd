@@ -49,6 +49,7 @@ var _arrete := true
 var _sk: Skeleton3D
 var _membres := MembresPilote.new()
 var _corps := CorpsChute.new()
+var _releve: SeRelever                               # null = il ne se relève pas
 var _assis: Node                                     # où il se rassoit après une chute
 var _repos: Array[Basis] = []
 var _mains := {}                                     # côté -> repère et doigts de la main
@@ -91,6 +92,9 @@ func remonter() -> void:
 	if not tombe():
 		return
 	_corps.arreter()
+	if _releve != null:
+		_releve = null
+		_sk.reset_bone_poses()
 	reparent(_assis, false)
 	transform = Transform3D.IDENTITY
 	_membres.active = true
@@ -99,25 +103,61 @@ func remonter() -> void:
 
 
 func tombe() -> bool:
-	return _corps.actif()
+	return _corps.actif() or _releve != null
+
+
+## Il se relève là où il est. Faux s'il n'a pas la place : contre un mur, ou sous le scooter.
+func se_relever(hauteur: Callable) -> bool:
+	if not _corps.actif():
+		return false
+	var releve := SeRelever.new(_sk, _membres, _mains, _tourner)
+	if not releve.preparer(_corps, hauteur):
+		return false
+	_corps.arreter()
+	_releve = releve
+	global_transform = releve.repere
+	releve.avancer(0.0)
+	return true
+
+
+func se_releve() -> bool:
+	return _releve != null
+
+
+func avancer_releve(dt: float) -> void:
+	_releve.avancer(dt)
+
+
+func debout() -> bool:
+	return _releve != null and _releve.fini()
 
 
 ## Où est son bassin, quand il est tombé.
 func lieu() -> Vector3:
-	return (_corps.morceaux["pelvis"] as PhysicalBone3D).global_position if tombe() else global_position
+	return _os("pelvis") if tombe() else global_position
+
+
+func _os(nom: String) -> Vector3:
+	if _releve != null:
+		return _sk.global_transform * _sk.get_bone_global_pose(_sk.find_bone(nom)).origin
+	return (_corps.morceaux[nom] as PhysicalBone3D).global_position
 
 
 ## Son bassin, son dos et son cou : la caméra vérifie qu'elle les voit.
 func points() -> PackedVector3Array:
 	var liste := PackedVector3Array()
 	for nom: String in CorpsChute.TOUCHENT:
-		liste.append((_corps.morceaux[nom] as PhysicalBone3D).global_position)
+		liste.append(_os(nom))
 	return liste
 
 
 ## Vrai quand il ne bouge plus.
 func calme() -> bool:
 	return _corps.calme()
+
+
+func presque_calme() -> bool:
+	return _corps.presque_calme()
 
 
 func corps() -> CorpsChute:

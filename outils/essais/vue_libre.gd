@@ -1,7 +1,7 @@
 extends SceneTree
 # Vue libre sur la RN7 : on roule et on tourne la caméra en même temps. IMAGES=1 (avec une fenêtre) : photos.
 var b; var m; var c; var T; var photos=OS.get_environment("IMAGES")=="1"
-func _initialize(): var r=ReglagesJoueur.actuels(); r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
+func _initialize(): var r=ReglagesJoueur.actuels(); r.ralenti=false; r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func att(s): await create_timer(s).timeout
 func doigt(i,pos,bas=true,glisse=false):
@@ -30,7 +30,7 @@ func suite():
 	# jamais sous le sol
 	b.vue_libre._paysage.button_pressed=false; b.vue_libre._paysage.pressed.emit(); c._montee=-.5; await att(.2); ok("jamais sous la route",c.position.y>b.rn7.hauteur(c.position)+.15)
 	b._regarder_librement(false); await att(.1); ok("fermer : toutes les touches reviennent",T._rectangles().keys()==toutes and b.compteur.visible and T.get_parent()==b.compteur and T.is_visible_in_tree() and not T.garder_le_doigt)
-	b._regarder_librement(true); m.aide=false; m.vitesse=16; m.inclinaison=.3; m.tomber(); await att(.2); ok("chute en vue libre : on voit la chute",not c.libre and c.pilote_tombe.is_valid() and T._rectangles().keys()==["pause"]); b.moteur.demarrer(); await att(1.0); T.appui.emit("relever"); await att(.2); ok("puis on se relève",not m.a_terre and T._rectangles().keys()==toutes)
+	b._regarder_librement(true); m.aide=false; m.vitesse=16; m.inclinaison=.3; m.tomber(); await att(.2); ok("chute en vue libre : on voit la chute",not c.libre and c.pilote_tombe.is_valid() and T._rectangles().keys()==["pause"]); b.moteur.demarrer(); await att(1.0); T.appui.emit("relever"); await att(.1); T.appui.emit("relever"); await att(.2); ok("puis on se relève",not m.a_terre and T._rectangles().keys()==toutes)
 	# les trois distances, à fond avec le freinage
 	for o in 3: c.distance_choisie=o; m.placer(p,atan2(-v.x,-v.z)); m.vitesse=16; c.suivre(m,1.0); await att(.3); print("distance %d : %.1f m"%[o,Vector2(c.position.x-m.position.x,c.position.z-m.position.z).length()]); await img("d%d"%o)
 	c.distance_choisie=0; m.placer(p,atan2(-v.x,-v.z)); m.aide=true; m.vitesse=29; c.suivre(m,1.0); await att(.2); Input.action_press("frein_avant"); Input.action_press("frein_arriere"); await att(.55); var d=c.position.distance_to(m.position+Vector3(0,1.1,0)); await img("d_frein"); ok("proche, freinage à fond : encore à %.1f m de lui"%d,d>1.5); quit()

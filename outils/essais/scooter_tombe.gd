@@ -1,7 +1,7 @@
 extends SceneTree
 # Étape C3 des chutes : le scooter tombe, glisse, tourne et tape les murs ; bruits, étincelles, poussière. Sans dessin.
 var b; var m; var mur; var e; var X={}; var coups=[]; var corps=[]
-func _initialize(): var r=ReglagesJoueur.actuels(); r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
+func _initialize(): var r=ReglagesJoueur.actuels(); r.ralenti=false; r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func poser(i,k):
 	var p=b.route.points[i]; var v=b.route.points[i+3]-p; m.placer(p,atan2(-v.x,-v.z)); m.aide=false; m.gaz=0.0; m.direction=0.0; m.vitesse=k/3.6; b.moteur.demarrer()
@@ -43,7 +43,7 @@ func suite():
 	poser(900,60); m.inclinaison=.3; m.position+=Vector3(cos(m.cap),0,-sin(m.cap))*5.5; m.position.y=b.rn7.hauteur(m.position); m.tomber(); var t=await suivre("terre 60 km/h")
 	var V=X.values(); ok("10 km/h de face : il ne tombe pas",not dix)
 	ok("aucun mur traversé",V.all(func(x): return not x.passe)); ok("jamais sous la route, jamais à plus de 2,5 m",V.all(func(x): return x.bas>.15 and x.haut<2.5))
-	ok("toujours couché à la fin",V.all(func(x): return x.debout<.65)); ok("toujours arrêté et relevé en moins de 10 s",V.all(func(x): return x.t<10))
+	ok("toujours couché à la fin",V.all(func(x): return x.debout<.65)); ok("toujours arrêté et relevé en moins de 12,5 s",V.all(func(x): return x.t<12.5))
 	ok("glisse plus loin sur le goudron que sur la terre",g.loin>t.loin*1.1); ok("il tourne sur lui-même",absf(X["glisse 105 km/h"].tour)>15); ok("le dessin suit le corps",V.all(func(x): return x.dessin<.1))
 	var c30=X["mur 30 km/h, 90°"].coups.max(); var c105=X["mur 105 km/h, 90°"].coups.max(); print("petit choc à 10 km/h : ",petit)
 	ok("10 km/h : un petit bruit, un seul",petit.size()==1 and petit[0]<4); ok("à 105 km/h, le coup est plus fort qu'à 30",c105>c30*2)

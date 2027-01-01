@@ -1,7 +1,7 @@
 extends SceneTree
 # Étape C1 des chutes : murs de face, de biais, frôlement, poteau, débutant. Sans dessin.
 var b; var m; var recu=[]
-func _initialize(): var r=ReglagesJoueur.actuels(); r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
+func _initialize(): var r=ReglagesJoueur.actuels(); r.ralenti=false; r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func bloc(taille,lieu):
 	var c=StaticBody3D.new(); var f=CollisionShape3D.new(); var x=BoxShape3D.new(); x.size=taille; f.shape=x; c.add_child(f); root.add_child(c); c.position=lieu; return c

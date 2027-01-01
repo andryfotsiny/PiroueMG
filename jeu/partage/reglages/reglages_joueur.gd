@@ -79,6 +79,7 @@ const OUVERTURE_VUE := 8.0                       # degrés en plus ou en moins a
 	set(v):
 		avec_abs = v
 		emit_changed()
+@export var ralenti := true                       # le jeu ralentit un court moment quand le pilote est éjecté
 @export var mesures := false:                    # test : chiffres à l'écran et fichier CSV
 	set(v):
 		mesures = v

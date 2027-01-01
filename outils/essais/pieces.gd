@@ -1,7 +1,7 @@
 extends SceneTree
 # Ticket moto, étape 6 : les pièces touchées se détachent selon la force, et « Réparer » remet tout. Avec dessin et IMAGES=1 : photos.
 var b; var m; var mur; var C; var X=[]; var fort=0.0; var nb=0
-func _initialize(): var r=ReglagesJoueur.actuels(); r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
+func _initialize(): var r=ReglagesJoueur.actuels(); r.ralenti=false; r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func img(n):
 	if OS.get_environment("IMAGES")=="": return

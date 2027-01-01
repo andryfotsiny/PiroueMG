@@ -2,7 +2,7 @@ extends SceneTree
 # Caméra vivante : ressorts de la vue arrière (A), vue guidon, corps du pilote et distance (B), sur la RN7.
 var b; var m; var c; var V
 func _initialize():
-	var r=ReglagesJoueur.actuels(); r.volume=0.0; r.niveau=1; ok("Fort par défaut",r.mouvement_camera==2); change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
+	var r=ReglagesJoueur.actuels(); r.ralenti=false; r.volume=0.0; r.niveau=1; ok("Fort par défaut",r.mouvement_camera==2); change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func pas(n): for i in n: await physics_frame
 func poser(i,k):

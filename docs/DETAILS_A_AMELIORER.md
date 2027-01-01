@@ -127,6 +127,7 @@ Aucune demande pour l'instant : on construit d'abord avec la vidéo.
 - Bosses de la route : petites, tirées au hasard, pareilles partout. Aucune mesure ni photo des vraies bosses et des trous de la RN7.
 - **Casse du scooter** (C5A) : les forces qui cassent un rétroviseur et la taille des éclats sont estimées. Le carénage ne se déforme pas et ne perd pas de pièce.
 - **Rayures** (C5B) : dessinées par calcul. Couleur, longueur et nombre estimés ; les photos 428, 437 et 442 montrent de vraies rayures, à copier plus tard.
+- **Se relever** (C5C) : gestes estimés, sans vidéo de référence. Il ne marche pas jusqu'au scooter et ne le redresse pas. Accroupi, le tee-shirt traverse un peu le pantalon. Emmêlé avec le scooter, il glisse un peu en se dégageant.
 - **Tête du scooter** : facettes intérieures du phare et bande striée simplifiées, d'après la photo d'un autre G6. Trou du levier : un simple creux noir. Traces d'usure du vrai absentes.
 - **Nez du scooter** : intérieur des optiques simplifié, place du clignotant estimée (jamais vu allumé). Trame du carbone absente. Côté noir près des jambes simplifié, son bord n'est net sur aucune photo de Michel.
 - **Arrière du scooter** : intérieur de la vitre fumée simplifié (traits gris), forme des clignotants estimée. Dessous de l'aileron simplifié.
@@ -134,3 +135,5 @@ Aucune demande pour l'instant : on construit d'abord avec la vidéo.
 - **Fiche de la moto** : les coups qui détachent les pièces, leurs poids et leurs points d'attache sont estimés, jamais mesurés.
 - **Hauteur du G6** : 1,354 m avec les rétroviseurs dans le jeu, 1,115 m dans le manuel. Le manuel ne dit pas s'il compte les rétroviseurs : à mesurer au mètre, du sol au bout du rétroviseur.
 - **Casse** : les limites de chaque pièce sont estimées. Les formes des chocs sont simples, donc une pièce voisine peut partir à la place de celle qui touche. Le support du phare reste nu quand la tête est partie.
+- **Écran 120 Hz** (plus tard) : sur S22, 66 à 77 images/s en Équilibré, 94 à 105 en Fluide ; Beau pas mesuré. Le scooter ne bouge que 60 fois par seconde, sauf avec « Calculs : 120 ». À faire : des positions calculées entre deux, tout le temps, puis revoir conduite et chutes.
+- **Chute à 105 km/h** : un bras s'étire parfois de 8 cm pendant la glissade. Déjà là avant C5C.

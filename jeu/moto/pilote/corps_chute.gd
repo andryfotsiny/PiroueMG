@@ -14,6 +14,7 @@ const REBOND := 0.05
 const VITESSE_MAX := 32.0                # m/s
 const CALME := 0.35                      # m/s : plus lent, il ne bouge plus
 const DUREE_CALME := 0.5                 # s
+const PRESQUE_CALME := 0.9               # m/s : assez lent pour commencer à se relever
 const SANS_TOUCHER := 0.5                # s : au début, il ne touche pas le scooter
 const COUP_MINI := 1.5                   # m/s
 const MARGE := 0.04                      # m
@@ -47,6 +48,7 @@ var _depuis_lance := 0.0
 var _avant := {}                         # morceau du tronc -> vitesse au calcul d'avant
 var _hauteur := Callable()
 var _depuis_calme := 0.0
+var _vite := 0.0                          # m/s du morceau le plus rapide
 var _debout := {}                        # nom de l'os -> sa place debout, dans le squelette
 
 
@@ -55,6 +57,7 @@ func lancer(squelette: Skeleton3D, hauteur: Callable, scooter: ScooterTombe, ela
 	_sk = squelette
 	_hauteur = hauteur
 	_depuis_calme = 0.0
+	_vite = elan.length()
 	_scooter = scooter
 	_depuis_lance = 0.0
 	_sol = SolChute.new(COUCHE_SOL)
@@ -113,6 +116,19 @@ func actif() -> bool:
 
 func calme() -> bool:
 	return not actif() or _depuis_calme >= DUREE_CALME
+
+
+func presque_calme() -> bool:
+	return not actif() or _vite < PRESQUE_CALME
+
+
+## Où sont ses os dans le monde, là où la chute les a mis : nom -> Transform3D.
+func places() -> Dictionary:
+	var liste := {}
+	for nom: String in morceaux:
+		var m := morceaux[nom] as PhysicalBone3D
+		liste[nom] = m.global_transform * m.body_offset.affine_inverse()
+	return liste
 
 
 func _ajouter(nom: String, parent: String) -> void:
@@ -222,4 +238,5 @@ func _physics_process(dt: float) -> void:
 	var vite := 0.0
 	for m: PhysicalBone3D in morceaux.values():
 		vite = maxf(vite, m.linear_velocity.length())
+	_vite = vite
 	_depuis_calme = _depuis_calme + dt if vite < CALME else 0.0

@@ -374,3 +374,7 @@
     Regrouper pendant le jeu a été essayé : Godot perd alors les versions simplifiées des pièces, et dessine 90 000 triangles de plus. Le fichier 3D passe de 2,1 à 5,2 Mo.
     Mesuré sur S22, avant le ticket puis après : route 59 et 59, chocs contre un mur 59 et 59, glissade 58 et 57 images/s.
 195. **Chercher où rayer est étalé** : 3 essais par image au lieu de 12 d'un coup, et les pièces trop loin du sol sont ignorées tout de suite.
+196. **Le pilote se relève par calcul** (`jeu/moto/pilote/se_relever.gd`). Cinq poses écrites à la main pour « sur le ventre », cinq pour « sur le dos ». Il part de sa vraie pose couchée, et ses mains et ses pieds restent posés au sol. Pas de fichier d'animation à télécharger. Gestes estimés.
+    Emmêlé avec le scooter, il s'en écarte d'abord de 70 cm au plus. Essayé sur 24 chocs contre un mur : il se lève 22 fois. Les autres fois il n'a pas la place, et il revient tout de suite sur la route.
+197. **RELEVER puis PASSER.** Un premier appui le fait se relever, dès qu'il ne glisse plus. Un deuxième passe l'animation.
+198. **Ralenti seulement quand il est éjecté** : 35 % de la vitesse, 1,5 vraie seconde. Godot fait autant de calculs par vraie seconde, mais plus courts : l'image ne saccade pas. Réglage « Ralenti des chutes », Oui par défaut. Les sons gardent leur vitesse normale.

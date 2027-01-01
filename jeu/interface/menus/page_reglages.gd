@@ -143,6 +143,7 @@ func _conduite() -> void:
 	_choix("Niveau", "Débutant : tu tombes seulement dans un choc fort.\nRéaliste : tu tombes aussi si tu freines ou penches trop.",
 			["Débutant", "Réaliste"], "niveau")
 	_choix("ABS", "Il empêche les roues de se bloquer quand tu freines fort.\nEn Débutant, il est toujours mis.", NON_OUI, "avec_abs")
+	_choix("Ralenti des chutes", "Le jeu ralentit un court moment quand tu es éjecté dans un choc.", NON_OUI, "ralenti")
 	_choix("Chiffres de test", "Montre les chiffres de conduite à l'écran, et garde un fichier dans le téléphone.", NON_OUI, "mesures")
 
 
@@ -248,7 +249,7 @@ func _demander_remettre() -> void:
 	var neufs := ReglagesJoueur.new()
 	match ONGLETS[_onglet]:
 		"Caméra": _copier(neufs, ["angle_de_vue", "distance_camera", "hauteur_camera", "mouvement_camera", "vibration"])
-		"Conduite": _copier(neufs, ["niveau", "avec_abs", "mesures"])
+		"Conduite": _copier(neufs, ["niveau", "avec_abs", "ralenti", "mesures"])
 		"Commandes":
 			_copier(neufs, ["taille_boutons", "gaucher", "gyroscope", "sensibilite"])
 			_reglages.places.clear()

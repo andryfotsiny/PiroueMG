@@ -58,6 +58,7 @@ var moteur_tourne := false:
 		if v != moteur_tourne:
 			moteur_tourne = v
 			queue_redraw()
+var passer := false                              # il se relève : le même bouton passe l'animation
 var seulement: Array[String] = []               # au garage et par terre : ces touches-là, les autres disparaissent
 var garder_le_doigt := false                    # vue libre : un doigt qui tourne la caméra n'appuie pas en passant sur une touche
 var eviter := Rect2()                           # au garage : la touche se pousse pour ne pas cacher ce panneau
@@ -305,7 +306,7 @@ func _draw() -> void:
 			"phare": _texte("PLEIN" if plein_phare else "CODE", r, 0.36, BLEU if plein_phare else CLAIR)
 			"relever":
 				_plaque(r, r.size.y * 0.25, CLAIR, Color(StyleMenu.ROSE, 0.9))
-				_texte("RELEVER", r, 0.46, CLAIR)
+				_texte("PASSER" if passer else "RELEVER", r, 0.46, CLAIR)
 			"vue": _texte("VUE", r, 0.36, couleur)
 			"recul": _texte("ARRIÈRE", r, 0.26, couleur)
 			"frein_arriere", "frein_avant":

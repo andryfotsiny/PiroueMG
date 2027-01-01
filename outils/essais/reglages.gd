@@ -32,7 +32,7 @@ func suite():
 	c.guidon=true; r.angle_de_vue=1.0; ok("en vue guidon aussi",absf(c.fov-84)<.1); c.guidon=false; r.angle_de_vue=0.0
 	await appui(P.remettre); ok("réinitialiser : demande encore",r.hauteur_camera==2 and P.remettre.text=="Appuie encore"); await att(3.2); ok("puis oublie",P.remettre.text==P.REINITIALISER)
 	r.niveau=0; await appui(P.remettre); await appui(P.remettre); ok("deux appuis : cet onglet seulement",r.distance_camera==0 and r.hauteur_camera==1 and r.mouvement_camera==2 and r.vibration==2 and r.niveau==0 and r.angle_de_vue==.5 and absf(c.fov-66)<.1 and valeur("Hauteur")=="Normale"); r.niveau=1
-	await onglet("Conduite"); await fleche("Niveau"); await fleche("ABS"); ok("conduite",b.moto.aide and b.moto.avec_abs); await fleche("Chiffres de test"); ok("chiffres de test",b.mesure!=null); await img("m2"); await fleche("Chiffres de test"); await fleche("Niveau"); await fleche("ABS")
+	await onglet("Conduite"); await fleche("Niveau"); await fleche("ABS"); ok("conduite",b.moto.aide and b.moto.avec_abs); await fleche("Ralenti des chutes"); ok("ralenti des chutes : Non",not r.ralenti); await fleche("Ralenti des chutes"); await fleche("Chiffres de test"); ok("chiffres de test",b.mesure!=null); await img("m2"); await fleche("Chiffres de test"); await fleche("Niveau"); await fleche("ABS")
 	await onglet("Commandes"); await img("m3"); await fleche("Côté du gaz"); await fleche("Taille des boutons"); ok("commandes",r.gaucher and r.taille_boutons==2); r.places["gaz"]=Vector2(.5,.5)
 	var T=b.boutons; var fo=[]
 	for x in 3: r.sensibilite=x; T._tourner(.5); fo.append(Input.get_action_strength("droite")); T._tourner(1.0); fo.append(Input.get_action_strength("droite"))

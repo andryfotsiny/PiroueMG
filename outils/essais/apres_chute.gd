@@ -2,7 +2,7 @@ extends SceneTree
 # Étape C4 des chutes : la caméra suit le pilote, bouton « Relever ». IMAGES=1 (avec une fenêtre) : photos.
 var b; var m; var c; var P; var mur; var X={}; var photos=OS.get_environment("IMAGES")=="1"
 func _initialize():
-	var r=ReglagesJoueur.actuels(); r.volume=0.0; r.niveau=1
+	var r=ReglagesJoueur.actuels(); r.ralenti=false; r.volume=0.0; r.niveau=1
 	if OS.get_environment("DISTANCE")!="": r.distance_camera=int(OS.get_environment("DISTANCE"))      # 0 proche, 1 normale, 2 loin
 	change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
@@ -22,7 +22,7 @@ func suivre(nom,appuie=-1.0):
 		x.cache+=int(not esp.intersect_ray(PhysicsRayQueryParameters3D.create(c.global_position,q+Vector3(0,.25,0),1)).is_empty())
 		if x.t>2.5: x.fin+=1; x.scooter+=int(c._points_vus(c.global_position)==0 and mieux())
 		var pt=PhysicsPointQueryParameters3D.new(); pt.position=c.global_position; pt.collision_mask=1; x.dans+=int(not esp.intersect_point(pt,1).is_empty())
-		x.bas=minf(x.bas,c.global_position.y-b.rn7.hauteur(c.global_position)); x.saut=maxf(x.saut,c.global_position.distance_to(avant)-maxf(m.scooter_tombe.linear_velocity.length(),(P.corps().morceaux["pelvis"]).linear_velocity.length())/60 if k>1 else 0.0); avant=c.global_position; x.d_max=maxf(x.d_max,c.global_position.distance_to(q))
+		x.bas=minf(x.bas,c.global_position.y-b.rn7.hauteur(c.global_position)); x.saut=maxf(x.saut,c.global_position.distance_to(avant)-maxf(m.scooter_tombe.linear_velocity.length(),(P.corps().morceaux["pelvis"]).linear_velocity.length() if P.corps().actif() else 0.0)/60 if k>1 else 0.0); avant=c.global_position; x.d_max=maxf(x.d_max,c.global_position.distance_to(q))
 		if x.bouton<0 and b.boutons._rectangles().has("relever"): x.bouton=x.t; x.touches=b.boutons._rectangles().keys()
 		if photos and k in [12,40,90,150]: await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("%s/%s_%03d.png"%[OS.get_environment("ESSAIS"),nom.replace(" ","_"),k])
 		if appuie>=0 and x.t>=appuie: b.boutons.appui.emit("relever")
@@ -56,12 +56,12 @@ func suite():
 	ok("le pilote reste dans l'image",V.all(func(x): return x.hors*50<=x.n)); ok("aucun mur entre la caméra et lui",V.all(func(x): return x.cache*50<=x.n)); ok("la caméra n'est jamais dans un mur",V.all(func(x): return x.dans==0))
 	ok("après 2,5 s, le scooter ne le cache presque plus",V.all(func(x): return x.scooter*4<=x.fin))
 	ok("jamais au ras du sol",V.all(func(x): return x.bas>.5)); ok("pas de saut",V.all(func(x): return x.saut<.35)); ok("bouton une seconde après",V.all(func(x): return absf(x.bouton-1.0)<.1)); ok("par terre : seulement Pause et Relever",V.all(func(x): return x.touches.size()==2))
-	ok("sans appuyer, il se relève seul en moins de 11 s",V.all(func(x): return x.t<11 and x.t>3.5)); ok("les touches reviennent",b.boutons._rectangles().keys()==toutes)
+	ok("sans appuyer, il se relève seul en moins de 13,5 s",V.all(func(x): return x.t<13.5 and x.t>3.5)); ok("les touches reviennent",b.boutons._rectangles().keys()==toutes)
 	# appuyer en pleine glissade
 	await poser(1000,105); m.inclinaison=.4; m.tomber(); b.boutons.appui.emit("relever"); ok("trop tôt : rien",m.a_terre); var x=await suivre("bouton en glissade",1.2)
-	ok("Relever en pleine glissade : sur la route, arrêté, moteur coupé",x.t<1.4 and not m.a_terre and m.vitesse==0 and b.rn7.eloignement(m.position)<3 and not b.moteur.allume and not P.tombe() and not c.pilote_tombe.is_valid())
+	ok("deux appuis en pleine glissade : sur la route, arrêté, moteur coupé",x.t<1.4 and not m.a_terre and m.vitesse==0 and b.rn7.eloignement(m.position)<3 and not b.moteur.allume and not P.tombe() and not c.pilote_tombe.is_valid())
 	await process_frame; ok("la caméra est revenue derrière",c.global_position.distance_to(m.position)<8)
-	b.set_physics_process(true); await poser(120,0); m.tomber(); await create_timer(1.2).timeout; b.boutons.appui.emit("relever"); await create_timer(3.0).timeout
+	b.set_physics_process(true); await poser(120,0); m.tomber(); await create_timer(1.2).timeout; b.boutons.appui.emit("relever"); await create_timer(5.0).timeout
 	ok("dans une descente : il reste à l'arrêt après Relever",m.vitesse==0 and absf(m.pente)>.005); print("  pente : ",snappedf(m.pente*100,.1)," %")
 	Input.action_press("frein_avant"); await create_timer(.2).timeout; Input.action_release("frein_avant"); await create_timer(2.0).timeout; ok("dès qu'on touche une commande, le frein est lâché",m.vitesse>.2); b.set_physics_process(false)
 	# vue guidon, vue libre refusée, menu « revenir au départ »

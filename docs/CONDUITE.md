@@ -359,3 +359,10 @@ Les places y sont en mètres du jeu, pas en GPS. Le bouton « Calculs » passe d
   caché dans le scooter, pendant le chargement. Pire image ensuite : 42 et 44 ms, comme sans rayures (40 et 42).
 - **S22, à 37–40 °C** : pendant une glissade à 90 km/h, 54 et 59 images/s sans rayures, 50 et 55 avec. Après les chutes, avec 48 traces : 59 et 60, pareil.
 - Essai : `outils/essais/rayures.gd`, avec `IMAGES=1` pour les photos.
+
+## Chutes, étape C5C : se relever et ralenti (1er janvier 2027)
+
+- RELEVER : il se relève en 2,5 s, puis il est assis sur le scooter, à l'arrêt, sur la route. Un deuxième appui passe l'animation.
+- Éjecté : ralenti de 1,5 s. RELEVER ou Pause l'arrête.
+- Essai : `outils/essais/relever.gd` (`PARTIE=1` se relever, `PARTIE=2` ralenti).
+- **S22**, 12 chocs contre un mur à 100 km/h, à 38 °C : 59,3 images/s sans ralenti, 58,6 avec. Pendant qu'il se relève : 57,9.

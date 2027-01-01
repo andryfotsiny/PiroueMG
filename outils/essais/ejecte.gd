@@ -1,7 +1,7 @@
 extends SceneTree
 # Étape C2 des chutes : le corps du pilote. IMAGES=1 (avec une fenêtre) : photos. Sinon : contrôles, sans dessin.
 var b; var m; var P; var mur; var photos=OS.get_environment("IMAGES")=="1"
-func _initialize(): var r=ReglagesJoueur.actuels(); r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.5).timeout.connect(suite)
+func _initialize(): var r=ReglagesJoueur.actuels(); r.ralenti=false; r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.5).timeout.connect(suite)
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func poser(i,k):
 	var p=b.route.points[i]; var v=b.route.points[i+3]-p; m.placer(p,atan2(-v.x,-v.z)); m.aide=false; m.moteur_tourne=false; m.gaz=0.0; m.direction=0.0; m.vitesse=k/3.6; b.camera.suivre(m,1.0)

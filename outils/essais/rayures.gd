@@ -1,7 +1,7 @@
 extends SceneTree
 # Étape C5B des chutes : les rayures. Avec dessin et IMAGES=1 : photos de chaque côté du scooter.
 var b; var m; var C; var V=[]; var lent=0.0
-func _initialize(): var r=ReglagesJoueur.actuels(); r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
+func _initialize(): var r=ReglagesJoueur.actuels(); r.ralenti=false; r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func neuf(): change_scene_to_file("res://modes/balade/route_rn7.tscn"); await create_timer(.8).timeout; b=current_scene; m=b.moto; C=m.get_node("Casse"); b.set_physics_process(false); b._deja_propose=true
 func poser(i,k):

@@ -66,7 +66,9 @@ var _boule := false             # touche BOULE : un clic pour se baisser, un cli
 var _depuis_calme := 0.0        # s depuis que le scooter et le pilote ne bougent plus
 var _depuis_chute := 0.0
 var _frein_tenu := false        # après « Relever » : il garde le frein arrière, sinon le scooter part dans la descente
+var _veut_se_relever := false   # il a appuyé en pleine glissade : il se relève dès qu'il s'arrête
 var _etait_guidon := false
+var ralenti := Ralenti.new()
 var _distance_gardee := 0.0     # part de la distance déjà ajoutée au total du pilote
 
 
@@ -96,6 +98,7 @@ func _ready() -> void:
 
 	_creer_moto()
 	add_child(reflets)
+	add_child(ralenti)
 	_installer_reflets()
 	_appliquer_choix()
 	camera = CameraSuivi.new()
@@ -260,6 +263,8 @@ func _faire_tomber_pilote() -> void:
 		_regarder_librement(false)
 	_depuis_chute = 0.0
 	_depuis_calme = 0.0
+	_veut_se_relever = false
+	boutons.passer = false
 	boutons.relacher()
 	boutons.montrer_seulement(["pause"])
 	moteur.caler()
@@ -275,9 +280,12 @@ func _faire_tomber_pilote() -> void:
 		camera.suivre(moto, 1.0)
 	visuel.pilote.lacher(self, moto.hauteur_du_sol, moto.scooter_tombe, elan, tourne)
 	camera.montrer_pilote(visuel.pilote.lieu, visuel.pilote.points)
+	if ejecte and ReglagesJoueur.actuels().ralenti:
+		ralenti.commencer()
 
 
 func _rasseoir_pilote() -> void:
+	ralenti.arreter()
 	boutons.montrer_seulement([])
 	camera.montrer_scooter()
 	visuel.pilote.remonter()
@@ -292,13 +300,41 @@ func _rasseoir_pilote() -> void:
 func _attendre_pilote(dt: float) -> void:
 	if not moto.a_terre:
 		return
+	if visuel.pilote.se_releve():
+		visuel.pilote.avancer_releve(dt)
+		if visuel.pilote.debout():
+			_finir_chute()
+		return
+	dt /= Engine.time_scale                                     # pendant le ralenti, on compte les vraies secondes
 	_depuis_chute += dt
 	if _peut_se_relever() and "relever" not in boutons.seulement:
 		boutons.montrer_seulement(["pause", "relever"])
 	if moto.arretee and (visuel.pilote.calme() or _depuis_chute >= ATTENTE_PILOTE):
 		_depuis_calme += dt
-	if _depuis_calme >= SEUL_APRES:
+	if _depuis_calme >= SEUL_APRES or _veut_se_relever and (visuel.pilote.presque_calme() or _depuis_chute >= ATTENTE_PILOTE):
+		_lever_pilote()
+
+
+## Il se met debout, puis il est de nouveau sur le scooter. Sans place pour se lever, c'est tout de suite.
+func _lever_pilote() -> void:
+	if visuel.pilote.presque_calme() and visuel.pilote.se_relever(moto.hauteur_du_sol):
+		boutons.passer = true
+		boutons.montrer_seulement(["pause", "relever"])
+	else:
 		_finir_chute()
+
+
+## Premier appui : il se relève. Deuxième : on passe.
+func _appuyer_relever() -> void:
+	if not _peut_se_relever():
+		return
+	ralenti.arreter()
+	if _veut_se_relever or visuel.pilote.se_releve():
+		_finir_chute()
+		return
+	_veut_se_relever = true
+	boutons.passer = true
+	boutons.queue_redraw()
 
 
 func _peut_se_relever() -> bool:
@@ -409,6 +445,7 @@ func _mettre_en_pause(oui: bool) -> void:
 	menu.visible = oui
 	get_tree().paused = oui
 	if oui:
+		ralenti.arreter()
 		menu.montrer_reparer((moto.get_node("Casse") as CasseScooter).abimee())
 	if oui:
 		_garder_distance()
@@ -454,8 +491,7 @@ func _sur_appui(action: String) -> void:
 		else:
 			moteur.demarrer()
 	elif action == "relever":
-		if _peut_se_relever():
-			_finir_chute()
+		_appuyer_relever()
 	elif action == "pause":
 		_mettre_en_pause(true)
 
