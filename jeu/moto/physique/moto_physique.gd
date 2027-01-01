@@ -23,7 +23,6 @@ const DUREE_BOULE := 0.6                 # s pour se baisser ou se relever
 # Moteur et variateur
 const LACHE_EMBRAYAGE := 3.3             # m/s : en dessous, sans gaz, le moteur ne retient plus (12 km/h)
 const FREIN_MOTEUR := 0.7                # m/s² gaz coupé
-const ROULEMENT := 0.018                 # frottement des pneus et des roulements, part du poids (estimé)
 # Freins : la limite est l'adhérence, et le poids passe sur l'avant quand on freine
 const DUREE_SERRAGE := 0.25              # s : on serre doucement, puis fort (manuel, page 5-4)
 const POUSSEE_PIEDS := 1.5               # m/s² en marche arrière
@@ -35,6 +34,8 @@ const VIVACITE := Vector2(10.0, 4.5)     # 1/s, à VITE_DE.x et à VITE_DE.y ; 9
 const VITE_DE := Vector2(8.0, 29.0)      # m/s
 const VIVACITE_AIDE := 1.35              # niveau Débutant : plus vif
 const CONTRE_MAX := 10.0                 # m/s²
+const FLOTTEMENT := 0.16                 # rad/s : sur un sol mou, la roue avant cherche son chemin
+const PART_PATINE := 0.95                # part de l'adhérence, au plus, pour pousser
 const PERTE_BLOQUEE := Vector2(0.6, 0.25)     # part du virage perdue quand la roue avant ou arrière est bloquée
 const BEQUILLE_AVANT := 2.0              # degrés : elle commence à frotter juste avant reglages.inclinaison_max_deg
 const TROP_DEMANDE := 1.25               # sans aide, le pilote peut demander plus que les pneus, et tomber (estimé)
@@ -78,8 +79,8 @@ var _temps := 0.0
 var part_boule := 0.0      # 0 .. 1
 var distance := 0.0        # mètres parcourus, marche arrière comprise
 var hauteur_du_sol := Callable()     # (lieu) -> m. Vide = tout est plat, comme la cour et la piste
-var adherence_du_sol := Callable()   # (lieu) -> part de l'adhérence du goudron sec. Vide = du goudron partout
-var sol := 1.0
+var sol_du_lieu := Callable()        # (lieu) -> Sol. Vide = du goudron partout
+var sol := Sol.de("goudron")
 var pneus := Pneus.new()
 var freins := Freins.new()
 var suspension := Suspension.new()
@@ -117,7 +118,7 @@ func _physics_process(dt: float) -> void:
 
 	part_boule = move_toward(part_boule, 1.0 if boule and boule_possible() else 0.0, dt / DUREE_BOULE)
 	_lire_pente()
-	sol = adherence_du_sol.call(position) if adherence_du_sol.is_valid() else 1.0
+	sol = sol_du_lieu.call(position) if sol_du_lieu.is_valid() else Sol.de("goudron")
 	if not reglages.vitesse_bridee and not sur_banc:
 		suspension.ecart = reglages.empattement
 		suspension.avancer(distance, vitesse, sol, reglages.tenue, dt)
@@ -128,7 +129,7 @@ func _physics_process(dt: float) -> void:
 	var vitesse_lacet := _tenir(_tourner(braquage * lacet_a_fond(), dt), dt)   # rad/s
 	if a_terre:
 		return
-	vitesse_lacet += _contre
+	vitesse_lacet += _contre + _flottement()
 	if absf(vitesse) > 1.0:
 		angle_guidon = atan(vitesse_lacet * reglages.empattement / vitesse)
 	cap += vitesse_lacet * dt
@@ -209,6 +210,8 @@ func avancer_vitesse(dt: float) -> void:
 		freine = freins.avancer(serrage, reglages, adherence(), _en_travers, vitesse, avec_abs or aide, aide, dt)
 	var retient := freine
 	var pousse := _force_moteur(dt) / poids
+	if not reglages.vitesse_bridee:              # sur un sol mou, la roue patine : elle ne pousse pas plus que ce qu'il tient
+		pousse = minf(pousse, adherence() * G * PART_PATINE)
 	_en_long = pousse - freine
 	retient += Pneus.FREIN_COUTE * pneus.glisse
 	if vitesse == 0.0 and frein_arriere:         # ce frein bloque la roue du moteur : l'embrayage patine, rien n'avance
@@ -218,7 +221,7 @@ func avancer_vitesse(dt: float) -> void:
 		return
 	if vitesse >= 0.0:
 		var air := lerpf(reglages.air, reglages.air_boule, part_boule) * vitesse * vitesse / poids
-		retient += ROULEMENT * G + air
+		retient += sol.roule * G + air
 		if gaz <= 0.0:
 			retient += FREIN_MOTEUR * smoothstep(LACHE_EMBRAYAGE - 0.6, LACHE_EMBRAYAGE + 0.6, vitesse)
 		retient += G * pente                     # le poids retient en montée et pousse en descente
@@ -244,7 +247,7 @@ func _force_moteur(dt: float) -> float:
 
 ## Ce que les pneus tiennent ici, en part du poids. Une bosse les allège un instant.
 func adherence() -> float:
-	return reglages.adherence * sol * suspension.appui
+	return reglages.adherence * sol.adherence * suspension.appui
 
 
 ## La cour : m/s² donnés par les freins. L'avant freine le plus, car le poids passe dessus ; l'arrière seul est faible.
@@ -274,7 +277,7 @@ func lacet_a_fond() -> float:
 func _angle_voulu_max() -> float:
 	if reglages.vitesse_bridee:              # la cour : trop lente pour glisser
 		return reglages.inclinaison_max_deg
-	var part := reglages.adherence * sol * TROP_DEMANDE_AIDE if aide else reglages.adherence * TROP_DEMANDE
+	var part := reglages.adherence * sol.adherence * TROP_DEMANDE_AIDE if aide else reglages.adherence * TROP_DEMANDE
 	return minf(rad_to_deg(atan(part)) * PART_PENCHE, reglages.inclinaison_max_deg)
 
 
@@ -311,7 +314,7 @@ func tomber() -> void:
 	scooter_tombe.touche.connect(touche.emit)
 	scooter_tombe.retro_casse.connect(_perdre_retro)
 	scooter_tombe.lancer(get_parent(), global_transform * Transform3D(Basis(Vector3.BACK, inclinaison), Vector3.ZERO), elan_chute,
-			1.0 if inclinaison >= 0.0 else -1.0, dernier_choc if _depuis_contact == 0.0 else {}, hauteur_du_sol, adherence_du_sol, retros)
+			1.0 if inclinaison >= 0.0 else -1.0, dernier_choc if _depuis_contact == 0.0 else {}, hauteur_du_sol, sol_du_lieu, retros)
 	_couches = Vector2i(collision_layer, collision_mask)
 	collision_layer = 0
 	collision_mask = 0
@@ -345,7 +348,7 @@ func _suivre_la_chute() -> void:
 	position = lieu
 	_poser_au_sol()
 	distance += Vector2(position.x - avant.x, position.z - avant.z).length()
-	sol = adherence_du_sol.call(position) if adherence_du_sol.is_valid() else 1.0
+	sol = sol_du_lieu.call(position) if sol_du_lieu.is_valid() else Sol.de("goudron")
 	_lire_pente()
 	rotation = Vector3(asin(pente), cap, 0.0)
 	vitesse = Vector2(scooter_tombe.linear_velocity.x, scooter_tombe.linear_velocity.z).length()
@@ -388,6 +391,14 @@ func _equilibre(dt: float) -> float:
 	_temps += dt
 	var part := smoothstep(0.4, 1.2, vitesse) * (1.0 - smoothstep(2.0, 4.0, vitesse))
 	return deg_to_rad(0.9) * part * (sin(_temps * 3.1) + 0.5 * sin(_temps * 5.3 + 1.0)) / 1.5
+
+
+## Le sable et le gravier poussent la roue avant d'un côté puis de l'autre. rad/s.
+func _flottement() -> float:
+	if sol.flotte == 0.0 or sur_banc:
+		return 0.0
+	var force := FLOTTEMENT * sol.flotte * smoothstep(3.0, 12.0, vitesse) * (0.5 if aide else 1.0)
+	return force * (sin(_temps * 4.3) + 0.6 * sin(_temps * 7.1 + 1.0)) / 1.6
 
 
 func _devant() -> Vector3:

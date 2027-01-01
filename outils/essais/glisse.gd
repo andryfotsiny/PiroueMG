@@ -8,7 +8,7 @@ func pas(n): for i in n: await physics_frame
 # une grande place plate, loin au-dessus de tout
 func poser(kmh,aide,sol=1.0):
 	m.hauteur_du_sol=func(_l): return 900.0
-	m.adherence_du_sol=func(_l): return sol
+	m.sol_du_lieu=func(_l): return Sol.de("goudron" if sol==1.0 else "terre")
 	m.placer(Vector3(0,900,0),0.0); m.aide=aide; m.moteur_tourne=false; m.gaz=0.0; m.frein=false; m.direction=0.0; m.vitesse=kmh/3.6
 func tenir(kmh,n,d,frein=false):    # vitesse tenue ; rend la chute (s, ou -1), la glisse et l'angle les plus grands
 	var g=0.0; var a=0.0
@@ -31,7 +31,7 @@ func suite():
 	x=await tenir(80,120,part(.75),true); print("puis plein frein : tombe après %.1f s, glisse %.2f"%[x[0],x[1]]); ok("freiner à fond en plein virage fait tomber",x[0]>.3)
 	poser(80,true); await tenir(80,90,part(.75)); x=await tenir(80,120,part(.75),true); ok("débutant : l'aide garde un peu de frein, sans chute",x[0]<0 and m.vitesse*3.6<60)
 	poser(100,false); var p0=m.position; x=await tenir(100,400,0.0,true); print("arrêt depuis 100 : %.0f m"%p0.distance_to(m.position)); ok("plein frein tout droit : pas de chute",x[0]<0 and x[1]<.4 and m.vitesse==0)
-	var terre=Pneus.SOLS["terre"]; poser(60,false,terre); x=await tenir(60,240,part(.7)); print("terre, même virage que sur le goudron : glisse %.2f, chute %.1f s"%[x[1],x[0]]); ok("la terre glisse",x[1]>.2)
+	var terre=Sol.de("terre").adherence; poser(60,false,terre); x=await tenir(60,240,part(.7)); print("terre, même virage que sur le goudron : glisse %.2f, chute %.1f s"%[x[1],x[0]]); ok("la terre glisse",x[1]>.2)
 	poser(60,false,terre); x=await tenir(60,120,part(.4)); ok("terre, doucement : tient",x[1]==0.0)
 	# béquille
 	var son=m.get_node("SonRoues"); var eff=m.get_node("Effets"); poser(80,true); m.aide=false; var fr=0.0
@@ -40,7 +40,7 @@ func suite():
 	if not m.a_terre: m.tomber()
 	await pas(5); await process_frame; await process_frame; ok("par terre : bruit et étincelles",son.force_frotte>.3 and eff._etincelles.emitting)
 	# chute, puis on se relève
-	m.hauteur_du_sol=b.rn7.hauteur; m.adherence_du_sol=b.rn7.adherence; var v=b.route.points[1184]-b.route.points[1180]; m.placer(b.route.points[1180],atan2(-v.x,-v.z)); m.aide=false; m.vitesse=16; m.inclinaison=.3; m.tomber(); var ou=m.position; var t=0
+	m.hauteur_du_sol=b.rn7.hauteur; m.sol_du_lieu=b.rn7.sol; var v=b.route.points[1184]-b.route.points[1180]; m.placer(b.route.points[1180],atan2(-v.x,-v.z)); m.aide=false; m.vitesse=16; m.inclinaison=.3; m.tomber(); var ou=m.position; var t=0
 	while m.a_terre and t<900: await physics_frame; t+=1
 	print("chute à 58 km/h : debout après %.1f s, %.0f m plus loin"%[t/60.0,ou.distance_to(m.position)]); ok("après la chute : debout, à l'arrêt, sur la route",not m.a_terre and m.vitesse==0 and m.inclinaison==0 and b.rn7.eloignement(m.position)<3.0)
 	# caméra
@@ -50,7 +50,7 @@ func suite():
 	for i in 150: m.vitesse=14; await physics_frame
 	print("caméra : %.2f m, au freinage %.2f m (effet %.2f), après %.2f"%[loin,pres,a,c.position.distance_to(m.position)]); ok("la caméra avance au freinage, puis revient",a>.8 and pres<loin*.96 and c.avance<.05)
 	# accélération : la caméra recule, puis revient quand la vitesse est stable
-	m.placer(b.route.points[1180],atan2(-v.x,-v.z)); c.suivre(m,1.0); b.moteur.demarrer(); await pas(60); m.adherence_du_sol=Callable(); m.gaz=1.0; await pas(110); a=c.recule; m.gaz=0.0
+	m.placer(b.route.points[1180],atan2(-v.x,-v.z)); c.suivre(m,1.0); b.moteur.demarrer(); await pas(60); m.sol_du_lieu=Callable(); m.gaz=1.0; await pas(110); a=c.recule; m.gaz=0.0
 	for i in 150: m.vitesse=12; m.accelere=0.0; await physics_frame
 	print("accélération : effet %.2f, vitesse stable : %.2f"%[a,c.recule]); ok("la caméra recule en accélérant, puis revient",a>.6 and c.recule<.05)
 	# trois chutes : la fenêtre, une seule fois par balade, et les deux choix

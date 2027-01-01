@@ -17,7 +17,7 @@ func lancer(a,k,aide=false):
 func suite():
 	b=current_scene; m=b.moto; b.set_physics_process(false)
 	m.hauteur_du_sol=func(_l): return 900.0      # une fonction par ligne : la suite de la ligne irait dedans
-	m.adherence_du_sol=func(_l): return 1.0
+	m.sol_du_lieu=Callable()
 	m.choc.connect(func(v,e): recu.append([v*3.6,e]))
 	var mur=bloc(Vector3(400,3,.2),Vector3(0,901.5,-20)); await physics_frame; var R={}; var traverse=false; var un=true
 	for a in [90,45,15,5]:

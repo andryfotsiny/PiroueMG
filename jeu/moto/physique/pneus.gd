@@ -4,7 +4,6 @@ extends RefCounted
 ## Trop demander fait glisser. La glisse monte de 0 à 1 ; à 1, un scooter sans aide tombe. Toutes les valeurs sont estimées.
 
 const G := 9.81
-const SOLS := {"goudron": 1.0, "terre": 0.56, "mouille": 0.61}     # part de l'adhérence sur goudron sec : 0,9 ; 0,5 ; 0,55
 const VITESSE_MIN := 4.0                 # m/s : plus lentement, le pilote rattrape avec le pied
 const GLISSE_DEBUT := 0.3                # par seconde, dès que la limite est passée
 const GLISSE_VITE := 2.5                 # par seconde, pour chaque fois la limite en trop

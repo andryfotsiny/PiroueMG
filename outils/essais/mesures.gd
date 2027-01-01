@@ -33,7 +33,7 @@ func suite():
 	# adhérence : freinage fort à plat, puis virage tenu
 	poser(b,1180); await images(3); b.mesure.plus_forte=0.0; m.vitesse=20.0; Input.action_press("frein_avant"); Input.action_press("frein_arriere"); await images(50); var frein=b.mesure.adherence; var attendu=(m.freine+MotoPhysique.FREIN_MOTEUR)/9.81; Input.action_release("frein_avant"); Input.action_release("frein_arriere")
 	print("freinage : %.2f mesuré, %.2f donné par les freins et le moteur"%[frein,attendu]); ok("adhérence du freinage juste",absf(frein-attendu)<.02)
-	m.adherence_du_sol=Callable(); poser(b,1180); Input.action_press("gauche",0.7)
+	m.sol_du_lieu=Callable(); poser(b,1180); Input.action_press("gauche",0.7)
 	for i in 90: m.vitesse=20.0; await physics_frame
 	var lat=b.mesure.adherence; var voulu=tan(m.inclinaison/MotoPhysique.PART_PENCHE); Input.action_release("gauche"); print("virage : %.2f mesuré, %.2f selon l'angle"%[lat,voulu]); ok("adhérence du virage juste",absf(lat-voulu)<.03)
 	PanneauMesures.choisir_calculs(self,120); await images(30); ok("120 calculs",Engine.physics_ticks_per_second==120 and physics_interpolation)

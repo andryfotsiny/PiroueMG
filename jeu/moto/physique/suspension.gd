@@ -7,7 +7,6 @@ extends RefCounted
 const G := 9.81
 const PETITE := Vector2(3.0, 0.004)      # longueur et hauteur, en m, d'une petite bosse sur le goudron
 const GRANDE := Vector2(12.0, 0.010)     # et d'une longue
-const TERRE := 2.5                       # la terre : bosses plus hautes
 const BATTEMENTS := 2.2                  # par seconde, comme à l'image
 const AMORTI := 0.38
 const APPUI_MINI := 0.4
@@ -28,10 +27,6 @@ func _init() -> void:
 	_bruit.seed = 7
 
 
-static func rugosite_de(sol: float) -> float:
-	return TERRE if is_equal_approx(sol, Pneus.SOLS["terre"]) else 1.0
-
-
 ## Hauteur du sol sous la roue avant et la roue arrière, en m, après « chemin » mètres.
 func bosses(chemin: float) -> Vector2:
 	return Vector2(_bosse(chemin), _bosse(chemin - ecart)) * rugosite
@@ -42,8 +37,8 @@ func _bosse(x: float) -> float:
 
 
 ## tenue : 1 = amortisseurs d'origine, moins = le pneu garde mieux le contact.
-func avancer(chemin: float, vitesse: float, sol: float, tenue: float, dt: float) -> void:
-	rugosite = move_toward(rugosite, rugosite_de(sol), 6.0 * dt)
+func avancer(chemin: float, vitesse: float, sol: Sol, tenue: float, dt: float) -> void:
+	rugosite = move_toward(rugosite, sol.bosses, 6.0 * dt)
 	var nouveau := bosses(chemin)
 	if vitesse < VITESSE_MIN:
 		_sol = nouveau

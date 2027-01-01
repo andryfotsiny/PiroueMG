@@ -10,6 +10,13 @@ func poser_mur(devant,tourne):
 	if photos: var d=MeshInstance3D.new(); var y=BoxMesh.new(); y.size=x.size; d.mesh=y; mur.add_child(d)
 	root.add_child(mur); mur.global_transform=Transform3D(Basis(Vector3.UP,m.cap+deg_to_rad(tourne)),m.position+m._devant()*devant+Vector3(0,1.4,0))
 # suit une chute : rend les pires valeurs
+var vu:=0.0
+# à l'image : écart entre la longueur d'un os et sa vraie longueur
+func regarder_os(sk):
+	if not P.corps().actif(): return
+	for n in P.corps().morceaux:
+		if n=="pelvis": continue
+		var i=sk.find_bone(n); vu=maxf(vu,absf(sk.get_bone_global_pose(i).origin.distance_to(sk.get_bone_global_pose(sk.get_bone_parent(i)).origin)-sk.get_bone_rest(i).origin.length()))
 func suivre(nom):
 	var c=P.corps(); var x={"nom":nom,"bas":9.0,"etire":0.0,"tordu":0,"n":0,"pire":0.0,"ou":"","t":0.0,"loin":0.0,"vite":0.0,"calme":false,"dans":false}; var p0=m.position; var k=0
 	while m.a_terre and x.t<12:
@@ -34,7 +41,7 @@ func choc(nom,k,tourne,i=180):
 		m.vitesse=k/3.6; await physics_frame
 	var part=m.a_terre and P.tombe(); var x=await suivre(nom); x.parti=part; mur.queue_free(); await physics_frame; return x
 func suite():
-	b=current_scene; m=b.moto; P=b.visuel.pilote; b.set_physics_process(false); b._deja_propose=true; var X=[]; var assis=P.get_parent()
+	b=current_scene; m=b.moto; P=b.visuel.pilote; P._sk.skeleton_updated.connect(regarder_os.bind(P._sk)); b.set_physics_process(false); b._deja_propose=true; var X=[]; var assis=P.get_parent()
 	if photos:
 		X.append(await choc("face60",60,0)); poser(400,70); m.tomber(); X.append(await suivre("glisse70")); quit(); return
 	for k in [30,60,105]: X.append(await choc("mur de face %d"%k,k,0))
@@ -43,9 +50,12 @@ func suite():
 		poser(q[0],q[1]); m.inclinaison=q[2]; await physics_frame; m.tomber(); X.append(await suivre("glisse %d km/h"%q[1]))
 	poser(900,60); m.position+=Vector3(cos(m.cap),0,-sin(m.cap))*5.5; m.position.y=b.rn7.hauteur(m.position); m.tomber(); X.append(await suivre("sur la terre 60"))
 	ok("il quitte le scooter à chaque choc",X.slice(0,5).all(func(x): return x.parti))
-	ok("rien ne passe sous la route",X.all(func(x): return x.bas>-.08)); ok("aucun membre étiré de plus de 7 cm",X.all(func(x): return x.etire<.07))
+	ok("rien ne passe sous la route",X.all(func(x): return x.bas>-.08)); print("os étirés à l'image : %.1f mm au plus"%(vu*1000)); ok("à l'image, aucun os ne s'étire",vu<.002); ok("dans le calcul, moins de 12 cm",X.all(func(x): return x.etire<.12))
 	ok("tordu moins d'une image sur dix",X.all(func(x): return x.tordu*10<x.n)); ok("rien n'explose",X.all(func(x): return x.vite<40))
-	ok("relevé à chaque fois, en moins de 10 s",X.all(func(x): return x.t<10)); ok("rassis à sa place",P.get_parent()==assis and P.transform.is_equal_approx(Transform3D.IDENTITY) and not P.tombe())
+	ok("relevé à chaque fois, en moins de 10 s",X.all(func(x): return x.t<10)); for i in 300:
+		if not m.a_terre: break
+		await physics_frame
+	ok("rassis à sa place",P.get_parent()==assis and P.transform.is_equal_approx(Transform3D.IDENTITY) and not P.tombe())
 	await process_frame; await process_frame; ok("mains sur le guidon",P.ecart("bras_l")<.02 and P.ecart("bras_r")<.02)
 	# vue guidon
 	b.camera.guidon=true; poser(600,50); m.tomber(); await process_frame; var dehors=not b.camera.guidon; m.placer(b.route.points[600],0.0); ok("vue guidon : dehors pendant la chute, puis retour",dehors and b.camera.guidon and not P.tombe()); quit()

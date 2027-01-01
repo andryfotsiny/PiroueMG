@@ -12,7 +12,7 @@ func suite():
 	for i in L.size()-1: saut=maxf(saut,absf(L[i+1]-L[i]))
 	ok("passage doux : %.0f cm de large en plus au plus, tous les 3 m"%(saut*100),saut<.13)
 	var demi=func(i): return R.points[i]+R.droites[i]*3.25
-	ok("à 3,25 m du milieu : goudron au village, terre en campagne",R.adherence(demi.call(rang(3500)))==Pneus.SOLS["goudron"] and R.adherence(demi.call(rang(3900)))<Pneus.SOLS["goudron"]-.05)
+	ok("à 3,25 m du milieu : goudron au village, terre en campagne",R.sol(demi.call(rang(3500)))==Sol.de("goudron") and R.sol(demi.call(rang(3900))).nom=="terre")
 	var marche=0.0; for i in range(rang(690),rang(750)): for x in 40: var p=R.points[i].lerp(R.points[i+1],.5)+R.droites[i]*(x*.1); marche=maxf(marche,absf(R.hauteur(p)-R.hauteur(p+R.droites[i]*.1)))
 	ok("pas de marche au bord (%.1f cm)"%(marche*100),marche<.05)
 	var milieu=rang(720); ok("largeur lue au milieu du passage : %.2f m"%R.largeur(R.points[milieu]),absf(R.largeur(R.points[milieu])-6.5)<.06)

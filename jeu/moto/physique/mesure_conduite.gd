@@ -64,7 +64,7 @@ func _physics_process(dt: float) -> void:
 static func demandee(m: MotoPhysique, acceleration: float, lacet: float) -> float:
 	var poids := m.reglages.poids + m.reglages.poids_pilote
 	var air := lerpf(m.reglages.air, m.reglages.air_boule, m.part_boule) * m.vitesse * absf(m.vitesse) / poids
-	var en_long := 0.0 if m.vitesse == 0.0 else acceleration + MotoPhysique.G * m.pente + air + MotoPhysique.G * MotoPhysique.ROULEMENT * signf(m.vitesse)
+	var en_long := 0.0 if m.vitesse == 0.0 else acceleration + MotoPhysique.G * m.pente + air + MotoPhysique.G * m.sol.roule * signf(m.vitesse)
 	return Vector2(en_long, m.vitesse * lacet).length() / MotoPhysique.G
 
 

@@ -57,12 +57,9 @@ func _ready() -> void:
 
 
 func ouvrir(toi: ChronoCourse, origine: ChronoCourse, pieces: Array[String], reaction: float) -> void:
-	for ancien: Node in _grille.get_children():
-		_grille.remove_child(ancien)
-		ancien.queue_free()
+	_vider()
 	_titre.text = "RÉSULTATS : %d m" % int(toi.longueur)
-	var noms := pieces.map(func(id: String) -> String: return Ameliorations.trouver(id)["nom"].get_slice(" (", 0))
-	_montage.text = "Ton scooter est d'origine." if pieces.is_empty() else "Ton montage : %s." % ", ".join(noms)
+	_montage.text = "Ton scooter est d'origine." if pieces.is_empty() else "Ton montage : %s." % _noms(pieces)
 	_ligne(["", "TOI", "ORIGINE", "ÉCART"], StyleMenu.TEXTE_DOUX, 20)
 	for v: int in ChronoCourse.VITESSES:
 		_comparer("0 à %d km/h" % v, toi.a_vitesse.get(v, -1.0), origine.a_vitesse.get(v, -1.0), "%.2f s", false)
@@ -76,6 +73,16 @@ func ouvrir(toi: ChronoCourse, origine: ChronoCourse, pieces: Array[String], rea
 	if toi.freinage < 0.0:
 		_note.text += " Freinage pas mesuré : serre les freins après l'arrivée, jusqu'à l'arrêt."
 	visible = true
+
+
+func _vider() -> void:
+	for ancien: Node in _grille.get_children():
+		_grille.remove_child(ancien)
+		ancien.queue_free()
+
+
+func _noms(pieces: Array) -> String:
+	return ", ".join(pieces.map(func(id: String) -> String: return Ameliorations.trouver(id)["nom"].get_slice(" (", 0)))
 
 
 func fermer() -> void:

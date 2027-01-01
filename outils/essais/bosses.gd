@@ -5,7 +5,7 @@ func _initialize(): var r=ReglagesJoueur.actuels(); r.volume=0.0; r.niveau=1; ch
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func poser(kmh,aide,sol,tenue):
 	m.hauteur_du_sol=func(_l): return 900.0
-	m.adherence_du_sol=func(_l): return sol
+	m.sol_du_lieu=func(_l): return Sol.de("goudron" if sol==1.0 else "terre")
 	m.placer(Vector3(0,900,0),0.0); m.reglages.tenue=tenue; m.aide=aide; m.avec_abs=false; m.moteur_tourne=false; m.gaz=0.0; m.frein=false; m.direction=0.0; m.vitesse=kmh/3.6
 func part(g): return g*9.81/(m.vitesse*m.lacet_a_fond())
 # 8 s à vitesse tenue, virage à « g » : [appui moyen, plus petit, glisse la plus forte, chute]
@@ -20,7 +20,7 @@ func limite(kmh,sol,tenue):     # le virage le plus fort tenu 8 s sans tomber
 	while g>.2*sol and (await rouler(kmh,g,sol,tenue))[3]>=0: g-=.02
 	return g
 func suite():
-	b=current_scene; m=b.moto; b.set_physics_process(false); var terre=Pneus.SOLS["terre"]; var X={}
+	b=current_scene; m=b.moto; b.set_physics_process(false); var terre=Sol.de("terre").adherence; var X={}
 	for c in [[30,1.0],[60,1.0],[105,1.0],[60,terre]]:
 		var x=await rouler(c[0],0.0,c[1]); X[c]=x; var y=await rouler(c[0],0.0,c[1],.6); print("%d km/h sur %s : appui moyen %.0f %%, au moins %.0f %% ; amortisseurs sport %.0f et %.0f %%"%[c[0],"terre" if c[1]<1 else "goudron",x[0]*100,x[1]*100,y[0]*100,y[1]*100])
 	ok("plus vite = plus secoué",X[[105,1.0]][1]<X[[60,1.0]][1] and X[[60,1.0]][1]<X[[30,1.0]][1]); ok("le goudron reste sage à 60",X[[60,1.0]][1]>.8); ok("la terre secoue plus",X[[60,terre]][1]<X[[60,1.0]][1]-.05)

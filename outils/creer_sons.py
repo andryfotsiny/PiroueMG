@@ -5,6 +5,7 @@ Klaxon : une membrane qui bat, environ 420 fois par seconde (estimé, valeur cou
          avec beaucoup d'harmoniques et la résonance du pavillon. Boucle de 1 s : un nombre entier de battements.
 Clignotant : le « clic » du relais qui se ferme, puis le « clac » plus grave quand il s'ouvre.
 Pneus : un souffle grave, plus de petits grains de béton. Boucle de 5 s.
+Sols : terre, gravier, herbe, sable et boue sous les roues. Même souffle, avec plus ou moins de grave et de petits cailloux.
 Vent : un souffle large dans le casque, avec de lentes rafales. Boucle de 6 s.
 Freins : les plaquettes qui frottent sur le disque, un souffle plus aigu. Boucle de 3 s. Pas de grincement ajouté.
 Choc : le coup sourd du châssis, le plastique qui craque, puis le métal qui tremble. Corps : un coup sourd et mou.
@@ -60,6 +61,16 @@ def souffle(duree, bandes, graine, grains=0, tenue=0.002):
     return son
 
 
+def vagues(son, graine, nombre, creux):
+    """Le bruit monte et descend au hasard, sans casser la boucle. nombre : bosses par boucle ; creux : 0 = régulier, 1 = avec des silences."""
+    alea = np.random.default_rng(graine)
+    tours = 2 * np.pi * np.arange(son.size) / son.size
+    forme = sum(alea.uniform(0.4, 1) * np.sin(k * tours + alea.uniform(0, 6)) for k in alea.integers(nombre // 2, nombre, 6))
+    forme = (forme - forme.min()) / (forme.max() - forme.min())
+    son = son * (1 - creux + creux * forme ** 2)
+    return son * 0.15 / np.sqrt(np.mean(son ** 2))          # tous les sols ont la même force au départ
+
+
 def choc(duree, coup, craque, metal, graine, mou=1):
     """Un choc. coup : (Hz, tenue, force). craque : (petits bruits, étalés sur s, force). metal : [(Hz, tenue, force)]. mou : étouffe l'aigu."""
     t = np.arange(int(HZ * duree)) / HZ
@@ -100,6 +111,11 @@ if __name__ == "__main__":
     ecrire("clignotant_clic", clic([(2100, 0.006), (3400, 0.004), (900, 0.008)], 0.06, 0.45, 1))
     ecrire("clignotant_clac", clic([(1500, 0.007), (2500, 0.004), (650, 0.010)], 0.07, 0.38, 2))
     ecrire("pneus", souffle(5.0, [(170, 1.0, 1.0), (650, 0.9, 0.45), (1800, 0.8, 0.12)], 3, grains=350))
+    ecrire("sol_terre", vagues(souffle(4.0, [(120, 0.9, 1.0), (480, 0.9, 0.6), (1500, 0.8, 0.25)], 41, grains=140), 51, 12, 0.3))
+    ecrire("sol_gravier", vagues(souffle(4.0, [(300, 0.9, 0.35), (1300, 0.9, 0.7), (3000, 0.8, 1.0)], 42, grains=260, tenue=0.0006), 52, 24, 0.4))
+    ecrire("sol_herbe", vagues(souffle(4.0, [(260, 1.0, 0.2), (2400, 0.9, 0.8), (5200, 0.7, 1.0)], 43, tenue=0.0004), 53, 16, 0.5))
+    ecrire("sol_sable", vagues(souffle(4.0, [(95, 0.8, 1.0), (330, 0.9, 0.5), (3200, 0.9, 0.10)], 44), 54, 8, 0.3))
+    ecrire("sol_boue", vagues(souffle(4.0, [(150, 0.7, 1.0), (430, 0.5, 0.9), (950, 0.4, 0.5)], 45, grains=30), 55, 22, 0.95))
     vent = souffle(6.0, [(220, 1.3, 1.0), (800, 1.0, 0.55), (2400, 0.9, 0.18)], 9, tenue=0.001)
     tours = 2 * np.pi * np.arange(vent.size) / vent.size             # des tours entiers : la boucle reste sans raccord
     ecrire("vent", vent * (1 + 0.16 * np.sin(3 * tours) + 0.10 * np.sin(7 * tours + 1)))

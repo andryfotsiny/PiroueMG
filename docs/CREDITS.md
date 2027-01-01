@@ -30,7 +30,7 @@ dans le jeu.
 Blender 5.3.1 (blender.org), gratuit, licence GPL. Il sert à construire le scooter et n'est pas dans le jeu.
 - Corps et squelette du pilote : MPFB / MakeHuman pour Blender (corps en licence CC0, outil en GPL 3, non inclus dans le jeu)
   https://extensions.blender.org/add-ons/mpfb/
-- Klaxon, clignotant, pneus, freins, chocs et bips du feu de départ : fabriqués par calcul pour ce jeu (`outils/creer_sons.py`)
+- Klaxon, clignotant, pneus, bruits des sols, freins, chocs et bips du feu de départ : fabriqués par calcul pour ce jeu (`outils/creer_sons.py`)
 
 ## Route RN7
 

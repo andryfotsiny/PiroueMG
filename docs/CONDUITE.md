@@ -113,7 +113,7 @@ Si on relâche, il raccroche. Sinon, il tombe. Toutes les valeurs sont estimées
 |---|---|
 | Goudron sec | 0,9 |
 | Terre du bord | 0,5 |
-| Mouillé | 0,55, prêt mais pas utilisé : il n'y a pas de pluie |
+| Autres sols | voir « Six sols », à la fin |
 | La béquille touche | 46° : jamais en virage, seulement par terre (étincelles et bruit) |
 | Penché le plus possible | 41° en Débutant, 44° en Réaliste, mais les pneus glissent déjà |
 | Chute | glisse trop longue |
@@ -155,11 +155,11 @@ Garder le doigt sur le frein serre 70 % en un quart de seconde, puis de plus en 
 | Arrière seul | 26,7 m |
 | 100 à 0 km/h, les deux | 45,5 m |
 | Terre, avant à fond (50 km/h) | roue bloquée, chute en 0,8 s |
-| Terre, arrière seul | dérape 31 m, sans chute |
+| Terre, arrière seul | dérape 30 m, sans chute |
 | Virage à 60 km/h, avant à fond | chute en 0,8 s |
 | Virage à 60 km/h, arrière à fond | chute en 1,4 s |
 
-- **ABS** : aucune roue bloquée. 13,1 m sur le sec, 17,9 m sur la terre, debout même en virage. C'est un ABS simple, meilleur qu'un vrai en virage.
+- **ABS** : aucune roue bloquée. 13,1 m sur le sec, 18,6 m sur la terre, debout même en virage. C'est un ABS simple, meilleur qu'un vrai en virage.
 - **Débutant** : ABS toujours mis, et un seul levier serre les deux freins (14,2 m). **Réaliste** : ABS éteint au départ, au choix
   (Réglages, « Conduite »). ABS et type des freins du vrai G6 de Michel : **inconnus**.
 - La cour garde ses freins d'avant. Essai : `outils/essais/freins.gd`.
@@ -366,3 +366,41 @@ Les places y sont en mètres du jeu, pas en GPS. Le bouton « Calculs » passe d
 - Éjecté : ralenti de 1,5 s. RELEVER ou Pause l'arrête.
 - Essai : `outils/essais/relever.gd` (`PARTIE=1` se relever, `PARTIE=2` ralenti).
 - **S22**, 12 chocs contre un mur à 100 km/h, à 38 °C : 59,3 images/s sans ralenti, 58,6 avec. Pendant qu'il se relève : 57,9.
+
+## Six sols (1er janvier 2027)
+
+Chaque sol a son adhérence, sa façon de ralentir, ses bosses et un guidon qui flotte ou non (`moto/physique/sol.gd`).
+**Tout est estimé** : rien n'a été mesuré sur un vrai scooter. Chiffres du jeu, niveau Réaliste, ABS pour le freinage :
+
+| Sol | Adhérence | 50 à 0 km/h | Roue libre depuis 50 | Plein gaz pendant 40 s | Virage tenu à 40 km/h |
+|---|---|---|---|---|---|
+| Goudron | 0,90 | 13,1 m | 116 m | 106 km/h | 0,90 g |
+| Terre | 0,50 | 18,5 m | 91 m | 102 km/h | 0,46 g |
+| Gravier | 0,45 | 19,2 m | 75 m | 97 km/h | 0,42 g |
+| Herbe | 0,40 | 20,7 m | 65 m | 92 km/h | 0,34 g |
+| Sable | 0,35 | 16,0 m | 32 m | 59 km/h | 0,34 g |
+| Boue | 0,30 | 16,7 m | 30 m | 30 km/h, après 39 s | 0,26 g |
+
+- Dans le sable et la boue il s'arrête plus court que sur l'herbe : le sol mou freine lui-même.
+- Le guidon flotte dans le gravier, le sable et la boue (2 à 3° au plus), deux fois moins en Débutant.
+- La roue arrière ne pousse jamais plus que ce que le sol tient : plein gaz tout droit ne fait pas tomber.
+- Débutant : pas de chute, même direction à fond à 40 km/h sur les six sols. Réaliste : chute possible.
+- **RN7** : goudron, terre sur 3 m, puis le sol dessiné là : herbe (champs et bois), boue (rizières), terre (cultures, villages, chemins).
+  Peu de rizières touchent la route : 6 points sur 1 912 essayés à moins de 60 m. Ni sable ni gravier sur la RN7 : on ne sait pas où il y en a.
+- **Piste d'essai**, à gauche du goudron : gravier de 40 à 140 m, sable de 180 à 280 m.
+- Le goudron n'a pas changé : mêmes chiffres qu'avant dans `freins`, `glisse` et `force`. La terre freine un peu plus (30 m au lieu de 32, arrière seul).
+- Essai : `outils/essais/sols.gd`.
+
+### Bruit et poussière de chaque sol
+
+| Sol | Bruit (fabriqué par calcul, estimé) | Poussière |
+|---|---|---|
+| Goudron | comme avant | aucune |
+| Terre | sourd, un peu granuleux | rouge |
+| Gravier | petits cailloux, aigu | grise, légère |
+| Herbe | froissement | très peu, paille |
+| Sable | souffle grave | beaucoup, beige |
+| Boue | mouillé, par paquets | aucune |
+
+Le bruit passe d'un sol à l'autre en 0,25 s. Un pneu qui glisse crisse seulement sur le goudron. Plus on va vite, plus il y a de poussière.
+Le scooter couché soulève la poussière du sol où il glisse.

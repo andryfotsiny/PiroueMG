@@ -49,7 +49,6 @@ func _creer_monde() -> void:
 	piste = Piste3D.new()
 	add_child(piste)
 	piste.construire(_mesures)
-	zones_de_terre = piste.zones_de_terre
 
 
 func _regler_camera() -> void:
@@ -86,23 +85,14 @@ func _ready() -> void:
 
 
 func _creer_course() -> void:
-	_bouton_feu = StyleMenu.bouton("LANCER LE FEU", _lancer_feu, 300)
-	_bouton_feu.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
-	_bouton_feu.position.y = 112
-	for etat: String in ["normal", "hover"]:
-		_bouton_feu.add_theme_stylebox_override(etat, StyleMenu.boite(Color(StyleMenu.ROSE, 0.9), 12))
-	compteur.add_child(_bouton_feu)
+	var ecran := EcranChrono.new("LANCER LE FEU", _lancer_feu)
+	_bouton_feu = ecran.bouton
+	_grand_temps = ecran.temps
+	compteur.add_child(ecran)
 	_feu.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_feu.offset_top = 112
 	compteur.add_child(_feu)
 	add_child(_feu.creer_poteau(PLACE_FEU))
-	_grand_temps = StyleMenu.etiquette("", 54)
-	_grand_temps.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_grand_temps.offset_top = 100
-	_grand_temps.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_grand_temps.add_theme_color_override("font_outline_color", Color.BLACK)
-	_grand_temps.add_theme_constant_override("outline_size", 10)
-	compteur.add_child(_grand_temps)
 	_feu.vert.connect(func() -> void:
 		_depart_donne = true
 		_reaction = 0.0)
@@ -142,7 +132,7 @@ func _relever() -> void:
 
 func _creer_moto() -> void:
 	super()
-	moto.adherence_du_sol = func(lieu: Vector3) -> float: return Pneus.SOLS["goudron" if absf(lieu.x) <= _mesures.largeur / 2.0 else "terre"]
+	moto.sol_du_lieu = _mesures.sol
 
 
 func _fenetre_ouverte() -> CanvasLayer:
@@ -159,8 +149,6 @@ func _changer_longueur() -> void:
 	r.enregistrer()
 	route = _charger_route()
 	piste.construire(_mesures)
-	zones_de_terre = piste.zones_de_terre
-	(moto.get_node("Effets") as EffetsScooter).zones = zones_de_terre
 	_placer_au_depart()
 	camera.suivre(moto, 1.0)
 	_nommer_choix()

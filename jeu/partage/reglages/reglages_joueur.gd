@@ -90,6 +90,7 @@ const OUVERTURE_VUE := 8.0                       # degrés en plus ou en moins a
 @export var distance_totale := 0.0               # mètres, toutes les balades ensemble
 @export var essence := 6.0                       # litres dans le réservoir
 @export var longueur_piste := 500                # m : 300 ou 500, choisi sur la piste
+@export var records_rn7: Dictionary[int, Dictionary] = {}      # niveau -> le meilleur temps (ChronoRoute.resume)
 @export var pieces_montees: Array[String] = []   # améliorations choisies au garage
 @export var metres_pieces: Dictionary[String, float] = {}      # mètres faits par chaque pièce, montée ou en test
 @export var montages: Dictionary[int, Array] = {}       # montages gardés : numéro -> pièces
@@ -155,6 +156,15 @@ func montage(numero: int) -> Array[String]:
 	var pieces: Array[String] = []
 	pieces.assign(montages.get(numero, []))
 	return Ameliorations.nettoyer(pieces)
+
+
+## Garde ce temps s'il est meilleur. Rend le record d'avant, vide s'il n'y en avait pas.
+func proposer_record_rn7(niveau_: int, resultat: Dictionary) -> Dictionary:
+	var ancien: Dictionary = records_rn7.get(niveau_, {})
+	if ancien.is_empty() or float(resultat["temps"]) < float(ancien["temps"]):
+		records_rn7[niveau_] = resultat
+		enregistrer()
+	return ancien
 
 
 func enregistrer() -> void:

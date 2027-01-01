@@ -36,7 +36,7 @@ var _fiche := MotoChoisie.fiche            # ses formes, son milieu, les coups q
 var _cotes_retros: Array[Vector3] = [_fiche.retro * Vector3(-1, 1, 1), _fiche.retro]      # gauche, droite
 var _casse: Array[float] = [_fiche.piece("Direction/RetroviseurGauche").seuil, _fiche.piece("Direction/RetroviseurDroit").seuil]
 var _hauteur := Callable()
-var _adherence := Callable()
+var _sol_du_lieu := Callable()
 var _sol := SolChute.new(COUCHE_SOL)
 var appuie := 0.0                        # 0 = en l'air, 1 = il touche le sol ; passe doucement de l'un à l'autre
 var contact := Vector3.ZERO              # où il touche le sol
@@ -83,7 +83,7 @@ func _ajouter(forme: Shape3D, place: Transform3D) -> CollisionShape3D:
 
 
 ## « pose » : la moto telle qu'elle est dessinée. « cote » : +1 = elle tombe à gauche. « choc » : dernier_choc de la moto, ou vide.
-func lancer(ou: Node, pose: Transform3D, elan: Vector3, cote: float, choc: Dictionary, hauteur: Callable, adherence: Callable, retros: Array[bool]) -> void:
+func lancer(ou: Node, pose: Transform3D, elan: Vector3, cote: float, choc: Dictionary, hauteur: Callable, sols: Callable, retros: Array[bool]) -> void:
 	for i in 2:
 		if retros[i]:
 			var boite := BoxShape3D.new()
@@ -91,7 +91,7 @@ func lancer(ou: Node, pose: Transform3D, elan: Vector3, cote: float, choc: Dicti
 			_retros[i] = _ajouter(boite, Transform3D(Basis.IDENTITY, _cotes_retros[i]))
 	_cote = cote
 	_hauteur = hauteur
-	_adherence = adherence
+	_sol_du_lieu = sols
 	if not choc.is_empty():
 		pose.origin += _sortir_du_mur(pose, choc["lieu"], choc["normale"])
 	ou.add_child(_sol)
@@ -204,6 +204,6 @@ func _force_du_coup(depuis_le_centre: Vector3, normale: Vector3) -> float:
 func _suivre_le_sol() -> void:
 	var lieu := milieu()
 	_sol.suivre(lieu, _hauteur)
-	var sol: float = _adherence.call(lieu) if _adherence.is_valid() else 1.0
-	var terre: float = Pneus.SOLS["terre"]
+	var sol: float = (_sol_du_lieu.call(lieu) as Sol).adherence if _sol_du_lieu.is_valid() else 1.0
+	var terre := Sol.de("terre").adherence
 	physics_material_override.friction = (PART_DEBOUT if global_basis.y.y > COUCHE else 1.0) * lerpf(FROTTE_TERRE, FROTTE_GOUDRON, clampf((sol - terre) / (1.0 - terre), 0.0, 1.0))

@@ -36,9 +36,9 @@ func suite():
 	await poser(700,50); await pas(30); m.freins.bloque=m.freins.bloque; m.frein_arriere=true; g=0.0; for i in 40: await physics_frame; g=maxf(g,c.avance)
 	m.frein_arriere=false; print("frein arrière seul : avance de %.2f m"%(g*V.avance)); ok("un freinage plus doux se voit aussi",g*V.avance>.1)
 	for sol in ["goudron","terre"]:
-		await poser(700,60); m.adherence_du_sol=(func(_p): return Pneus.SOLS["terre"]) if sol=="terre" else Callable(); var h=0.0; for i in 240: m.vitesse=60/3.6; await physics_frame; h=maxf(h,absf(c._haut))
+		await poser(700,60); m.sol_du_lieu=(func(_p): return Sol.de("terre")) if sol=="terre" else Callable(); var h=0.0; for i in 240: m.vitesse=60/3.6; await physics_frame; h=maxf(h,absf(c._haut))
 		print("bosses, %s à 60 km/h : %.1f cm"%[sol,h*100]); ok("bosses vues, sans secouer trop",h>.004 and h<.1)
-	m.adherence_du_sol=b.rn7.adherence; await poser(700,40); await pas(30); var av=c.avance; m.cogne.emit(3.0); g=0.0; var hh=0.0; for i in 30: await physics_frame; g=maxf(g,c.avance-av); hh=minf(hh,c._haut)
+	m.sol_du_lieu=b.rn7.sol; await poser(700,40); await pas(30); var av=c.avance; m.cogne.emit(3.0); g=0.0; var hh=0.0; for i in 30: await physics_frame; g=maxf(g,c.avance-av); hh=minf(hh,c._haut)
 	print("choc de 3 m/s : %.2f m vers l'avant, %.1f cm vers le bas"%[g*V.avance,-hh*100]); ok("un choc la pousse",g*V.avance>.05 and hh<-.01); await pas(150); ok("puis elle se calme",absf(c.avance)<.03)
 	# partie B : la distance
 	var D=[]; m.placer(b.route.points[1000],m.cap); m.set_physics_process(false); for o in 3: c.distance_choisie=o; c.suivre(m,1.0); await process_frame; c.suivre(m,1.0); D.append(c.position.distance_to(m.position+Vector3(0,1.1,0)))

@@ -6,7 +6,7 @@ func ok(n,v): print("OK   " if v else "ECHEC ",n)
 # distance d'arrêt, ou chute. levier : 1 avant, 2 arrière, 3 les deux ; garde : secondes d'appui (0 = tout le temps)
 func arret(kmh,levier,aide,abs_,sol=1.0,pousse=0.0,d=0.0):
 	m.hauteur_du_sol=func(_l): return 900.0
-	m.adherence_du_sol=func(_l): return sol
+	m.sol_du_lieu=func(_l): return Sol.de("goudron" if sol==1.0 else "terre")
 	m.placer(Vector3(0,900,0),0.0); m.aide=aide; m.avec_abs=abs_; m.moteur_tourne=false; m.gaz=0.0; m.frein=false; m.direction=d
 	if d!=0.0:
 		for i in 100: m.vitesse=kmh/3.6; await physics_frame
@@ -19,7 +19,7 @@ func arret(kmh,levier,aide,abs_,sol=1.0,pousse=0.0,d=0.0):
 	return {"chute":-1.0,"m":m.distance-p0,"av":av,"ar":ar,"g":g,"fort":fort,"avant":m.reglages.part_avant+transfert*m.reglages.hauteur_poids/(m.reglages.empattement*9.81)}
 func dire(n,x): print("%s : %s, roue avant bloquée %.0f %%, arrière %.0f %%, glisse %.2f"%[n,"%.1f m"%x.m if x.m>=0 else "CHUTE après %.1f s"%x.chute,x.av*100,x.ar*100,x.g])
 func suite():
-	b=current_scene; m=b.moto; b.set_physics_process(false); var t=Pneus.SOLS["terre"]
+	b=current_scene; m=b.moto; b.set_physics_process(false); var t=Sol.de("terre").adherence
 	var av=await arret(50,1,false,false); dire("50 km/h, avant seul",av); var ar=await arret(50,2,false,false); dire("50, arrière seul",ar); var d=await arret(50,3,false,false); dire("50, les deux",d); print("poids sur l'avant : 42 %% à l'arrêt, %.0f %% au plus fort"%(d.avant*100))
 	ok("50 à 0 entre 12 et 16 m avec les deux",d.m>12 and d.m<16); ok("l'avant freine bien plus que l'arrière",ar.m>av.m*1.5); ok("le poids passe sur l'avant",d.avant>.7 and d.avant<.9)
 	ok("sec, tout droit : l'avant ne bloque pas, l'arrière dérape sans chute",av.av==0 and d.av==0 and d.ar==1 and d.chute<0 and d.g<.4)
@@ -36,5 +36,5 @@ func suite():
 	x=await arret(60,3,false,true,1.0,0.0,v); dire("en virage, ABS",x); ok("virage avec l'ABS : debout",x.chute<0)
 	x=await arret(60,3,true,false,1.0,0.0,v); ok("débutant en virage : debout",x.chute<0)
 	# réglages du menu
-	var r=ReglagesJoueur.actuels(); m.adherence_du_sol=Callable(); r.avec_abs=true; ok("réglage ABS branché",m.avec_abs and not m.aide); r.avec_abs=false; ok("puis éteint",not m.avec_abs)
+	var r=ReglagesJoueur.actuels(); m.sol_du_lieu=Callable(); r.avec_abs=true; ok("réglage ABS branché",m.avec_abs and not m.aide); r.avec_abs=false; ok("puis éteint",not m.avec_abs)
 	var V=b.visuel; V.roues_bloquees=Vector2(0,1); var q0=V._roues[0].basis; var q1=V._roues[1].basis; V.rouler(10.0); V._process(.01); ok("roue bloquée : elle ne tourne plus, l'autre oui",V._roues[0].basis.is_equal_approx(q0) and not V._roues[1].basis.is_equal_approx(q1)); quit()

@@ -18,7 +18,18 @@ const VITESSE_ETINCELLES := 5.0          # m/s
 const PLUS_COUCHE := 1.5                 # part de la poussière d'une roue (estimé)
 const NUAGE_ROUE := Vector2(0.06, 1.0)   # rayon d'où elle sort (m), grosseur
 const NUAGE_COUCHE := Vector2(0.45, 2.2)
-const POUSSIERE_ROUGE := Color(0.72, 0.47, 0.31)       # la terre du bord de la RN7
+# La poussière de chaque sol : couleur, et force (estimé). Pas dans la liste = pas de poussière : goudron, boue.
+const POUSSIERES := {
+	"terre": [Color(0.72, 0.47, 0.31), 1.0],           # la terre rouge du bord de la RN7
+	"gravier": [Color(0.70, 0.67, 0.62), 0.5],
+	"herbe": [Color(0.80, 0.72, 0.50), 0.18],
+	"sable": [Color(0.90, 0.80, 0.60), 1.3],
+}
+const PLUS_VITE := Vector2(0.6, 1.2)     # lentement, puis à VITESSE_NUAGE : plus on va vite, plus il y en a
+const VITESSE_NUAGE := 20.0              # m/s
+const ASPIREE := 0.80                     # part de la vitesse du scooter : l'air derrière lui tire la poussière
+const NUAGE_VITE := Vector2(0.24, 2.4)   # rayon et grosseur à VITESSE_NUAGE
+const CHANGE_COULEUR := 5.0              # par seconde
 const VITESSE_POUSSIERE := Vector2(0.8, 3.5)       # m/s : début, puis le plus fort
 
 var zones: Array[Dictionary] = []        # {"contour": PackedVector2Array (x, z), "force": 0..1}
@@ -33,6 +44,7 @@ var _avec_fumee := true
 var _avec_poussiere := true
 var _avec_ombre := true
 var _soir := false
+var _teinte := POUSSIERE_JOUR
 var _tourne_depuis := 0.0
 
 @onready var _moto: MotoPhysique = get_parent()
@@ -96,21 +108,35 @@ func _process(dt: float) -> void:
 	_etincelles.global_transform = Transform3D(_moto.global_basis, _moto.global_transform * (MotoChoisie.fiche.bequille_frotte * Vector3(cote, 1, 1)))
 	if _moto.a_terre:
 		_etincelles.global_transform = _place_du_contact()
-	_etincelles.emitting = _moto.frottement() > 0.3 and _moto.vitesse > VITESSE_ETINCELLES and _moto.sol > 0.9
+	_etincelles.emitting = _moto.frottement() > 0.3 and _moto.vitesse > VITESSE_ETINCELLES and _moto.sol.adherence > 0.9
 
 	var roue := _moto.global_transform * ROUE_ARRIERE
 	force_poussiere = 0.0
+	var ici: Array = POUSSIERES.get(_moto.sol.nom, [_teinte, 0.0])
+	if not _moto.sol_du_lieu.is_valid():                         # la cour : ses bacs de sable sont dessinés par zones
+		ici = [POUSSIERE_JOUR, _terre_sous(roue)]
+	elif not _moto.a_terre:
+		ici = [ici[0], float(ici[1]) * lerpf(PLUS_VITE.x, PLUS_VITE.y, minf(absf(_moto.vitesse) / VITESSE_NUAGE, 1.0))]
+	_teinte = _teinte.lerp(ici[0], minf(CHANGE_COULEUR * dt, 1.0)) if _poussiere.color.a > 0.02 else ici[0]
 	if _avec_poussiere:
-		force_poussiere = _terre_sous(roue) * smoothstep(VITESSE_POUSSIERE.x, VITESSE_POUSSIERE.y, absf(_moto.vitesse))
+		force_poussiere = float(ici[1]) * smoothstep(VITESSE_POUSSIERE.x, VITESSE_POUSSIERE.y, absf(_moto.vitesse))
 	_poussiere.global_transform = Transform3D(_moto.global_basis, roue)
 	if _moto.a_terre:                                            # couché sur la terre, il en soulève plus qu'une roue
 		_poussiere.global_transform = _place_du_contact()
-		force_poussiere = _moto.frottement() * PLUS_COUCHE * smoothstep(VITESSE_POUSSIERE.x, VITESSE_POUSSIERE.y, _moto.vitesse) if _avec_poussiere and _moto.sol < 0.9 else 0.0
+		force_poussiere *= _moto.frottement() * PLUS_COUCHE
 	var nuage := NUAGE_COUCHE if _moto.a_terre else NUAGE_ROUE
+	var aspire := 0.0
+	if _moto.sol_du_lieu.is_valid() and not _moto.a_terre:
+		aspire = absf(_moto.vitesse) * ASPIREE
+		nuage = NUAGE_ROUE.lerp(NUAGE_VITE, minf(absf(_moto.vitesse) / VITESSE_NUAGE, 1.0))
+	_poussiere.direction = Vector3(0, 0.7, 1) if aspire < 1.5 else Vector3(0, 0.11, -1)
+	_poussiere.spread = 32.0 if aspire < 1.5 else 7.0
+	_poussiere.initial_velocity_min = maxf(0.6, aspire * 0.8)
+	_poussiere.initial_velocity_max = maxf(1.5, aspire * 1.1)
 	_poussiere.emission_sphere_radius = nuage.x
 	_poussiere.scale_amount_min = 0.8 * nuage.y
 	_poussiere.scale_amount_max = 1.2 * nuage.y
-	_regler(_poussiere, force_poussiere * 0.6, POUSSIERE_ROUGE if _moto.a_terre else POUSSIERE_JOUR, dt)
+	_regler(_poussiere, minf(force_poussiere * 0.6, 0.9), _teinte, dt)
 
 
 ## Là où le scooter couché touche le sol, tourné vers où il va : ce qui sort part derrière.

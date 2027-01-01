@@ -57,10 +57,10 @@ func _init(squelette: Skeleton3D, membres: MembresPilote, mains: Dictionary, tou
 
 ## À appeler quand il est encore couché. Faux s'il n'a pas la place.
 func preparer(corps: CorpsChute, hauteur: Callable) -> bool:
-	_hauteur = hauteur
+	_hauteur = hauteur if hauteur.is_valid() else func(_lieu: Vector3) -> float: return 0.0      # la piste est plate
 	var os := corps.places()
 	var bassin: Transform3D = os["pelvis"]
-	var sol: float = hauteur.call(bassin.origin)
+	var sol: float = _hauteur.call(bassin.origin)
 	if bassin.origin.y - sol > TROP_HAUT:
 		return false
 	var dos: Basis = (os["spine_01"] as Transform3D).basis * _sk.get_bone_global_rest(_sk.find_bone("spine_01")).basis.inverse()
@@ -77,7 +77,7 @@ func preparer(corps: CorpsChute, hauteur: Callable) -> bool:
 			var ou := pied + Vector3(0.0, 0.0, -ecart).rotated(Vector3.UP, cap + TAU * i / COTES)
 			if _mur_entre(pied, ou):
 				continue
-			ou.y = hauteur.call(ou)
+			ou.y = _hauteur.call(ou)
 			for tour: float in TOURS:
 				repere = Transform3D(Basis(Vector3.UP, cap + deg_to_rad(tour)), ou)
 				if _a_la_place():

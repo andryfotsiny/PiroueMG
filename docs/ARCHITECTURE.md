@@ -42,6 +42,7 @@ Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `
 | `outils/tests/` | tests Python |
 | `jeu/modes/balade/` | scène de départ : assemble tout, caméra, pilote automatique d'essai |
 | `jeu/monde/route/` | lecture de `route.json` et dessin de la route |
+| `jeu/modes/balade/` (RN7) | `route_rn7.gd`, son chrono (`chrono_route.gd`, sans écran) et sa fiche (`fiche_route.gd`) ; l'affichage du temps est commun avec la piste (`interface/compteur/ecran_chrono.gd`) |
 | `jeu/modes/course/` | piste d'essai : hérite de la balade ; feu de départ, chrono (`chrono.gd`, sans écran) et fiche de résultats |
 | `jeu/monde/piste/` | la piste droite, ses mesures (`reglages_piste.gd`), le paysage (`paysage_3d.gd`, `paysage.glb`) et leurs matières |
 | `jeu/monde/terrain/` | sol (plat pour l'instant) |

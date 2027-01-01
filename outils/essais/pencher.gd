@@ -5,7 +5,7 @@ func _initialize(): var r=ReglagesJoueur.actuels(); r.volume=0.0; r.niveau=1; ch
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
 func poser(kmh,aide):
 	m.hauteur_du_sol=func(_l): return 900.0
-	m.adherence_du_sol=Callable(); m.placer(Vector3(0,900,0),0.0); m.aide=aide; m.moteur_tourne=false; m.gaz=0.0; m.frein=false; m.direction=0.0; m.vitesse=kmh/3.6
+	m.sol_du_lieu=Callable(); m.placer(Vector3(0,900,0),0.0); m.aide=aide; m.moteur_tourne=false; m.gaz=0.0; m.frein=false; m.direction=0.0; m.vitesse=kmh/3.6
 func volant(deg): return 9.81*tan(deg_to_rad(deg)/.9)/(m.vitesse*m.lacet_a_fond())
 # penche à « deg » : temps pour 90 %, dépassement, guidon à l'envers, écart à l'envers (cm), puis temps pour se relever
 func essai(kmh,deg,aide=false):

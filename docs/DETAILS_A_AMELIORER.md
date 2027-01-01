@@ -136,4 +136,4 @@ Aucune demande pour l'instant : on construit d'abord avec la vidéo.
 - **Hauteur du G6** : 1,354 m avec les rétroviseurs dans le jeu, 1,115 m dans le manuel. Le manuel ne dit pas s'il compte les rétroviseurs : à mesurer au mètre, du sol au bout du rétroviseur.
 - **Casse** : les limites de chaque pièce sont estimées. Les formes des chocs sont simples, donc une pièce voisine peut partir à la place de celle qui touche. Le support du phare reste nu quand la tête est partie.
 - **Écran 120 Hz** (plus tard) : sur S22, 66 à 77 images/s en Équilibré, 94 à 105 en Fluide ; Beau pas mesuré. Le scooter ne bouge que 60 fois par seconde, sauf avec « Calculs : 120 ». À faire : des positions calculées entre deux, tout le temps, puis revoir conduite et chutes.
-- **Chute à 105 km/h** : un bras s'étire parfois de 8 cm pendant la glissade. Déjà là avant C5C.
+- **Sols** : les six tableaux de valeurs sont estimés. Pas de traces dans le sable ni dans la boue, et les roues ne s'enfoncent pas. Les bruits des sols sont fabriqués, pas enregistrés. Ni boue qui gicle, ni cailloux qui volent. Gravier et sable de la piste : la même image que la terre, avec une autre couleur.

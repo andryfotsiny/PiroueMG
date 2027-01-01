@@ -6,6 +6,8 @@ extends RefCounted
 const FICHIER := "res://donnees/route_rn7.json"
 const VOIE := 0.25                       # part de la largeur, à droite du milieu : on roule à droite
 const BAS_COTE := 3.0                    # m de terre de chaque côté, estimé
+const SOLS_DEHORS: Array[String] = ["herbe", "boue", "terre", "herbe", "terre"]      # herbe, rizière, culture, bois, village
+const FICHIER_DECOR := "res://donnees/route_rn7_decor.json"
 const FENETRE := 25                      # points regardés autour du dernier endroit connu
 
 
@@ -65,6 +67,35 @@ class Grille:
 		return a + (d - e) * u + (e - a) * v
 
 
+## Les chemins qui partent de la route. Rangés par cases : on ne regarde que ceux d'à côté.
+class Chemins:
+	const CASE := 20.0                   # m
+	var _cases := {}                     # case -> [début, fin, demi-largeur, sol]
+
+	func _init(morceaux: Dictionary) -> void:
+		for m: Dictionary in morceaux.values():
+			var n: Array = m["chemins"]
+			for i in range(0, n.size(), 10):
+				var a := Vector2(n[i + 2], -float(n[i + 3]))
+				var b := Vector2(n[i + 6], -float(n[i + 7]))
+				var demi := float(n[i + 1]) / 2.0
+				var zone := Rect2(a, Vector2.ZERO).expand(b).grow(demi)
+				for x in range(floori(zone.position.x / CASE), floori(zone.end.x / CASE) + 1):
+					for z in range(floori(zone.position.y / CASE), floori(zone.end.y / CASE) + 1):
+						var c := Vector2i(x, z)
+						if not _cases.has(c):
+							_cases[c] = []
+						_cases[c].append([a, b, demi, "goudron" if n[i] > 0 else "terre"])
+
+	## Vide = pas de chemin ici.
+	func sol(p: Vector3) -> String:
+		var q := Vector2(p.x, p.z)
+		for s: Array in _cases.get(Vector2i(floori(q.x / CASE), floori(q.y / CASE)), []):
+			if Geometry2D.get_closest_point_to_segment(q, s[0], s[1]).distance_to(q) <= s[2]:
+				return s[3]
+		return ""
+
+
 var points: Array[Vector3] = []          # le milieu de la route, tous les `pas` mètres
 var droites := PackedVector3Array()      # vers la droite, à plat, à chaque point
 var pas := 3.0
@@ -74,6 +105,7 @@ var arrivee := 0
 var ponts: Array[Vector2i] = []          # premier et dernier point
 var credit := ""
 var relief: Grille
+var chemins: Chemins
 var horizon: Grille
 
 var _dernier := -1
@@ -95,6 +127,7 @@ static func charger() -> RouteReelle:
 		r.ponts.append(Vector2i(int(p[0]), int(p[1])))
 	r._calculer_largeurs(d)
 	r.relief = Grille.new(d["relief"])
+	r.chemins = Chemins.new((load(FICHIER_DECOR) as JSON).data["morceaux"])
 	r.horizon = Grille.new(d["horizon"])
 	return r
 
@@ -162,13 +195,19 @@ func hauteur(p: Vector3) -> float:
 	return lerpf(route, relief.hauteur(p), (cote - bord) / BAS_COTE)
 
 
-## Ce que le sol tient, en part du goudron sec : le bord de la route est en terre.
-func adherence(p: Vector3) -> float:
+## Le goudron, puis le bord en terre, puis le sol dessiné là : herbe, champ, rizière, ou chemin.
+func sol(p: Vector3) -> Sol:
 	var i := _plus_proche(p)
 	var ecart := p - points[i]
 	var cote := absf(ecart.dot(droites[i]))
 	var bord := _largeur_apres(i, ecart.dot(_vers_avant(i))) / 2.0
-	return lerpf(Pneus.SOLS["goudron"], Pneus.SOLS["terre"], smoothstep(bord, bord + 0.3, cote))
+	if cote < bord + 0.3:
+		return Sol.entre("goudron", "terre", smoothstep(bord, bord + 0.3, cote))
+	if cote < bord + BAS_COTE - 0.5:
+		return Sol.de("terre")
+	var chemin := chemins.sol(p)
+	var dehors := chemin if chemin != "" else SOLS_DEHORS[relief.sorte(p)]
+	return Sol.entre("terre", dehors, smoothstep(bord + BAS_COTE - 0.5, bord + BAS_COTE + 0.5, cote))
 
 
 ## Distance à plat jusqu'au milieu de la route.

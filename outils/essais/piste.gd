@@ -38,5 +38,5 @@ func suite():
 	b._changer_longueur(); await att(.3); ok("300 m : piste refaite, moto au départ",r.longueur_piste==300 and b.piste.fin()==400 and m.position.z>.6 and b.route.points.size()<210 and b.terrain.get_parent()==b)
 	b._changer_longueur(); await att(.3); ok("retour à 500 m",b.piste.fin()==600); var n=0
 	for x in b.piste.find_children("*","GeometryInstance3D",true,false): n+=1
-	print("dessins de la piste : ",n); ok("peu de dessins",n<=16)
+	print("dessins de la piste : ",n); ok("peu de dessins",n<=18)
 	quit()

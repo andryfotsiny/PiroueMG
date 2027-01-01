@@ -14,6 +14,7 @@ const USE := Color("585650")                     # là où passent les roues
 const BLANC := Color("efece2")
 const TERRE := Color("b07a50")                   # terre rouge, estimée
 const SOL := Color("b9a468")                     # sous l'herbe sèche, estimé
+const BANDES := {"gravier": Color("a29c92"), "sable": Color("ead9a6")}      # estimé
 const PIEDS := Color("d8d5cc")
 const ROUGE := Color("b3202c")
 const NOIR := Color("202022")
@@ -21,7 +22,6 @@ const PLACE_BORNES := 4.9                         # m du milieu de la route
 const VOIR_TEXTE := 180.0                        # m : plus loin, on ne lit plus les bornes
 
 var reglages: ReglagesPiste
-var zones_de_terre: Array[Dictionary] = []       # pour la poussière des roues
 
 var _sommets := PackedVector3Array()
 var _couleurs := PackedColorArray()
@@ -32,7 +32,6 @@ func construire(r: ReglagesPiste) -> void:
 	for ancien: Node in get_children():
 		remove_child(ancien)
 		ancien.queue_free()
-	zones_de_terre.clear()
 	_goudron()
 	_bas_cotes()
 	_objets()
@@ -103,10 +102,9 @@ func _bas_cotes() -> void:
 			_quadrilatere([b[0], b[1], c[1], c[0]], [TERRE, TERRE, SOL, SOL])
 			large = large2
 			z = suivant
-		var x1 := cote * demi
-		var x2 := cote * (demi + 200.0)
-		zones_de_terre.append({"force": 1.0, "contour": PackedVector2Array([Vector2(x1, reglages.avant), Vector2(x2, reglages.avant),
-				Vector2(x2, -fin()), Vector2(x1, -fin())])})
+	for nom: String in reglages.bandes:                      # dans le même dessin que la terre
+		var ou: Vector2 = reglages.bandes[nom]
+		_rectangle(-demi - reglages.large_bande, -demi, -ou.x, -ou.y, 0.03, BANDES[nom])
 	_dessiner(Materiaux.texture(TEXTURES, "terre", 4.0, 1.0, 0.7))
 
 
@@ -120,6 +118,11 @@ func _objets() -> void:
 		boite(m, Vector3(x, 1.25, -d), Vector3(0.86, 0.5, 0.05), NOIR)
 		_ecrire("%d" % int(d), Vector3(x, 1.25, -d + 0.035), 0.0034, VOIR_TEXTE)
 		d += reglages.ecart_reperes
+	for nom: String in reglages.bandes:                      # un panneau au début de chaque bande
+		var lieu := Vector3(-reglages.largeur / 2.0 - reglages.large_bande - 0.6, 1.25, -float(reglages.bandes[nom].x))
+		boite(m, lieu - Vector3(0.0, 0.7, 0.0), Vector3(0.08, 1.1, 0.08), PIEDS)
+		boite(m, lieu, Vector3(1.3, 0.42, 0.05), NOIR)
+		_ecrire(nom.to_upper(), lieu + Vector3(0.0, 0.0, 0.035), 0.0026, VOIR_TEXTE)
 	_portique(m, 0.0, "DÉPART", NOIR)
 	_portique(m, -reglages.longueur, "ARRIVÉE", ROUGE)
 	var dessin := MeshInstance3D.new()

@@ -378,3 +378,15 @@
     Emmêlé avec le scooter, il s'en écarte d'abord de 70 cm au plus. Essayé sur 24 chocs contre un mur : il se lève 22 fois. Les autres fois il n'a pas la place, et il revient tout de suite sur la route.
 197. **RELEVER puis PASSER.** Un premier appui le fait se relever, dès qu'il ne glisse plus. Un deuxième passe l'animation.
 198. **Ralenti seulement quand il est éjecté** : 35 % de la vitesse, 1,5 vraie seconde. Godot fait autant de calculs par vraie seconde, mais plus courts : l'image ne saccade pas. Réglage « Ralenti des chutes », Oui par défaut. Les sons gardent leur vitesse normale.
+199. **Le sol a un nom, pas seulement une adhérence** (`Sol`, `jeu/moto/physique/sol.gd`). Le lieu dit quel sol il y a (`sol_du_lieu`), et la physique lit son tableau. Ajouter un sol = une ligne. Entre deux sols, tout change peu à peu.
+200. **La RN7 suit le sol dessiné.** Mêmes données que l'image, donc ce qu'on voit est ce qu'on sent. Cultures et villages comptent comme de la terre : choix simple, estimé.
+201. **Sur un sol mou, la roue patine** : la poussée s'arrête à 95 % de l'adhérence. Sans ça, plein gaz tout droit dans le sable faisait tomber.
+202. **Se relever sur la piste** : sans hauteur de sol, le calcul plantait et le pilote revenait tout de suite sur le scooter. Un lieu plat vaut maintenant 0 m.
+203. **Bruits des sols par calcul** (`outils/creer_sons.py`, `sol_*.wav`), sans téléchargement. Seuls les bruits qu'on entend tournent. Un vrai enregistrement pourra remplacer chaque fichier.
+204. **La poussière suit le nom du sol**, plus des zones dessinées : celles-ci ne servent plus qu'à la cour. En roulant, le nuage est tiré à 80 % de la vitesse du scooter, sinon il passe sous la caméra sans qu'on le voie.
+205. **Les os du pilote ne s'étirent plus à l'image** (`longueur_os.gd`). À 105 km/h, un bras tourne trop vite pour le calcul et l'articulation s'ouvrait jusqu'à 8 cm. Limiter la rotation ou l'amortir n'aide pas (essayé sur 27 chutes chacun).
+    Maintenant l'image garde la longueur de chaque os et prend seulement les angles du calcul. La chute elle-même ne change pas.
+206. **Chrono de la RN7** : bouton CHRONO à l'arrêt, au km 0. Pas de feu : le temps part quand le scooter roule. Un temps à chaque kilomètre, avec l'écart au record. Sans ce bouton, la balade ne change pas.
+207. **Le temps continue pendant une chute**, et s'arrête en pause. Pendant le ralenti, il compte le temps du jeu. PASSER fait donc gagner quelques secondes : choix simple, à revoir si c'est trop facile.
+208. **Un record par niveau** (`records_rn7` dans les réglages), avec les pièces du scooter ce jour-là. Si l'aide Débutant a servi, même un instant, le temps compte pour Débutant.
+209. **Raccourci** : avancer de plus de 60 m d'un coup sur la route annule le chrono. La route fait 5 001 m : le kilomètre 5 va jusqu'à l'arrivée.
