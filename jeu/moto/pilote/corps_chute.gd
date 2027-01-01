@@ -41,7 +41,7 @@ var morceaux := {}                       # nom de l'os -> PhysicalBone3D
 var _reperes := {}                       # nom de l'os -> [parent, repère de l'articulation debout, limites]
 var _sk: Skeleton3D
 var _simulateur: PhysicalBoneSimulator3D
-var _longueurs: LongueurOs               # après le simulateur : les os ne s'étirent pas à l'image
+var _dessin: OsDessines                  # après le simulateur : les os glissent entre deux calculs, et ne s'étirent pas
 var _sol: SolChute
 var _scooter: ScooterTombe
 var _dedans: Array = []                  # morceaux qui ne touchent pas encore le scooter
@@ -84,9 +84,9 @@ func lancer(squelette: Skeleton3D, hauteur: Callable, scooter: ScooterTombe, ela
 		_ajouter("foot" + c, "calf" + c)
 	for i in poses.size():
 		_sk.set_bone_pose(i, poses[i])
-	_longueurs = LongueurOs.new()
-	_sk.add_child(_longueurs)
-	_longueurs.suivre(_sk, morceaux.keys().filter(func(nom: String) -> bool: return nom != "pelvis"))
+	_dessin = OsDessines.new()
+	_sk.add_child(_dessin)
+	_dessin.commencer(places())
 	_simulateur.physical_bones_start_simulation()
 	elan = elan.limit_length(VITESSE_MAX)
 	var milieu := (morceaux["pelvis"] as PhysicalBone3D).global_position
@@ -106,7 +106,7 @@ func arreter() -> void:
 		_simulateur.physical_bones_stop_simulation()
 		_sk.remove_child(_simulateur)
 		_simulateur.queue_free()
-		_longueurs.queue_free()
+		_dessin.queue_free()
 		_simulateur = null
 		_sk.reset_bone_poses()
 	if _sol != null:
@@ -125,6 +125,11 @@ func calme() -> bool:
 
 func presque_calme() -> bool:
 	return not actif() or _vite < PRESQUE_CALME
+
+
+## Où on voit son bassin.
+func bassin() -> Vector3:
+	return _dessin.bassin()
 
 
 ## Où sont ses os dans le monde, là où la chute les a mis : nom -> Transform3D.
@@ -229,6 +234,7 @@ func _toucher_le_scooter() -> void:
 func _physics_process(dt: float) -> void:
 	if not actif():
 		return
+	_dessin.avancer(places())
 	_sol.suivre((morceaux["pelvis"] as PhysicalBone3D).global_position, _hauteur)
 	_depuis_lance += dt
 	if _depuis_lance > SANS_TOUCHER and not _dedans.is_empty() and is_instance_valid(_scooter):

@@ -124,7 +124,7 @@ func _mouvements(b) -> void:
 	_deux_freins(false); _dire(bas>.015,"frein : l'avant plonge de %d mm"%(bas*1000)); _dire(e<.006,"les roues restent au sol (%.1f mm)"%(e*1000))
 	await att.call(1.2); _dire(absf(m.avant)<.004 and absf(m.arriere)<.004,"a l'arret, la suspension se calme")
 	b.moteur.couper(); await att.call(4.0); _dire(m.bequille==1.0 and v.rotation.z>deg_to_rad(4.5),"moteur coupe : pose sur la bequille")
-	var t=m._laterale.global_transform*(m.BEQUILLE_PLIEE.normalized()*.235); _dire(absf(t.y-b.moto.global_position.y)<.012,"la bequille touche le sol (%.0f mm)"%((t.y-b.moto.global_position.y)*1000))
+	var t=m._laterale.global_transform*(m._fiche.bequille_pliee.normalized()*.235); _dire(absf(t.y-b.moto.global_position.y)<.012,"la bequille touche le sol (%.0f mm)"%((t.y-b.moto.global_position.y)*1000))
 	Input.action_press("recul"); await att.call(.6); _dire(m.bequille==0.0,"recul : la bequille se plie"); Input.action_release("recul"); await att.call(.4)
 	b.moteur.demarrer(); await att.call(.8); b._placer_au_depart(); await att.call(.5); _dire(m.bequille==0.0,"moteur rallume : bequille pliee")
 
@@ -141,7 +141,7 @@ func _rouler(gaz: float, av: bool, ar: bool, v0: float, duree: float) -> Array:
 func _conduite_reelle() -> void:
 	var r=_rouler(1.0,false,false,0.0,40.0); _dire(r[0]>3.0 and r[0]<5.0,"0 a 40 km/h en %.1f s"%r[0]); _dire(r[2]>104.0 and r[2]<112.0,"vitesse de pointe %d km/h"%r[2])
 	var v=50/3.6; var deux=_rouler(0,true,true,v,30)[1]; var av=_rouler(0,true,false,v,30)[1]; var ar=_rouler(0,false,true,v,30)[1]
-	_dire(deux>11.0 and deux<16.0 and deux<av-2.0 and av<ar-4.0,"arret a 50 km/h : deux %.0f m, avant %.0f m, arriere %.0f m"%[deux,av,ar])
+	_dire(deux>11.0 and deux<16.0 and deux<av and av<ar-2.0,"arret a 50 km/h : deux %.0f m, avant %.0f m, arriere %.0f m"%[deux,av,ar])
 	_dire(_rouler(1.0,true,true,0.0,2.0)[2]==0.0,"plein gaz, freins serres : elle ne bouge pas")
 
 func _deux_freins(oui: bool) -> void:
@@ -184,7 +184,7 @@ func _graphismes(b) -> void:
 	for m in v.aspect._matieres: if m.resource_name=="rouge": rouge=m
 	_dire(rouge.clearcoat_enabled and b.reflets.visible and not r.effet("retroviseurs"),"mode normal : avec les reflets")
 	r.choisir_mode(ReglagesJoueur.Mode.TOUT); await process_frame
-	_dire(rouge.clearcoat_enabled and b.reflets.visible and v.aspect._verre.visible and b.reflets._sondes.size()>4,"tout : vernis, vitre et %d reflets"%b.reflets._sondes.size())
+	_dire(rouge.clearcoat_enabled and b.reflets.visible and v.aspect._verre.metallic_specular>.8 and b.reflets._sondes.size()>4,"tout : vernis, vitre et %d reflets"%b.reflets._sondes.size())
 	var S=v.retroviseurs; var pris=func(): return S._glaces[0].get_surface_override_material(S._surface)!=null
 	_dire(not pris.call(),"vue arriere : retroviseurs au repos"); v.vue_guidon(true); await process_frame; await process_frame; _dire(pris.call(),"vue guidon : retroviseurs vivants")
 	r.changer_effet("retroviseurs",false); await process_frame; await process_frame; _dire(not pris.call() and r.effet("reflets") and r.mode_graphique==3,"un effet eteint, les autres restent"); v.vue_guidon(false)

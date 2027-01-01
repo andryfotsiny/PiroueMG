@@ -100,17 +100,18 @@ func _process(dt: float) -> void:
 	if _avec_fumee and _tourne_depuis > 0.0:
 		force_fumee = lerpf(FUMEE[0], FUMEE[1], _moteur.gaz_utile())
 		force_fumee = maxf(force_fumee, FUMEE[2] * (1.0 - _tourne_depuis / DUREE_DEPART))
+	var dessin := _moto.pose_dessinee()
 	var sortie := _visuel.sortie_du_pot()
 	_fumee.global_transform = sortie
 	_regler(_fumee, force_fumee, FUMEE_JOUR, dt)
 
 	var cote := -signf(_moto.inclinaison)                        # penchée à gauche, c'est la gauche qui touche
-	_etincelles.global_transform = Transform3D(_moto.global_basis, _moto.global_transform * (MotoChoisie.fiche.bequille_frotte * Vector3(cote, 1, 1)))
+	_etincelles.global_transform = Transform3D(dessin.basis, dessin * (MotoChoisie.fiche.bequille_frotte * Vector3(cote, 1, 1)))
 	if _moto.a_terre:
 		_etincelles.global_transform = _place_du_contact()
 	_etincelles.emitting = _moto.frottement() > 0.3 and _moto.vitesse > VITESSE_ETINCELLES and _moto.sol.adherence > 0.9
 
-	var roue := _moto.global_transform * ROUE_ARRIERE
+	var roue := dessin * ROUE_ARRIERE
 	force_poussiere = 0.0
 	var ici: Array = POUSSIERES.get(_moto.sol.nom, [_teinte, 0.0])
 	if not _moto.sol_du_lieu.is_valid():                         # la cour : ses bacs de sable sont dessinés par zones
@@ -120,7 +121,7 @@ func _process(dt: float) -> void:
 	_teinte = _teinte.lerp(ici[0], minf(CHANGE_COULEUR * dt, 1.0)) if _poussiere.color.a > 0.02 else ici[0]
 	if _avec_poussiere:
 		force_poussiere = float(ici[1]) * smoothstep(VITESSE_POUSSIERE.x, VITESSE_POUSSIERE.y, absf(_moto.vitesse))
-	_poussiere.global_transform = Transform3D(_moto.global_basis, roue)
+	_poussiere.global_transform = Transform3D(dessin.basis, roue)
 	if _moto.a_terre:                                            # couché sur la terre, il en soulève plus qu'une roue
 		_poussiere.global_transform = _place_du_contact()
 		force_poussiere *= _moto.frottement() * PLUS_COUCHE
@@ -206,4 +207,6 @@ func _preparer(nuage: CPUParticles3D, nombre: int, duree: float, tailles: Vector
 	carre.material = m
 	nuage.mesh = carre
 	nuage.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	nuage.top_level = true               # placé à chaque image, là où le scooter est dessiné
+	nuage.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(nuage)

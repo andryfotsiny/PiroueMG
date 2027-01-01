@@ -1,7 +1,7 @@
 class_name PanneauMesures
 extends VBoxContainer
 ## Les chiffres de test à l'écran, à gauche. On touche TEST pour les cacher ou les revoir : l'enregistrement continue.
-## « Calculs » : 60 ou 120 calculs de conduite par seconde. À 120, le dessin glisse entre deux calculs.
+## « Calculs » : 60 ou 120 calculs de conduite par seconde.
 
 const LIEU := Vector2(370, 150)         # à droite de la carte et du frein
 const LARGEUR := 168.0
@@ -22,7 +22,7 @@ func _ready() -> void:
 	_chiffres.add_theme_constant_override("outline_size", 6)
 	add_child(_chiffres)
 	_calculs = _petit("", func() -> void:
-		choisir_calculs(get_tree(), 60 if Engine.physics_ticks_per_second > 60 else 120)
+		choisir_calculs(60 if Engine.physics_ticks_per_second > 60 else 120)
 		_nommer())
 	add_child(_calculs)
 	_nommer()
@@ -35,12 +35,11 @@ func _process(_dt: float) -> void:
 
 
 func _exit_tree() -> void:
-	choisir_calculs(get_tree(), 60)
+	choisir_calculs(60)
 
 
-static func choisir_calculs(arbre: SceneTree, par_seconde: int) -> void:
+static func choisir_calculs(par_seconde: int) -> void:
 	Engine.physics_ticks_per_second = par_seconde
-	arbre.physics_interpolation = par_seconde > 60
 
 
 func _nommer() -> void:

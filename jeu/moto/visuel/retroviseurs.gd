@@ -88,7 +88,7 @@ func _process(_dt: float) -> void:
 		if _glaces[k] == null:
 			continue
 		var cote := -1.0 if k == 0 else 1.0
-		var repere := _direction.global_transform
+		var repere := _direction.get_global_transform_interpolated()      # là où il est dessiné
 		var vers := repere.basis * Vector3(cote * VERS_DEHORS, -VERS_LE_BAS, 1.0)
 		_cameras[k].look_at_from_position(repere * _milieux[k], repere * _milieux[k] + vers, repere.basis.y)
 		_ecrans[k].render_target_update_mode = SubViewport.UPDATE_ONCE

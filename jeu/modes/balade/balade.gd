@@ -57,6 +57,7 @@ var _panneau_mesures: PanneauMesures
 
 var _indice_route := 0
 var _temps := 0.0
+var bouts := 0                  # points de route, à chaque bout, où il ne se relève pas : un mur y est posé
 var _capture := ""
 var _apres := 6.0
 var _pose_fixe := false
@@ -73,6 +74,7 @@ var _distance_gardee := 0.0     # part de la distance déjà ajoutée au total d
 
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF      # seule la moto glisse entre deux calculs (MotoPhysique)
 	ActionsClavier.installer()
 	ReglagesJoueur.actuels().appliquer(get_viewport())
 	route = _charger_route()
@@ -383,7 +385,7 @@ func _relever() -> void:
 func _revenir_sur_la_route() -> void:
 	_garder_distance()
 	_distance_gardee = 0.0
-	var i := mini(route.plus_proche(moto.position), route.points.size() - 5)
+	var i := clampi(route.plus_proche(moto.position), bouts, route.points.size() - 5 - bouts)
 	var v := route.points[i + 4] - route.points[i]
 	moto.placer(route.points[i], atan2(-v.x, -v.z))
 	_frein_tenu = true
@@ -625,6 +627,7 @@ func _placer_comme_la_video(n: PackedFloat64Array) -> void:
 		moto.position = MaillageColore.vers_godot(n[9], n[10], 0.0)
 		moto.cap = atan2(-n[11], n[12])
 		moto.rotation.y = moto.cap
+		moto.reset_physics_interpolation()
 	compteur.visible = false
 	camera.fov = n[13] if n.size() >= 14 else CHAMP_VIDEO
 	camera.position = MaillageColore.vers_godot(n[0], n[1], n[2])

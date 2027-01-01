@@ -99,9 +99,13 @@ var _couches := Vector2i.ZERO    # collisions de la moto, coupées pendant la ch
 var _en_long := 0.0        # m/s² demandés aux pneus pour freiner ou pousser
 var _en_travers := 0.0     # et pour tourner
 var pente := 0.0           # sinus de l'angle, positif quand ça monte
+var penche_dessinee := EntreDeux.new()   # « inclinaison » et « part_boule », lisses entre deux calculs : pour la caméra
+var boule_dessinee := EntreDeux.new()
+var _image_replacee := -1  # l'image où on l'a replacée
 
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON       # son dessin glisse entre deux calculs
 	if reglages == null:
 		reglages = MotoChoisie.fiche.route
 	if has_node("Forme"):
@@ -111,6 +115,14 @@ func _ready() -> void:
 
 
 func _physics_process(dt: float) -> void:
+	_conduire(dt)
+	penche_dessinee.but = inclinaison
+	penche_dessinee.avancer()
+	boule_dessinee.but = part_boule
+	boule_dessinee.avancer()
+
+
+func _conduire(dt: float) -> void:
 	if a_terre:
 		_suivre_la_chute()
 		return
@@ -180,7 +192,14 @@ func placer(endroit: Vector3, nouveau_cap: float) -> void:
 		collision_layer = _couches.x
 		collision_mask = _couches.y
 		relevee.emit()
-	reset_physics_interpolation()            # à 120 calculs : pas de glissade depuis l'ancienne place
+	penche_dessinee.poser(0.0)
+	reset_physics_interpolation()            # le dessin ne glisse pas depuis l'ancienne place
+	_image_replacee = Engine.get_process_frames()
+
+
+## Là où elle est dessinée, entre deux calculs. Dans l'image où on vient de la replacer, Godot donne encore l'ancienne place.
+func pose_dessinee() -> Transform3D:
+	return global_transform if Engine.get_process_frames() == _image_replacee else get_global_transform_interpolated()
 
 
 ## Se baisser ne sert qu'en roulant : pas à l'arrêt, ni en reculant, ni en freinant.

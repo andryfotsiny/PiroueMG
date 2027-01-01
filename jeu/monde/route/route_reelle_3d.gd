@@ -9,6 +9,7 @@ const TRONCON := 80                      # points de route par morceau (240 m)
 const CASES := 25                        # cases de relief par morceau (250 m)
 const VOIR := 1000.0                     # m : les morceaux plus près que ça sont créés
 const OUBLIER := 1250.0                  # m : plus loin, ils sont enlevés
+const BARRIERE := 6                      # point de route du mur, compté depuis chaque bout
 const A_LA_FOIS := 2                     # morceaux calculés en même temps
 const ECART_PILES := 8                   # points entre deux piles d'un pont (24 m)
 const HAUT_PARAPET := 0.85
@@ -306,7 +307,7 @@ func _pont(p: Vector2i) -> void:
 
 ## Un mur bas rouge et blanc à chaque bout : la route continue en vrai, pas dans le jeu.
 func _barrieres() -> void:
-	for i: int in [6, route.points.size() - 7]:
+	for i: int in [BARRIERE, route.points.size() - 1 - BARRIERE]:
 		var b := Piste3D.barriere(route.largeurs[i] + RouteReelle.BAS_COTE * 2.0)
 		b.transform = Transform3D(Basis.looking_at(route.droites[i].cross(Vector3.UP)), route.points[i])
 		add_child(b)

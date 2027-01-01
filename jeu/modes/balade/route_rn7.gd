@@ -25,6 +25,7 @@ func _charger_route() -> DonneesRoute:
 
 func _creer_monde() -> void:
 	terrain.visible = false                  # le vrai relief le remplace
+	bouts = RouteReelle3D.BARRIERE + 4       # sinon il se relève dans le mur, et passe derrière
 	ambiance.choisir_brume(BRUME)
 	route_3d = RouteReelle3D.new()
 	add_child(route_3d)

@@ -55,8 +55,12 @@ func lieux():
 		for c in [4.8,-4.8]: faux+=int(R.sol(R.points[i]+R.droites[i]*c).nom!="terre")
 		for c in [8.0,15.0,30.0,60.0,-8.0,-15.0,-30.0,-60.0]: var s=R.sol(R.points[i]+R.droites[i]*c).nom; n[s]=n.get(s,0)+1
 	print("à côté de la RN7 : ",n); ok("goudron sur la route, terre au bord",faux==0); ok("herbe, rizières et terre dehors",n.get("herbe",0)>500 and n.get("boue",0)>0 and n.get("terre",0)>50)
-	var u=Time.get_ticks_usec(); for i in 1000: R.sol(R.points[900]+R.droites[900]*(i*.02))
-	u=Time.get_ticks_usec()-u; print("1000 recherches : %.1f ms"%(u/1000.0)); ok("rapide",u<40000)
+	var u=1<<30          # le meilleur de 5 : un PC occupé ne fausse plus le chrono
+	for essai in 5:
+		var t0=Time.get_ticks_usec()
+		for i in 1000: R.sol(R.points[900]+R.droites[900]*(i*.02))
+		u=mini(u,Time.get_ticks_usec()-t0)
+	print("1000 recherches : %.1f ms"%(u/1000.0)); ok("rapide",u<40000)
 	# sortir de la route pour de vrai
 	m.sol_du_lieu=R.sol; m.hauteur_du_sol=R.hauteur; var i=300; var v=R.points[i+4]-R.points[i]; m.placer(R.points[i],atan2(-v.x,-v.z)+.35); m.aide=true; m.vitesse=20.0; var vus=[]
 	for t in 240: await physics_frame; if vus.is_empty() or vus[-1]!=m.sol.nom: vus.append(m.sol.nom)

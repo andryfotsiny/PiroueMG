@@ -38,6 +38,10 @@ var _etat_feux: Array = []         # pour ne rien refaire quand rien ne change
 var _temps_clignotant := 0.0
 var _allume_depuis := 0.0
 var _tourne_depuis := 0.0
+var _guidon := EntreDeux.new()     # calculés 60 fois par seconde, dessinés à chaque image
+var _penche := EntreDeux.new()
+var _boule := EntreDeux.new()
+var _couche := false               # par terre : c'est la chute qui le place
 
 
 func _ready() -> void:
@@ -59,10 +63,23 @@ func _ready() -> void:
 	RefletsCour.ranger(modele)
 	lots.installer(fiche, modele)
 	echappement.installer(modele.get_node("GroupeMoteur"))
-	tourner_guidon(0.0)
+	_dessiner_guidon()
+	for n in get_children():
+		n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+
+## Après la moto : elle est son parent, elle passe avant.
+func _physics_process(_dt: float) -> void:
+	_guidon.avancer()
+	_penche.avancer()
+	_boule.avancer()
 
 
 func _process(dt: float) -> void:
+	_dessiner_guidon()
+	pilote.boule = smoothstep(0.0, 1.0, _boule.valeur())
+	if not _couche:
+		rotation.z = _penche.valeur() + pilote.appui()
 	for i in 1 if sur_banc else 2:         # au banc, seule la roue arrière tourne
 		_roues[i].rotate_x(-_vitesse / _rayons[i] * dt * (1.0 - roues_bloquees[1 - i]))      # _roues : arrière, avant
 	mouvements.moteur_coupe = _tours < TOURS_MOTEUR_COUPE and not pilote.recul
@@ -158,8 +175,12 @@ func _actualiser_ecran(dt: float) -> void:
 
 ## Tourne le guidon et la roue avant. Le pilote garde les mains dessus.
 func tourner_guidon(radians: float) -> void:
-	_direction.basis = Basis(fiche.axe_direction.normalized(), radians)
-	pilote.braquage = radians
+	_guidon.but = radians
+
+
+func _dessiner_guidon() -> void:
+	_direction.basis = Basis(fiche.axe_direction.normalized(), _guidon.valeur())
+	pilote.braquage = _guidon.valeur()
 
 
 ## Ce que fait le pilote : le gaz et les leviers (avant, arrière) de 0 à 1, et les pieds qui poussent en marche arrière.
@@ -177,7 +198,7 @@ func subir(freine: float, accelere: float) -> void:
 
 ## 0 = assis, 1 = couché derrière le guidon.
 func se_baisser(part: float) -> void:
-	pilote.boule = smoothstep(0.0, 1.0, part)
+	_boule.but = part
 
 
 ## Menu Graphismes : peinture et métal qui brillent, et vraies images dans les rétroviseurs.
@@ -225,7 +246,7 @@ func couleur(matiere: String, sinon: Color) -> Color:
 
 ## Là où sort la fumée. L'arrière du scooter est vers +z.
 func sortie_du_pot() -> Transform3D:
-	return Transform3D(global_basis, echappement.sortie())
+	return Transform3D(get_global_transform_interpolated().basis, echappement.sortie())
 
 
 func vue_guidon(active: bool) -> void:
@@ -235,13 +256,20 @@ func vue_guidon(active: bool) -> void:
 
 ## Par terre, le dessin suit le scooter qui tombe.
 func suivre_la_chute(pose: Transform3D) -> void:
+	if not _couche:                        # il suit la physique, comme la moto : Godot le fait glisser pareil
+		_couche = true
+		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
+		reset_physics_interpolation()
 	global_transform = pose
 
 
 func redresser() -> void:
+	_couche = false
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_penche.poser(0.0)
 	transform = Transform3D.IDENTITY
 
 
 func pencher(radians: float) -> void:
 	pilote.inclinaison = radians
-	rotation.z = radians + pilote.appui()
+	_penche.but = radians

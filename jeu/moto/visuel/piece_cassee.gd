@@ -37,6 +37,7 @@ func partir(piece: MeshInstance3D, portees: Array[MeshInstance3D], kilos: float,
 	add_child(forme)
 	get_parent().add_child(_sol)
 	global_transform = piece.global_transform.orthonormalized().translated_local(boite.get_center()).translated(sort)
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	reset_physics_interpolation()
 	linear_velocity = elan
 	angular_velocity = tourne

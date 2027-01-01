@@ -328,6 +328,7 @@ Un compteur de scooter montre souvent plus que la vraie vitesse : à vérifier a
 
 Réglages, « Conduite », « Chiffres de test : Oui ». Les chiffres s'affichent à gauche (TEST les cache) et chaque balade écrit un fichier CSV dans `user://mesures`.
 Les places y sont en mètres du jeu, pas en GPS. Le bouton « Calculs » passe de 60 à 120.
+Depuis l'étape 3A (voir `OPTIMISATION.md`), le dessin est lissé même à 60 calculs.
 
 ## Chutes, étape C5A : ce qui casse (1er janvier 2027)
 

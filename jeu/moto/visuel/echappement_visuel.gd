@@ -122,7 +122,7 @@ func exposer(id: String) -> void:
 
 ## Le bout du pot, dans le repère du monde.
 func sortie() -> Vector3:
-	return (_monte.get_node("Silencieux") as Node3D).global_transform * _bout
+	return (_monte.get_node("Silencieux") as Node3D).get_global_transform_interpolated() * _bout
 
 
 func _assembler(id: String) -> Node3D:

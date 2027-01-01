@@ -290,7 +290,7 @@
     couleurs du sol : aucun dessin en plus. Les maisons arrêtent la moto, pas les arbres.
 139. **On mesure avant de changer la conduite** : l'option « Mesures » montre l'adhérence demandée et écrit un CSV. Éteinte par défaut, elle ne change
     rien au scooter. Le tableau « avant » est dans `CONDUITE.md`.
-140. **120 calculs par seconde seulement en test** : bien plus régulier sur le PC, mais à mesurer sur le S22 avant de l'adopter.
+140. (remplacée en partie par la 223) **120 calculs par seconde seulement en test** : bien plus régulier sur le PC, mais à mesurer sur le S22 avant de l'adopter.
 141. **RN7 à 6 m de large au lieu de 7** (choix de Michel, remplace la largeur de la décision sur la vraie route). Une voie fait 3 m ; tout le dessin
     suit la largeur. Reste « estimée » : le document n'est pas vérifié.
 142. **La vitesse se voit et s'entend sans toucher à la conduite** : image qui s'ouvre, caméra plus proche, vibration réglable, vent et pneus.
@@ -384,7 +384,7 @@
 202. **Se relever sur la piste** : sans hauteur de sol, le calcul plantait et le pilote revenait tout de suite sur le scooter. Un lieu plat vaut maintenant 0 m.
 203. **Bruits des sols par calcul** (`outils/creer_sons.py`, `sol_*.wav`), sans téléchargement. Seuls les bruits qu'on entend tournent. Un vrai enregistrement pourra remplacer chaque fichier.
 204. **La poussière suit le nom du sol**, plus des zones dessinées : celles-ci ne servent plus qu'à la cour. En roulant, le nuage est tiré à 80 % de la vitesse du scooter, sinon il passe sous la caméra sans qu'on le voie.
-205. **Les os du pilote ne s'étirent plus à l'image** (`longueur_os.gd`). À 105 km/h, un bras tourne trop vite pour le calcul et l'articulation s'ouvrait jusqu'à 8 cm. Limiter la rotation ou l'amortir n'aide pas (essayé sur 27 chutes chacun).
+205. **Les os du pilote ne s'étirent plus à l'image** (`os_dessines.gd`). À 105 km/h, un bras tourne trop vite pour le calcul et l'articulation s'ouvrait jusqu'à 8 cm. Limiter la rotation ou l'amortir n'aide pas (essayé sur 27 chutes chacun).
     Maintenant l'image garde la longueur de chaque os et prend seulement les angles du calcul. La chute elle-même ne change pas.
 206. **Chrono de la RN7** : bouton CHRONO à l'arrêt, au km 0. Pas de feu : le temps part quand le scooter roule. Un temps à chaque kilomètre, avec l'écart au record. Sans ce bouton, la balade ne change pas.
 207. **Le temps continue pendant une chute**, et s'arrête en pause. Pendant le ralenti, il compte le temps du jeu. PASSER fait donc gagner quelques secondes : choix simple, à revoir si c'est trop facile.
@@ -401,3 +401,12 @@
 218. **Transparence et touches cachées** dans les réglages. Le gaz et la pause restent toujours. En mode gyroscope, le volant disparaît.
 219. **Main droite** : le poignet suivait le gaz sans douceur, et sautait de 3° par image quand le doigt tremblait. Il suit maintenant en douceur (0,1°). Image seulement : la conduite ne change pas.
 220. **Images/s sur S22** (écran à 60 Hz, RN7 à 58 km/h, modes Beau et Équilibré) : 59 à 60 avant le nouvel affichage, 57 à 60 après. Une première mesure donnait 41 ; elle n'est pas revenue, cause inconnue (téléphone chaud ?).
+221. **On ne se relève jamais dans le mur du bout** (RN7) : `bouts` dans `balade.gd` donne le nombre de points de route interdits à chaque bout.
+222. **Les essais ont un nombre de vérifications attendu** dans `lancer.sh` : un essai qui s'arrête en route ne passe plus pour bon.
+223. **Le dessin de la moto glisse entre deux calculs** (interpolation physique de Godot, toujours allumée, 60 calculs par seconde). La scène est
+     réglée sur « non » et seule la moto sur « oui » : la caméra et les roues se placent déjà à chaque image. Coût : 16 ms de retard à l'écran.
+224. **Guidon, penché et position baissée : `EntreDeux`** (`moto/physique/entre_deux.gd`) fait la même chose pour un simple nombre.
+225. **Après `placer()`, lire `moto.pose_dessinee()`** et pas la fonction de Godot : dans la même image, Godot donne encore l'ancienne place.
+226. **Les chutes glissent aussi entre deux calculs.** Le scooter par terre et les pièces cassées : par Godot. Le pilote : `OsDessines`
+     (`moto/pilote/os_dessines.gd`, avant `longueur_os.gd`), car Godot ne le fait pas pour les os. Jolt fait les mêmes calculs (40 et 12).
+227. **`swappy_mode` reste à 0** (confirme la 62) : sur S22 à 120 Hz, les modes 1 et 2 bloquent le jeu à 60 images/s ou moins. Mesures : `OPTIMISATION.md`.

@@ -64,7 +64,7 @@ func suite():
 	var r=ReglagesJoueur.actuels(); Input.set_gravity(Vector3(4.0,-8.9,0)); await att(.05); ok("gyroscope eteint",b.moto.direction==0.0)
 	r.gyroscope=true; await att(.05); var gd=b.moto.direction; await img("v5.png"); Input.set_gravity(Vector3(-1.5,-6,-7.5)); await att(.05); var gg=b.moto.direction
 	ok("gyroscope droite %.2f, gauche %.2f"%[gd,gg],gd<-.5 and gg>.1 and gg<.6)
-	pose(1,"volant",true,.95,.5); await att(.05); ok("le doigt passe avant le gyroscope",b.moto.direction==-1.0); pose(1,"volant",false,.5,.5)
+	ok("gyroscope : pas de volant à l'écran",not b.boutons._rectangles().has("volant")); Input.action_press("droite"); await att(.05); ok("une commande passe avant le gyroscope",b.moto.direction<-.5); Input.action_release("droite")
 	Input.set_gravity(Vector3(0,-9.8,0)); await att(.05); ok("telephone droit = tout droit",b.moto.direction==0.0); r.gyroscope=false
 	# vue libre
 	pose(0,"gaz",true,.5,.95); await att(.7); doigt(2,"libre",true); await att(.1)

@@ -102,20 +102,20 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 	if libre:
 		h_offset = 0.0
 		v_offset = 0.0
-		_cap = lerp_angle(_cap, moto.get_global_transform_interpolated().basis.get_euler().y, poids)
+		_cap = lerp_angle(_cap, moto.pose_dessinee().basis.get_euler().y, poids)
 		_placer_librement(moto)
 		return
 	_suivre_les_forces(moto, poids >= 1.0, get_process_delta_time())
 	var vite := smoothstep(VITESSES.x, VITESSES.y, moto.vitesse)
 	fov = ouverture + (CHAMP_GUIDON + OUVERTURE_GUIDON * vite if guidon else champ_arriere + OUVERTURE * vite + REGLAGES.ouverture_deg * recule)
-	var pose := moto.get_global_transform_interpolated()      # là où la moto est dessinée, même entre deux calculs
+	var pose := moto.pose_dessinee()      # là où la moto est dessinée, même entre deux calculs
 	var tourne := pose.basis.get_euler()
 	if guidon:
 		_cap = tourne.y          # au retour, la vue arrière est déjà bien placée
 		var moto_droite := Basis(Vector3.UP, tourne.y) * Basis(Vector3.RIGHT, tourne.x)
-		position = pose.origin + moto_droite * Basis(Vector3.BACK, moto.inclinaison) * (YEUX + Vector3.FORWARD * (REGLAGES.tete_avance * avance - REGLAGES.tete_recul * recule) + Vector3.UP * REGLAGES.tete_bosses * _haut + DESCENTE_BOULE * smoothstep(0.0, 1.0, moto.part_boule))
+		position = pose.origin + moto_droite * Basis(Vector3.BACK, moto.penche_dessinee.valeur()) * (YEUX + Vector3.FORWARD * (REGLAGES.tete_avance * avance - REGLAGES.tete_recul * recule) + Vector3.UP * REGLAGES.tete_bosses * _haut + DESCENTE_BOULE * smoothstep(0.0, 1.0, moto.boule_dessinee.valeur()))
 		basis = (moto_droite * Basis(Vector3.UP, REGLAGES.tete_regard * _penche) * Basis(Vector3.BACK, _virage.valeur * REGLAGES.tete_penchee)
-				* Basis(Vector3.RIGHT, -deg_to_rad(lerpf(REGARD_BAS_DEG, 6.0, moto.part_boule) + REGLAGES.tete_pique_deg * avance - REGLAGES.tete_cabre_deg * recule)))
+				* Basis(Vector3.RIGHT, -deg_to_rad(lerpf(REGARD_BAS_DEG, 6.0, moto.boule_dessinee.valeur()) + REGLAGES.tete_pique_deg * avance - REGLAGES.tete_cabre_deg * recule)))
 		_trembler(moto.vitesse, moto.suspension.rugosite)
 		return
 	_cap = lerp_angle(_cap, tourne.y, poids)
@@ -134,7 +134,7 @@ func suivre(moto: MotoPhysique, poids: float) -> void:
 		_passer_a_cote(cible, _loin_derriere() + recul_chute, _haut_derriere() + monte - HAUT_CHUTE, moto)
 		cap += _angle_cote.valeur
 	var part_distance := minf(DISTANCES[distance_choisie], 1.0)      # de près, elle bouge moins
-	var place := milieu + Vector3(sin(cap), 0.0, cos(cap)) * (recul_chute + _loin_derriere() * lerpf(1.0, RAPPROCHE, vite) - part_distance * (REGLAGES.avance * avance - REGLAGES.recul * recule)) + Vector3(0, _haut + monte + _haut_derriere() - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.part_boule), 0)
+	var place := milieu + Vector3(sin(cap), 0.0, cos(cap)) * (recul_chute + _loin_derriere() * lerpf(1.0, RAPPROCHE, vite) - part_distance * (REGLAGES.avance * avance - REGLAGES.recul * recule)) + Vector3(0, _haut + monte + _haut_derriere() - BAISSE_ARRIERE * smoothstep(0.0, 1.0, moto.boule_dessinee.valeur()), 0)
 	if pilote_tombe.is_valid() and moto.hauteur_du_sol.is_valid():
 		place.y = maxf(place.y, float(moto.hauteur_du_sol.call(place)) + AU_SOL)
 	var libre := _part_libre(cible, place, moto)
@@ -300,7 +300,7 @@ func zoomer(rapport: float) -> void:
 
 
 func _placer_librement(moto: MotoPhysique) -> void:
-	var pose := moto.get_global_transform_interpolated()
+	var pose := moto.pose_dessinee()
 	if paysage:
 		fov = _champ
 		position = pose.origin + Vector3(0, HAUTEUR_PAYSAGE, 0)

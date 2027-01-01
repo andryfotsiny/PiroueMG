@@ -49,6 +49,7 @@ var _attente := 0.0
 
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF      # le scooter y reste sur place
 	ActionsClavier.installer()
 	_reglages.en_essai = false
 	_reglages.appliquer(get_viewport())

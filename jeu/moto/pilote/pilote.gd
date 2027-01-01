@@ -133,9 +133,9 @@ func debout() -> bool:
 	return _releve != null and _releve.fini()
 
 
-## Où est son bassin, quand il est tombé.
+## Où on voit son bassin, quand il est tombé.
 func lieu() -> Vector3:
-	return _os("pelvis") if tombe() else global_position
+	return _corps.bassin() if _corps.actif() else _os("pelvis") if tombe() else global_position
 
 
 func _os(nom: String) -> Vector3:

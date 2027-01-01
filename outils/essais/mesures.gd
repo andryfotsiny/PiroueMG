@@ -36,8 +36,8 @@ func suite():
 	m.sol_du_lieu=Callable(); poser(b,1180); Input.action_press("gauche",0.7)
 	for i in 90: m.vitesse=20.0; await physics_frame
 	var lat=b.mesure.adherence; var voulu=tan(m.inclinaison/MotoPhysique.PART_PENCHE); Input.action_release("gauche"); print("virage : %.2f mesuré, %.2f selon l'angle"%[lat,voulu]); ok("adhérence du virage juste",absf(lat-voulu)<.03)
-	PanneauMesures.choisir_calculs(self,120); await images(30); ok("120 calculs",Engine.physics_ticks_per_second==120 and physics_interpolation)
-	var f=b.mesure.fichier; r.mesures=false; await images(5); ok("éteint : plus de panneau, 60 calculs",b.mesure==null and Engine.physics_ticks_per_second==60 and not physics_interpolation)
+	PanneauMesures.choisir_calculs(120); await images(30); ok("120 calculs",Engine.physics_ticks_per_second==120 and physics_interpolation)
+	var f=b.mesure.fichier; r.mesures=false; await images(5); ok("éteint : plus de panneau, 60 calculs",b.mesure==null and Engine.physics_ticks_per_second==60 and physics_interpolation)
 	var T=FileAccess.get_file_as_string(f).strip_edges().split("\n"); var n=T[0].split(",").size(); print("%d lignes, %d colonnes"%[T.size()-1,n])
 	ok("fichier CSV complet",n==13 and T.size()>50 and Array(T).all(func(l): return l.split(",").size()==n)); quit()
 func tenue(kmh):
