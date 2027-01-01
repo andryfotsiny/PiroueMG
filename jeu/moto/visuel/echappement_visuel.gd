@@ -46,6 +46,13 @@ func installer(groupe: Node3D) -> void:
 	_monte = _assembler(_id)
 
 
+## Les pièces montées sur le scooter.
+func pieces() -> Array[MeshInstance3D]:
+	var montees: Array[MeshInstance3D] = []
+	montees.assign(_monte.find_children("*", "MeshInstance3D", true, false))
+	return montees
+
+
 ## Met l'échappement tout de suite, sans mouvement.
 func montrer(id: String) -> void:
 	if _monte == null:                               # le scooter n'est pas encore construit : installer() s'en servira

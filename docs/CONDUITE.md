@@ -349,3 +349,13 @@ Les places y sont en mètres du jeu, pas en GPS. Le bouton « Calculs » passe d
 - **S22, pendant une chute**, à 37–39 °C : avant C5A, 52 à 60 images/s (3 passages). Après, 54 à 59 sur 3 passages, et 41 à 42 sur un passage où le jeu
   était lent aussi sans chute (43) : sans doute la chaleur. Mesuré avant la correction ci-dessus.
 - Essai : `outils/essais/casse.gd`, avec `PARTIE=1` (murs) ou `2` (glissades).
+
+## Chutes, étape C5B : les rayures (1er janvier 2027)
+
+- Une trace tous les 90 cm de glisse, là où une pièce est presque au sol : carters et carénages à gauche, pot et carénages à droite. Un choc raye aussi.
+- Chute lente (8 km/h) : aucune. Glissade à 60 km/h : 9 à 17. À 105 km/h : 28 à 39. Jamais plus de 48 par balade.
+- Une trace coûte moins de 1 ms de calcul sur le PC, une seule fois. Préparer les pièces : environ 60 ms, au premier chargement seulement.
+- **Blocage corrigé** : sur S22, la première rayure arrêtait le jeu 1,1 s, le temps de préparer sa matière. Un grain de chaque matière est maintenant dessiné,
+  caché dans le scooter, pendant le chargement. Pire image ensuite : 42 et 44 ms, comme sans rayures (40 et 42).
+- **S22, à 37–40 °C** : pendant une glissade à 90 km/h, 54 et 59 images/s sans rayures, 50 et 55 avec. Après les chutes, avec 48 traces : 59 et 60, pareil.
+- Essai : `outils/essais/rayures.gd`, avec `IMAGES=1` pour les photos.

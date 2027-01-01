@@ -189,6 +189,15 @@ func choisir_reflets(reflets: bool, vivants: bool) -> void:
 	retroviseurs.actif = vivants
 
 
+## Ce qui peut toucher le sol, couché : carénages, guidon, selle, carters et échappement.
+func pieces_rayables() -> Array[MeshInstance3D]:
+	var modele := _direction.get_parent()
+	var pieces: Array[MeshInstance3D] = [_direction as MeshInstance3D]
+	for nom: String in ["Carenages", "Selle", "GroupeMoteur/Moteur", "GroupeMoteur/Transmission"]:
+		pieces.append(modele.get_node(nom))
+	return pieces + echappement.pieces()
+
+
 ## La couleur d'une matière du modèle.
 func couleur(matiere: String, sinon: Color) -> Color:
 	return aspect.couleur(matiere, sinon)

@@ -349,3 +349,6 @@
     Ces forces sont estimées. Cassé, il ne compte plus dans les chocs.
 179. **Les dégâts restent toute la balade**, et le scooter est neuf à la suivante. Ils ne changent pas la conduite.
 180. **Les éclats sont un seul dessin** (64 au plus, les plus vieux resservent), calculés sans Jolt. Le carénage garde sa forme.
+181. **Les rayures sont des bandes fines collées sur les pièces**, pas une image sur tout le scooter : 48 au plus, environ 400 triangles et 3 dessins. On lance un
+    rayon du sol (ou du mur) vers le scooter, et seule une pièce à moins de 11 cm est rayée. Elles partent à la balade suivante.
+182. **Toute nouvelle matière qui apparaît en roulant est dessinée une fois au chargement** (`_preparer` dans `casse_scooter.gd`). Sinon le téléphone se bloque ; le PC ne le montre pas.
