@@ -1,7 +1,7 @@
 class_name EcranChrono
 extends Control
 ## Ce que le joueur voit d'un chrono : le gros bouton, le temps en grand, et l'écart au passage d'une borne.
-## Il affiche seulement. Sert à la piste et à la RN7.
+## Il affiche seulement. La piste s'en sert en entier ; la RN7 a son temps dans bloc_chrono.gd, et garde le bouton et les messages.
 
 const HAUT := 100.0                      # px : sous le nom du lieu et le conseil
 const DUREE_ECART := 4.0                 # s

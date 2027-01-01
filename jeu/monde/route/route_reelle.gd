@@ -70,6 +70,7 @@ class Grille:
 ## Les chemins qui partent de la route. Rangés par cases : on ne regarde que ceux d'à côté.
 class Chemins:
 	const CASE := 20.0                   # m
+	var liste: Array = []                # [début, fin] de chaque morceau, pour la carte
 	var _cases := {}                     # case -> [début, fin, demi-largeur, sol]
 
 	func _init(morceaux: Dictionary) -> void:
@@ -79,6 +80,7 @@ class Chemins:
 				var a := Vector2(n[i + 2], -float(n[i + 3]))
 				var b := Vector2(n[i + 6], -float(n[i + 7]))
 				var demi := float(n[i + 1]) / 2.0
+				liste.append([a, b])
 				var zone := Rect2(a, Vector2.ZERO).expand(b).grow(demi)
 				for x in range(floori(zone.position.x / CASE), floori(zone.end.x / CASE) + 1):
 					for z in range(floori(zone.position.y / CASE), floori(zone.end.y / CASE) + 1):

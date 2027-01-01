@@ -11,6 +11,7 @@ enum Vibration { NON, PETITE, FORTE }
 enum Mouvement { NON, DOUX, FORT }
 enum Niveau { DEBUTANT, REALISTE }
 enum Herbe { NON, PEU, NORMALE }
+enum Carte { AUTO, COMPLETE, RONDE, NON }
 
 signal camera_changee                            # à part de « changed » : un curseur peut bouger sans tout refaire
 
@@ -34,6 +35,7 @@ const ECHELLE_BOUTONS := [0.85, 1.0, 1.3]
 const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourner à fond
 const COURBE_VOLANT := [1.45, 1.0, 0.7]          # sous 1 : il tourne plus dès le début du geste. À fond, c'est pareil
 const PART_HERBE := [0.0, 0.4, 1.0]
+const OPACITE_MIN := 0.15                        # les touches restent toujours un peu visibles
 const OUVERTURE_VUE := 8.0                       # degrés en plus ou en moins au bout du curseur
 
 @export var mode_graphique := Mode.NORMAL
@@ -44,6 +46,8 @@ const OUVERTURE_VUE := 8.0                       # degrés en plus ou en moins a
 @export_range(0.0, 1.0) var volume_vent := 1.0
 @export_range(0.0, 1.0) var volume_chocs := 1.0
 @export var taille_boutons := Taille.NORMAUX
+@export_range(0.0, 1.0) var transparence_boutons := 0.0     # 0 : normal, 1 : presque invisible
+@export var touches_cachees: Array[String] = []
 @export var gaucher := false                     # gaz à gauche, direction à droite
 @export var places: Dictionary[String, Vector2] = {}      # touche déplacée -> son milieu, en part de l'écran
 @export var tailles: Dictionary[String, float] = {}      # touche -> taille (1 = normale)
@@ -84,6 +88,8 @@ const OUVERTURE_VUE := 8.0                       # degrés en plus ou en moins a
 	set(v):
 		mesures = v
 		emit_changed()
+@export var carte := Carte.AUTO                  # auto : complète en balade, ronde pendant le chrono
+@export var montrer_images := true               # les images par seconde, en haut à droite
 @export var gyroscope := false                   # tourner en penchant le téléphone
 @export var sensibilite := Sensibilite.NORMALE
 @export var nom_pilote := NOM_PILOTE
@@ -124,6 +130,10 @@ func separer_freins() -> void:
 			tailles[nom] = tailles["frein"]
 	places.erase("frein")
 	tailles.erase("frein")
+
+
+func opacite_touches() -> float:
+	return lerpf(1.0, OPACITE_MIN, transparence_boutons)
 
 
 func commencer_essai(pieces: Array[String], piece: String) -> void:

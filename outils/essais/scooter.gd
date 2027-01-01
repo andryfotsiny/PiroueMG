@@ -64,11 +64,9 @@ func _feux(b) -> void:
 	var F=b.visuel.feux; var e=b.visuel.ecran; var a=func(): await create_timer(.1).timeout
 	_dire(F._matieres.size()==FeuxScooter.LAMPES.size(),"toutes les lampes sont dans le modele")
 	await a.call(); _dire(F.force("feu")==0.0 and F.force("ampoule")==0.0,"feux eteints au depart")
-	b._sur_appui("feux"); await a.call(); _dire(F.force("feu")>0.0 and F.force("feu_position")>0.0 and F.force("ampoule")==0.0,"position : devant et derriere, sans phare")
-	var doux=F.force("feu_stop"); _deux_freins(true); await a.call(); _dire(F.force("feu_stop")>doux*2.0,"le stop brille plus que le feu arriere")
-	_deux_freins(false); await a.call(); _dire(F.force("feu_stop")==doux,"frein lache : stop eteint")
-	b._sur_appui("feux"); await a.call(); var code=F.force("ampoule"); _dire(code>0.0 and not e.valeur("phare"),"code, voyant bleu eteint")
-	b._sur_appui("phare"); await a.call(); _dire(F.force("ampoule")>code and e.valeur("phare"),"plein phare, voyant bleu allume")
+	b._sur_appui("feux"); await a.call(); var code=F.force("ampoule"); _dire(code>0.0 and F.force("feu_position")>0.0 and F.force("feu")==0.0 and not e.valeur("phare"),"code : devant seulement, voyant bleu eteint")
+	_deux_freins(true); await a.call(); _dire(F.force("feu_stop")==1.0 and F.force("feu")==1.0,"on freine : l'arriere s'allume"); _deux_freins(false); await a.call(); _dire(F.force("feu_stop")==0.0,"frein lache : arriere eteint")
+	b._sur_appui("feux"); await a.call(); _dire(F.force("ampoule")>code and e.valeur("phare"),"plein phare, voyant bleu allume")
 	var r=ReglagesJoueur.actuels(); r.soir=true; await a.call(); _dire(F._faisceau.visible,"le soir, le phare eclaire la cour")
 	r.soir=false; await a.call(); _dire(not F._faisceau.visible,"le jour, pas de lumiere en plus")
 	for cote in ["gauche","droit"]:
@@ -82,7 +80,7 @@ func _feux(b) -> void:
 	_dire(fin>=4 and fin<=6 and bat[0]==fin,"le clignotant fait clic-clac, puis se tait : %d"%fin)
 	b._sur_appui("moteur"); await create_timer(1.5).timeout; _dire(F.force("ampoule")==0.0 and F.force("feu")==0.0,"moteur coupe : feux eteints")
 	_deux_freins(true); await a.call(); _dire(F.force("feu_stop")==1.0,"le stop marche sans moteur"); _deux_freins(false)
-	b._sur_appui("moteur"); await create_timer(1.5).timeout; b._sur_appui("feux"); await a.call(); _dire(F.feux==0,"troisieme position : eteint")
+	b._sur_appui("moteur"); await create_timer(1.5).timeout; b._sur_appui("feux"); await a.call(); _dire(F.feux==0,"troisieme appui : eteint")
 
 
 func _pilote(b) -> void:

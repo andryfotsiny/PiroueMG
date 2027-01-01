@@ -5,7 +5,8 @@ extends "res://modes/balade/balade.gd"
 const VOIE := 1.75                       # m à droite du milieu
 const LONGUEURS: Array[int] = [500, 300]
 const RECUL_DEPART := 0.95               # m : la roue avant est juste derrière la ligne
-const PLACE_CHOIX := Vector2(238, 84)
+const PLACE_CHOIX := Vector2(30, 112)    # sous la petite carte
+const ECART_BORNES := 100.0              # m entre deux ronds de la carte
 const PLACE_FEU := Vector3(5.2, 0.0, -9.0)
 const TOLERANCE_LIGNE := 0.1             # m : on peut serrer le frein et donner du gaz au rouge
 const DUREE_FAUX_DEPART := 2.0           # s avant de revenir au départ
@@ -13,6 +14,7 @@ const DUREE_BORNE := 2.5                 # s : le temps à une borne reste affic
 
 var piste: Piste3D
 var _mesures := ReglagesPiste.new()
+var _carte := CarteComplete.new()        # ici, une simple barre : la piste est toute droite
 var _choix: Button                       # 300 ou 500 m, à l'arrêt seulement
 var _bouton_feu: Button
 var _feu := FeuDepart.new()
@@ -68,7 +70,8 @@ func _reglages_du_lieu(_pieces: Array[String]) -> ReglagesMoto:
 
 
 func _afficher_lieu() -> void:
-	compteur.afficher_lieu("Piste d'essai, %d m" % int(_mesures.longueur))
+	compteur.afficher_lieu("" if _carte.visible else "Piste d'essai, %d m" % int(_mesures.longueur))
+	_carte.suivre(route.points[0].z - moto.position.z)
 
 
 func _ready() -> void:
@@ -81,7 +84,19 @@ func _ready() -> void:
 		_choix.add_theme_stylebox_override(etat, StyleMenu.boite(Color(StyleMenu.FOND, 0.75), 8))
 	compteur.add_child(_choix)
 	_nommer_choix()
+	compteur.add_child(_carte)
+	_carte.position = compteur.COIN + Vector2(10, 4)
+	_preparer_carte()
 	_creer_course()
+
+
+func _preparer_carte() -> void:
+	_carte.preparer("PISTE", PackedVector2Array([Vector2.ZERO, Vector2(_mesures.longueur, 0)]), _mesures.longueur, ECART_BORNES)
+
+
+func _appliquer_ecran() -> void:
+	super()
+	_carte.visible = ReglagesJoueur.actuels().carte != ReglagesJoueur.Carte.NON
 
 
 func _creer_course() -> void:
@@ -149,6 +164,7 @@ func _changer_longueur() -> void:
 	r.enregistrer()
 	route = _charger_route()
 	piste.construire(_mesures)
+	_preparer_carte()
 	_placer_au_depart()
 	camera.suivre(moto, 1.0)
 	_nommer_choix()
@@ -180,7 +196,7 @@ func _suivre_course(dt: float) -> void:
 			_faux_depart = DUREE_FAUX_DEPART
 		return
 	if _depart_donne:
-		compteur.afficher_aide("PARS !" if moteur.allume else "Appuie sur DÉMARRER")
+		compteur.afficher_aide("PARS !" if moteur.allume else "Appuie sur le bouton rouge pour démarrer")
 		if moto.vitesse <= 0.0:
 			_reaction += dt
 			return

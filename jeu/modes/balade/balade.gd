@@ -101,6 +101,7 @@ func _ready() -> void:
 	add_child(ralenti)
 	_installer_reflets()
 	_appliquer_choix()
+	boutons.resized.connect(_placer_cadran)
 	camera = CameraSuivi.new()
 	_regler_camera()
 	add_child(camera)
@@ -161,9 +162,15 @@ func _appliquer_choix() -> void:
 	reflets.allumer(r.effet("reflets"))
 	reflets.refaire()
 	_montrer_mesures(r.mesures)
+	_appliquer_ecran()
 	for morceau: MultiMeshInstance3D in get_tree().get_nodes_in_group(Paysage3D.HERBE):
 		Paysage3D.suivre_les_reglages(morceau)
 	_regler_la_vue()
+
+
+func _placer_cadran() -> void:
+	if boutons.seulement.is_empty():
+		compteur.placer_cadran(boutons.rectangles(), ReglagesJoueur.actuels().gaucher)
 
 
 func _regler_la_vue() -> void:
@@ -177,6 +184,17 @@ func _regler_la_vue() -> void:
 	camera.ouverture = r.ouverture_vue()
 	if get_tree().paused and not moto.a_terre:      # le changement se voit derrière le menu
 		camera.suivre(moto, 1.0)
+
+
+## Ce que les réglages changent à l'écran : les touches ont pu bouger.
+func _appliquer_ecran() -> void:
+	var r := ReglagesJoueur.actuels()
+	compteur.montrer_images(r.montrer_images)
+	boutons.appliquer_transparence()
+	boutons.queue_redraw()
+	if moteur != null and "moteur" in r.touches_cachees and not moto.a_terre:      # sans sa touche, il doit tourner tout seul
+		moteur.demarrer()
+	_placer_cadran()
 
 
 ## Option « Mesures » : elle s'allume et s'éteint aussi pendant la balade.
@@ -205,7 +223,6 @@ func _creer_moto() -> void:
 	moto = SCENE_MOTO.instantiate()
 	moto.reglages = Ameliorations.appliquer(_reglages_du_lieu(pieces), pieces)
 	(moto.get_node("Visuel") as MotoVisuel).echappement.montrer(Echappements.monte(pieces))
-	moto.vitesse_changee.connect(compteur.afficher_vitesse)
 	moto.distance_changee.connect(compteur.afficher_distance)
 	moto.distance_changee.connect(_montrer_total)
 	moto.tombee.connect(_faire_tomber_pilote)
@@ -343,6 +360,7 @@ func _peut_se_relever() -> bool:
 
 func _finir_chute() -> void:
 	_relever()
+	moteur.demarrer()                     # une chute le coupe : il repart tout seul
 	_compter_chute()
 
 
@@ -401,10 +419,10 @@ func _creer_menu() -> void:
 ## Pendant un essai : un bouton en haut, et la liste de ce qui est sur le scooter.
 func _creer_materiel() -> void:
 	var r := ReglagesJoueur.actuels()
-	var ouvrir := StyleMenu.bouton("ESSAI : MATÉRIEL (%d)" % r.pieces_essai.size(), _montrer_materiel, 236)
-	ouvrir.position = Vector2(238, 20)
+	var ouvrir := StyleMenu.bouton("ESSAI : MATÉRIEL (%d)" % r.pieces_essai.size(), _montrer_materiel, 200)
+	ouvrir.position = Vector2(462, 20)           # à droite de la carte et du chrono
 	ouvrir.custom_minimum_size.y = 56
-	ouvrir.add_theme_font_size_override("font_size", 19)
+	ouvrir.add_theme_font_size_override("font_size", 17)
 	for etat: String in ["normal", "hover"]:
 		ouvrir.add_theme_stylebox_override(etat, StyleMenu.boite(Color(StyleMenu.ROSE, 0.85), 10))
 	compteur.add_child(ouvrir)
@@ -438,6 +456,7 @@ func _cacher_l_ecran(oui: bool) -> void:
 		c.visible = not oui
 	if not oui:
 		_caches.clear()
+		_appliquer_ecran()
 
 
 func _mettre_en_pause(oui: bool) -> void:
@@ -479,12 +498,8 @@ func _sur_appui(action: String) -> void:
 		_clignoter(-1)
 	elif action == "cligno_droit":
 		_clignoter(1)
-	elif action == "feux":                           # éteints, position, phare, puis éteints
-		visuel.feux.feux = ((visuel.feux.feux + 1) % FeuxScooter.Feux.size()) as FeuxScooter.Feux
-		boutons.feux = visuel.feux.feux
-	elif action == "phare":
-		visuel.feux.plein = not visuel.feux.plein
-		boutons.plein_phare = visuel.feux.plein
+	elif action == "feux":
+		_changer_les_feux()
 	elif action == "moteur":
 		if moteur.allume:
 			moteur.couper()
@@ -494,6 +509,21 @@ func _sur_appui(action: String) -> void:
 		_appuyer_relever()
 	elif action == "pause":
 		_mettre_en_pause(true)
+
+
+## Un seul bouton : éteint, code, plein phare, puis éteint.
+func _changer_les_feux() -> void:
+	var lampes := visuel.feux
+	if lampes.feux == FeuxScooter.Feux.ETEINTS:
+		lampes.feux = FeuxScooter.Feux.PHARE
+		lampes.plein = false
+	elif not lampes.plein:
+		lampes.plein = true
+	else:
+		lampes.feux = FeuxScooter.Feux.ETEINTS
+		lampes.plein = false
+	boutons.feux = lampes.feux
+	boutons.plein_phare = lampes.plein
 
 
 ## Un deuxième appui du même côté éteint le clignotant.
@@ -610,7 +640,7 @@ func _physics_process(_dt: float) -> void:
 			boutons.montrer_seulement(_commandes_libres())
 	boutons.boule_possible = moto.boule_possible()
 	klaxon.appuyer(Input.is_action_pressed("klaxon") and not camera.libre)
-	compteur.afficher_aide("Tu es tombé" if moto.a_terre else "" if moteur.allume else "Appuie sur DÉMARRER")
+	compteur.afficher_aide("Tu es tombé" if moto.a_terre else "" if moteur.allume else "Appuie sur le bouton rouge pour démarrer")
 	if moto.a_terre:
 		moto.gaz = 0.0
 		moto.frein = false
@@ -656,6 +686,9 @@ func _process(dt: float) -> void:
 		camera.suivre(moto, 1.0 - exp(-3.0 * dt))
 	_attendre_pilote(dt)
 	terrain.suivre(moto.position)
+	compteur.cadran.montrer(moto.vitesse, moteur.tours, moto.recul or moto.vitesse < -0.05)
+	if compteur.cadran.feux != visuel.feux.feux_allumes():
+		compteur.cadran.allumer_feux(visuel.feux.feux_allumes())
 	_indice_route = route.plus_proche(moto.position, _indice_route - 5, _indice_route + 40)
 	_afficher_lieu()
 

@@ -3,7 +3,7 @@ extends VBoxContainer
 ## Les chiffres de test à l'écran, à gauche. On touche TEST pour les cacher ou les revoir : l'enregistrement continue.
 ## « Calculs » : 60 ou 120 calculs de conduite par seconde. À 120, le dessin glisse entre deux calculs.
 
-const LIEU := Vector2(30, 118)
+const LIEU := Vector2(370, 150)         # à droite de la carte et du frein
 const LARGEUR := 168.0
 
 var mesure: MesureConduite

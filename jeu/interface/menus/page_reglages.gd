@@ -149,12 +149,16 @@ func _conduite() -> void:
 
 func _commandes() -> void:
 	_choix("Taille des boutons", "La taille de tous les boutons à l'écran.", ["Petits", "Normaux", "Grands"], "taille_boutons")
-	var place := LigneReglage.new("Place des boutons", "Glisse chaque bouton où tu veux, et change sa taille.").avec_page("Ouvrir")
+	var clair := LigneReglage.new("Transparence des boutons", "0 % : normaux.\n100 % : presque invisibles. Ils marchent toujours.")
+	clair.avec_curseur(func() -> float: return _reglages.transparence_boutons)
+	clair.choisi.connect(func(v: float) -> void: _reglages.transparence_boutons = v)
+	_ajouter(clair)
+	var place := LigneReglage.new("Place des boutons", "Glisse chaque bouton où tu veux, change sa taille, montre-le ou cache-le.").avec_page("Ouvrir")
 	place.ouverte.connect(_placer_les_touches)
 	_ajouter(place)
 	var cote := _choix("Côté du gaz", "Le gaz sous ton pouce droit ou gauche. La direction passe de l'autre côté.", ["À droite", "À gauche"], "gaucher", false)
 	cote.choisi.connect(func(v: float) -> void: BoutonsTactiles.choisir_cote(_reglages, v > 0.5))
-	_choix("Tourner avec", "Volant : avec ton doigt.\nGyroscope : penche le téléphone comme un volant.", ["Volant", "Gyroscope"], "gyroscope")
+	_choix("Tourner avec", "Volant : avec ton doigt.\nGyroscope : penche le téléphone comme un volant. Le volant disparaît de l'écran.", ["Volant", "Gyroscope"], "gyroscope")
 	_choix("Sensibilité", "Douce : il tourne moins au début du geste.\nVive : un petit geste suffit.\nPour le volant et pour le gyroscope.",
 			["Douce", "Normale", "Vive"], "sensibilite")
 
@@ -165,6 +169,9 @@ func _graphismes() -> void:
 	qualite.au_choix = "Au choix"
 	qualite.choisi.connect(func(v: float) -> void: _reglages.choisir_mode(int(v)))
 	_choix("Moment", "Rouler le jour ou à la nuit tombante.", ["Jour", "Soir"], "soir")
+	_choix("Carte", "La carte de la route, en haut à gauche.\nAuto : toute la route en balade, et une carte ronde pendant le chrono.",
+			["Auto", "Complète", "Ronde", "Non"], "carte")
+	_choix("Images par seconde", "Le nombre d'images par seconde, en haut à droite pendant que tu roules.", NON_OUI, "montrer_images")
 	var herbe := LigneReglage.new("Herbe", "L'herbe au bord de la route.\nMoins d'herbe : moins de travail pour le téléphone.")
 	herbe.avec_choix(["Non", "Peu", "Normale"], func() -> int: return _reglages.herbe_du_mode())
 	herbe.choisi.connect(func(v: float) -> void: _reglages.changer_herbe(int(v) as ReglagesJoueur.Herbe))
@@ -251,12 +258,13 @@ func _demander_remettre() -> void:
 		"Caméra": _copier(neufs, ["angle_de_vue", "distance_camera", "hauteur_camera", "mouvement_camera", "vibration"])
 		"Conduite": _copier(neufs, ["niveau", "avec_abs", "ralenti", "mesures"])
 		"Commandes":
-			_copier(neufs, ["taille_boutons", "gaucher", "gyroscope", "sensibilite"])
+			_copier(neufs, ["taille_boutons", "transparence_boutons", "gaucher", "gyroscope", "sensibilite"])
+			_reglages.touches_cachees.clear()
 			_reglages.places.clear()
 			_reglages.tailles.clear()
 		"Graphismes":
 			_reglages.effets.clear()
-			_copier(neufs, ["soir", "herbe"])
+			_copier(neufs, ["soir", "herbe", "carte", "montrer_images"])
 			_reglages.choisir_mode(neufs.mode_graphique)
 		"Son": _copier(neufs, ["volume", "volume_moteur", "volume_vent", "volume_chocs"])
 	_changer()

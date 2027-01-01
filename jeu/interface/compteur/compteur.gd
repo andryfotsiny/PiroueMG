@@ -1,50 +1,49 @@
 class_name Compteur
 extends CanvasLayer
-## Affiche la vitesse, la distance parcourue, le nom de l'endroit et le nombre d'images par seconde.
+## L'affichage en roulant : le cadran rond, le nom de l'endroit, un conseil, la prochaine borne et les images par seconde.
+## Les cartes et le chrono sont ajoutés par chaque lieu.
 
-var _vitesse: Label
-var _distance: Label
-var _nature: Label
-var _images: Label
-var _aide: Label
+const COIN := Vector2(24, 22)            # la place des cartes, en haut à gauche
+const HAUT_AIDE := 66.0
+const HAUT_AIDE_BORNE := 106.0           # plus bas quand une borne est affichée
+
+var cadran := Cadran.new()
+var _distance := cadran.distance
+var _nature := _large(30, 20.0)
+var _aide := _large(28, HAUT_AIDE)
+var _borne := _large(44, 10.0)
+var _nom_borne := _large(24, 62.0, StyleCompteur.JAUNE)
+var _images := _large(22, 22.0)
 
 
 func _ready() -> void:
-	_vitesse = _etiquette(44)
-	_vitesse.position = Vector2(30, 20)
-	_distance = _etiquette(30)
-	_distance.position = Vector2(30, 78)
-	_nature = _etiquette(30)
-	_nature.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)   # toute la largeur, texte centré
-	_nature.offset_top = 20
-	_nature.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_aide = _etiquette(28)
-	_aide.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_aide.offset_top = 66
-	_aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_images = _etiquette(22)
-	_images.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_images.offset_top = 24
+	add_child(cadran)
+	for l: Label in [_nature, _aide, _borne, _nom_borne, _images]:
+		add_child(l)
 	_images.offset_right = -30
 	_images.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
 func _process(_dt: float) -> void:
-	_images.text = "%d images/s" % int(Engine.get_frames_per_second())
+	if _images.visible:
+		_images.text = "%d images/s" % int(Engine.get_frames_per_second())
 
 
-func _etiquette(taille: int) -> Label:
-	var l := Label.new()
-	l.add_theme_font_size_override("font_size", taille)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 8)
-	add_child(l)
+## Sur toute la largeur, texte au milieu.
+func _large(taille: int, haut: float, couleur := StyleCompteur.BLANC) -> Label:
+	var l := StyleCompteur.etiquette(taille, couleur, HORIZONTAL_ALIGNMENT_CENTER)
+	l.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	l.offset_top = haut
 	return l
 
 
-func afficher_vitesse(metres_par_seconde: float) -> void:
-	var recule := "  R" if metres_par_seconde < -0.05 else ""
-	_vitesse.text = "%d km/h%s" % [roundi(absf(metres_par_seconde) * 3.6), recule]
+func montrer_images(oui: bool) -> void:
+	_images.visible = oui
+
+
+## Le cadran se met à côté du gaz, sans cacher une touche.
+func placer_cadran(touches: Array[Rect2], gaz_a_gauche: bool) -> void:
+	cadran.position = Cadran.chercher_place(get_viewport().get_visible_rect().size, touches, gaz_a_gauche)
 
 
 func afficher_distance(metres: float) -> void:
@@ -58,6 +57,13 @@ func afficher_aide(texte: String) -> void:
 
 func afficher_lieu(nom: String) -> void:
 	_nature.text = nom
+
+
+## Ce qui vient : « 627 M », « KILOMÈTRE 4 ». Vide = rien.
+func afficher_borne(metres: float, nom: String) -> void:
+	_borne.text = "" if nom == "" else "%d M" % ceili(maxf(metres, 0.0))
+	_nom_borne.text = nom
+	_aide.offset_top = HAUT_AIDE if nom == "" else HAUT_AIDE_BORNE
 
 
 func afficher_nature(est_reel: bool, source: String) -> void:

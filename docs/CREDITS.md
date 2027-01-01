@@ -37,3 +37,7 @@ Blender 5.3.1 (blender.org), gratuit, licence GPL. Il sert à construire le scoo
 - Tracé : © les contributeurs d'OpenStreetMap, licence ODbL (openstreetmap.org/copyright). Affiché dans le jeu.
 - Hauteurs : Copernicus DEM GLO-30, © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni dans le cadre de COPERNICUS par
   l'Union européenne et l'ESA ; tous droits réservés.
+
+## Police
+
+- Barlow Condensed (SemiBold Italic), © 2017 The Barlow Project Authors, licence SIL OFL 1.1. Source : github.com/google/fonts. Licence dans `jeu/interface/polices/`.

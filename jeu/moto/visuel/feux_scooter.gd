@@ -6,6 +6,7 @@ extends Node
 ## Seul le phare éclaire vraiment la cour, et seulement le soir. Mesuré sur le S22 : trois petites lumières de plus,
 ## pour le feu arrière et les clignotants, faisaient tomber le jeu à 30 images/s.
 ## Comme dans le manuel : les feux demandent le moteur, le stop et les clignotants non.
+## À l'arrière, la lampe s'allume seulement quand on freine (choix de Michel, plus simple que le vrai).
 
 enum Feux { ETEINTS, POSITION, PHARE }             # l'interrupteur à droite du guidon
 
@@ -117,8 +118,8 @@ func actualiser() -> void:
 	_allumer("phare", (0.6 if plein else 0.35) if phare else 0.0)
 	_allumer("ampoule", (1.0 if plein else 0.7) if phare else 0.0)
 	_allumer("feu_position", 0.8 if allumes else 0.0)
-	_allumer("feu", 1.0 if stop else 0.35 if allumes else 0.0)
-	_allumer("feu_stop", 1.0 if stop else 0.25 if allumes else 0.0)
+	_allumer("feu", 1.0 if stop else 0.0)
+	_allumer("feu_stop", 1.0 if stop else 0.0)
 	for cote: int in [-1, 1]:
 		for bout: String in ["avant", "arriere"]:
 			_allumer("cligno_%s_%s" % [bout, "gauche" if cote < 0 else "droit"], 1.0 if clignotant == cote and eclat else 0.0)

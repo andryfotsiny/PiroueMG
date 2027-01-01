@@ -5,12 +5,16 @@ extends "res://modes/balade/balade.gd"
 const TROP_LOIN := 150.0                 # m : au-delà, le scooter revient sur la route
 const VUE_LOIN := 13000.0                # m : on voit les montagnes
 const BRUME := 0.00016
+const KILOMETRES := 5
 const AU_DEPART := 5.0                   # m : le bouton CHRONO n'est visible que là, à l'arrêt
 
 var rn7: RouteReelle
 var route_3d: RouteReelle3D
 var chrono := ChronoRoute.new()
 var _ecran: EcranChrono
+var _bloc := BlocChrono.new()
+var _carte := CarteComplete.new()
+var _carte_ronde := CarteRonde.new()
 var _fiche := FicheRoute.new()
 
 
@@ -59,6 +63,7 @@ func _ready() -> void:
 	compteur.add_child(credit)
 	_ecran = EcranChrono.new("CHRONO", _lancer_chrono)
 	compteur.add_child(_ecran)
+	_creer_cartes()
 	moto.tombee.connect(chrono.compter_chute)
 	add_child(_fiche)
 	_fiche.fermee.connect(func() -> void: get_tree().paused = false)
@@ -69,13 +74,74 @@ func _ready() -> void:
 			get_tree().change_scene_to_file(GARAGE))
 
 
+func _creer_cartes() -> void:
+	var longueur := (rn7.arrivee - rn7.depart) * rn7.pas
+	var points := PackedVector2Array()
+	for p in rn7.points:
+		points.append(Vector2(p.x, p.z))
+	_carte.preparer("RN7", points.slice(rn7.depart, rn7.arrivee + 1), longueur, ChronoRoute.KILOMETRE)
+	_carte.position = compteur.COIN + Vector2(10, 4)
+	var bornes: Dictionary[int, float] = {}
+	for k in range(1, KILOMETRES + 1):
+		bornes[k] = _fin_du_kilometre(k)
+	_carte_ronde.preparer(points, rn7.pas, rn7.depart, bornes, rn7.chemins.liste)
+	_carte_ronde.position = compteur.COIN
+	for c: Control in [_carte, _carte_ronde, _bloc]:
+		compteur.add_child(c)
+		compteur.move_child(c, 0)                    # sous les touches
+	_choisir_carte()
+
+
+## La route fait 5 001 m : le dernier kilomètre va jusqu'au bout.
+func _fin_du_kilometre(k: int) -> float:
+	return k * ChronoRoute.KILOMETRE if k < KILOMETRES else (rn7.arrivee - rn7.depart) * rn7.pas
+
+
+func _appliquer_ecran() -> void:
+	super()
+	if _ecran != null:
+		_choisir_carte()
+
+
+## Auto : toute la route en balade, la carte ronde pendant le chrono.
+func _choisir_carte() -> void:
+	var choix := ReglagesJoueur.actuels().carte
+	if choix == ReglagesJoueur.Carte.AUTO:
+		choix = ReglagesJoueur.Carte.RONDE if _bloc.visible else ReglagesJoueur.Carte.COMPLETE
+	_carte.visible = choix == ReglagesJoueur.Carte.COMPLETE
+	_carte_ronde.visible = choix == ReglagesJoueur.Carte.RONDE
+	var coin: Vector2 = compteur.COIN
+	_bloc.position = coin + (Vector2(2.0 * CarteRonde.RAYON + 24.0, 0) if _carte_ronde.visible else Vector2(12, 124) if _carte.visible else Vector2(12, 0))
+	_afficher_lieu()
+
+
+func _suivre_sur_la_carte() -> void:
+	var metres := _metres_faits()
+	var k := clampi(floori(metres / ChronoRoute.KILOMETRE) + 1, 1, KILOMETRES)
+	if _carte.visible:
+		_carte.suivre(metres)
+	elif _carte_ronde.visible:
+		_carte_ronde.suivre(Vector2(moto.position.x, moto.position.z), moto.cap, metres, _fin_du_kilometre(k))
+	if _bloc.visible and chrono.etat != ChronoRoute.Etat.FINI:
+		compteur.afficher_borne(_fin_du_kilometre(k) - metres, "KILOMÈTRE %d" % k if k < KILOMETRES else "ARRIVÉE")
+	else:
+		compteur.afficher_borne(0.0, "")
+
+
+func _effacer_chrono() -> void:
+	_ecran.effacer()
+	_bloc.effacer()
+	_choisir_carte()
+
+
 ## Le scooter se place, le moteur démarre. Le temps partira quand il roulera.
 func _lancer_chrono() -> void:
 	_placer_au_depart()
 	camera.suivre(moto, 1.0)
 	moteur.demarrer()
 	chrono.preparer((rn7.arrivee - rn7.depart) * rn7.pas)
-	_ecran.temps.text = ChronoRoute.ecrire(0.0)
+	_bloc.commencer()
+	_choisir_carte()
 
 
 ## Revenir au départ arrête le chrono.
@@ -83,7 +149,7 @@ func _placer_au_depart() -> void:
 	super()
 	chrono.etat = ChronoRoute.Etat.ATTENTE
 	if _ecran != null:
-		_ecran.effacer()
+		_effacer_chrono()
 
 
 func _fenetre_ouverte() -> CanvasLayer:
@@ -109,10 +175,10 @@ func _suivre_chrono(dt: float) -> void:
 	if chrono.avancer(dt, _metres_faits(), moto.vitesse, moto.aide):
 		_annoncer_passage()
 	if chrono.coupe:
-		_ecran.effacer()
+		_effacer_chrono()
 		_ecran.annoncer("Raccourci : le temps ne compte pas", StyleMenu.ROUGE)
 		return
-	_ecran.temps.text = ChronoRoute.ecrire(chrono.temps)
+	_bloc.avancer(_metres_faits() / chrono.longueur, ChronoRoute.ecrire(chrono.temps))
 	if chrono.etat == ChronoRoute.Etat.PRET and moteur.allume:
 		compteur.afficher_aide("Le temps part quand tu roules")
 
@@ -125,12 +191,11 @@ func _niveau_du_chrono() -> int:
 func _annoncer_passage() -> void:
 	var n := chrono.passages.size()
 	var record: Dictionary = ReglagesJoueur.actuels().records_rn7.get(_niveau_du_chrono(), {})
-	var texte := "km %d : %s" % [n, ChronoRoute.ecrire(chrono.passages[-1])]
 	if record.is_empty():
-		_ecran.annoncer(texte)
+		_bloc.passer("KM %d" % n, ChronoRoute.ecrire(chrono.passages[-1]))
 		return
 	var ecart: float = chrono.passages[-1] - float(record["passages"][n - 1])
-	_ecran.annoncer("%s   %s" % [texte, ChronoRoute.ecrire_ecart(ecart)], StyleMenu.ROUGE if ecart > 0.0 else StyleMenu.VERT)
+	_bloc.passer("KM %d" % n, ChronoRoute.ecrire_ecart(ecart), BlocChrono.MOINS_BIEN if ecart > 0.0 else BlocChrono.MIEUX)
 
 
 func _montrer_resultat() -> void:
@@ -138,7 +203,7 @@ func _montrer_resultat() -> void:
 	var niveau := _niveau_du_chrono()
 	var resultat := chrono.resume(r.pieces_en_route())
 	chrono.etat = ChronoRoute.Etat.ATTENTE
-	_ecran.effacer()
+	_effacer_chrono()
 	boutons.relacher()
 	_garder_distance()
 	get_tree().paused = true
@@ -156,8 +221,9 @@ func kilometre() -> float:
 	return (_indice_route - rn7.depart) * rn7.pas / 1000.0
 
 
+## Le nom du lieu est déjà sur la carte complète ; pendant le chrono, sa place sert à la prochaine borne.
 func _afficher_lieu() -> void:
-	compteur.afficher_lieu(("RN7, km %.1f sur 5" % clampf(kilometre(), 0.0, 5.0)).replace(".", ","))
+	compteur.afficher_lieu("" if _carte.visible or _bloc.visible else ("RN7, km %.1f sur 5" % clampf(kilometre(), 0.0, 5.0)).replace(".", ","))
 
 
 func _physics_process(dt: float) -> void:
@@ -175,3 +241,4 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	super(dt)
 	route_3d.suivre(moto.position)
+	_suivre_sur_la_carte()

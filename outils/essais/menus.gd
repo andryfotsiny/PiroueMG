@@ -60,7 +60,7 @@ func suite():
 		if current_scene!=null and current_scene.get("moto")!=null: break
 		await att(.1)
 	await att(1.0); var b=current_scene; ok("balade lancee",b!=null and b.get("moto")!=null)
-	var R=b.boutons._rectangles(); ok("gaz a gauche",R["gaz"].position.x<200 and R["recul"].end.x<=R["volant"].position.x)
+	var R=b.boutons._rectangles(); ok("gaz a gauche",R["gaz"].position.x<200 and R["recul"].end.x<=R["klaxon"].position.x and not R.has("volant"))
 	var dedans=true
 	for k in R:
 		dedans=dedans and root.get_visible_rect().encloses(R[k])
@@ -82,20 +82,19 @@ func doigt(i,p,on):
 	var ev=InputEventScreenTouch.new(); ev.index=i; ev.pressed=on; ev.position=p; root.push_input(ev); await att(.08)
 func freins(b):          # deux leviers separes : un doigt chacun, comme sur le vrai guidon
 	var T=b.boutons; var m=b.moto; var ar=T.rectangle("frein_arriere").get_center(); var av=T.rectangle("frein_avant").get_center()
-	await doigt(1,ar,true); ok("frein gauche : arriere seul",m.frein_arriere and not m.frein_avant)
+	await doigt(1,ar,true); ok("frein arriere seul",m.frein_arriere and not m.frein_avant)
 	await doigt(2,av,true); ok("deux doigts : les deux freins",m.frein_arriere and m.frein_avant)
-	await doigt(1,ar,false); ok("frein droit : avant seul",m.frein_avant and not m.frein_arriere)
+	await doigt(1,ar,false); ok("frein avant seul",m.frein_avant and not m.frein_arriere)
 	await doigt(2,av,false); ok("freins laches",not m.frein)
-	var r=ReglagesJoueur.actuels(); var t0=r.taille_boutons; var g0=r.gaucher; var bien=true
+	var r=ReglagesJoueur.actuels(); var t0=r.taille_boutons; var g0=r.gaucher; var bien=true; var gy=r.gyroscope; r.gyroscope=false
 	for cote in [false,true]:
 		for t in 3:
 			r.gaucher=cote; r.taille_boutons=t; var R=T._rectangles()
-			var mal=T.collees() or R["frein_arriere"].end.x>T.size.x*.5 or R["frein_avant"].position.x<T.size.x*.5 or R["frein_avant"].end.y>T.size.y*.6
+			var gaz=R["gaz"].get_center(); var mal=T.collees() or R["frein_avant"].end.y>=R["frein_arriere"].position.y or R["frein_arriere"].end.y>=R["recul"].position.y or absf(R["frein_avant"].get_center().x-gaz.x)>T.size.y*.27
 			for k in R: mal=mal or not root.get_visible_rect().encloses(R[k])
 			if mal: print("mal place : gaucher ",cote," taille ",t); bien=false
 	r.gaucher=false; r.taille_boutons=1
-	var miroir=func(): var a=T.rectangle("frein_arriere").get_center(); var c=T.rectangle("frein_avant").get_center(); return absf(a.x+c.x-T.size.x)<1.0 and absf(a.y-c.y)<1.0
-	ok("frein avant en face du frein arriere",miroir.call()); r.places["frein_arriere"]=Vector2(.2,.3); ok("en face aussi quand l'arriere est deplace",miroir.call()); r.places.erase("frein_arriere")
-	r.taille_boutons=t0; r.gaucher=g0; ok("freins en haut, arriere a gauche, avant a droite",bien)
+	var av0=T.rectangle("frein_avant"); r.places["frein_arriere"]=Vector2(.2,.3); ok("deplacer un frein ne bouge pas l'autre",T.rectangle("frein_avant")==av0); r.places.erase("frein_arriere")
+	r.taille_boutons=t0; r.gaucher=g0; r.gyroscope=gy; ok("a cote du gaz : frein avant, frein arriere, marche arriere",bien)
 	var v=ReglagesJoueur.new(); v.places["frein"]=Vector2(.2,.3); v.tailles["frein"]=1.12; v.separer_freins()
 	ok("ancien FREIN a gauche : devient l'arriere",v.places=={"frein_arriere":Vector2(.2,.3)} and v.tailles=={"frein_arriere":1.12})

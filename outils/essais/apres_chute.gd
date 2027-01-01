@@ -59,7 +59,7 @@ func suite():
 	ok("sans appuyer, il se relève seul en moins de 13,5 s",V.all(func(x): return x.t<13.5 and x.t>3.5)); ok("les touches reviennent",b.boutons._rectangles().keys()==toutes)
 	# appuyer en pleine glissade
 	await poser(1000,105); m.inclinaison=.4; m.tomber(); b.boutons.appui.emit("relever"); ok("trop tôt : rien",m.a_terre); var x=await suivre("bouton en glissade",1.2)
-	ok("deux appuis en pleine glissade : sur la route, arrêté, moteur coupé",x.t<1.4 and not m.a_terre and m.vitesse==0 and b.rn7.eloignement(m.position)<3 and not b.moteur.allume and not P.tombe() and not c.pilote_tombe.is_valid())
+	ok("deux appuis en pleine glissade : sur la route, arrêté, moteur en marche",x.t<1.4 and not m.a_terre and m.vitesse==0 and b.rn7.eloignement(m.position)<3 and b.moteur.allume and not P.tombe() and not c.pilote_tombe.is_valid())
 	await process_frame; ok("la caméra est revenue derrière",c.global_position.distance_to(m.position)<8)
 	b.set_physics_process(true); await poser(120,0); m.tomber(); await create_timer(1.2).timeout; b.boutons.appui.emit("relever"); await create_timer(5.0).timeout
 	ok("dans une descente : il reste à l'arrêt après Relever",m.vitesse==0 and absf(m.pente)>.005); print("  pente : ",snappedf(m.pente*100,.1)," %")

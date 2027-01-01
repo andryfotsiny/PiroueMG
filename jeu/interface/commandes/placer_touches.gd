@@ -1,14 +1,15 @@
 class_name PlacerTouches
 extends ColorRect
-## Page où le joueur place ses touches : on les glisse avec le doigt, et on les agrandit ou les réduit.
-## Les places sont gardées dans ReglagesJoueur (places et tailles).
+## Page où le joueur place ses touches : on les glisse avec le doigt, on les agrandit, on les réduit ou on les cache.
+## Tout est gardé dans ReglagesJoueur (places, tailles et touches_cachees). « Tout remettre » revient au début.
 
 signal ferme
 
 const TAILLE_MIN := 0.6
 const TAILLE_MAX := 1.8
 const PAS_TAILLE := 1.12
-const AIDE := "Glisse une touche pour la déplacer. Touche-la, puis choisis sa taille."
+const AIDE := "Glisse une touche pour la déplacer.\nTouche-la, puis choisis sa taille, ou cache-la."
+const OBLIGEE := "Cette touche reste toujours à l'écran."
 const COLLEES := "Attention : deux touches se touchent."
 
 var touches := BoutonsTactiles.new()
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	colonne.add_child(_aide)
 	for noms: Array in [[["Plus petit", _changer_taille.bind(1.0 / PAS_TAILLE)], ["Plus grand", _changer_taille.bind(PAS_TAILLE)]],
+			[["Cacher / Montrer", _cacher]],
 			[["Tout remettre", _remettre], ["Terminé", fermer]]]:
 		var ligne := HBoxContainer.new()
 		ligne.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -45,7 +47,7 @@ func _ready() -> void:
 		ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		colonne.add_child(ligne)
 		for b: Array in noms:
-			ligne.add_child(StyleMenu.bouton(b[0], b[1], 210))
+			ligne.add_child(StyleMenu.bouton(b[0], b[1], 210 if noms.size() > 1 else 434))
 	_verifier()
 
 
@@ -85,7 +87,21 @@ func _changer_taille(rapport: float) -> void:
 	_verifier()
 
 
+func _cacher() -> void:
+	var nom := touches.choisie
+	if nom == "" or nom in BoutonsTactiles.TOUJOURS:
+		_aide.text = "Touche d'abord une touche." if nom == "" else OBLIGEE
+		return
+	if nom in _reglages.touches_cachees:
+		_reglages.touches_cachees.erase(nom)
+	else:
+		_reglages.touches_cachees.append(nom)
+	_reglages.enregistrer()
+	_verifier()
+
+
 func _remettre() -> void:
+	_reglages.touches_cachees.clear()
 	_reglages.places.clear()
 	_reglages.tailles.clear()
 	touches.choisie = ""

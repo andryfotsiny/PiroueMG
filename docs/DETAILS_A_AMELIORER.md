@@ -137,3 +137,5 @@ Aucune demande pour l'instant : on construit d'abord avec la vidéo.
 - **Casse** : les limites de chaque pièce sont estimées. Les formes des chocs sont simples, donc une pièce voisine peut partir à la place de celle qui touche. Le support du phare reste nu quand la tête est partie.
 - **Écran 120 Hz** (plus tard) : sur S22, 66 à 77 images/s en Équilibré, 94 à 105 en Fluide ; Beau pas mesuré. Le scooter ne bouge que 60 fois par seconde, sauf avec « Calculs : 120 ». À faire : des positions calculées entre deux, tout le temps, puis revoir conduite et chutes.
 - **Sols** : les six tableaux de valeurs sont estimés. Pas de traces dans le sable ni dans la boue, et les roues ne s'enfoncent pas. Les bruits des sols sont fabriqués, pas enregistrés. Ni boue qui gicle, ni cailloux qui volent. Gravier et sable de la piste : la même image que la terre, avec une autre couleur.
+- **Cadran rond** : la zone rouge (8 000 tours) et le maximum (9 000) sont estimés. Le vrai régime maximum du G6 est inconnu.
+- **Affichage** : images par seconde pas encore mesurées sur S22.

@@ -248,7 +248,7 @@ Au moment de la chute, un objet de 128 kg (`moto/physique/scooter_tombe.gd`) pre
 - Il garde sa vitesse et son angle, se couche, glisse, tourne et tape les murs. Dans un mur de face, l'arrière se lève.
 - **Frottement** : goudron 0,45, terre 0,70 (estimés). Pour le goudron, un tableau qui rassemble plusieurs essais donne de 0,26 à 0,61 ; je n'ai pas lu les études elles-mêmes (SAE 840250, 961017). Pour la terre, aucun chiffre trouvé.
 - À 60 km/h, il s'arrête en 26 m sur le goudron et 18 m sur la terre. À 105 km/h : 67 m, relevé après 6,6 s.
-- Le moteur cale. Il faut appuyer sur DÉMARRER après une chute.
+- Le moteur cale, puis il repart tout seul quand le pilote est de nouveau assis.
 - **Pilote et scooter** : la tête, la poitrine et le bassin touchent le scooter après 0,5 s, dès qu'ils en sont sortis. Les bras et les jambes le traversent : coincés dessous, ils se tordaient.
 - 70 chutes au hasard : aucun mur traversé, jamais sous la route. Pilote : 66 propres, 4 avec un membre trop plié un moment ; étirement au plus 8 cm, un instant.
 - **S22, au même endroit dans le village** : 42 images/s debout, 42 tombé, avec l'ancien petit écran. Mesure plus juste dans C3B : une chute coûte un peu.

@@ -14,7 +14,6 @@ const TOUCHES := {
 	"cligno_droit": [KEY_L],
 	"moteur": [KEY_E],
 	"feux": [KEY_F],
-	"phare": [KEY_G],
 	"klaxon": [KEY_H],
 	"boule": [KEY_B],
 	"relever": [KEY_ENTER, KEY_KP_ENTER],

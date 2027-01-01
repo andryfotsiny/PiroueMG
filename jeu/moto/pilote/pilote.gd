@@ -20,7 +20,8 @@ const PENCHE_ARRET := 2.5                            # le scooter penche un peu 
 const POUSSEE := 0.25
 const LEVEE := 0.07
 # Mains
-const POIGNET_GAZ := 35.0
+const POIGNET_GAZ := 25.0                            # degrés, plein gaz
+const RAPIDITE_POIGNET := 4.0                        # la main suit le gaz en douceur : un doigt qui tremble ne se voit pas
 const DOIGTS_FERMES := [58.0, 72.0, 42.0]
 const DOIGTS_LEVIER := [-28.0, 12.0, 20.0]            # deux doigts tendus vers le levier ...
 const DOIGTS_FREIN := [-20.0, 32.0, 36.0]             # ... puis serrés
@@ -39,7 +40,7 @@ var bequille := 0.0                                  # 1 : le scooter repose sur
 var guidon := Transform3D.IDENTITY
 
 var _fiche := MotoChoisie.fiche                      # où il s'assoit, pose ses pieds et tient le guidon
-var _g := {"gaz": 0.0, "frein": 0.0, "arret": 1.0, "recul": 0.0, "virage": 0.0, "main_l": 0.0, "main_r": 0.0}
+var _g := {"gaz": 0.0, "poignet": 0.0, "frein": 0.0, "arret": 1.0, "recul": 0.0, "virage": 0.0, "main_l": 0.0, "main_r": 0.0}
 var _pieds: Array[float] = [1.0, 0.0]                # 0 sur le plancher, 1 au sol
 var _pas := 0.0                                      # mètres reculés
 var _temps := 0.0
@@ -183,6 +184,7 @@ func _process(dt: float) -> void:
 	_arrete = absf(vitesse) < (0.7 if _arrete else 0.35)
 	var pousse := recul and vitesse <= 0.05 or vitesse < -0.05
 	_vers("gaz", gaz if vitesse > 0.3 else 0.0, 5.0, dt)
+	_vers("poignet", gaz, RAPIDITE_POIGNET, dt)
 	_vers("frein", clampf(leviers.x + 0.4 * leviers.y, 0.0, 1.0), 9.0, dt)
 	_vers("main_r", 1.0 if leviers.x > 0.0 else 0.0, 9.0, dt)
 	_vers("main_l", 1.0 if leviers.y > 0.0 else 0.0, 9.0, dt)
@@ -299,7 +301,7 @@ func _poser_mains() -> void:
 		var serre: float = _g["main" + c]
 		var tourne := guidon.basis
 		if s > 0.0:                                                     # la poignée de gaz tourne avec le poignet
-			tourne = tourne * Basis(Vector3.RIGHT, deg_to_rad(POIGNET_GAZ) * gaz)
+			tourne = tourne * Basis(Vector3.RIGHT, deg_to_rad(POIGNET_GAZ) * _g["poignet"])
 		var doigts := Vector3(0, -0.30, -0.95).normalized()
 		var pouce := Vector3(-s, 0, 0)
 		var voulu := tourne * Basis(doigts, pouce, doigts.cross(pouce))
