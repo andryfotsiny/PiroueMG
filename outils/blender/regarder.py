@@ -1,6 +1,6 @@
-"""Ouvre Blender et montre la construction de la cour, des échappements ou du paysage, pièce par pièce, avec une phrase d'explication.
+"""Ouvre Blender et montre la construction de la cour, des échappements, des rétroviseurs ou du paysage, pièce par pièce, avec une phrase d'explication.
 
-    blender --factory-startup --python outils/blender/regarder.py -- --partie facade|pignon|portes|passage|maison|garage|murs|echappement|paysage [--captures dossier] [--vite]
+    blender --factory-startup --python outils/blender/regarder.py -- --partie facade|pignon|portes|passage|maison|garage|murs|echappement|paysage|retroviseurs [--captures dossier] [--vite]
 
 Il n'y a rien à toucher. À la fin, le modèle reste ouvert : on peut tourner autour avec la molette appuyée.
 Ce fichier n'enregistre rien dans le jeu : ce sont les fichiers creer_*.py qui créent les modèles.
@@ -17,6 +17,7 @@ import creer_echappements as echappements
 import creer_facade as facade
 import creer_garage as garage
 import creer_maison_a as maison_a
+import creer_moto as moto
 import creer_passage as passage
 import creer_paysage as paysage
 import creer_pignon as pignon
@@ -26,7 +27,8 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 CAPTURES = Path(ARGS[ARGS.index("--captures") + 1]) if "--captures" in ARGS else None
 VITE = "--vite" in ARGS
 PARTIES = {"garage": (garage, garage.etapes_garage), "murs": (garage, garage.etapes_murs), "maison": (maison_a, maison_a.etapes), "facade": (facade, facade.etapes), "pignon": (pignon, pignon.etapes),
-           "portes": (passage, passage.etapes_portes), "passage": (passage, passage.etapes_passage), "echappement": (echappements, echappements.etapes), "paysage": (paysage, paysage.etapes)}
+           "portes": (passage, passage.etapes_portes), "passage": (passage, passage.etapes_passage), "echappement": (echappements, echappements.etapes), "paysage": (paysage, paysage.etapes),
+           "retroviseurs": (moto, moto.etapes)}
 MODULE, ETAPES = PARTIES[ARGS[ARGS.index("--partie") + 1] if "--partie" in ARGS else "facade"]
 IMAGE = 0.04                             # s entre deux mouvements
 POSE = 1.0 if VITE else 5.0              # s d'arrêt à la fin d'une étape

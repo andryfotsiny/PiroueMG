@@ -125,3 +125,4 @@ Aucune demande pour l'instant : on construit d'abord avec la vidéo.
 - Chute : les bras et les jambes du pilote passent à travers le scooter. Bruits de choc fabriqués par calcul : à remplacer par de vrais. Bruits de glisse et de
   béquille calculés, pas enregistrés. Point où la béquille touche : estimé.
 - Bosses de la route : petites, tirées au hasard, pareilles partout. Aucune mesure ni photo des vraies bosses et des trous de la RN7.
+- **Casse du scooter** (C5A) : les forces qui cassent un rétroviseur et la taille des éclats sont estimées. Le carénage ne se déforme pas et ne perd pas de pièce.

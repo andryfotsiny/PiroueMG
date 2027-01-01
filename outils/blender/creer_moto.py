@@ -531,14 +531,20 @@ def direction():
         p.append(biseau(objet("commandes", *pave((s * 0.212, 1.018, -0.362), (0.030, 0.026, 0.030)), "plastique"), 0.008))
         p.append(boule("bouton", (s * 0.205, 1.026, -0.336), (0.008, 0.006, 0.006), "gris", 10))
         p.append(tube("levier", courbe([(s * 0.215, 1.018, -0.385), (s * 0.255, 1.012, -0.418), (s * 0.345, 1.006, -0.425)], 5), 0.0065, "metal", 8))
-        p.append(tube("tige_retro", [(s * 0.150, 1.040, -0.380), (s * 0.160, 1.105, -0.387), (s * 0.196, 1.130, -0.392), (s * 0.258, 1.190, -0.400)], [0.012, 0.012, 0.017, 0.014], "plastique", 8, 0.45))
-        forme = [(-0.042, -0.040), (-0.052, 0.012), (-0.022, 0.066), (0.030, 0.074), (0.054, 0.020), (0.022, -0.052)]
-        def retro(k, z):
-            return [(s * (0.278 + x * k * 1.15), 1.222 + y * k * 1.3, -0.405 + z - 0.05 * x) for x, y in forme]
-        p.append(peau("retro", [retro(0.55, -0.030), retro(0.95, -0.018), retro(1.0, 0.0), retro(0.97, 0.006)], "plastique", 1, vives={i: 0.7 for i in range(6)}))
-        p.append(plaque("bord_glace", retro(0.99, 0.0055), 0.002, "plastique", 0))     # le tour noir, visible tout autour
-        p.append(plaque("glace", retro(0.86, 0.0085), 0.002, "miroir", 0))
+        p.append(tube("pied_retro", [(s * 0.150, 1.040, -0.380), (s * 0.159, 1.098, -0.386)], 0.012, "plastique", 8, 0.45))      # il reste quand le rétroviseur casse
     return p, basse
+
+
+def retroviseur(s):
+    """Une pièce à part de chaque côté (s = -1 à gauche, 1 à droite) : le jeu la détache quand elle casse."""
+    p = [tube("tige_retro", [(s * 0.158, 1.094, -0.385), (s * 0.160, 1.105, -0.387), (s * 0.196, 1.130, -0.392), (s * 0.258, 1.190, -0.400)], [0.012, 0.012, 0.017, 0.014], "plastique", 8, 0.45)]
+    forme = [(-0.042, -0.040), (-0.052, 0.012), (-0.022, 0.066), (0.030, 0.074), (0.054, 0.020), (0.022, -0.052)]
+    def retro(k, z):
+        return [(s * (0.278 + x * k * 1.15), 1.222 + y * k * 1.3, -0.405 + z - 0.05 * x) for x, y in forme]
+    p.append(peau("retro", [retro(0.55, -0.030), retro(0.95, -0.018), retro(1.0, 0.0), retro(0.97, 0.006)], "plastique", 1, vives={i: 0.7 for i in range(6)}))
+    p.append(plaque("bord_glace", retro(0.99, 0.0055), 0.002, "plastique", 0))     # le tour noir, visible tout autour
+    p.append(plaque("glace", retro(0.86, 0.0085), 0.002, "miroir", 0))
+    return p
 
 
 # Face du compteur : u de gauche à droite, v de haut en bas (de 0 à 1), relevés sur la photo du vrai.
@@ -615,8 +621,33 @@ def construire():
     ecran = origine(face_compteur(), HAUT_COLONNE)
     ecran.parent = guidon
     ecran.location = (0, 0, 0)
-    objets += [guidon, fourche, avant, ecran]
+    retros = [origine(joindre(nom, retroviseur(s)), HAUT_COLONNE) for nom, s in (("RetroviseurGauche", -1), ("RetroviseurDroit", 1))]
+    for o in retros:
+        o.parent = guidon
+        o.location = (0, 0, 0)
+    objets += [guidon, fourche, avant, ecran] + retros
     return objets
+
+
+REGARD, RECUL_FIN = (0.45, 0.45, 1.0), 1.6       # pour regarder.py : d'où on regarde
+
+
+def etapes():
+    """Les étapes montrées par regarder.py : (titre, texte, faire, point regardé, distance)."""
+    droit = []
+
+    def cote_droit():
+        droit.extend(retroviseur(1))
+        return droit
+
+    def casser():
+        for o in droit:
+            o.location += b((0.16, -0.10, 0.05))
+        return droit
+    return [("Le guidon", "Avant, guidon et rétroviseurs étaient une seule pièce. Je garde ici le guidon, avec deux petits pieds.", lambda: direction()[0], (0, 1.05, -0.38), 1.6),
+            ("Le rétroviseur gauche", "Une tige, une coque, un tour noir et la glace. Tout est collé ensemble, mais plus au guidon.", lambda: retroviseur(-1), (-0.2, 1.15, -0.38), 1.0),
+            ("Le rétroviseur droit", "Le même, de l'autre côté : le code remplace seulement gauche par droite.", cote_droit, (0.2, 1.15, -0.38), 1.0),
+            ("Il peut partir seul", "Je le décale pour vérifier : il se détache en entier, et le petit pied reste sur le guidon.", casser, (0.22, 1.12, -0.38), 1.1)]
 
 
 def enregistrer(objets):

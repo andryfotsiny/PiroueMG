@@ -328,3 +328,24 @@ Un compteur de scooter montre souvent plus que la vraie vitesse : à vérifier a
 
 Réglages, « Conduite », « Chiffres de test : Oui ». Les chiffres s'affichent à gauche (TEST les cache) et chaque balade écrit un fichier CSV dans `user://mesures`.
 Les places y sont en mètres du jeu, pas en GPS. Le bouton « Calculs » passe de 60 à 120.
+
+## Chutes, étape C5A : ce qui casse (1er janvier 2027)
+
+- **Rétroviseurs** : deux pièces à part dans le modèle 3D. Chacun se détache, rebondit et reste par terre. En vue guidon, il n'est plus là.
+- **Éclats** : de petits morceaux rouges et noirs sur un gros choc, avec un bruit de plastique fabriqué (`casse.wav`).
+
+  | Chute | Rétroviseurs | Éclats |
+  |---|---|---|
+  | Mur à 10 km/h, ou chute à 8 km/h | entiers | 0 |
+  | Mur à 30 km/h | entiers | 5 |
+  | Mur à 60 km/h | les deux cassés | 21 |
+  | Mur à 105 km/h | les deux cassés | 24 |
+  | Mur à 60 km/h, de biais (30°) | un cassé | 5 (glace) |
+  | Glissade à 60 ou 105 km/h | celui du bas cassé | 5 (glace) |
+
+- Sur la tête, le scooter bascule maintenant toujours sur le côté.
+- Défaut de C3A corrigé : tombé presque droit et vite (avant bloqué), il restait à moitié penché plusieurs secondes. Encore sur ses roues, il frotte
+  maintenant moins. Essayé de 40 à 100 km/h, goudron et terre : couché en moins de 0,4 s.
+- **S22, pendant une chute**, à 37–39 °C : avant C5A, 52 à 60 images/s (3 passages). Après, 54 à 59 sur 3 passages, et 41 à 42 sur un passage où le jeu
+  était lent aussi sans chute (43) : sans doute la chaleur. Mesuré avant la correction ci-dessus.
+- Essai : `outils/essais/casse.gd`, avec `PARTIE=1` (murs) ou `2` (glissades).

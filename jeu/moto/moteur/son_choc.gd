@@ -5,6 +5,7 @@ extends AudioStreamPlayer3D
 
 const CHOC := preload("res://moto/moteur/sons/choc.wav")
 const CORPS := preload("res://moto/moteur/sons/corps.wav")
+const CASSE := preload("res://moto/moteur/sons/casse.wav")
 const FORCES := Vector2(0.8, 12.0)       # m/s perdus dans le coup : le plus faible qu'on entend, le plus fort (estimé)
 const VOLUMES := Vector2(-24.0, -5.0)     # dB
 const REPOS := 0.10                      # s entre deux bruits du même objet, sauf si le suivant est bien plus fort
@@ -29,6 +30,11 @@ func _process(dt: float) -> void:
 ## force : m/s perdus dans le coup.
 func cogner(force: float) -> void:
 	_jouer("scooter", CHOC, force)
+
+
+## Un plastique casse.
+func casser(force: float) -> void:
+	_jouer("casse", CASSE, force)
 
 
 func cogner_corps(force: float) -> void:

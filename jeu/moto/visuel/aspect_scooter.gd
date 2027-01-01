@@ -44,6 +44,13 @@ func installer(modele: Node3D, direction: MeshInstance3D) -> void:
 				_poser_verre(piece, i)
 
 
+func couleur(matiere: String, sinon: Color) -> Color:
+	for m in _matieres:
+		if m.resource_name == matiere:
+			return m.albedo_color
+	return sinon
+
+
 func choisir_reflets(oui: bool) -> void:
 	for i in _matieres.size():
 		var m := _matieres[i]

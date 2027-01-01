@@ -345,3 +345,7 @@
 176. **Trois voies de son** (Moteur, Vent, Chocs) dans `default_bus_layout.tres`. Pneus, freins, klaxon et clignotants suivent le volume général. Le jeu est muet
     en pause : le menu joue donc un petit bout du son quand on lâche son curseur.
 177. **Herbe : Non, Peu (4 touffes sur 10), Normale.** On cache une partie des touffes déjà placées : rien à recalculer. « Fluide » met Peu.
+178. **Un rétroviseur casse** s'il tape lui-même à plus de 3 m/s, si le scooter perd plus de 10 m/s d'un coup, ou si le guidon racle le sol à plus de 40 km/h.
+    Ces forces sont estimées. Cassé, il ne compte plus dans les chocs.
+179. **Les dégâts restent toute la balade**, et le scooter est neuf à la suivante. Ils ne changent pas la conduite.
+180. **Les éclats sont un seul dessin** (64 au plus, les plus vieux resservent), calculés sans Jolt. Le carénage garde sa forme.

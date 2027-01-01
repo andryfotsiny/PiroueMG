@@ -187,7 +187,7 @@ func _graphismes(b) -> void:
 	_dire(rouge.clearcoat_enabled and b.reflets.visible and not r.effet("retroviseurs"),"mode normal : avec les reflets")
 	r.choisir_mode(ReglagesJoueur.Mode.TOUT); await process_frame
 	_dire(rouge.clearcoat_enabled and b.reflets.visible and v.aspect._verre.visible and b.reflets._sondes.size()>4,"tout : vernis, vitre et %d reflets"%b.reflets._sondes.size())
-	var S=v.retroviseurs; var pris=func(): return S._direction.get_surface_override_material(S._surface)!=null
+	var S=v.retroviseurs; var pris=func(): return S._glaces[0].get_surface_override_material(S._surface)!=null
 	_dire(not pris.call(),"vue arriere : retroviseurs au repos"); v.vue_guidon(true); await process_frame; await process_frame; _dire(pris.call(),"vue guidon : retroviseurs vivants")
 	r.changer_effet("retroviseurs",false); await process_frame; await process_frame; _dire(not pris.call() and r.effet("reflets") and r.mode_graphique==3,"un effet eteint, les autres restent"); v.vue_guidon(false)
 	r.choisir_mode(ReglagesJoueur.Mode.ETEINT); await process_frame; _dire(not rouge.clearcoat_enabled and is_equal_approx(rouge.roughness,.26),"tout eteint : matieres du modele"); r.choisir_mode(ReglagesJoueur.Mode.NORMAL)

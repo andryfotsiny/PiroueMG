@@ -12,6 +12,8 @@ signal tombee
 signal choc(vers_obstacle: float, ejecte: bool)      # m/s perpendiculaires à l'obstacle, au premier contact
 signal relevee
 signal cogne(force: float)               # le scooter tape quelque chose : m/s perdus
+signal touche(lieu: Vector3, normale: Vector3, force: float)      # par terre, le même coup et où
+signal retro_casse(cote: int, elan: Vector3, force: float)        # 0 = gauche, 1 = droite
 signal couchee(pose: Transform3D)        # par terre : où dessiner le scooter
 
 const G := 9.81
@@ -95,6 +97,7 @@ var dernier_choc := {}     # vers (m/s), angle (rad), lieu, normale, ejecte. Vid
 var _depuis_contact := 1.0
 var elan_chute := Vector3.ZERO   # m/s de la moto juste avant de tomber
 var scooter_tombe: ScooterTombe  # le scooter par terre ; vide quand on roule
+var retros: Array[bool] = [true, true]   # gauche, droite : encore là. Ils ne reviennent qu'à la balade suivante
 var _couches := Vector2i.ZERO    # collisions de la moto, coupées pendant la chute
 var _en_long := 0.0        # m/s² demandés aux pneus pour freiner ou pousser
 var _en_travers := 0.0     # et pour tourner
@@ -299,8 +302,10 @@ func tomber() -> void:
 	elan_chute = _devant() * vitesse
 	scooter_tombe = ScooterTombe.new()
 	scooter_tombe.cogne.connect(cogne.emit)
+	scooter_tombe.touche.connect(touche.emit)
+	scooter_tombe.retro_casse.connect(_perdre_retro)
 	scooter_tombe.lancer(get_parent(), global_transform * Transform3D(Basis(Vector3.BACK, inclinaison), Vector3.ZERO), elan_chute,
-			1.0 if inclinaison >= 0.0 else -1.0, dernier_choc if _depuis_contact == 0.0 else {}, hauteur_du_sol, adherence_du_sol)
+			1.0 if inclinaison >= 0.0 else -1.0, dernier_choc if _depuis_contact == 0.0 else {}, hauteur_du_sol, adherence_du_sol, retros)
 	_couches = Vector2i(collision_layer, collision_mask)
 	collision_layer = 0
 	collision_mask = 0
@@ -315,6 +320,11 @@ func tomber() -> void:
 	freins.relacher()
 	boule_changee.emit(0.0)
 	tombee.emit()
+
+
+func _perdre_retro(cote: int, elan: Vector3, force: float) -> void:
+	retros[cote] = false
+	retro_casse.emit(cote, elan, force)
 
 
 ## Par terre, c'est ScooterTombe qui bouge. La moto le suit à plat, sans tourner : la caméra reste calme.

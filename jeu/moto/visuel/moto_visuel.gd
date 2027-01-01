@@ -59,7 +59,7 @@ func _ready() -> void:
 	feux.installer([modele.get_node("Carenages"), _direction])
 	aspect.installer(modele, _direction)
 	add_child(retroviseurs)
-	retroviseurs.installer(_direction)
+	retroviseurs.installer(_direction, [_direction.get_node("RetroviseurGauche"), _direction.get_node("RetroviseurDroit")])
 	RefletsCour.ranger(modele)
 	echappement.installer(modele.get_node("GroupeMoteur"))
 	tourner_guidon(0.0)
@@ -187,6 +187,11 @@ func se_baisser(part: float) -> void:
 func choisir_reflets(reflets: bool, vivants: bool) -> void:
 	aspect.choisir_reflets(reflets)
 	retroviseurs.actif = vivants
+
+
+## La couleur d'une matière du modèle.
+func couleur(matiere: String, sinon: Color) -> Color:
+	return aspect.couleur(matiere, sinon)
 
 
 ## Là où sort la fumée. L'arrière du scooter est vers +z.

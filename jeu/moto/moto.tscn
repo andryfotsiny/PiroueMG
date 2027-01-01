@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://moto/physique/moto_physique.gd" id="1"]
 [ext_resource type="Resource" path="res://moto/physique/moto_simple.tres" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://moto/moteur/son_roues.gd" id="8"]
 [ext_resource type="Script" path="res://moto/visuel/effets_scooter.gd" id="9"]
 [ext_resource type="Script" path="res://moto/moteur/son_choc.gd" id="10"]
+[ext_resource type="Script" path="res://moto/visuel/casse_scooter.gd" id="11"]
 
 [sub_resource type="CapsuleShape3D" id="forme"]
 radius = 0.32
@@ -53,6 +54,9 @@ script = ExtResource("10")
 [node name="Effets" type="Node3D" parent="."]
 script = ExtResource("9")
 
+[node name="Casse" type="Node3D" parent="."]
+script = ExtResource("11")
+
 [connection signal="vitesse_changee" from="." to="Visuel" method="rouler"]
 [connection signal="inclinaison_changee" from="." to="Visuel" method="pencher"]
 [connection signal="couchee" from="." to="Visuel" method="suivre_la_chute"]
@@ -63,3 +67,4 @@ script = ExtResource("9")
 [connection signal="clignotant_battu" from="Visuel" to="SonClignotant" method="battre"]
 [connection signal="tours_changes" from="Moteur" to="Visuel" method="afficher_tours"]
 [connection signal="essence_changee" from="Moteur" to="Visuel" method="afficher_essence"]
+[connection signal="cassee" from="Casse" to="SonChoc" method="casser"]
