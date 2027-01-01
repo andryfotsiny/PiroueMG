@@ -395,8 +395,9 @@
 212. **La carte ronde est calculée par la carte graphique** : la route est envoyée une fois, puis le jeu donne seulement la place et la direction du scooter. Sur PC, son coût ne se mesure pas.
 213. **Dessins à nous** : le style s'inspire des jeux de course, mais aucune image, police ou marque n'est reprise.
 214. **Touches en icônes rondes** (`icones_touches.gd`), dessinées par le code. Le gaz ne change pas. Partie faite de la route : rose, comme le menu.
-215. **Places par défaut** : à gauche la direction ; à droite le gaz, et à côté, de haut en bas : frein avant, frein arrière, marche arrière (ordre de Michel). Ce qui sert parfois est plus haut. Une place déjà choisie par le joueur reste ; « Tout remettre » donne la nouvelle disposition.
+215. **Places par défaut** : à gauche la direction ; à droite le gaz, et à côté, de haut en bas : frein avant, frein arrière, marche arrière (ordre de Michel). Ce qui sert parfois est plus haut. Les places choisies avant ce changement sont oubliées une fois, car elles tombaient sur les freins. Les tailles restent.
 216. **Un seul bouton pour les feux** : éteint, code, plein phare. À l'arrière, la lampe s'allume seulement au freinage, même le soir : plus simple que le vrai scooter.
 217. **Après une chute, le moteur repart tout seul.** Si la touche du moteur est cachée, il démarre seul aussi.
 218. **Transparence et touches cachées** dans les réglages. Le gaz et la pause restent toujours. En mode gyroscope, le volant disparaît.
 219. **Main droite** : le poignet suivait le gaz sans douceur, et sautait de 3° par image quand le doigt tremblait. Il suit maintenant en douceur (0,1°). Image seulement : la conduite ne change pas.
+220. **Images/s sur S22** (écran à 60 Hz, RN7 à 58 km/h, modes Beau et Équilibré) : 59 à 60 avant le nouvel affichage, 57 à 60 après. Une première mesure donnait 41 ; elle n'est pas revenue, cause inconnue (téléphone chaud ?).

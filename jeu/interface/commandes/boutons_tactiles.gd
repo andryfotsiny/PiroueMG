@@ -125,7 +125,7 @@ func _rectangles() -> Dictionary:
 		"frein_avant": Rect2(Vector2(colonne, bas - u * 0.475), frein),
 		"frein_arriere": Rect2(Vector2(colonne, bas - u * 0.295), frein),
 		"recul": Rect2(colonne + (frein.x - rond) / 2.0, bas - rond, rond, rond),
-		"moteur": Rect2(droite - (u * 0.14 + rond) / 2.0, bas - u * 0.43, rond, rond),
+		"moteur": Rect2(droite - (u * 0.14 + rond) / 2.0, bas - u * 0.455, rond, rond),
 	}
 	if reglages.gaucher:                                    # comme dans un miroir, sauf les boutons du haut
 		for nom: String in rects:

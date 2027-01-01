@@ -35,6 +35,7 @@ const ECHELLE_BOUTONS := [0.85, 1.0, 1.3]
 const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourner à fond
 const COURBE_VOLANT := [1.45, 1.0, 0.7]          # sous 1 : il tourne plus dès le début du geste. À fond, c'est pareil
 const PART_HERBE := [0.0, 0.4, 1.0]
+const DISPOSITION := 2                           # change quand les places par défaut changent beaucoup
 const OPACITE_MIN := 0.15                        # les touches restent toujours un peu visibles
 const OUVERTURE_VUE := 8.0                       # degrés en plus ou en moins au bout du curseur
 
@@ -48,6 +49,7 @@ const OUVERTURE_VUE := 8.0                       # degrés en plus ou en moins a
 @export var taille_boutons := Taille.NORMAUX
 @export_range(0.0, 1.0) var transparence_boutons := 0.0     # 0 : normal, 1 : presque invisible
 @export var touches_cachees: Array[String] = []
+@export var disposition := 0                     # les places gardées valent pour cette disposition
 @export var gaucher := false                     # gaz à gauche, direction à droite
 @export var places: Dictionary[String, Vector2] = {}      # touche déplacée -> son milieu, en part de l'écran
 @export var tailles: Dictionary[String, float] = {}      # touche -> taille (1 = normale)
@@ -116,8 +118,16 @@ static func actuels() -> ReglagesJoueur:
 		if _actuels == null:                     # premier lancement, ou fichier abîmé
 			_actuels = ReglagesJoueur.new()
 		_actuels.separer_freins()
+		_actuels.oublier_vieilles_places()
 		_actuels.pieces_montees = Ameliorations.nettoyer(_actuels.pieces_montees)
 	return _actuels
+
+
+## Les places choisies avec l'ancienne disposition tomberaient sur d'autres touches : on les oublie une fois. Les tailles restent.
+func oublier_vieilles_places() -> void:
+	if disposition < DISPOSITION:
+		places.clear()
+		disposition = DISPOSITION
 
 
 ## Avant, une seule touche FREIN serrait les deux. Sa place choisie va au frein du même côté de l'écran.
