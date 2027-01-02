@@ -413,3 +413,6 @@
 228. **`balade.gd` est découpé en 5 fichiers** (703 lignes, puis moins de 370). Chaque morceau reçoit le mode (`_jeu`) et l'appelle directement :
      plus court que des signaux partout, car un morceau ne sert à rien sans son mode. La piste et la RN7 remplacent toujours
      `placer_au_depart`, `relever`, `appliquer_ecran` et `fenetre_ouverte`, restés dans `balade.gd`.
+229. **Détails et résolution sont deux réglages séparés** (remplace la 173) : Détails Base, Moyen, Élevé, Ultra ; Résolution Basse (70 %),
+     Moyenne (85 %), Élevée (100 %) ; et Images/s max 60 ou 120. L'ancien choix est repris une fois : Fluide = Base et Basse, Équilibré = Élevé,
+     Beau = Ultra. Ce qui se voit va dans un niveau, on ne le supprime pas.

@@ -110,3 +110,86 @@ Sur S22 (120 Hz, RN7, 3 tours en alternant), images/s, chiffre du milieu (le plu
 | Chute, Beau | 67 (66 à 72) | 70 (68 à 70) |
 
 Pas de gain ni de perte prouvés : un chiffre monte, l'autre descend, et la même version change de 4 à 18 images/s d'un tour à l'autre.
+
+## Étape 5A : ce qui est lourd (2 janvier 2027)
+
+Un seul lancement, moto arrêtée sur la RN7, mode Beau. Chaque partie est enlevée puis remise 4 fois au même endroit (`build/mesures/mesureur_5.gd`).
+
+**Le piège** : téléphone froid, le jeu tient 118 images/s et la puce règle sa vitesse toute seule. Enlever quelque chose ne change alors pas
+son temps. Les chiffres du sol, des collines, de la route et de l'herbe ne comptent donc pas : à refaire, téléphone chaud.
+Ceux des arbres et du scooter sont pris juste au moment où la puce ralentit : à refaire aussi.
+
+Téléphone chaud, sur environ 10 ms par image :
+
+| Enlevé | Gain de la puce |
+|---|---|
+| Toute la 3D | 8,0 ms |
+| Netteté à 70 % | 2,6 ms |
+| Ombres | 1,7 ms (0,8 à 4,7) |
+| Reflets du scooter | 1,2 ms (0,9 à 1,7) |
+| Lueurs | 0,8 ms (0,4 à 2,0) |
+| Affichage 2D | 0,6 ms, et 0,6 ms de préparation |
+| Bords lisses | 0,6 ms (0,3 à 0,9) |
+| Netteté à 85 % | 0,4 ms (0,3 à 1,1) |
+
+- **La chaleur** : de 118 à environ 80 images/s en une minute, puis 58 en roulant. Batterie de 33 à 37 °C.
+- **Les images lentes** (Beau, en roulant : 581 sur 2337 au-dessus de 20 ms) : elles ne viennent pas de l'arrivée des morceaux de route.
+  La puce met 12 à 16 ms, entre deux rendez-vous de l'écran (8,3 et 16,7 ms) : une image attend, la suivante va plus vite. C'est l'explication
+  la plus probable ; une limite à 60 images/s le montrera (5B).
+- **Lire la chaleur est possible** : `AndroidRuntime` donne l'état (0, puis 1) et la marge (0,68, puis 0,88).
+
+### Deuxième mesure, téléphone chaud, vitesse de la puce notée
+
+Travail = temps de la puce × sa vitesse : il ne change pas quand elle ralentit. Contrôle (rien d'enlevé) : 0,4 %, donc la mesure est bonne.
+
+| Enlevé (`build/mesures/mesureur_5b.gd`) | Travail en moins |
+|---|---|
+| **Arbres et maisons** | **24 %** (22 à 25) |
+| **Scooter et pilote, avec leurs ombres** | **23 %** (22 à 24) |
+| Netteté à 85 % | 14 % (13 à 15) |
+| Route | 13 % (12 à 17) |
+| Ombres | 11 % (11 à 12) |
+| Sol en couleur simple | 6 % (3 à 8) |
+| Collines au loin | 5 % (4 à 9) |
+| Herbe | 2 % (1 à 3) |
+| Sol proche | rien : ce qu'il cachait se dessine à la place |
+
+- **Le PC trompait** : il donnait presque rien pour les arbres et un tiers pour le sol et la route. On ne choisit pas une optimisation sur les mesures du PC.
+- La puce passe d'environ 730 à 421 MHz en 2 minutes et demie. Même travail, temps presque doublé.
+
+### Direction choisie par Michel
+Enlever ce qui ne se voit presque pas. Garder ce qui fait la beauté (ombres, reflets, scooter) pour les niveaux Élevé et Ultra.
+Deux réglages séparés : les détails et la résolution.
+
+## Étape 5B : Détails, Résolution, Images/s max
+
+| | Base | Moyen | Élevé | Ultra |
+|---|---|---|---|---|
+| Ombres, bords lisses, fumée, poussière, relief | non | oui | oui | oui |
+| Reflets du scooter | non | non | oui | oui |
+| Lueurs, rétroviseurs vivants | non | non | non | oui |
+| Herbe | peu | normale | normale | normale |
+
+Mesures sur S22 (RN7, pilote automatique, `build/mesures/peser_6.sh`). Irrégulier : écart moyen entre deux images qui se suivent.
+Effort : part occupée de la puce × sa vitesse, ce qui fait chauffer.
+
+| Ultra, résolution élevée (3 fois chacun, en alternant) | Images/s | Irrégulier | Plus de 20 ms | Effort |
+|---|---|---|---|---|
+| Images/s max 60 | 60 | 2,8 ms | 5 % | 308 |
+| Images/s max 120 | 75 à 80 | 5,7 ms | 7 % | 389 |
+
+| 2 tours seulement, téléphone de plus en plus chaud | Images/s |
+|---|---|
+| Base | 88 et 91 |
+| Moyen | 84 et 93 |
+| Élevé | 79 et 73 |
+| Ultra | 79 et 77 |
+| Ultra, résolution basse | 92 et 69 |
+| Ultra, résolution moyenne | 84 et 65 |
+| Ultra, résolution élevée | 74 et 61 |
+
+- **À 60** : image 2 fois plus régulière, 21 % d'effort en moins. Il reste 5 % d'images lentes.
+- Base n'est pas plus rapide que Moyen, et Ultra pas plus lent qu'Élevé : les gros poids (arbres, scooter) sont encore pareils partout. Étapes 5C et 5D.
+- Menu essayé au doigt sur le S22 : les 3 réglages changent et se gardent, l'ancien choix Beau est devenu Ultra, Élevée, 120.
+
+Essais du PC pas lancés : le processeur n'a pas de ventilateur et surchauffe.

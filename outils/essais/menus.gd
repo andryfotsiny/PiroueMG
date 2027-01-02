@@ -49,7 +49,7 @@ func suite():
 	await glisser(T.rectangle("vue").get_center(),T.rectangle("pause").get_center()); ok("touches collees : prevenu",pl._aide.text==PlacerTouches.COLLEES)
 	m._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.1); ok("retour ferme seulement les touches",m._page!=null and not is_instance_valid(pl)); await att(.4)
 	await apres(P,"Place des boutons"); pl=P._placement; await clic(bt(pl,"Tout remettre")); ok("tout remettre",r.places.is_empty() and r.tailles.is_empty() and not pl.touches.collees()); await clic(bt(pl,"Terminé"))
-	await onglet(P,"Graphismes"); await apres(P,"Ombres du soleil"); await apres(P,"Ombres du soleil"); ok("un effet changé : au choix",r.mode_graphique==3 and r.effet("ombres"))
+	await onglet(P,"Graphismes"); await apres(P,"Ombres du soleil"); await apres(P,"Ombres du soleil"); ok("un effet changé : au choix",r.details==4 and r.effet("ombres"))
 	await clic(bt(m._page,"Retour")); ok("fermee",m._page==null)
 	await clic(m.cartes["PILOTE"]); m._page.find_children("*","LineEdit",true,false)[0].text="Essai"; m._page.find_children("*","LineEdit",true,false)[0].text_changed.emit("Essai"); await img("n3.png")
 	m._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.1); ok("retour telephone ferme la page",m._page==null and m.cartes["PILOTE"].sous_titre=="Essai")
@@ -71,7 +71,7 @@ func suite():
 	Input.action_press("gaz"); await att(2.0); Input.action_release("gaz"); await img("n5.png")
 	b.menus._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); b.menus._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); ok("retour double = pause",paused); b.menus.mettre_en_pause(true); await att(.1); await img("n6.png"); ok("distance gardee %.1f"%r.distance_totale,absf(r.distance_totale-b.moto.distance)<.01)
 	await clic(bt(b.menus.pause,"Menu principal")); await att(.4); ok("retour au menu",current_scene.get("cartes")!=null and not paused)
-	var f=ResourceLoader.load(ReglagesJoueur.FICHIER,"",ResourceLoader.CACHE_MODE_IGNORE); ok("fichier garde",f.nom_pilote=="Essai" and f.mode_graphique==3 and f.effets["ombres"] and f.effets["reflets"] and f.gaucher and f.gyroscope and f.sensibilite==2 and f.distance_totale>1)
+	var f=ResourceLoader.load(ReglagesJoueur.FICHIER,"",ResourceLoader.CACHE_MODE_IGNORE); ok("fichier garde",f.nom_pilote=="Essai" and f.details==4 and f.effets["ombres"] and f.effets["reflets"] and f.gaucher and f.gyroscope and f.sensibilite==2 and f.distance_totale>1)
 	await clic(current_scene.cartes["BALADE"]); await clic(current_scene._page.cartes["rn7"])
 	for i in 150:
 		if current_scene!=null and current_scene.get("moto")!=null: break

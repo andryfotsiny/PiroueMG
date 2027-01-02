@@ -163,7 +163,7 @@ func _freins(b) -> void:
 
 
 func _details(b) -> void:
-	var e=b.moto.get_node("Effets"); var r=ReglagesJoueur.actuels(); r.choisir_mode(ReglagesJoueur.Mode.NORMAL)
+	var e=b.moto.get_node("Effets"); var r=ReglagesJoueur.actuels(); r.choisir_details(ReglagesJoueur.Details.ELEVE)
 	b.placer_au_depart(); b.moteur.couper(); await create_timer(1.0).timeout
 	_dire(e.force_fumee==0.0 and not e._fumee.emitting,"moteur coupe : pas de fumee")
 	b.moteur.demarrer(); var haut=0.0
@@ -176,16 +176,16 @@ func _details(b) -> void:
 	_dire(haut>.4,"sur le sable : poussiere %.2f"%haut)
 	r.changer_effet("poussiere",false); r.changer_effet("fumee",false); r.changer_effet("contact",false); await process_frame; await process_frame
 	_dire(e.force_poussiere==0.0 and e.force_fumee==0.0 and not e._ombre.visible,"trois boutons : tout s'eteint")
-	Input.action_release("gaz"); r.choisir_mode(ReglagesJoueur.Mode.NORMAL); b.placer_au_depart(); b.moteur.couper(); b.moteur.demarrer()
+	Input.action_release("gaz"); r.choisir_details(ReglagesJoueur.Details.ELEVE); b.placer_au_depart(); b.moteur.couper(); b.moteur.demarrer()
 
 
 func _graphismes(b) -> void:
 	var r=ReglagesJoueur.actuels(); var v=b.visuel; var rouge
 	for m in v.aspect._matieres: if m.resource_name=="rouge": rouge=m
 	_dire(rouge.clearcoat_enabled and b.reflets.visible and not r.effet("retroviseurs"),"mode normal : avec les reflets")
-	r.choisir_mode(ReglagesJoueur.Mode.TOUT); await process_frame
+	r.choisir_details(ReglagesJoueur.Details.ULTRA); await process_frame
 	_dire(rouge.clearcoat_enabled and b.reflets.visible and v.aspect._verre.metallic_specular>.8 and b.reflets._sondes.size()>4,"tout : vernis, vitre et %d reflets"%b.reflets._sondes.size())
 	var S=v.retroviseurs; var pris=func(): return S._glaces[0].get_surface_override_material(S._surface)!=null
 	_dire(not pris.call(),"vue arriere : retroviseurs au repos"); v.vue_guidon(true); await process_frame; await process_frame; _dire(pris.call(),"vue guidon : retroviseurs vivants")
-	r.changer_effet("retroviseurs",false); await process_frame; await process_frame; _dire(not pris.call() and r.effet("reflets") and r.mode_graphique==3,"un effet eteint, les autres restent"); v.vue_guidon(false)
-	r.choisir_mode(ReglagesJoueur.Mode.ETEINT); await process_frame; _dire(not rouge.clearcoat_enabled and is_equal_approx(rouge.roughness,.26),"tout eteint : matieres du modele"); r.choisir_mode(ReglagesJoueur.Mode.NORMAL)
+	r.changer_effet("retroviseurs",false); await process_frame; await process_frame; _dire(not pris.call() and r.effet("reflets") and r.details==4,"un effet eteint, les autres restent"); v.vue_guidon(false)
+	r.choisir_details(ReglagesJoueur.Details.BASE); await process_frame; _dire(not rouge.clearcoat_enabled and is_equal_approx(rouge.roughness,.26),"tout eteint : matieres du modele"); r.choisir_details(ReglagesJoueur.Details.ELEVE)

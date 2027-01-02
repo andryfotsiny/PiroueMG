@@ -61,7 +61,7 @@ affichage2|affichage|non|110|8|PARTIE=2
 scooter|scooter|non|110|80|
 affichage1|affichage|oui|110|35|PARTIE=1
 vue_libre|vue_libre|oui|110|19|
-reglages|reglages|oui|110|43|
+reglages|reglages|oui|110|49|
 menus|menus|oui|110|35|
 conduite|conduite|oui|110|39|
 garage|garage|oui|150|39|

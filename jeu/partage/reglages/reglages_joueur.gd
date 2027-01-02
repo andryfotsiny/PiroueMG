@@ -2,7 +2,9 @@ class_name ReglagesJoueur
 extends Resource
 ## Les choix du joueur, gardés dans le téléphone d'une partie à l'autre.
 
-enum Mode { ETEINT, NORMAL, TOUT, AU_CHOIX }
+enum Details { BASE, MOYEN, ELEVE, ULTRA, AU_CHOIX }
+enum Resolution { BASSE, MOYENNE, ELEVEE }
+enum ImagesMax { SOIXANTE, CENT_VINGT }
 enum Taille { PETITS, NORMAUX, GRANDS }
 enum Sensibilite { DOUCE, NORMALE, VIVE }
 enum Hauteur { BASSE, NORMALE, HAUTE }
@@ -17,20 +19,20 @@ signal camera_changee                            # à part de « changed » : un
 
 const FICHIER := "user://reglages.tres"
 const NOM_PILOTE := "Pilote"
-const NETTETE_BASSE := 0.7                       # part de la taille de l'écran calculée en 3D, image nette éteinte
-const EFFETS := {                                # effet -> nom dans le menu, poids mesuré sur le S22
-	"ombres": ["Ombres du soleil", "léger"],
+const NETTETE := [0.7, 0.85, 1.0]                # Resolution -> part de la taille de l'écran calculée en 3D. Le texte reste net
+const EFFETS := {                                # effet -> nom dans le menu, poids mesuré sur le S22 (moyen : 8 à 12 %)
+	"ombres": ["Ombres du soleil", "moyen"],
 	"reflets": ["Reflets du scooter", "moyen"],
 	"retroviseurs": ["Rétroviseurs vivants", "léger"],
-	"lueurs": ["Lueur des lampes", "léger"],
+	"lueurs": ["Lueur des lampes", "moyen"],
 	"fumee": ["Fumée du pot", "léger"],             # ces trois-là : mesurés ensemble
 	"poussiere": ["Poussière sur le sable", "léger"],
 	"contact": ["Ombre sous les roues", "léger"],
 	"relief": ["Relief des murs", "léger"],
 	"lissage": ["Bords lisses", "léger"],
-	"nettete": ["Image nette", "lourd"],
 }
-const EFFETS_NORMAUX := ["ombres", "reflets", "fumee", "poussiere", "contact", "relief", "lissage", "nettete"]
+const EFFETS_MOYENS := ["ombres", "fumee", "poussiere", "contact", "relief", "lissage"]
+const EFFETS_ELEVES := EFFETS_MOYENS + ["reflets"]      # Ultra a tout, Base n'a rien
 const ECHELLE_BOUTONS := [0.85, 1.0, 1.3]
 const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourner à fond
 const COURBE_VOLANT := [1.45, 1.0, 0.7]          # sous 1 : il tourne plus dès le début du geste. À fond, c'est pareil
@@ -39,8 +41,11 @@ const DISPOSITION := 2                           # change quand les places par d
 const OPACITE_MIN := 0.15                        # les touches restent toujours un peu visibles
 const OUVERTURE_VUE := 8.0                       # degrés en plus ou en moins au bout du curseur
 
-@export var mode_graphique := Mode.NORMAL
-@export var effets: Dictionary[String, bool] = {}       # seulement pour le mode AU_CHOIX
+@export var details := Details.ELEVE
+@export var resolution := Resolution.ELEVEE
+@export var images_max := ImagesMax.CENT_VINGT
+@export var mode_graphique := -1                        # ancien réglage, lu une fois puis oublié (reprendre_ancien_mode)
+@export var effets: Dictionary[String, bool] = {}       # seulement pour AU_CHOIX
 @export var herbe := Herbe.NORMALE                      # pareil
 @export_range(0.0, 1.0) var volume := 0.8
 @export_range(0.0, 1.0) var volume_moteur := 1.0
@@ -117,10 +122,21 @@ static func actuels() -> ReglagesJoueur:
 			_actuels = ResourceLoader.load(FICHIER) as ReglagesJoueur
 		if _actuels == null:                     # premier lancement, ou fichier abîmé
 			_actuels = ReglagesJoueur.new()
+		_actuels.reprendre_ancien_mode()
 		_actuels.separer_freins()
 		_actuels.oublier_vieilles_places()
 		_actuels.pieces_montees = Ameliorations.nettoyer(_actuels.pieces_montees)
 	return _actuels
+
+
+## Avant, un seul réglage : 0 Fluide, 1 Équilibré, 2 Beau, 3 au choix. « Image nette » était un effet, c'est maintenant la résolution.
+func reprendre_ancien_mode() -> void:
+	if mode_graphique >= 0:
+		details = [Details.BASE, Details.ELEVE, Details.ULTRA, Details.AU_CHOIX][mini(mode_graphique, 3)]
+		var nette: bool = mode_graphique in [1, 2] or mode_graphique == 3 and effets.get("nettete", true)
+		resolution = Resolution.ELEVEE if nette else Resolution.BASSE
+		mode_graphique = -1
+	effets.erase("nettete")
 
 
 ## Les places choisies avec l'ancienne disposition tomberaient sur d'autres touches : on les oublie une fois. Les tailles restent.
@@ -194,7 +210,8 @@ func enregistrer() -> void:
 
 
 func appliquer(ecran: Viewport) -> void:
-	ecran.scaling_3d_scale = 1.0 if effet("nettete") else NETTETE_BASSE
+	ecran.scaling_3d_scale = NETTETE[resolution]
+	Engine.max_fps = 60 if images_max == ImagesMax.SOIXANTE else 0      # 0 : autant que l'écran
 	ecran.msaa_3d = Viewport.MSAA_2X if effet("lissage") else Viewport.MSAA_DISABLED
 	Materiaux.choisir_relief(effet("relief"))
 	_regler_son("Master", volume)
@@ -211,28 +228,29 @@ func _regler_son(voie: String, part: float) -> void:
 
 
 func effet(nom: String) -> bool:
-	match mode_graphique:
-		Mode.ETEINT: return false
-		Mode.TOUT: return true
-		Mode.NORMAL: return nom in EFFETS_NORMAUX
-	return effets.get(nom, nom in EFFETS_NORMAUX)
+	match details:
+		Details.BASE: return false
+		Details.MOYEN: return nom in EFFETS_MOYENS
+		Details.ELEVE: return nom in EFFETS_ELEVES
+		Details.ULTRA: return true
+	return effets.get(nom, nom in EFFETS_ELEVES)
 
 
-func choisir_mode(mode: int) -> void:
-	mode_graphique = mode as Mode
+func choisir_details(niveau_: int) -> void:
+	details = niveau_ as Details
 	emit_changed()
 
 
-## La quantité d'herbe du mode choisi.
-func herbe_du_mode() -> Herbe:
-	match mode_graphique:
-		Mode.ETEINT: return Herbe.PEU
-		Mode.AU_CHOIX: return herbe
+## La quantité d'herbe des détails choisis.
+func herbe_choisie() -> Herbe:
+	match details:
+		Details.BASE: return Herbe.PEU
+		Details.AU_CHOIX: return herbe
 	return Herbe.NORMALE
 
 
 func part_herbe() -> float:
-	return PART_HERBE[herbe_du_mode()]
+	return PART_HERBE[herbe_choisie()]
 
 
 func changer_herbe(combien: Herbe) -> void:
@@ -247,14 +265,14 @@ func changer_effet(nom: String, oui: bool) -> void:
 	emit_changed()
 
 
-## Les autres effets et l'herbe gardent leur état, et le mode devient « au choix ».
+## Les autres effets et l'herbe gardent leur état, et les détails deviennent « au choix ».
 func _passer_au_choix() -> void:
 	var etats: Dictionary[String, bool] = {}
 	for autre: String in EFFETS:
 		etats[autre] = effet(autre)
-	herbe = herbe_du_mode()
+	herbe = herbe_choisie()
 	effets = etats
-	mode_graphique = Mode.AU_CHOIX
+	details = Details.AU_CHOIX
 
 
 func echelle_boutons() -> float:
