@@ -10,7 +10,7 @@ signal appui(action: String)                    # boutons à un seul coup
 const EN_HAUT := ["vue", "libre", "pause"]     # ne changent pas de côté pour un gaucher
 const PAR_APPUI := ["vue", "libre", "pause", "cligno_gauche", "cligno_droit", "moteur", "feux", "boule", "relever"]    # un doigt qui glisse dessus ne les déclenche pas
 const TOUJOURS := ["gaz", "pause", "relever"]    # ne se cachent pas
-const GLISSIERES := ["volant", "gaz"]           # le doigt posé dessus les garde, même s'il déborde
+const GLISSIERES := ["volant", "gaz"]           # le doigt posé dessus les garde, même s'il déborde. Toujours dessinées en direct
 const REPOS_VOLANT := 0.06                      # petit jeu au milieu du volant
 const DOUCEUR_VOLANT := 1.5                     # plus grand = plus fin près du milieu
 const HAUT_GAZ := 0.22                          # part de la barre où le gaz vaut 0 ...
@@ -72,6 +72,8 @@ var choisie := "":                              # en édition, la touche entour�
 
 var _volant := 0.0                              # place du doigt : -1 (gauche) .. +1 (droite)
 var _gaz_montre := 0.0
+var _image: ImageTouches                        # les autres touches, en une seule image. null en édition
+var _etat_image := []                           # ce que l'image montre : pour ne la refaire que si ça change
 
 
 func _ready() -> void:
@@ -80,11 +82,16 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(func() -> void: size = get_viewport_rect().size)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE   # on lit les doigts nous-mêmes
 	resized.connect(queue_redraw)
+	if not edition:
+		_image = ImageTouches.new(_dessiner_fixes)
+		add_child(_image)
 	appliquer_transparence()
 
 
 func appliquer_transparence() -> void:
 	modulate.a = ReglagesJoueur.actuels().opacite_touches()
+	if _image != null:
+		_image.choisir_opacite(modulate.a)
 
 
 func _process(_dt: float) -> void:
@@ -298,28 +305,54 @@ func relacher() -> void:
 func _draw() -> void:
 	if size.y < 50.0:
 		return   # la taille de l'écran n'est pas encore connue
-	var cachees := ReglagesJoueur.actuels().touches_cachees
+	var rects := _rectangles()
+	var en_image := _image != null and _image.visible
+	for nom: String in rects:
+		if not en_image or nom in GLISSIERES:
+			_dessiner_touche(self, nom, rects[nom])
+	if en_image:
+		_actualiser_image(rects)
+
+
+func _actualiser_image(rects: Dictionary) -> void:
+	for nom: String in GLISSIERES:
+		rects.erase(nom)
+	var tenues := doigts.values().filter(func(nom: String) -> bool: return nom not in GLISSIERES)
+	var etat := [size, get_window().size, rects, tenues, clignotant, feux, plein_phare, boule, boule_possible, moteur_tourne, passer]
+	if etat == _etat_image:
+		return
+	_etat_image = etat
+	var morceaux: Array[Rect2] = []
+	morceaux.assign(rects.values())
+	_image.refaire(morceaux, size)
+
+
+func _dessiner_fixes(o: CanvasItem) -> void:
 	var rects := _rectangles()
 	for nom: String in rects:
-		var r: Rect2 = rects[nom]
-		var tenu := (doigts.values().has(nom) and nom != "boule") or (nom == "boule" and boule) or (edition and nom == choisie)
-		var couleur := JAUNE if tenu else CLAIR
-		match nom:
-			"volant": _dessiner_volant(r, tenu)
-			"gaz":
-				_plaque(r, r.size.x * 0.16, JAUNE if tenu else BORD)
-				_dessiner_gaz(r)
-			"relever":
-				_plaque(r, r.size.y * 0.25, CLAIR, Color(StyleMenu.ROSE, 0.9))
-				_texte("PASSER" if passer else "RELEVER", r, 0.46, CLAIR)
-			_: _dessiner_rond(nom, r, tenu, couleur)
-		if edition and nom in cachees:                      # cachée en roulant : ici on la voit barrée
-			draw_line(r.position, r.end, ROUGE, 5.0, true)
-			draw_line(Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), ROUGE, 5.0, true)
+		if nom not in GLISSIERES:
+			_dessiner_touche(o, nom, rects[nom])
+
+
+func _dessiner_touche(o: CanvasItem, nom: String, r: Rect2) -> void:
+	var tenu := (doigts.values().has(nom) and nom != "boule") or (nom == "boule" and boule) or (edition and nom == choisie)
+	var couleur := JAUNE if tenu else CLAIR
+	match nom:
+		"volant": _dessiner_volant(r, tenu)
+		"gaz":
+			_plaque(o, r, r.size.x * 0.16, JAUNE if tenu else BORD)
+			_dessiner_gaz(r)
+		"relever":
+			_plaque(o, r, r.size.y * 0.25, CLAIR, Color(StyleMenu.ROSE, 0.9))
+			_texte(o, "PASSER" if passer else "RELEVER", r, 0.46, CLAIR)
+		_: _dessiner_rond(o, nom, r, tenu, couleur)
+	if edition and nom in ReglagesJoueur.actuels().touches_cachees:      # cachée en roulant : ici on la voit barrée
+		draw_line(r.position, r.end, ROUGE, 5.0, true)
+		draw_line(Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), ROUGE, 5.0, true)
 
 
 ## Une touche ronde avec son dessin. Allumée, le bord et le dessin prennent sa couleur.
-func _dessiner_rond(nom: String, r: Rect2, tenu: bool, couleur: Color) -> void:
+func _dessiner_rond(o: CanvasItem, nom: String, r: Rect2, tenu: bool, couleur: Color) -> void:
 	var c := r.get_center()
 	var t := minf(r.size.x, r.size.y)
 	var fond := Color(StyleCompteur.FOND, 0.5)
@@ -337,25 +370,25 @@ func _dessiner_rond(nom: String, r: Rect2, tenu: bool, couleur: Color) -> void:
 		"moteur":
 			if not moteur_tourne:
 				fond = Color(ROUGE, 0.85)
-	draw_circle(c, t / 2.0, fond, true, -1.0, true)
+	o.draw_circle(c, t / 2.0, fond, true, -1.0, true)
 	if tenu:
-		draw_circle(c, t / 2.0, Color(JAUNE, 0.18), true, -1.0, true)
-	draw_arc(c, t / 2.0 - 1.0, 0.0, TAU, 56, couleur if couleur in [VERT, BLEU, JAUNE] else BORD, 2.0, true)
+		o.draw_circle(c, t / 2.0, Color(JAUNE, 0.18), true, -1.0, true)
+	o.draw_arc(c, t / 2.0 - 1.0, 0.0, TAU, 56, couleur if couleur in [VERT, BLEU, JAUNE] else BORD, 2.0, true)
 	if nom == "feux":
-		IconesTouches.lampe(self, c, t, etat, couleur)
+		IconesTouches.lampe(o, c, t, etat, couleur)
 	else:
-		IconesTouches.dessiner(nom, self, c, t, couleur)
+		IconesTouches.dessiner(nom, o, c, t, couleur)
 	if nom == "frein_arriere" or nom == "frein_avant":
-		_texte("AR" if nom == "frein_arriere" else "AV", Rect2(c + Vector2(-0.25, 0.20) * t, Vector2(0.5, 0.20) * t), 0.95, couleur)
+		_texte(o, "AR" if nom == "frein_arriere" else "AV", Rect2(c + Vector2(-0.25, 0.20) * t, Vector2(0.5, 0.20) * t), 0.95, couleur)
 
 
-func _plaque(r: Rect2, arrondi: float, bord: Color, fond := FOND) -> void:
+func _plaque(o: CanvasItem, r: Rect2, arrondi: float, bord: Color, fond := FOND) -> void:
 	var b := StyleBoxFlat.new()
 	b.bg_color = fond
 	b.border_color = bord
 	b.set_border_width_all(2)
 	b.set_corner_radius_all(int(arrondi))
-	draw_style_box(b, r)
+	o.draw_style_box(b, r)
 
 
 ## Une barre fine et un petit volant qui glisse dessus.
@@ -364,7 +397,7 @@ func _dessiner_volant(r: Rect2, tenu: bool) -> void:
 	var milieu := r.get_center()
 	var course := _course_volant(r)
 	var haut := r.size.y * 0.5
-	_plaque(Rect2(milieu - Vector2(r.size.x, haut) / 2.0, Vector2(r.size.x, haut)), haut / 2.0, BORD, Color(StyleCompteur.FOND, 0.5))
+	_plaque(self, Rect2(milieu - Vector2(r.size.x, haut) / 2.0, Vector2(r.size.x, haut)), haut / 2.0, BORD, Color(StyleCompteur.FOND, 0.5))
 	draw_line(milieu - Vector2(course, 0), milieu + Vector2(course, 0), Color(1, 1, 1, 0.25), 3.0, true)
 	var f := r.size.y * 0.09
 	for cote: float in [-1.0, 1.0]:                         # flèches aux deux bouts
@@ -386,26 +419,26 @@ func _dessiner_gaz(r: Rect2) -> void:
 	var bas := r.position.y + r.size.y * BAS_GAZ
 	var x := r.get_center().x
 	var large := r.size.x * 0.44
-	_texte("GAZ", Rect2(r.position, Vector2(r.size.x, r.size.y * 0.17)), 0.62, JAUNE if force > 0.0 else CLAIR)
+	_texte(self, "GAZ", Rect2(r.position, Vector2(r.size.x, r.size.y * 0.17)), 0.62, JAUNE if force > 0.0 else CLAIR)
 	var glissiere := Rect2(x - large / 2.0, haut - large * 0.2, large, bas - haut + large * 0.4)
-	_plaque(glissiere, large * 0.25, Color(1, 1, 1, 0.3), Color(1, 1, 1, 0.08))
+	_plaque(self, glissiere, large * 0.25, Color(1, 1, 1, 0.3), Color(1, 1, 1, 0.08))
 	var y := lerpf(haut, bas, force)
 	if force > 0.0:
-		_plaque(Rect2(glissiere.position, Vector2(large, y - glissiere.position.y)), large * 0.25, JAUNE, Color(JAUNE, 0.55))
+		_plaque(self, Rect2(glissiere.position, Vector2(large, y - glissiere.position.y)), large * 0.25, JAUNE, Color(JAUNE, 0.55))
 	for i in 3:                                             # flèches : tirer vers le bas
 		var p := Vector2(x, lerpf(haut, bas, 0.40 + 0.22 * i))
 		if p.y > y + large * 0.35:
 			var f := large * 0.18
 			draw_polyline(PackedVector2Array([p + Vector2(-f, -f), p, p + Vector2(f, -f)]), Color(1, 1, 1, 0.35 + 0.2 * i), 4.0, true)
-	_plaque(Rect2(x - r.size.x * 0.34, y - large * 0.2, r.size.x * 0.68, large * 0.4), large * 0.14, JAUNE, Color("3a3222"))
+	_plaque(self, Rect2(x - r.size.x * 0.34, y - large * 0.2, r.size.x * 0.68, large * 0.4), large * 0.14, JAUNE, Color("3a3222"))
 
 
-func _texte(t: String, r: Rect2, part: float, couleur: Color) -> void:
+func _texte(o: CanvasItem, t: String, r: Rect2, part: float, couleur: Color) -> void:
 	var police: Font = StyleCompteur.POLICE
 	var taille := int(r.size.y * part)
 	var dim := police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille)
 	if dim.x > r.size.x * 0.84:          # texte trop long : on le réduit pour qu'il tienne
 		taille = int(taille * r.size.x * 0.84 / dim.x)
 		dim = police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille)
-	draw_string(police, r.get_center() + Vector2(-dim.x / 2.0, dim.y * 0.3), t,
+	o.draw_string(police, r.get_center() + Vector2(-dim.x / 2.0, dim.y * 0.3), t,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, taille, couleur)

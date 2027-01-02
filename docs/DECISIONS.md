@@ -422,3 +422,5 @@
      toutes les formes. Pas de deuxième modèle Blender : Godot fait déjà les versions simples.
 232. **Ombres à bord dur en Moyen**, douces en Élevé et Ultra : 8 à 9 % de travail en moins sur S22. Le coût des ombres vient du bord doux calculé
      partout sur le sol, pas du modèle qui fait l'ombre.
+233. **Les touches qui ne bougent pas sont une seule image** (`image_touches.gd`) : environ 2,6 % de travail en moins sur S22, même netteté.
+     Une nouvelle touche ronde n'a rien à faire de spécial. Un nouvel état d'une touche doit être ajouté dans `_actualiser_image`.

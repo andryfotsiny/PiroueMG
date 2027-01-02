@@ -306,3 +306,30 @@ Les 4 niveaux après 5C et 5D, S22, RN7, pilote automatique, résolution élevé
 | Ultra | 58 et 58 | 100 |
 
 Ne pas comparer ces images/s à celles de 5B : le téléphone n'avait pas la même chaleur. Le travail par image se compare.
+
+## Étape 5E-1 : affichage et collines, pesés un par un
+
+S22, RN7 au départ, Ultra, moto arrêtée, 2 tours de 3 essais (`build/mesures/peser_G.sh`). Le 2e tour est le plus sûr : au 1er, même le contrôle bougeait de 4 %.
+
+| Enlevé ou changé | Travail de la puce en moins, 1er et 2e tour | Dessins 2D en moins |
+|---|---|---|
+| Rien (contrôle) | -4,4 % et 0 % | |
+| Tout l'affichage | 10,9 % et 5,9 % | 342 |
+| Touches | 3,0 % et 4,2 % | 233 |
+| Cadran | 1,0 % et 0,8 % | 66 |
+| Carte | 1,1 % et 1,1 % | 37 |
+| Collines | 1,4 % et 3,4 % | |
+| Collines en 64 morceaux | -0,5 % et -0,1 % : inutile, pas codé | |
+
+- L'affichage entier coûte aussi environ 0,3 ms de préparation au processeur.
+- Collines en morceaux : 12 000 triangles de moins, aucun gain. Comme les maisons : ce n'est pas le nombre de triangles qui coûte.
+- À essayer : les touches regroupées en une seule image, refaite seulement quand une touche change. Le cadran et la carte pèsent trop peu.
+
+## Étape 5E-3 : les touches en une seule image (gardé)
+
+`image_touches.gd` : les touches rondes et « Relever » sont dessinées une fois, puis collées. L'image est refaite seulement quand une touche change.
+Le volant et la barre du gaz restent en direct. S22, Ultra, avant et après en alternant (`build/mesures/peser_H.sh`), 6 essais :
+
+- Travail de la puce en moins : 5,4 %, 1,0 %, 2,8 %, 2,1 %, 2,4 % et 2,9 %, soit **environ 2,6 %**. Contrôle : 0,1 % et -1,1 %. Petit gain, mais toujours dans le même sens.
+- Dessins 2D : 342 puis 139. Préparation du processeur : 0,1 à 0,2 ms de moins.
+- Image pareille : écart de 2 sur 255 au plus. Touches transparentes : couleurs un peu plus claires, car les traits ne se voient plus les uns à travers les autres.

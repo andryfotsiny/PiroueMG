@@ -58,6 +58,7 @@ Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `
 | `jeu/moto/pilote/` | le pilote : corps, gestes, mains et pieds |
 | `jeu/interface/commandes/` | volant à glisser, barre de gaz, frein arrière et frein avant, démarreur, téléphone penché, clavier ; page pour placer les touches |
 | `jeu/interface/commandes/icones_touches.gd` | les dessins des touches rondes |
+| `jeu/interface/commandes/image_touches.gd` | les touches rondes en une seule image, refaite seulement quand une touche change |
 | `jeu/interface/compteur/` | affichage en roulant : cadran rond (`cadran.gd`), route complète (`carte_complete.gd`), carte ronde (`carte_ronde.gd` et son dessin `.gdshader`), bloc du chrono (`bloc_chrono.gd`), couleurs et lettres (`style_compteur.gd`), images par seconde |
 | `jeu/interface/polices/` | la police Barlow Condensed et sa licence |
 | `jeu/interface/vue_libre/` | gestes et boutons de la vue libre (regarder autour du scooter, ou le paysage) |
