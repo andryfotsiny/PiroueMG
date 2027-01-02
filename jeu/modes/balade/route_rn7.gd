@@ -157,6 +157,11 @@ func fenetre_ouverte() -> CanvasLayer:
 	return _fiche if _fiche.visible else super()
 
 
+## Jamais pendant le chrono : la question attend l'arrivée.
+func peut_demander() -> bool:
+	return chrono.etat == ChronoRoute.Etat.ATTENTE and super()
+
+
 ## m depuis le départ, le long de la route.
 func _metres_faits() -> float:
 	var ici := rn7.points[_indice_route]

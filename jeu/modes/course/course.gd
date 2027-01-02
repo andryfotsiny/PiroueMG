@@ -154,6 +154,11 @@ func fenetre_ouverte() -> CanvasLayer:
 	return _fiche if _fiche.visible else super()
 
 
+## Jamais pendant une course : la question attend que le scooter soit arrêté.
+func peut_demander() -> bool:
+	return _bouton_feu.visible and super()
+
+
 func _nommer_choix() -> void:
 	_choix.text = "LONGUEUR : %d m" % int(_mesures.longueur)
 

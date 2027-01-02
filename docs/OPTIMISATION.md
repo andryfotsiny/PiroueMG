@@ -333,3 +333,38 @@ Le volant et la barre du gaz restent en direct. S22, Ultra, avant et après en a
 - Travail de la puce en moins : 5,4 %, 1,0 %, 2,8 %, 2,1 %, 2,4 % et 2,9 %, soit **environ 2,6 %**. Contrôle : 0,1 % et -1,1 %. Petit gain, mais toujours dans le même sens.
 - Dessins 2D : 342 puis 139. Préparation du processeur : 0,1 à 0,2 ms de moins.
 - Image pareille : écart de 2 sur 255 au plus. Touches transparentes : couleurs un peu plus claires, car les traits ne se voient plus les uns à travers les autres.
+
+## Étape 5F-1 : crans de résolution, à-coups et chaleur
+
+S22, RN7 au départ, Ultra, moto arrêtée, batterie de 35 à 37 °C (`build/mesures/peser_I.sh`). Rien n'est encore codé dans le jeu.
+
+| Résolution | Travail de la puce en moins, 1er et 2e tour |
+|---|---|
+| 93 % | 7,5 % et 6,5 % |
+| 85 % | 10,9 % et 12,8 % |
+| 77 % | 20,0 % et 19,5 % |
+| 70 % | 27,6 % et 28,8 % |
+
+- **À-coup au changement** : 24 changements, 3 images lentes (39, 49 et 59 ms). Sans changement : aucune au-dessus de 20 ms. Il faut donc changer rarement.
+- **Netteté** : à l'arrêt, 85 % se voit à peine, 70 % est un peu plus flou au loin.
+- **Chaleur** : lisible sans ajout, par `AndroidRuntime` et `PowerManager.getCurrentThermalStatus()`. État 0 au départ, 1 après environ 2 minutes, pareil que celui du téléphone.
+  Une lecture prend 0,6 à 0,9 ms : une fois toutes les 5 secondes suffit. État 2 et plus : pas vus, donc pas essayés.
+
+## Étape 5F-2 : une question avant de baisser un réglage
+
+Michel ne veut pas de changement automatique. `surveillance.gd` mesure les images/s par tranches de 5 s et lit la chaleur une fois par tranche.
+`fenetre_ralenti.gd` pose la question. Un Oui baisse les deux d'un cran : Élevée (100 %), Moyenne (85 %), Basse (70 %), et Ultra, Élevé, Moyen, Base.
+Essai PC : `outils/essais/avertir.gd`, 21 points. Sur PC, rien n'est mesuré.
+
+## Étape 5F-3 : ce que chaque Oui fait gagner, en roulant
+
+S22, RN7, pilote automatique, images/s max 120, batterie de 35 à 37 °C, 3 tours en changeant l'ordre (`build/mesures/peser_J.sh`) :
+
+| Réglage | Images/s, 3 tours | Images de plus de 20 ms |
+|---|---|---|
+| Ultra, résolution Élevée | 72, 75, 73 | 13, 7, 10 % |
+| Après un Oui : Élevé, Moyenne | 85, 91, 78 | 6, 5, 8 % |
+| Après deux Oui : Moyen, Basse | 99, 99, 93 | 3, 2, 4 % |
+
+La question est venue sur le S22 à 58 km/h, et le Oui a tout appliqué. Pour la faire venir, la limite était montée exprès de 55 à 200 images/s :
+elle n'a donc pas encore été vue avec un vrai ralentissement.

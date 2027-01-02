@@ -20,6 +20,8 @@ signal camera_changee                            # à part de « changed » : un
 const FICHIER := "user://reglages.tres"
 const NOM_PILOTE := "Pilote"
 const NETTETE := [0.7, 0.85, 1.0]                # Resolution -> part de la taille de l'écran calculée en 3D. Le texte reste net
+const NOMS_RESOLUTION: Array[String] = ["Basse", "Moyenne", "Élevée"]
+const NOMS_DETAILS: Array[String] = ["Base", "Moyen", "Élevé", "Ultra"]
 const EFFETS := {                                # effet -> nom dans le menu, poids mesuré sur le S22 (moyen : 8 à 12 %)
 	"ombres": ["Ombres du soleil", "moyen"],
 	"ombres_douces": ["Ombres douces", "moyen"],
@@ -46,6 +48,7 @@ const OUVERTURE_VUE := 8.0                       # degrés en plus ou en moins a
 @export var details := Details.ELEVE
 @export var resolution := Resolution.ELEVEE
 @export var images_max := ImagesMax.CENT_VINGT
+@export var avertir := true                      # demande avant de baisser un réglage, si le jeu ralentit ou si le téléphone chauffe
 @export var mode_graphique := -1                        # ancien réglage, lu une fois puis oublié (reprendre_ancien_mode)
 @export var effets: Dictionary[String, bool] = {}       # seulement pour AU_CHOIX
 @export var herbe := Herbe.NORMALE                      # pareil
@@ -242,6 +245,27 @@ func effet(nom: String) -> bool:
 func choisir_details(niveau_: int) -> void:
 	details = niveau_ as Details
 	emit_changed()
+
+
+func peut_baisser_resolution() -> bool:
+	return resolution > Resolution.BASSE
+
+
+## « Au choix » : le joueur a tout réglé lui-même, on n'y touche pas.
+func peut_baisser_details() -> bool:
+	return details > Details.BASE and details != Details.AU_CHOIX
+
+
+func peut_baisser() -> bool:
+	return peut_baisser_resolution() or peut_baisser_details()
+
+
+## Un cran de moins pour la résolution et pour les détails, quand c'est possible.
+func baisser() -> void:
+	if peut_baisser_resolution():
+		resolution = (resolution - 1) as Resolution
+	if peut_baisser_details():
+		choisir_details(details - 1)
 
 
 ## La quantité d'herbe des détails choisis.

@@ -166,14 +166,16 @@ func _commandes() -> void:
 
 func _graphismes() -> void:
 	var details := _choix("Détails", "Base : pour un petit téléphone.\nMoyen : avec les ombres.\nÉlevé : avec les reflets.\nUltra : tout est allumé.\nChange une ligne plus bas : « Au choix ».",
-			["Base", "Moyen", "Élevé", "Ultra"], "details", false)
+			ReglagesJoueur.NOMS_DETAILS, "details", false)
 	details.au_choix = "Au choix"
 	details.choisi.connect(func(v: float) -> void: _reglages.choisir_details(int(v)))
 	var finesse := _choix("Résolution", "La finesse de l'image. Le texte et les boutons restent nets.\nBaisse-la en premier si le jeu ralentit.",
-			["Basse", "Moyenne", "Élevée"], "resolution")
+			ReglagesJoueur.NOMS_RESOLUTION, "resolution")
 	finesse.poids = "lourd"
 	_choix("Images/s max", "60 : l'image est régulière et le téléphone chauffe moins.\n120 : plus fluide, si ton écran et ton téléphone le peuvent.",
 			["60", "120"], "images_max")
+	_choix("Avertir si ça ralentit", "Si le jeu ralentit ou si le téléphone chauffe trop, il te demande s'il faut baisser la résolution et les détails.\nIl ne change rien sans ton oui.",
+			NON_OUI, "avertir")
 	_choix("Moment", "Rouler le jour ou à la nuit tombante.", ["Jour", "Soir"], "soir")
 	_choix("Carte", "La carte de la route, en haut à gauche.\nAuto : toute la route en balade, et une carte ronde pendant le chrono.",
 			["Auto", "Complète", "Ronde", "Non"], "carte")
@@ -270,7 +272,7 @@ func _demander_remettre() -> void:
 			_reglages.tailles.clear()
 		"Graphismes":
 			_reglages.effets.clear()
-			_copier(neufs, ["resolution", "images_max", "soir", "herbe", "carte", "montrer_images"])
+			_copier(neufs, ["resolution", "images_max", "avertir", "soir", "herbe", "carte", "montrer_images"])
 			_reglages.choisir_details(neufs.details)
 		"Son": _copier(neufs, ["volume", "volume_moteur", "volume_vent", "volume_chocs"])
 	_changer()

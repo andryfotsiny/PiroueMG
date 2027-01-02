@@ -424,3 +424,8 @@
      partout sur le sol, pas du modèle qui fait l'ombre.
 233. **Les touches qui ne bougent pas sont une seule image** (`image_touches.gd`) : environ 2,6 % de travail en moins sur S22, même netteté.
      Une nouvelle touche ronde n'a rien à faire de spécial. Un nouvel état d'une touche doit être ajouté dans `_actualiser_image`.
+234. **Le jeu ne baisse jamais un réglage tout seul** (choix de Michel) : si ça ralentit ou si le téléphone chauffe, une fenêtre demande
+     « Oui » ou « Non ». Un seul Oui baisse la résolution et les détails d'un cran, ensemble. Moins de 55 images/s en moyenne sur 5 s, ou chaleur « moyenne » d'Android.
+     Elle attend un moment calme (scooter droit, pas de frein, pas de chrono). Après un non, elle se tait jusqu'à la fin de la balade.
+     Le choix est gardé ; le jeu ne remonte pas tout seul. Réglage « Avertir si ça ralentit », Oui par défaut.
+235. **`FenetreQuestion`** sert aux fenêtres Oui / Non (chutes, ralentissement).

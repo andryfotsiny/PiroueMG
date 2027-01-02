@@ -8,6 +8,7 @@ const ROUTE_JSON := "res://donnees/route.json"
 const LIEU_JSON := "res://donnees/lieu.json"
 const POINT_DEPART_COUR := 5       # 2,5 m après le début : la caméra a la place derrière la moto
 const PART_TOUCHE := 0.8           # au clavier, on tourne tout ou rien : la touche s'arrête avant la limite des pneus
+const PENCHE_CALME := deg_to_rad(5.0)      # en dessous, il roule tout droit
 const SCENE_MOTO := preload("res://moto/moto.tscn")
 
 var route: DonneesRoute
@@ -25,6 +26,7 @@ var boutons: BoutonsTactiles
 var menus: MenusBalade
 var vue: VueBalade
 var chutes: Chutes
+var surveillance: Surveillance
 var reflets := RefletsCour.new()
 var zones_de_terre: Array[Dictionary] = []
 var pilote: PiloteAuto          # null = c'est le joueur qui conduit
@@ -64,6 +66,8 @@ func _ready() -> void:
 	add_child(vue)
 	chutes = Chutes.new(self)
 	add_child(chutes)
+	surveillance = Surveillance.new(self)
+	add_child(surveillance)
 
 	_creer_moto()
 	add_child(reflets)
@@ -308,7 +312,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func fenetre_ouverte() -> CanvasLayer:
 	if chutes.fenetre.visible:
 		return chutes.fenetre
+	if surveillance.fenetre.visible:
+		return surveillance.fenetre
 	return menus.materiel if menus.materiel != null and menus.materiel.visible else null
+
+
+## Un moment calme, pour ne pas poser une question en plein virage.
+func peut_demander() -> bool:
+	return not moto.a_terre and not camera.libre and absf(moto.inclinaison) < PENCHE_CALME and not Input.is_action_pressed("frein_avant") and not Input.is_action_pressed("frein_arriere")
 
 
 func _physics_process(_dt: float) -> void:
