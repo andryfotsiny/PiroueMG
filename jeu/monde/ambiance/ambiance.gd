@@ -1,20 +1,22 @@
 class_name Ambiance
 extends Node3D
-## Ciel, brouillard et soleil, le jour ou le soir.
+## Ciel, brouillard et soleil, le jour ou le soir. Le jour change avec le lieu : midi dans la cour, après-midi sur la RN7.
 
 ## Vidéos filmées le 29 décembre vers 12 h 05 : position du soleil calculée pour Fianarantsoa.
 ## Il est presque au zénith, donc les ombres sont courtes.
-const SOLEIL_HAUTEUR_DEG := 86.7
-const SOLEIL_DIRECTION_DEG := 235.6      # 0 = nord, 90 = est, 180 = sud
-
-
 ## Le soir : couleurs estimées, aucune vidéo de la cour n'a été filmée à cette heure.
 ## Le soleil est couché : une faible lumière bleue partout, sans ombres.
 const JOUR := {"haut": Color(0.25, 0.47, 0.75), "horizon": Color(0.66, 0.79, 0.93), "nuages": Color.WHITE,
-	"ambiance": Color(0.97, 0.98, 1.0), "force_ambiance": 0.66, "brume": Color(0.72, 0.8, 0.88)}
+	"ambiance": Color(0.97, 0.98, 1.0), "force_ambiance": 0.66, "brume": Color(0.72, 0.8, 0.88),
+	"soleil": Color(1.0, 0.98, 0.95), "force_soleil": 0.85, "hauteur": 86.7, "direction": 235.6, "film": false}      # 0 = nord, 90 = est, 180 = sud
+## La RN7 : le même jour vers 15 h 30, place du soleil calculée. Couleurs choisies par Michel sur une planche de trois lumières (estimées).
+const APRES_MIDI := {"haut": Color(0.15, 0.36, 0.70), "horizon": Color(0.72, 0.81, 0.90), "nuages": Color(1.0, 0.98, 0.94),
+	"ambiance": Color(0.80, 0.85, 1.0), "force_ambiance": 0.48, "brume": Color(0.74, 0.80, 0.87),
+	"soleil": Color(1.0, 0.91, 0.80), "force_soleil": 1.5, "hauteur": 40.3, "direction": 257.2, "film": true}
 const SOIR := {"haut": Color(0.02, 0.035, 0.09), "horizon": Color(0.16, 0.13, 0.19), "nuages": Color(0.10, 0.10, 0.15),
-	"ambiance": Color(0.50, 0.60, 0.95), "force_ambiance": 0.20, "brume": Color(0.05, 0.06, 0.10)}
+	"ambiance": Color(0.50, 0.60, 0.95), "force_ambiance": 0.20, "brume": Color(0.05, 0.06, 0.10), "film": false}
 
+var jour := JOUR                         # la lumière de jour de ce lieu, choisie avant choisir_soir
 var _ciel := ProceduralSkyMaterial.new()
 var _soleil := DirectionalLight3D.new()
 var _env := Environment.new()
@@ -32,7 +34,7 @@ func choisir_brume(densite: float) -> void:
 
 
 func choisir_soir(oui: bool) -> void:
-	var c: Dictionary = SOIR if oui else JOUR
+	var c: Dictionary = SOIR if oui else jour
 	_ciel.sky_top_color = c["haut"]
 	_ciel.sky_horizon_color = c["horizon"]
 	_ciel.ground_horizon_color = c["horizon"]
@@ -41,7 +43,14 @@ func choisir_soir(oui: bool) -> void:
 	_env.ambient_light_color = c["ambiance"]
 	_env.ambient_light_energy = c["force_ambiance"]
 	_env.fog_light_color = c["brume"]
+	# « film » : les couleurs très claires s'arrondissent au lieu de devenir blanches, et l'image est un peu plus vive.
+	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC if c["film"] else Environment.TONE_MAPPER_LINEAR
+	_env.adjustment_enabled = c["film"]
 	_soleil.visible = not oui            # le téléphone a déjà le phare à calculer
+	if not oui:
+		_soleil.rotation_degrees = Vector3(-c["hauteur"], -c["direction"] + 180.0, 0)
+		_soleil.light_color = c["soleil"]
+		_soleil.light_energy = c["force_soleil"]
 
 
 func _ready() -> void:
@@ -55,6 +64,9 @@ func _ready() -> void:
 	env.fog_enabled = true
 	env.fog_sky_affect = 0.0          # sinon le brouillard cache les nuages
 	env.fog_density = 0.0008
+	env.tonemap_white = 4.0
+	env.adjustment_saturation = 1.10
+	env.adjustment_contrast = 1.05
 	env.glow_intensity = 1.1
 	env.glow_strength = 1.15
 	env.glow_hdr_threshold = 0.9
@@ -64,13 +76,10 @@ func _ready() -> void:
 	add_child(monde)
 
 	var soleil := _soleil
-	soleil.rotation_degrees = Vector3(-SOLEIL_HAUTEUR_DEG, -SOLEIL_DIRECTION_DEG + 180.0, 0)
 	# Une seule carte d'ombres : la cour est petite, deux coûtaient plus cher sans être plus belles.
 	soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	soleil.directional_shadow_max_distance = 24.0
 	soleil.shadow_blur = 0.9          # ombre nette : le soleil est haut et le ciel clair
 	soleil.shadow_enabled = true
-	soleil.light_color = Color(1.0, 0.98, 0.95)
-	soleil.light_energy = 0.85
 	add_child(soleil)
 	choisir_soir(false)

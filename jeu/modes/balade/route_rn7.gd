@@ -27,6 +27,7 @@ func _creer_monde() -> void:
 	terrain.visible = false                  # le vrai relief le remplace
 	bouts = RouteReelle3D.BARRIERE + 4       # sinon il se relève dans le mur, et passe derrière
 	ambiance.choisir_brume(BRUME)
+	ambiance.jour = Ambiance.APRES_MIDI
 	route_3d = RouteReelle3D.new()
 	add_child(route_3d)
 	if not "--sans-decor" in OS.get_cmdline_user_args():      # pour mesurer ce que le décor coûte
@@ -49,6 +50,7 @@ func _regler_camera() -> void:
 
 
 func _installer_reflets() -> void:
+	reflets.suit_le_scooter = true
 	reflets.installer_seule(route.points[_point_de_depart()], Vector3(14000, 900, 14000))
 
 

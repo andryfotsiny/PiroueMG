@@ -9,7 +9,9 @@ const ECART := 4.0                       # m entre deux photos
 const TAILLE := Vector3(9, 8, 9)
 const HAUTEUR := 1.0
 
+var suit_le_scooter := false              # longue route : le décor loin du scooter n'est pas chargé, la photo se prend près de lui
 var _sondes: Array[ReflectionProbe] = []
+var _decale := false
 
 
 func installer(chemin: PackedVector3Array) -> void:
@@ -33,6 +35,7 @@ func installer_seule(lieu: Vector3, taille: Vector3) -> void:
 	sonde.max_distance = 60.0
 	add_child(sonde)
 	sonde.position = lieu + Vector3(0, HAUTEUR, 0)
+	sonde.set_meta("lieu", lieu)
 	_sondes.append(sonde)
 
 
@@ -41,9 +44,11 @@ func allumer(oui: bool) -> void:
 
 
 ## Le jour et le soir ne donnent pas les mêmes reflets. Bouger une sonde un tout petit peu la fait recommencer.
-func refaire() -> void:
+func refaire(scooter: Vector3) -> void:
+	_decale = not _decale
 	for sonde: ReflectionProbe in _sondes:
-		sonde.position.y = HAUTEUR + (0.002 if is_equal_approx(sonde.position.y, HAUTEUR) else 0.0)
+		var lieu: Vector3 = scooter if suit_le_scooter else sonde.get_meta("lieu")
+		sonde.position = lieu + Vector3(0, HAUTEUR + (0.002 if _decale else 0.0), 0)
 
 
 ## Met un dessin et tout ce qu'il contient sur la couche du scooter.

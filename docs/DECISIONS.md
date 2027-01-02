@@ -429,3 +429,8 @@
      Elle attend un moment calme (scooter droit, pas de frein, pas de chrono). Après un non, elle se tait jusqu'à la fin de la balade.
      Le choix est gardé ; le jeu ne remonte pas tout seul. Réglage « Avertir si ça ralentit », Oui par défaut.
 235. **`FenetreQuestion`** sert aux fenêtres Oui / Non (chutes, ralentissement).
+236. **Chaque lieu a sa lumière de jour** (`Ambiance.jour`) : midi dans la cour et sur la piste, après-midi sur la RN7 (soleil à 40°, calculé pour 15 h 30,
+     le 29 décembre). Michel a choisi sur une planche de trois lumières. Couleurs estimées. Le soir est pareil partout.
+237. **Sur la RN7, la photo des reflets se prend près du scooter.** Avant, elle se reprenait au départ, où le sol n'est plus chargé :
+     l'arrière du scooter devenait jaune quand un réglage changeait loin du départ.
+238. **Téléphone faible des essais : OPPO A53** (Adreno 610, 4 Go, 1600 x 720, 90 Hz). Base et Moyen sont réglés pour lui, Élevé et Ultra pour le S22.

@@ -368,3 +368,25 @@ S22, RN7, pilote automatique, images/s max 120, batterie de 35 à 37 °C, 3 tour
 
 La question est venue sur le S22 à 58 km/h, et le Oui a tout appliqué. Pour la faire venir, la limite était montée exprès de 55 à 200 images/s :
 elle n'a donc pas encore été vue avec un vrai ralentissement.
+
+## Étape 6A : lumière d'après-midi
+
+S22, RN7 au départ, 2 tours de 4 essais (`build/mesures/peser_K.sh`). Travail de la puce en plus avec la nouvelle lumière :
+2 % en Moyen (contrôle 0 %), 1,5 et 2,7 % en Ultra (contrôle 0,9 et 0,6 %). Les couleurs vives seules ne coûtent presque rien.
+
+## Premier essai sur un téléphone faible : OPPO A53
+
+RN7, pilote automatique, 2 tours (`build/mesures/peser_L.sh`). Le jeu marche, sans erreur. Chaleur normale, batterie à 34 °C.
+
+| Réglage | Images/s | Temps de la puce |
+|---|---|---|
+| Base, Basse | 30 et 32 | 28 ms |
+| Moyen, Basse | 25 et 28 | 33 ms |
+| Base, Élevée | 23 et 23 | 41 ms |
+| Moyen, Élevée | 19 et 19 | 49 ms |
+| Élevé, Moyenne | 13 et 13 | 74 ms |
+| Ultra, Élevée | 11 et 11 | 95 ms |
+
+- Pour 60 images/s, il faut moins de 16 ms : le travail de Base doit presque baisser de moitié.
+- De 100 à 70 % de résolution, il y a deux fois moins de points, mais seulement 30 % de temps en moins : une grosse part ne dépend pas de la résolution. À chercher.
+- Android annonce 60 Hz au jeu, même avec les 90 Hz choisis dans les réglages du téléphone. À voir quand le jeu sera plus rapide.

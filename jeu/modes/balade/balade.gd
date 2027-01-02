@@ -127,7 +127,7 @@ func _appliquer_choix() -> void:
 	moto.aide = r.niveau == ReglagesJoueur.Niveau.DEBUTANT
 	moto.avec_abs = r.avec_abs
 	reflets.allumer(r.effet("reflets"))
-	reflets.refaire()
+	reflets.refaire(moto.position)
 	_montrer_mesures(r.mesures)
 	appliquer_ecran()
 	for morceau: MultiMeshInstance3D in get_tree().get_nodes_in_group(Paysage3D.HERBE):
