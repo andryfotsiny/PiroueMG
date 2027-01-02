@@ -16,6 +16,10 @@ const APRES_MIDI := {"haut": Color(0.15, 0.36, 0.70), "horizon": Color(0.72, 0.8
 const SOIR := {"haut": Color(0.02, 0.035, 0.09), "horizon": Color(0.16, 0.13, 0.19), "nuages": Color(0.10, 0.10, 0.15),
 	"ambiance": Color(0.50, 0.60, 0.95), "force_ambiance": 0.20, "brume": Color(0.05, 0.06, 0.10), "film": false}
 
+const OMBRE_COURTE := 24.0               # m
+const ZONE_FINE := 16.0                  # m : avec le décor, la première zone
+const FONDU := 0.8                       # part de la portée où les vraies ombres commencent à s'effacer
+
 var jour := JOUR                         # la lumière de jour de ce lieu, choisie avant choisir_soir
 var _ciel := ProceduralSkyMaterial.new()
 var _soleil := DirectionalLight3D.new()
@@ -23,9 +27,15 @@ var _env := Environment.new()
 
 
 ## Ombres du soleil et lueur autour des lampes, selon le menu Graphismes.
-func choisir_effets(ombres: bool, lueurs: bool) -> void:
+## « portee » : m de vraies ombres pour le décor, en deux zones pour garder nette celle du scooter. 0 : le scooter seul.
+func choisir_effets(ombres: bool, lueurs: bool, portee := 0.0) -> void:
 	_soleil.shadow_enabled = ombres
 	_env.glow_enabled = lueurs
+	var loin := portee > 0.0
+	# Une seule zone d'habitude : la cour est petite, deux coûtaient plus cher sans être plus belles.
+	_soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if loin else DirectionalLight3D.SHADOW_ORTHOGONAL
+	_soleil.directional_shadow_max_distance = portee if loin else OMBRE_COURTE
+	_soleil.directional_shadow_split_1 = ZONE_FINE / portee if loin else 0.1
 
 
 ## Moins de brume quand on doit voir loin.
@@ -94,10 +104,8 @@ func _ready() -> void:
 	add_child(monde)
 
 	var soleil := _soleil
-	# Une seule carte d'ombres : la cour est petite, deux coûtaient plus cher sans être plus belles.
-	soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	soleil.directional_shadow_max_distance = 24.0
 	soleil.shadow_blur = 0.9          # ombre nette : le soleil est haut et le ciel clair
-	soleil.shadow_enabled = true
+	soleil.directional_shadow_fade_start = FONDU
+	choisir_effets(true, false)
 	add_child(soleil)
 	choisir_soir(false)

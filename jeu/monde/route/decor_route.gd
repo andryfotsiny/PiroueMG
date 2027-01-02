@@ -23,6 +23,7 @@ const MURS_HANGAR: Array[Color] = [Color("e9e5da"), Color("d8d3c6"), Color("cdbf
 const VITRE := Color(0.2, 0.18, 0.17)
 const BORNES_VUES := 330.0               # m, jusqu'au milieu du morceau
 const HAUT_BORNE := 0.8
+const FAIT_OMBRE := "fait_ombre_rn7"     # groupe
 const HAUT_POTEAU := 7.0
 const BOIS := Color("6f5a45")
 const CHEMIN_TERRE := Color("a8714c")
@@ -38,6 +39,7 @@ var ombres := OmbresPeintes.new()
 var _carre: Mesh
 var _eau := ShaderMaterial.new()
 var chemin: StandardMaterial3D
+var _vraies_ombres := false
 
 
 ## Une seule fois, avant les calculs à côté : ensuite plus rien ne change ici.
@@ -54,6 +56,25 @@ func preparer(route: RouteReelle, vers_soleil: Vector3) -> void:
 	_eau.shader = load("res://monde/route/eau.gdshader")
 	_eau.set_shader_parameter("terre", load(Piste3D.TEXTURES + "/terre.png"))
 	chemin = Materiaux.texture(Piste3D.TEXTURES, "terre", 4.0, 1.0, 0.7)
+
+
+## « portee » : m de vraies ombres (Ultra), 0 : seulement les ombres peintes.
+func choisir_ombres(portee: float, de_jour: bool) -> void:
+	_vraies_ombres = portee > 0.0
+	ombres.montrer(de_jour, portee)
+	for dessin: GeometryInstance3D in (Engine.get_main_loop() as SceneTree).get_nodes_in_group(FAIT_OMBRE):
+		_regler_ombre(dessin)
+
+
+func _regler_ombre(dessin: GeometryInstance3D) -> void:
+	dessin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _vraies_ombres else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Maison, arbre, poteau ou borne : il fera de l'ombre en Ultra, même s'il arrive plus tard.
+func _faire_ombre(dessin: MultiMeshInstance3D) -> void:
+	if dessin != null:
+		dessin.add_to_group(FAIT_OMBRE)
+		_regler_ombre(dessin)
 
 
 ## Les nombres d'un morceau de sol. Tourne à côté du jeu.
@@ -195,9 +216,10 @@ func poser(parent: Node3D, r: Dictionary) -> void:
 	var modeles := Paysage3D.modeles()
 	var sortes: Array[Mesh] = [modeles["maison_toit"], modeles["maison_plate"], _hangar, _crepies[0], _crepies[1]]
 	for i in 5:
-		_repeter(parent, sortes[i], r["maisons"][i])
+		_faire_ombre(_repeter(parent, sortes[i], r["maisons"][i]))
 	for i in 2:
 		var dessin := _repeter(parent, _reperes[i], r["reperes"][i])
+		_faire_ombre(dessin)
 		if dessin != null and i == 0:
 			dessin.visibility_range_end = BORNES_VUES
 	var murs: Array[Transform3D] = r["murs"]
@@ -218,6 +240,7 @@ func poser(parent: Node3D, r: Dictionary) -> void:
 		ombres.poser(parent, carre["ombres"], true)
 		for i in 4:
 			var dessin := _repeter(parent, modeles[Paysage3D.PLANTES[i]], carre["arbres"][i])
+			_faire_ombre(dessin)
 			if dessin != null:
 				dessin.position = carre["milieu"]
 				dessin.custom_aabb = AABB(Vector3(-demi, -40, -demi), Vector3(demi * 2, 80, demi * 2))      # même milieu pour tous

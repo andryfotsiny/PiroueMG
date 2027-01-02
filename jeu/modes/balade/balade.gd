@@ -115,11 +115,16 @@ func _afficher_lieu() -> void:
 	compteur.afficher_nature(route.reel[_indice_route], route.source)
 
 
+## m de vraies ombres autour du scooter. 0 : la portée courte.
+func _portee_des_ombres() -> float:
+	return 0.0
+
+
 ## Jour ou soir, et effets du menu Graphismes. Appelé à chaque changement dans les options.
 func _appliquer_choix() -> void:
 	var r := ReglagesJoueur.actuels()
 	ambiance.choisir_soir(r.soir)
-	ambiance.choisir_effets(r.effet("ombres"), r.effet("lueurs"))
+	ambiance.choisir_effets(r.effet("ombres"), r.effet("lueurs"), _portee_des_ombres())
 	visuel.choisir_soir(r.soir)
 	visuel.choisir_reflets(r.effet("reflets"), r.effet("retroviseurs"))
 	visuel.choisir_modele(r.effet("modele"))

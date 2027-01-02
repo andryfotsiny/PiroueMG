@@ -441,3 +441,6 @@
 241. **Ombres peintes sur la RN7** (`monde/route/ombres_peintes.gd`), à tous les niveaux : maisons, arbres, poteaux, bornes. Elles remplacent la tache ronde des arbres.
      Chaque point haut glisse dans le sens du soleil de 15 h 30 jusqu'au sol : l'ombre suit la pente et passe sur la route. Le soir, aucune.
      Elles ne montent pas sur les murs, ne passent pas sur le scooter, et deux ombres qui se croisent sont un peu trop sombres.
+242. **Vraies ombres du décor en Ultra, sur la RN7** : arbres, maisons, poteaux et bornes, jusqu'à 70 m. De 56 à 70 m, l'ombre peinte (décision 241) prend le relais.
+     Réglage « Ombres du décor » : allumé en Ultra, au choix sinon. Deux zones : la première (16 m) garde nette l'ombre du scooter.
+     Les feuilles font de l'ombre mais n'en reçoivent pas. La cour et la piste gardent leur ombre courte.

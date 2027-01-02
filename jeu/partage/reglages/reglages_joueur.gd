@@ -25,6 +25,7 @@ const NOMS_DETAILS: Array[String] = ["Base", "Moyen", "Élevé", "Ultra"]
 const EFFETS := {                                # effet -> nom dans le menu, poids mesuré sur le S22 (moyen : 8 à 12 %)
 	"ombres": ["Ombres du soleil", "moyen"],
 	"ombres_douces": ["Ombres douces", "moyen"],
+	"ombres_decor": ["Ombres du décor", "moyen"],        # seulement la RN7 ; seulement Ultra
 	"reflets": ["Reflets du scooter", "moyen"],
 	"modele": ["Scooter détaillé", "moyen"],
 	"retroviseurs": ["Rétroviseurs vivants", "léger"],

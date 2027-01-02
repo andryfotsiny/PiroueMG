@@ -6,6 +6,7 @@ const TROP_LOIN := 150.0                 # m : au-delà, le scooter revient sur 
 const VUE_LOIN := 13000.0                # m : on voit les montagnes
 const BRUME := 0.00016
 const KILOMETRES := 5
+const OMBRES_DU_DECOR := 70.0            # m : plus loin, les ombres peintes
 const AU_DEPART := 5.0                   # m : le bouton CHRONO n'est visible que là, à l'arrêt
 
 var rn7: RouteReelle
@@ -46,7 +47,12 @@ func _appliquer_choix() -> void:
 	super()
 	route_3d.choisir_lumiere(ReglagesJoueur.actuels().lumiere_simple(), ambiance)
 	if route_3d.decor != null:
-		route_3d.decor.ombres.montrer(not ReglagesJoueur.actuels().soir)
+		route_3d.decor.choisir_ombres(_portee_des_ombres(), not ReglagesJoueur.actuels().soir)
+
+
+func _portee_des_ombres() -> float:
+	var r := ReglagesJoueur.actuels()
+	return OMBRES_DU_DECOR if r.effet("ombres") and r.effet("ombres_decor") and not r.soir else 0.0
 
 
 func _regler_camera() -> void:

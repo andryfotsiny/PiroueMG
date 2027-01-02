@@ -528,3 +528,17 @@ S22, Ultra, résolution Élevée, sans limite à 60, en roulant, 4 tours en alte
 - Environ 3 images/s de moins (3 à 4 %). La puce travaille presque pareil : le reste n'est pas expliqué.
 - Un premier test de 2 tours donnait 9 images/s de moins (79 et 84 sans, 72 et 73 avec). Il n'a pas été retrouvé. Le mode photo s'était ouvert pendant ce test.
 - Chargement de la RN7 : 1,9 à 2,9 s.
+
+## Étape 6B-2 : vraies ombres du décor sur la RN7, en Ultra
+
+S22, Ultra, résolution Élevée, sans limite à 60, en roulant (`build/mesures/peser_A2s22.sh`). Portée 70 m, deux zones, image de 2048.
+
+| Images/s | Ombres peintes | Vraies ombres |
+|---|---|---|
+| Vue arrière, 3 tours | 70,6 ; 73,9 ; 76,7 | 68,5 ; 86,4 ; 76,9 |
+| Vue guidon, 2 tours | 82,1 ; 76,5 | 67,6 ; 66,8 |
+
+- Vue arrière : pas de perte nette dans ce test, mais les chiffres varient beaucoup. Le test d'avant donnait 67 contre 75 pour ce réglage (avec mélange des zones).
+- Vue guidon : environ 12 images/s de moins. Toujours au-dessus de 60.
+- Image de 4096 : 64 images/s, un tour à 58, et presque la même image. Pas gardée.
+- Dans le premier test, les ombres proches avaient disparu avec l'image de 4096. Cause pas prouvée : la taille de l'image changeait en cours de jeu. Elle ne change plus, et les ombres étaient là aux 5 tours suivants.

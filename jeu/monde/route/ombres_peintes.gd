@@ -80,7 +80,10 @@ func preparer(route: RouteReelle, vers_soleil: Vector3) -> void:
 
 
 ## Le soir, le soleil est couché : aucune ombre.
-func montrer(oui: bool) -> void:
+## « vraies » : m où le soleil fait déjà de vraies ombres (Ultra).
+func montrer(oui: bool, vraies := 0.0) -> void:
+	for m: ShaderMaterial in [_maisons, _arbres]:
+		m.set_shader_parameter("vraies", vraies)
 	_maisons.set_shader_parameter("force", FORCE_MAISONS if oui else 0.0)
 	_arbres.set_shader_parameter("force", FORCE_ARBRES if oui else 0.0)
 
