@@ -568,3 +568,16 @@ S22 déjà chaud (37,7 °C au début, 38,4 °C à la fin), Ultra, résolution É
 
 - Coût régulier : environ 1 ms de puce (6 à 7 %), 3 à 4 images/s.
 - Téléphone chaud et sans limite, Ultra est sous 60, même sans les bords. Avec la limite à 60 : Michel a roulé environ 10 minutes en Ultra, et le jeu reste à 60 images/s.
+
+## Étapes 6C-3, 6D et 6E : terre, plantes et ciel de la RN7
+
+S22 chaud (37,6 °C au début, 38,5 °C à la fin), Ultra, résolution Élevée, sans limite à 60, zone la plus usée (`build/mesures/peser_F1s22.sh`).
+
+| Images/s (puce) | Avant | Terre et plantes | Terre, plantes et ciel |
+|---|---|---|---|
+| Vue arrière, 3 tours | 48,9 ; 48,8 ; 48,8 (16,4 ms) | 46,2 ; 46,3 ; 46,3 (18,3 ms) | 46,6 ; 46,4 ; 46,4 (18,4 ms) |
+| Vue guidon, 2 tours | 49,3 ; 48,5 (15,1 ms) | pas mesuré | 45,5 ; 45,7 (17,0 ms) |
+
+- Terre et plantes : environ 2 ms, 2 à 3 images/s. Le ciel ne coûte rien de plus, après avoir enlevé `asin` et les `pow` de son shader (le premier essai coûtait jusqu'à 1,5 ms).
+- Avec la limite à 60, Michel a roulé environ 10 minutes en Ultra : le jeu reste à 60 images/s.
+- Après cette mesure, seule la forme du bananier a changé. Base et Moyen sur l'OPPO (ciel et brume seulement) : pas encore mesurés.

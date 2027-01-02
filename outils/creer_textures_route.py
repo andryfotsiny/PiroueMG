@@ -4,6 +4,7 @@
   goudron_use.png et goudron_use_relief.png : 2 m × 2 m, cailloux fins, se répète sans raccord.
   bord.png : 8 m le long de la route sur 1,6 m en travers, pour le bord cassé. Ce n'est pas une image à regarder :
              rouge = forme du bord, vert = cailloux, bleu = leur ton et celui de la terre, transparence = fissures.
+  terre_use.png et terre_use_relief.png : 4 m en travers sur 16 m le long, terre avec traces de roues et cailloux.
   usure.png : 1024 points, plaques de réparation et fissures. Transparence : combien le goudron s'assombrit.
 Lancer :  .venv/bin/python outils/creer_textures_route.py
 """
@@ -145,10 +146,53 @@ def bord():
     png("bord", np.clip(np.stack([forme, cailloux, ton, fentes], -1), 0, 1))
 
 
+TRACES = (0.35, 1.45, 2.55, 3.65)                            # m, en miroir : les deux bas-côtés montrent les mêmes
+
+
+def terre_use():
+    """128 points par mètre. Calculée en carré de 2048, puis coupée : elle se répète dans les deux sens."""
+    n, l = 2048, 512
+
+    def bruit(graine, pente, grossier):                      # quatre morceaux fondus : la largeur se répète aussi
+        b = nuages(n, graine, pente, grossier=grossier)[:, :l + 128]
+        k = doux(0, 1, np.arange(128) / 127)[None, :]
+        b[:, :128] = b[:, :128] * k + b[:, l:l + 128] * (1 - k)
+        return b[:, :l]
+    grain, taches, creux = bruit(301, 0.5, 30), bruit(302, 1.8, 6), bruit(303, 2.2, 24)
+    y, x = np.mgrid[0:n, 0:l].astype(float)
+    haut = 0.45 * grain + 1.0 * creux
+    ton = 0.82 + 0.035 * grain + 0.03 * taches + 0.02 * creux
+    serpents, presence = nuages(n, 310, 3.0, grossier=3), nuages(n, 320, 2.0, grossier=4)
+    for k, milieu in enumerate(TRACES):
+        onde = serpents[k * 500] * 9    # la trace serpente un peu
+        d = np.abs((x - milieu * 128 - onde[:, None] + l / 2) % l - l / 2)
+        vue = doux(-1.2, 0.5, presence[k * 500])[:, None] * doux(-2.2, -0.4, np.roll(taches, k * 300, 0))
+        fond = (1 - doux(9, 15, d)) * vue                    # 20 cm de large, tassé
+        bord = np.exp(-((d - 18) / 4.0) ** 2) * vue          # la terre poussée sur les côtés
+        dessin = ((y + d * 0.9) % 8 < 3.2) * (d < 11) * vue      # chevrons du pneu, tous les 6 cm
+        haut += -3.4 * fond + 2.4 * bord - 1.3 * dessin
+        ton += -0.075 * fond + 0.05 * bord - 0.05 * dessin
+    image = ton[..., None] * (1 + np.clip(taches, 0, 2)[..., None] * np.array([0.02, -0.035, -0.06]))     # plus rouge par endroits
+    for nb, graine, part, force in ((400, 340, 0.05, 1.0), (200, 341, 0.03, 2.2)):
+        numero, c = cellules(n, nb, graine, desordre=1.0)
+        r = np.random.default_rng(graine + 9)
+        garde = r.random(nb * nb) < part
+        garde[np.unique(numero[:, [0, l - 1]])] = False      # pas de caillou coupé au raccord
+        rond = (np.clip((c - 1.0) / 2.5, 0, 1) * garde[numero])[:, :l]
+        gris_ = r.uniform(0.16, 0.30, nb * nb)[:, None] / np.array([0.69, 0.48, 0.31])      # gris, une fois teinté par la couleur de la terre
+        pale = np.array([1.0, 1.0, 1.0]) * r.uniform(0.92, 1.0, nb * nb)[:, None]
+        pierre = np.where(r.random(nb * nb)[:, None] < 0.55, gris_, pale)[numero[:, :l]]
+        image = image * (1 - rond[..., None]) + pierre * rond[..., None]
+        haut += force * rond
+    png("terre_use", np.clip(image, 0, 1))
+    relief("terre_use", haut, 0.5)
+
+
 if __name__ == "__main__":
     t.SORTIE = t.SORTIE.parents[2] / "piste/textures"
     goudron_use()
     usure()
     bord()
-    for nom in ("goudron_use", "goudron_use_relief", "usure", "bord"):
+    terre_use()
+    for nom in ("goudron_use", "goudron_use_relief", "usure", "bord", "terre_use", "terre_use_relief"):
         print(f"{nom}.png : {(t.SORTIE / (nom + '.png')).stat().st_size / 1024:.0f} Ko")

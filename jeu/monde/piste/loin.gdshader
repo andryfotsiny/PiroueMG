@@ -4,6 +4,9 @@ render_mode cull_disabled, specular_disabled, shadows_disabled;
 
 uniform float cacher_pres = 0.0;        // m : plus près que ça, le vrai modèle est là (INSTANCE_CUSTOM.yz : vers le milieu du carré)
 uniform sampler2D planche : source_color, filter_linear_mipmap;
+uniform vec3 vers_soleil = vec3(0.0, 1.0, 0.0);
+uniform float contre_jour = 0.0;        // comme feuillage.gdshader
+uniform float volume = 0.0;
 varying vec3 teinte;
 
 void vertex() {
@@ -18,7 +21,8 @@ void vertex() {
 	vec3 ici = pied + (droite * VERTEX.x + vec3(0.0, VERTEX.y, 0.0)) * taille;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(ici, 1.0)).xyz;
 	UV.x = (UV.x + INSTANCE_CUSTOM.x) / 4.0;
-	teinte = COLOR.rgb;
+	float face = max(dot(normalize(-vers), vers_soleil), 0.0);
+	teinte = COLOR.rgb * (1.0 - 0.25 * volume) * (vec3(1.0) + vec3(1.1, 1.2, 0.2) * contre_jour * 0.75 * face * face * face);
 }
 
 void fragment() {

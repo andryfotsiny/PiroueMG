@@ -47,7 +47,7 @@ Les morceaux refaits dans Blender (`modeles` dans `lieu.json`) sont posés par `
 | `jeu/monde/piste/` | la piste droite, ses mesures (`reglages_piste.gd`), le paysage (`paysage_3d.gd`, `paysage.glb`) et leurs matières |
 | `jeu/monde/terrain/` | sol (plat pour l'instant) |
 | `jeu/monde/decor/lieu/` | construit la cour (dessin et collisions) à partir de `lieu.json` |
-| `jeu/monde/ambiance/` | ciel, brouillard, soleil, jour ou soir, photos de la cour pour les reflets |
+| `jeu/monde/ambiance/` | ciel (avec les nuages en volume de la RN7), brouillard, soleil, jour ou soir, photos de la cour pour les reflets |
 | `jeu/moto/fiches/` | une fiche par moto (`g6.tres`) : cotes, conduite, pilote, chute et liste des pièces. `moto_choisie.gd` dit laquelle on utilise |
 | `jeu/moto/physique/` | mouvement, dessin entre deux calculs (`entre_deux.gd`), réglages (`moto_simple.tres`) et chronomètre du banc (`banc_essai.gd`) |
 | `jeu/moto/pieces/` | améliorations : lit `donnees/pieces.json` et change une copie des réglages |
@@ -98,7 +98,7 @@ python3 -m unittest discover -s outils/tests     # lancer les tests
 2. `outils/sources/preparer_route.py` écrit `jeu/donnees/route_rn7.json` (route, ponts, relief) et `jeu/donnees/cartes.json` (choix de la carte).
    `decor_route.py` y ajoute l'eau et les sortes de sol, et prépare `jeu/donnees/route_rn7_decor.json` (maisons, arbres, eau, petites routes).
 3. `jeu/monde/route/route_reelle.gd` lit la route et donne la hauteur du sol ; `route_reelle_3d.gd` la dessine par morceaux ;
-   `decor_route.gd` pose le décor sur ces morceaux, avec les modèles de la piste (`Paysage3D`). `ombres_peintes.gd` dessine leurs ombres sur le sol, une fois pour toutes. `usure_route.gd` pose les plaques et les fissures sur le goudron (Élevé et Ultra). `bord_route.gd` casse les bords : terre, gravier et morceaux d'asphalte.
+   `decor_route.gd` pose le décor sur ces morceaux, avec les modèles de la piste (`Paysage3D`). `ombres_peintes.gd` dessine leurs ombres sur le sol, une fois pour toutes. `usure_route.gd` pose les plaques et les fissures sur le goudron (Élevé et Ultra). `bord_route.gd` casse les bords : terre, gravier et morceaux d'asphalte. `plantes_route.gd` ajoute l'herbe haute, les arbustes et les bananiers.
 4. `jeu/modes/balade/route_rn7.gd` hérite de la balade. `jeu/interface/menus/page_cartes.gd` et `carte_parcours.gd` : le choix de la carte.
 
 Essai : `outils/essais/rn7.gd`. Options de test : `--depart=km`, `--sans-decor`.

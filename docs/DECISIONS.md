@@ -451,3 +451,10 @@
 244. **Bords cassés de la RN7** (Élevé et Ultra, réglage « Route usée ») : la terre rouge mange le goudron, avec une marche sombre, du gravier,
      des fissures et des petits morceaux d'asphalte en 3D. Presque intact partout, vraiment cassé dans les zones usées (« estimé »).
      La marche est dessinée : le scooter ne la sent pas. La rendre vraie toucherait aux chutes, donc à faire à part, dans la conduite.
+245. **Terre du bord de la RN7** (Élevé et Ultra, réglage « Route usée ») : traces de pneus, petites pierres et relief. Dessinée : le scooter ne la sent pas.
+246. **Plantes fournies sur la RN7** (Élevé et Ultra, `monde/route/plantes_route.gd`) : herbe haute avec des épis, arbustes, bananiers dans les trois villages.
+     Par paquets, jamais dans une maison, sur un chemin ou sur un pont. Elles rapetissent de 55 à 80 m. Places et sortes : « estimé ».
+     Pas de cocotier : Fianarantsoa est vers 1 200 m d'altitude. Palmiers ou ravinala : seulement avec une photo de cette route.
+     Même réglage : les feuilles s'éclairent quand le soleil est derrière, et le cœur des arbres est plus sombre.
+247. **Nuages en volume sur la RN7**, à tous les niveaux (`outils/creer_ciel.py`, `monde/ambiance/ciel_rn7.gdshader`) : calculés une fois, pour le soleil de 15 h 30.
+     Ils ne bougent pas : le ciel serait recalculé à chaque image. Brume un peu plus forte au loin (0,00024). La cour et la piste gardent leur ciel.

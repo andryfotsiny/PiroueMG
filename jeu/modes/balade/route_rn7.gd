@@ -4,7 +4,7 @@ extends "res://modes/balade/balade.gd"
 
 const TROP_LOIN := 150.0                 # m : au-delà, le scooter revient sur la route
 const VUE_LOIN := 13000.0                # m : on voit les montagnes
-const BRUME := 0.00016
+const BRUME := 0.00024
 const KILOMETRES := 5
 const OMBRES_DU_DECOR := 70.0            # m : plus loin, les ombres peintes
 const AU_DEPART := 5.0                   # m : le bouton CHRONO n'est visible que là, à l'arrêt
@@ -48,6 +48,7 @@ func _appliquer_choix() -> void:
 	route_3d.choisir_usure(ReglagesJoueur.actuels().effet("route_usee"), ReglagesJoueur.actuels().soir)
 	route_3d.choisir_lumiere(ReglagesJoueur.actuels().lumiere_simple(), ambiance)
 	if route_3d.decor != null:
+		route_3d.decor.choisir_plantes(ReglagesJoueur.actuels().effet("plantes"), ambiance.soleil_du_jour(), ReglagesJoueur.actuels().soir)
 		route_3d.decor.choisir_ombres(_portee_des_ombres(), not ReglagesJoueur.actuels().soir)
 
 

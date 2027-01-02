@@ -13,6 +13,7 @@ const POINTS_HERBE := 10                 # points de route par morceau d'herbe (
 const VOIR_HERBE := 95.0
 const OUBLIER_HERBE := 130.0
 const TOUFFES := 200                     # par morceau et par côté
+const CONTRE_JOUR := 1.0                 # force de la lumière à travers les feuilles
 const HERBE_LARGE := 14.0                # m après la terre du bord
 const VERT: Array[Color] = [Color("8f9a4a"), Color("a7a352"), Color("bba85a"), Color("7d8c42"), Color("c2ae66")]
 const TAILLES: Array[Vector3] = [Vector3(6.5, 4.4, 4.5), Vector3(5.5, 3.0, 4.0), Vector3.ONE]        # modèles : toit, plate, hangar
@@ -36,6 +37,7 @@ var _crepies: Array[Mesh] = []           # les deux maisons, avec des murs clair
 var _touffe: Mesh
 var _reperes: Array[Mesh] = []           # borne, poteau : formes simples, estimées
 var ombres := OmbresPeintes.new()
+var plantes := PlantesRoute.new()
 var _carre: Mesh
 var _eau := ShaderMaterial.new()
 var chemin: StandardMaterial3D
@@ -47,6 +49,7 @@ func preparer(route: RouteReelle, vers_soleil: Vector3) -> void:
 	_route = route
 	ombres.preparer(route, vers_soleil)
 	_morceaux = (load(FICHIER) as JSON).data["morceaux"]
+	plantes.preparer(route, _morceaux)
 	_hangar = _creer_hangar()
 	_reperes = [_creer_borne(), _creer_poteau()]
 	for nom: String in ["maison_toit", "maison_plate"]:
@@ -56,6 +59,16 @@ func preparer(route: RouteReelle, vers_soleil: Vector3) -> void:
 	_eau.shader = load("res://monde/route/eau.gdshader")
 	_eau.set_shader_parameter("terre", load(Piste3D.TEXTURES + "/terre.png"))
 	chemin = Materiaux.texture(Piste3D.TEXTURES, "terre", 4.0, 1.0, 0.7)
+
+
+## Élevé et Ultra : plantes plus fournies, et le soleil à travers les feuilles. Le soir, il est couché.
+func choisir_plantes(oui: bool, vers_soleil: Vector3, soir: bool) -> void:
+	var force := (CONTRE_JOUR if not soir else 0.001) if oui else 0.0      # presque rien : le creux des arbres reste
+	plantes.montrer(oui)
+	plantes.eclairer(vers_soleil, force)
+	Paysage3D.eclairer(vers_soleil, force)
+	Paysage3D.regler_contre_jour(_touffe.surface_get_material(0) as ShaderMaterial, vers_soleil, force)
+	Paysage3D.regler_contre_jour(_carre.surface_get_material(0) as ShaderMaterial, vers_soleil, force)
 
 
 ## « portee » : m de vraies ombres (Ultra), 0 : seulement les ombres peintes.
@@ -256,7 +269,7 @@ func poser(parent: Node3D, r: Dictionary) -> void:
 			parent.add_child(dessin)
 
 
-func _repeter(parent: Node3D, modele: Mesh, nombres: PackedFloat32Array, en_plus := false) -> MultiMeshInstance3D:
+static func _repeter(parent: Node3D, modele: Mesh, nombres: PackedFloat32Array, en_plus := false) -> MultiMeshInstance3D:
 	if nombres.is_empty():
 		return null
 	var m := MultiMesh.new()
@@ -292,13 +305,14 @@ func calculer_herbe(n: int) -> Array:
 			continue
 		var taille := hasard.randf_range(0.45, 1.05) * lerpf(0.7, 1.1, minf(loin / 5.0, 1.0))
 		_ajouter(lot, Transform3D(Basis(Vector3.UP, hasard.randf() * TAU).scaled(Vector3(taille, taille * hasard.randf_range(0.8, 1.3), taille)), p), VERT[hasard.randi() % VERT.size()])
-	return [lot]
+	return [lot, plantes.calculer(debut, fin)]
 
 
 func poser_herbe(parent: Node3D, t: Array) -> void:
 	var morceau := _repeter(parent, _touffe, t[0])
 	if morceau != null:
 		Paysage3D.suivre_les_reglages(morceau)
+	plantes.poser(parent, t[1])
 
 
 ## Blanche avec le haut rouge. Pas de chiffre : aucune photo d'une vraie borne pour l'instant.

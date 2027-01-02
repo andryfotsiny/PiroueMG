@@ -19,6 +19,8 @@ const PAILLE: Array[Color] = [Color("d9bd6c"), Color("cfae5c"), Color("c2a052"),
 const PLANTES: Array[String] = ["eucalyptus", "jeune", "touffu", "buisson"]
 const CADRES: Array[float] = [12.0, 7.5, 6.5, 3.6]          # m montrés par une case de l'image
 const MILIEUX: Array[float] = [7.5, 3.8, 3.6, 0.5]
+const RAYONS: Array[float] = [4.0, 2.8, 2.4, 1.1]             # m, du milieu au bord des feuilles
+const VOLUME := 0.45                             # part de lumière en moins au cœur d'un arbre, estimée
 const MORCEAU_ARBRES := 80.0                     # m
 const ARBRES_EN_3D := 105.0                      # m, jusqu'au milieu du morceau : plus loin, une image plate
 const PRES := 60.0                               # m de chaque côté : les plantes que l'on voit en vrai
@@ -41,6 +43,7 @@ var _hasard := RandomNumberGenerator.new()
 ## « bord » : m entre le milieu de la route et la fin du bas-côté.
 func construire(bord: float) -> void:
 	_hasard.seed = 2026
+	eclairer(Vector3.UP, 0.0)                    # la RN7 a pu régler ces feuilles pour son soleil
 	_herbe(bord)
 	_village()
 	_plantes(bord)
@@ -60,12 +63,28 @@ static func modeles() -> Dictionary[String, Mesh]:
 	return _modeles
 
 
+## Lumière à travers les feuilles de tous les arbres. « force » 0 : comme avant.
+static func eclairer(vers_soleil: Vector3, force: float) -> void:
+	for nom in PLANTES:
+		var m := modeles()[nom]
+		for i in m.get_surface_count():
+			if m.surface_get_material(i) is ShaderMaterial:
+				regler_contre_jour(m.surface_get_material(i) as ShaderMaterial, vers_soleil, force)
+
+
+static func regler_contre_jour(m: ShaderMaterial, vers_soleil: Vector3, force: float) -> void:
+	m.set_shader_parameter("vers_soleil", vers_soleil)
+	m.set_shader_parameter("contre_jour", force)
+	m.set_shader_parameter("volume", VOLUME if force > 0.0 else 0.0)
+
+
 static func _matiere(nom: String, modele: String) -> Material:
 	if nom == "feuilles":
 		var f := ShaderMaterial.new()
 		f.shader = load(DOSSIER + "/feuillage.gdshader")
 		f.set_shader_parameter("feuilles", load(DOSSIER + "/textures/feuilles.png"))
 		f.set_shader_parameter("milieu", MILIEUX[PLANTES.find(modele)])
+		f.set_shader_parameter("rayon", RAYONS[PLANTES.find(modele)])
 		f.render_priority = FEUILLES_EN_DERNIER
 		return f
 	var m := Materiaux.sommets(0.9)

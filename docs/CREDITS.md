@@ -8,7 +8,8 @@
 - Son du moteur : le vrai G6 de Michel, enregistré par lui
 - Matières et nuages : calculés par `outils/creer_textures.py`, faits pour le projet
 - Goudron, terre, feuilles, briques et granite de la piste : calculés par `outils/creer_textures_piste.py`, faits pour le projet
-- Goudron usé, plaques, fissures et bords cassés de la RN7 : calculés par `outils/creer_textures_route.py`, faits pour le projet
+- Goudron usé, plaques, fissures, bords cassés et terre de la RN7 : calculés par `outils/creer_textures_route.py`, faits pour le projet
+- Nuages de la RN7 : calculés par `outils/creer_ciel.py`, faits pour le projet
 
 Aucune texture ni aucun modèle extérieurs pour l'instant. Une seule donnée extérieure : la route RN7 (voir plus bas).
 

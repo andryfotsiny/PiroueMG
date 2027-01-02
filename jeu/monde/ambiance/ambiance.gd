@@ -16,12 +16,16 @@ const APRES_MIDI := {"haut": Color(0.15, 0.36, 0.70), "horizon": Color(0.72, 0.8
 const SOIR := {"haut": Color(0.02, 0.035, 0.09), "horizon": Color(0.16, 0.13, 0.19), "nuages": Color(0.10, 0.10, 0.15),
 	"ambiance": Color(0.50, 0.60, 0.95), "force_ambiance": 0.20, "brume": Color(0.05, 0.06, 0.10), "film": false}
 
+const ECLAT_DES_NUAGES := Color(1.12, 1.12, 1.12)
+const OMBRE_DES_NUAGES := Color(0.72, 0.78, 0.86)      # leur dessous, estimé
 const OMBRE_COURTE := 24.0               # m
 const ZONE_FINE := 16.0                  # m : avec le décor, la première zone
 const FONDU := 0.8                       # part de la portée où les vraies ombres commencent à s'effacer
 
 var jour := JOUR                         # la lumière de jour de ce lieu, choisie avant choisir_soir
+var nuages_en_volume := true             # sur la RN7 : leur lumière est calculée pour son soleil
 var _ciel := ProceduralSkyMaterial.new()
+var _ciel_rn7: ShaderMaterial
 var _soleil := DirectionalLight3D.new()
 var _env := Environment.new()
 
@@ -56,11 +60,27 @@ func choisir_soir(oui: bool) -> void:
 	# « film » : les couleurs très claires s'arrondissent au lieu de devenir blanches, et l'image est un peu plus vive.
 	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC if c["film"] else Environment.TONE_MAPPER_LINEAR
 	_env.adjustment_enabled = c["film"]
+	_env.sky.sky_material = _regler_ciel_rn7(c, oui) if jour["film"] and nuages_en_volume else _ciel
 	_soleil.visible = not oui            # le téléphone a déjà le phare à calculer
 	if not oui:
 		_soleil.rotation_degrees = Vector3(-c["hauteur"], -c["direction"] + 180.0, 0)
 		_soleil.light_color = c["soleil"]
 		_soleil.light_energy = c["force_soleil"]
+
+
+func _regler_ciel_rn7(c: Dictionary, soir: bool) -> ShaderMaterial:
+	if _ciel_rn7 == null:
+		_ciel_rn7 = ShaderMaterial.new()
+		_ciel_rn7.shader = load("res://monde/ambiance/ciel_rn7.gdshader")
+		_ciel_rn7.set_shader_parameter("nuages", load("res://monde/ambiance/nuages.png"))
+	_ciel_rn7.set_shader_parameter("haut", c["haut"])
+	_ciel_rn7.set_shader_parameter("horizon", c["horizon"])
+	_ciel_rn7.set_shader_parameter("brume", c["brume"])
+	_ciel_rn7.set_shader_parameter("clair", c["nuages"] if soir else (c["nuages"] as Color) * ECLAT_DES_NUAGES)
+	_ciel_rn7.set_shader_parameter("ombre", (c["nuages"] as Color) * (OMBRE_DES_NUAGES if not soir else Color(0.6, 0.6, 0.6)))
+	_ciel_rn7.set_shader_parameter("vers_soleil", soleil_du_jour())
+	_ciel_rn7.set_shader_parameter("soleil", Color.BLACK if soir else c["soleil"])
+	return _ciel_rn7
 
 
 ## Le soleil et la lumière d'ambiance, pour les matières qui les calculent elles-mêmes (relief_simple.gdshader).

@@ -20,6 +20,8 @@ const SOL := preload("res://monde/route/relief.gdshader")
 const SOL_SIMPLE := preload("res://monde/route/relief_simple.gdshader")
 const TAILLE_GOUDRON := 3.0              # m couverts par l'image du goudron
 const TAILLE_USE := 2.0                  # pareil, goudron usé : cailloux plus fins
+const TAILLE_TERRE := Vector3(4, 4, 4)
+const TAILLE_TERRE_USEE := Vector3(4, 16, 4)     # plus longue, pour que les traces de roues ne se répètent pas trop
 const PLUS_CLAIR := Color(1.32, 1.33, 1.36)      # un vieux goudron pâlit ; les plaques ressortent
 const DESSUS := 0.02                     # m : le goudron est dessiné juste au-dessus du sol
 
@@ -106,7 +108,7 @@ func construire(r: RouteReelle, autour: Vector3, vers_soleil: Vector3) -> void:
 		suivre(autour)
 
 
-## Élevé et Ultra : vieux goudron, plaques, fissures et bords cassés. Avant choisir_lumiere, qui remet la couleur.
+## Élevé et Ultra : vieux goudron, plaques, fissures, bords cassés et traces de roues dans la terre. Avant choisir_lumiere, qui remet la couleur.
 func choisir_usure(oui: bool, soir: bool) -> void:
 	var nom := "goudron_use" if oui else "goudron"
 	_goudron.albedo_texture = load("%s/%s.png" % [Piste3D.TEXTURES, nom])
@@ -115,6 +117,19 @@ func choisir_usure(oui: bool, soir: bool) -> void:
 	_teinte_goudron = PLUS_CLAIR if oui else Color.WHITE
 	usure.montrer(oui, soir)
 	bords.montrer(oui)
+	choisir_terre(oui)
+
+
+## Le bas-côté et les chemins de terre : lisses, ou avec des traces de roues et des cailloux. Une seule image dans les deux cas.
+func choisir_terre(usee: bool) -> void:
+	var nom := "terre_use" if usee else "terre"
+	var matieres: Array[StandardMaterial3D] = [_terre]
+	if decor != null:
+		matieres.append(decor.chemin)
+	for m in matieres:
+		m.albedo_texture = load("%s/%s.png" % [Piste3D.TEXTURES, nom])
+		m.normal_texture = load("%s/%s_relief.png" % [Piste3D.TEXTURES, nom])
+		m.uv1_scale = Vector3.ONE / (TAILLE_TERRE_USEE if usee else TAILLE_TERRE)
 
 
 ## « simple » : le soleil calculé une fois pour toute la route (elle est presque plate), et par coin de triangle pour le sol.
