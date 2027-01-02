@@ -169,9 +169,14 @@ func _graphismes() -> void:
 			ReglagesJoueur.NOMS_DETAILS, "details", false)
 	details.au_choix = "Au choix"
 	details.choisi.connect(func(v: float) -> void: _reglages.choisir_details(int(v)))
-	var finesse := _choix("Résolution", "La finesse de l'image. Le texte et les boutons restent nets.\nBaisse-la en premier si le jeu ralentit.",
-			ReglagesJoueur.NOMS_RESOLUTION, "resolution")
+	var finesse := LigneReglage.new("Résolution", "La finesse de l'image. Le texte et les boutons restent nets.\nBaisse-la en premier si le jeu ralentit. Très basse : image floue, pour les petits téléphones.")
+	var finesses: Array[String] = []
+	finesses.assign(ReglagesJoueur.NOMS_RESOLUTION.values())
+	finesse.avec_choix(finesses, func() -> int: return _reglages.resolution - ReglagesJoueur.Resolution.TRES_BASSE)
+	finesse.choisi.connect(func(v: float) -> void:
+		_reglages.resolution = (int(v) + ReglagesJoueur.Resolution.TRES_BASSE) as ReglagesJoueur.Resolution)
 	finesse.poids = "lourd"
+	_ajouter(finesse)
 	_choix("Images/s max", "60 : l'image est régulière et le téléphone chauffe moins.\n120 : plus fluide, si ton écran et ton téléphone le peuvent.",
 			["60", "120"], "images_max")
 	_choix("Avertir si ça ralentit", "Si le jeu ralentit ou si le téléphone chauffe trop, il te demande s'il faut baisser la résolution et les détails.\nIl ne change rien sans ton oui.",

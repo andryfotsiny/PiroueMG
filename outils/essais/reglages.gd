@@ -12,7 +12,7 @@ func appui(c,part=Vector2(.5,.5)):
 	for on in [true,false]:
 		var ev=InputEventMouseButton.new(); ev.button_index=1; ev.pressed=on; ev.position=p; ev.global_position=p; root.push_input(ev); await att(.04)
 func onglet(nom): await appui(P.onglets[P.ONGLETS.find(nom)]); await att(.05)
-func fleche(nom,sens="Apres"): await appui(P.lignes[nom].find_child(sens,true,false))
+func fleche(nom,sens="Apres"): P._defile.ensure_control_visible(P.lignes[nom]); await process_frame; await process_frame; await appui(P.lignes[nom].find_child(sens,true,false))
 func valeur(nom): return P.lignes[nom]._valeur.text
 func touffes():
 	var n=0
@@ -42,6 +42,7 @@ func suite():
 	await onglet("Graphismes"); await img("m4"); var h2=touffes(); await fleche("Herbe"); var h0=touffes(); await img("h0"); await fleche("Herbe"); var h1=touffes(); await img("h1"); await fleche("Herbe"); ok("herbe : %d touffes, peu %d, non %d"%[h2,h1,h0],h2>1000 and h0==0 and absf(h1/float(h2)-.4)<.02 and touffes()==h2 and r.details==4); r.choisir_details(2); P._montrer()
 	await fleche("Détails"); ok("Ultra : tout est allumé",r.effet("lueurs") and valeur("Ombres du soleil")=="Oui" and valeur("Détails")=="Ultra"); await fleche("Détails"); ok("Base : effets éteints, peu d'herbe, même résolution",valeur("Détails")=="Base" and valeur("Herbe")=="Peu" and not r.effet("ombres") and root.scaling_3d_scale==1.0)
 	await fleche("Détails"); ok("Moyen : ombres sans reflets",valeur("Détails")=="Moyen" and r.effet("ombres") and not r.effet("reflets") and valeur("Herbe")=="Normale"); r.choisir_details(0); P._montrer()
+	await fleche("Résolution"); ok("résolution très basse : la moitié",valeur("Résolution")=="Très basse" and r.resolution==-1 and is_equal_approx(root.scaling_3d_scale,.5) and ResourceLoader.load(ReglagesJoueur.FICHIER,"",ResourceLoader.CACHE_MODE_IGNORE).resolution==-1); await img("m4b")
 	await fleche("Résolution"); ok("résolution basse, notée lourde",valeur("Résolution")=="Basse" and is_equal_approx(root.scaling_3d_scale,.7) and P._poids.visible and P._poids.text.begins_with("Lourd") and valeur("Détails")=="Base"); await fleche("Résolution"); ok("puis moyenne",is_equal_approx(root.scaling_3d_scale,.85))
 	await fleche("Images/s max"); ok("60 images/s au plus",valeur("Images/s max")=="60" and Engine.max_fps==60); await fleche("Images/s max"); ok("120 : sans limite",Engine.max_fps==0); await fleche("Images/s max")
 	await fleche("Ombres du soleil"); ok("un effet : au choix",r.effet("ombres") and valeur("Détails")=="Au choix" and not r.effet("reflets")); await fleche("Moment"); ok("le soir tout de suite",r.soir)

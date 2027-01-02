@@ -3,7 +3,7 @@ extends Resource
 ## Les choix du joueur, gardés dans le téléphone d'une partie à l'autre.
 
 enum Details { BASE, MOYEN, ELEVE, ULTRA, AU_CHOIX }
-enum Resolution { BASSE, MOYENNE, ELEVEE }
+enum Resolution { TRES_BASSE = -1, BASSE, MOYENNE, ELEVEE }      # -1 : ajoutée après, les réglages déjà enregistrés gardent leur sens
 enum ImagesMax { SOIXANTE, CENT_VINGT }
 enum Taille { PETITS, NORMAUX, GRANDS }
 enum Sensibilite { DOUCE, NORMALE, VIVE }
@@ -19,8 +19,8 @@ signal camera_changee                            # à part de « changed » : un
 
 const FICHIER := "user://reglages.tres"
 const NOM_PILOTE := "Pilote"
-const NETTETE := [0.7, 0.85, 1.0]                # Resolution -> part de la taille de l'écran calculée en 3D. Le texte reste net
-const NOMS_RESOLUTION: Array[String] = ["Basse", "Moyenne", "Élevée"]
+const NETTETE := {Resolution.TRES_BASSE: 0.5, Resolution.BASSE: 0.7, Resolution.MOYENNE: 0.85, Resolution.ELEVEE: 1.0}      # Resolution -> part de la taille de l'écran calculée en 3D. Le texte reste net
+const NOMS_RESOLUTION := {Resolution.TRES_BASSE: "Très basse", Resolution.BASSE: "Basse", Resolution.MOYENNE: "Moyenne", Resolution.ELEVEE: "Élevée"}
 const NOMS_DETAILS: Array[String] = ["Base", "Moyen", "Élevé", "Ultra"]
 const EFFETS := {                                # effet -> nom dans le menu, poids mesuré sur le S22 (moyen : 8 à 12 %)
 	"ombres": ["Ombres du soleil", "moyen"],
@@ -253,7 +253,7 @@ func choisir_details(niveau_: int) -> void:
 
 
 func peut_baisser_resolution() -> bool:
-	return resolution > Resolution.BASSE
+	return resolution > Resolution.TRES_BASSE
 
 
 ## « Au choix » : le joueur a tout réglé lui-même, on n'y touche pas.

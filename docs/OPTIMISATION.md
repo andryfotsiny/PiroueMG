@@ -429,3 +429,64 @@ OPPO A53, Base, résolution Basse, 3 essais en alternant, puis 2 tours en roulan
 
 Le soleil est calculé à chaque coin de triangle pour le sol (`relief_simple.gdshader`), et une seule fois pour la route, la terre du bord et les chemins.
 L'image est presque la même : environ 7 sur 255 de bleu en moins sur la route.
+
+## Étape 6F-3 : ciel et reflet du ciel. Annulé
+
+OPPO A53, Base, résolution Basse, 3 essais en alternant, puis 2 tours en roulant (`peser_O.sh`, `peser_P.sh`).
+
+| | Puce, départ | Puce, arbres | En roulant |
+|---|---|---|---|
+| Avant | 23,3 ms | 23,5 ms | 38,8 images/s |
+| Ciel dessiné sur une boule (même image) | 23,3 ms | 23,4 ms | 39,0 images/s |
+| Ciel de Godot, sans reflet du ciel sur les objets | 21,3 ms (-8 %) | 21,3 ms (-9 %) | pas mesuré |
+| Boule, sans reflet | 20,9 ms (-10 %) | 21,1 ms (-10 %) | 39,7 images/s |
+
+- Les 17 % du « ciel » trouvés en 6F-1 étaient surtout le reflet du ciel, calculé sur tous les objets éclairés. Le sol en profite déjà depuis 6F-2.
+- Annulé : environ 1 image/s en roulant, et les rétroviseurs deviennent noirs. À reprendre si la puce redevient la limite.
+- La puce travaille 10 % de moins, mais les images/s ne montent que de 2 %. J'ai cru que le processeur limitait le jeu : c'est faux (voir 6F-4).
+
+## Étape 6F-4 : processeur ou puce graphique ?
+
+OPPO A53, Base, résolution Basse, en roulant, 2 tours de 7 s (`build/mesures/peser_Q.sh`).
+
+| | Images/s | Puce graphique |
+|---|---|---|
+| Tout | 39,2 et 39,0 | 21 ms |
+| Image très petite (25 %) | **57,1 et 56,2** | 14 ms |
+| Sans affichage (touches, compteur) | 42,5 et 39,9 | 19 ms |
+| Pilote sans le calcul de ses bras | 39,5 et 38,5 | 21 ms |
+| Sans la 3D | 60 (le maximum de l'écran) | 4 ms |
+
+- **C'est la puce graphique qui limite.** Le processeur : physique 5 ms, code 4 ms, préparation du dessin 3 ms par image.
+- Scripts les plus longs : `route_rn7.gd` 2,8 ms, `moto_physique.gd` 1,4 ms, `pilote.gd` 0,7 ms. À revoir plus tard.
+- Sur les 21 ms, calculé d'après l'essai à 25 % : environ 8 ms dépendent de la résolution, 4 ms sont hors de la 3D, et **environ 9 ms restent même avec une image minuscule** :
+  j'ai cru que c'étaient les triangles. C'est faux pour le sol et les collines (voir 6F-5).
+
+## Étape 6F-5 : moins de triangles dans le décor. Annulé
+
+OPPO A53, Base, résolution Basse, 3 essais en alternant, puis 2 tours en roulant (`build/mesures/peser_R.sh`). Contrôle : 0 %.
+
+| | Triangles, départ | Puce, départ | Puce, arbres |
+|---|---|---|---|
+| Collines en morceaux | -9 % | +1 % | +1 % |
+| Sol lointain simple | -7 % | -1 % | 0 % |
+| Les deux | -16 % | 0 % | 0 % |
+| Pour savoir : scooter et pilote plus simples | -7 % | -3 % | -3 % |
+| Pour savoir : maisons cachées à plus de 400 m | -9 % | -7 % | -2 % |
+
+- En roulant : 38,9 images/s avant, 38,8 après. **Les triangles du sol et des collines ne coûtent presque rien. Annulé.**
+- Les maisons coûtent surtout dans le village : elles ont leur lumière par point et 42 dessins. À regrouper ou à éclairer plus simplement un jour.
+- Ce qui reste sûr : la résolution. À 25 %, l'OPPO monte à 57 images/s.
+
+## Étape 6F-6 : résolution « Très basse » (50 %)
+
+OPPO A53, Base, 3 essais en alternant, puis 2 tours en roulant (`build/mesures/peser_U.sh`). Contrôle : -2 % au départ, 0 % aux arbres.
+
+| | Basse (70 %) | Très basse (50 %) |
+|---|---|---|
+| Puce, départ | 22,8 ms | 19,2 ms (-16 %) |
+| Puce, arbres | 23,4 ms | 18,7 ms (-20 %) |
+| En roulant | 37,7 et 38,9 images/s | **41,1 et 40,8 images/s** |
+
+- Gain réel mais petit : environ 7 % en roulant. J'espérais 45 à 48.
+- Une image dure environ 5 ms de plus que le travail de la puce : le processeur et la puce ne travaillent pas assez en même temps. À essayer ensuite.

@@ -436,3 +436,5 @@
 238. **Téléphone faible des essais : OPPO A53** (Adreno 610, 4 Go, 1600 x 720, 90 Hz). Base et Moyen sont réglés pour lui, Élevé et Ultra pour le S22.
 239. **En Base, de jour, le sol et la route de la RN7 ont une lumière simple** (`ReglagesJoueur.lumiere_simple()`). Le soir, la lumière normale revient :
      sinon le phare n'éclairerait pas la route. Moyen, Élevé et Ultra ne changent pas.
+240. **Résolution « Très basse » (50 %)**, pour les petits téléphones. Dans le code elle vaut -1 : les réglages déjà enregistrés gardent leur sens.
+     La question « le jeu ralentit » peut la proposer.
