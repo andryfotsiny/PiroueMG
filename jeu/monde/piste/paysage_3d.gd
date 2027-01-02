@@ -30,6 +30,8 @@ const VILLAGE := Rect2(34.0, 170.0, 150.0, 330.0)            # x, puis m après 
 const LOIN_DU_VILLAGE := 6.0
 const COULEURS_MAISONS: Array[Color] = [Color("ffffff"), Color("f0dccb"), Color("e2c4b4"), Color("fbe9d2")]
 
+const FEUILLES_EN_DERNIER := 1                   # ordre de dessin : la découpe des feuilles gêne la puce pour tout ce qui vient après
+
 static var _modeles: Dictionary[String, Mesh] = {}
 
 var _maisons: Array[Vector2] = []                # places déjà prises (x, z)
@@ -64,6 +66,7 @@ static func _matiere(nom: String, modele: String) -> Material:
 		f.shader = load(DOSSIER + "/feuillage.gdshader")
 		f.set_shader_parameter("feuilles", load(DOSSIER + "/textures/feuilles.png"))
 		f.set_shader_parameter("milieu", MILIEUX[PLANTES.find(modele)])
+		f.render_priority = FEUILLES_EN_DERNIER
 		return f
 	var m := Materiaux.sommets(0.9)
 	m.vertex_color_is_srgb = false               # Blender donne des couleurs déjà converties
@@ -258,6 +261,7 @@ static func image_plate(cacher_pres := 0.0) -> QuadMesh:
 	matiere.set_shader_parameter("planche", load(DOSSIER + "/textures/arbres_loin.png"))
 	carre.material = matiere
 	matiere.set_shader_parameter("cacher_pres", cacher_pres)
+	matiere.render_priority = FEUILLES_EN_DERNIER
 	return carre
 
 

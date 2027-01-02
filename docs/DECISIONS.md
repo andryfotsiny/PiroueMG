@@ -416,3 +416,5 @@
 229. **Détails et résolution sont deux réglages séparés** (remplace la 173) : Détails Base, Moyen, Élevé, Ultra ; Résolution Basse (70 %),
      Moyenne (85 %), Élevée (100 %) ; et Images/s max 60 ou 120. L'ancien choix est repris une fois : Fluide = Base et Basse, Équilibré = Élevé,
      Beau = Ultra. Ce qui se voit va dans un niveau, on ne le supprime pas.
+230. **Les feuilles et les images plates des arbres sont dessinées après le reste** : 11 à 16 % de travail en moins pour la puce du S22, même image.
+     Toute nouvelle matière avec `ALPHA_SCISSOR` doit faire pareil.

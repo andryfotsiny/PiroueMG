@@ -193,3 +193,47 @@ Effort : part occupée de la puce × sa vitesse, ce qui fait chauffer.
 - Menu essayé au doigt sur le S22 : les 3 réglages changent et se gardent, l'ancien choix Beau est devenu Ultra, Élevée, 120.
 
 Essais du PC pas lancés : le processeur n'a pas de ventilateur et surchauffe.
+
+## Étape 5C-1 : arbres et maisons, pesés un par un
+
+S22, RN7, Ultra, moto arrêtée, à 2 endroits. Chaque partie est enlevée puis remise 4 fois (`build/mesures/peser_7.sh`). Travail de la puce en moins :
+
+| Enlevé | Au départ (maisons) | À 1,7 km (arbres) |
+|---|---|---|
+| Rien (contrôle) | -0,1 % | 0,2 % |
+| Tout ensemble | 24 % | 22 % |
+| Maisons | 7,6 % | 5,1 % (incertain : 2 à 11) |
+| dont à plus de 250 m | 4,3 % | 1,9 % (incertain : 0 à 10) |
+| Arbres 3D | rien de mesurable | 4,2 % |
+| Images plates | 1,2 % | 3,1 % |
+| dont à plus de 300 m | 0,6 % | 1,6 % |
+| Taches sous les arbres | 0,1 % | 1,5 % (incertain) |
+| Bornes et poteaux | 0,2 % | 2,1 % (incertain) |
+
+- La somme des parties fait 7 % et 16 %, pas 24 % et 22 % : **une partie du coût est partagée**, elle ne part que si on enlève plusieurs choses à la fois.
+  La 2e mesure l'explique, par groupes (`build/mesures/peser_8.sh`) :
+
+| Enlevé | Au départ | À 1,7 km |
+|---|---|---|
+| Rien (contrôle) | 1,1 % | 1,6 % |
+| Tout ensemble | 24 % | 21 % |
+| Arbres 3D et images plates | 9 % | 19 % |
+| Les mêmes et les taches | 9,5 % | 19 % |
+| Maisons, bornes et poteaux | 9 % | 5 % (incertain : 1 à 7) |
+| Découpe des feuilles seulement, arbres toujours là | 15 % (6 à 17) | 14 % (12 à 17) |
+
+- **La découpe des feuilles (`ALPHA_SCISSOR`) est le gros du coût des arbres**, pas leur nombre de triangles. Elle sert aux arbres 3D et aux images plates :
+  enlever un seul des deux ne fait presque rien gagner.
+- À essayer, un par un : 1) dessiner les feuilles en dernier, 2) des cartes coupées au plus près des feuilles, 3) des maisons simples au loin.
+
+## Étape 5C-2, essai A : les feuilles dessinées en dernier (gardé)
+
+`render_priority = 1` sur les feuilles et les images plates (`paysage_3d.gd`). S22, Ultra, moto arrêtée, avant et après en alternant (`build/mesures/peser_A.sh`) :
+
+| Travail de la puce en moins | 1er | 2e | 3e | Contrôle |
+|---|---|---|---|---|
+| Au départ | 11,6 % | 14,1 % | 15,8 % | 0,6 % |
+| À 1,7 km | 11,1 % | 11,4 % | 10,9 % | 1,5 % |
+
+- Image pareille : les captures avant / après diffèrent autant que deux captures « avant » (le vent bouge les feuilles).
+- Il reste peu à gagner sur la découpe (elle coûtait 14 à 15 %) : l'essai B, couper les cartes plus près des feuilles, n'est pas utile pour l'instant.
