@@ -22,6 +22,7 @@ const NOM_PILOTE := "Pilote"
 const NETTETE := [0.7, 0.85, 1.0]                # Resolution -> part de la taille de l'écran calculée en 3D. Le texte reste net
 const EFFETS := {                                # effet -> nom dans le menu, poids mesuré sur le S22 (moyen : 8 à 12 %)
 	"ombres": ["Ombres du soleil", "moyen"],
+	"ombres_douces": ["Ombres douces", "moyen"],
 	"reflets": ["Reflets du scooter", "moyen"],
 	"modele": ["Scooter détaillé", "moyen"],
 	"retroviseurs": ["Rétroviseurs vivants", "léger"],
@@ -33,7 +34,7 @@ const EFFETS := {                                # effet -> nom dans le menu, po
 	"lissage": ["Bords lisses", "léger"],
 }
 const EFFETS_MOYENS := ["ombres", "fumee", "poussiere", "contact", "relief", "lissage"]
-const EFFETS_ELEVES := EFFETS_MOYENS + ["reflets", "modele"]      # Ultra a tout, Base n'a rien
+const EFFETS_ELEVES := EFFETS_MOYENS + ["ombres_douces", "reflets", "modele"]      # Ultra a tout, Base n'a rien
 const ECHELLE_BOUTONS := [0.85, 1.0, 1.3]
 const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourner à fond
 const COURBE_VOLANT := [1.45, 1.0, 0.7]          # sous 1 : il tourne plus dès le début du geste. À fond, c'est pareil
@@ -214,6 +215,7 @@ func appliquer(ecran: Viewport) -> void:
 	ecran.scaling_3d_scale = NETTETE[resolution]
 	Engine.max_fps = 60 if images_max == ImagesMax.SOIXANTE else 0      # 0 : autant que l'écran
 	ecran.msaa_3d = Viewport.MSAA_2X if effet("lissage") else Viewport.MSAA_DISABLED
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW if effet("ombres_douces") else RenderingServer.SHADOW_QUALITY_HARD)
 	Materiaux.choisir_relief(effet("relief"))
 	_regler_son("Master", volume)
 	_regler_son("Moteur", volume_moteur)

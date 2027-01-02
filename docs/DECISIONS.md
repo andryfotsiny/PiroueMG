@@ -420,3 +420,5 @@
      Toute nouvelle matière avec `ALPHA_SCISSOR` doit faire pareil.
 231. **Scooter et pilote plus simples en Base et Moyen** (`MODELE_SIMPLE`, 0,15) : 5 à 6 % de travail en moins sur S22. Élevé, Ultra et le garage gardent
      toutes les formes. Pas de deuxième modèle Blender : Godot fait déjà les versions simples.
+232. **Ombres à bord dur en Moyen**, douces en Élevé et Ultra : 8 à 9 % de travail en moins sur S22. Le coût des ombres vient du bord doux calculé
+     partout sur le sol, pas du modèle qui fait l'ombre.

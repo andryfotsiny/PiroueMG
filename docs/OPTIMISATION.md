@@ -291,3 +291,18 @@ S22, RN7 au départ, Ultra, moto arrêtée, 2 tours de 4 essais (`build/mesures/
 
 - Vu de derrière, presque aucune différence. Quelques points clairs minuscules en bas du tee-shirt. L'avant n'est pas vérifié.
 - Élevé et Ultra gardent toutes les formes. Le garage aussi. Ligne « Scooter détaillé » dans le menu.
+
+## Étape 5D-3 : ombre à bord dur en Moyen (gardé)
+
+Élevé et Ultra gardent le bord doux. Ligne « Ombres douces » dans le menu. Gain mesuré en 5D-2 : 8 à 9 % en Moyen. De près, la différence se voit à peine.
+
+Les 4 niveaux après 5C et 5D, S22, RN7, pilote automatique, résolution élevée, 2 fois chacun (`build/mesures/peser_F.sh`), téléphone chaud (38 °C) :
+
+| Niveau | Images/s | Travail par image (Ultra = 100) |
+|---|---|---|
+| Base | 79 et 76 | 64 |
+| Moyen | 70 et 69 | 74 |
+| Élevé | 61 et 61 | 95 |
+| Ultra | 58 et 58 | 100 |
+
+Ne pas comparer ces images/s à celles de 5B : le téléphone n'avait pas la même chaleur. Le travail par image se compare.

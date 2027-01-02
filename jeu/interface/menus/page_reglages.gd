@@ -11,6 +11,7 @@ const ENCORE := 3.0                      # s pour appuyer une deuxième fois sur
 const REINITIALISER := "Réinitialiser"
 const TEXTES_EFFETS := {
 	"ombres": "L'ombre du scooter, des maisons et des arbres au soleil.",
+	"ombres_douces": "Le bord des ombres est doux.\nNon : un bord net, moins de travail pour le téléphone.",
 	"reflets": "Le ciel et le décor se reflètent dans le plastique et le chrome.",
 	"modele": "Le scooter et le pilote ont toutes leurs petites formes.\nNon : un peu plus simples, comme en Base et Moyen.",
 	"retroviseurs": "En vue guidon, tu vois la route derrière toi dans les rétroviseurs.",
