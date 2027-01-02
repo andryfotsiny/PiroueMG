@@ -242,6 +242,11 @@ func effet(nom: String) -> bool:
 	return effets.get(nom, nom in EFFETS_ELEVES)
 
 
+## Sans ombres, sans relief et de jour : calculer le soleil en chaque point de l'écran ne montre rien de plus.
+func lumiere_simple() -> bool:
+	return not effet("ombres") and not effet("relief") and not soir
+
+
 func choisir_details(niveau_: int) -> void:
 	details = niveau_ as Details
 	emit_changed()

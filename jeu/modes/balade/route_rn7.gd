@@ -42,6 +42,11 @@ func _creer_moto() -> void:
 	placer_au_depart()
 
 
+func _appliquer_choix() -> void:
+	super()
+	route_3d.choisir_lumiere(ReglagesJoueur.actuels().lumiere_simple(), ambiance)
+
+
 func _regler_camera() -> void:
 	camera.distance = 4.2
 	camera.hauteur = 2.2

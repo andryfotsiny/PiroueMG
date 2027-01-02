@@ -434,3 +434,5 @@
 237. **Sur la RN7, la photo des reflets se prend près du scooter.** Avant, elle se reprenait au départ, où le sol n'est plus chargé :
      l'arrière du scooter devenait jaune quand un réglage changeait loin du départ.
 238. **Téléphone faible des essais : OPPO A53** (Adreno 610, 4 Go, 1600 x 720, 90 Hz). Base et Moyen sont réglés pour lui, Élevé et Ultra pour le S22.
+239. **En Base, de jour, le sol et la route de la RN7 ont une lumière simple** (`ReglagesJoueur.lumiere_simple()`). Le soir, la lumière normale revient :
+     sinon le phare n'éclairerait pas la route. Moyen, Élevé et Ultra ne changent pas.

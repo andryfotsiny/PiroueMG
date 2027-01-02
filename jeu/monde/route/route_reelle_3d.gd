@@ -16,6 +16,8 @@ const HAUT_PARAPET := 0.85
 const LARGE_PARAPET := 0.3
 const TABLIER := 0.9                     # m d'épaisseur
 const BETON := Color("a8a294")
+const SOL := preload("res://monde/route/relief.gdshader")
+const SOL_SIMPLE := preload("res://monde/route/relief_simple.gdshader")
 const DESSUS := 0.02                     # m : le goudron est dessiné juste au-dessus du sol
 
 
@@ -60,8 +62,8 @@ var _centres: Dictionary[Vector3i, Vector3] = {}
 var _taches: Dictionary[Vector3i, int] = {}
 var _finis: Dictionary[Vector3i, Array] = {}
 var _verrou := Mutex.new()
-var _goudron: Material
-var _terre: Material
+var _goudron: StandardMaterial3D
+var _terre: StandardMaterial3D
 var _sol: ShaderMaterial
 
 
@@ -70,7 +72,7 @@ func construire(r: RouteReelle, autour: Vector3) -> void:
 	_goudron = Materiaux.texture(Piste3D.TEXTURES, "goudron", 3.0, 0.95, 0.6)
 	_terre = Materiaux.texture(Piste3D.TEXTURES, "terre", 4.0, 1.0, 0.7)
 	_sol = ShaderMaterial.new()
-	_sol.shader = load("res://monde/route/relief.gdshader")
+	_sol.shader = SOL
 	_sol.set_shader_parameter("terre", load(Piste3D.TEXTURES + "/terre.png"))
 	for n in ceili((route.points.size() - 1) / float(TRONCON)):
 		_centres[Vector3i(0, n, 0)] = route.points[mini(n * TRONCON + TRONCON / 2, route.points.size() - 1)]
@@ -93,6 +95,24 @@ func construire(r: RouteReelle, autour: Vector3) -> void:
 			_taches.erase(cle)
 			_recevoir(cle)
 		suivre(autour)
+
+
+## « simple » : le soleil calculé une fois pour toute la route (elle est presque plate), et par coin de triangle pour le sol.
+func choisir_lumiere(simple: bool, ambiance: Ambiance) -> void:
+	_sol.shader = SOL_SIMPLE if simple else SOL
+	var soleil := ambiance.force_soleil()
+	var partout := ambiance.force_ambiance()
+	_sol.set_shader_parameter("vers_soleil", ambiance.vers_soleil())
+	_sol.set_shader_parameter("soleil", Vector3(soleil.r, soleil.g, soleil.b))
+	_sol.set_shader_parameter("ambiance", Vector3(partout.r, partout.g, partout.b))
+	var a_plat := partout + soleil * ambiance.vers_soleil().y
+	a_plat.a = 1.0
+	var plates: Array[StandardMaterial3D] = [_goudron, _terre]
+	if decor != null:
+		plates.append(decor.chemin)
+	for m in plates:
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if simple else BaseMaterial3D.SHADING_MODE_PER_PIXEL
+		m.albedo_color = a_plat.linear_to_srgb() if simple else Color.WHITE
 
 
 ## Appelé à chaque image : prend les morceaux finis, en demande d'autres, enlève les plus loin.

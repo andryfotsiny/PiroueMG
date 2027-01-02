@@ -37,7 +37,7 @@ var _reperes: Array[Mesh] = []           # borne, poteau : formes simples, estim
 var _rond: Mesh
 var _carre: Mesh
 var _eau := ShaderMaterial.new()
-var _chemin: Material
+var chemin: StandardMaterial3D
 
 
 ## Une seule fois, avant les calculs à côté : ensuite plus rien ne change ici.
@@ -53,7 +53,7 @@ func preparer(route: RouteReelle) -> void:
 	_carre = Paysage3D.image_plate(ARBRES_EN_3D)
 	_eau.shader = load("res://monde/route/eau.gdshader")
 	_eau.set_shader_parameter("terre", load(Piste3D.TEXTURES + "/terre.png"))
-	_chemin = Materiaux.texture(Piste3D.TEXTURES, "terre", 4.0, 1.0, 0.7)
+	chemin = Materiaux.texture(Piste3D.TEXTURES, "terre", 4.0, 1.0, 0.7)
 
 
 ## Les nombres d'un morceau de sol. Tourne à côté du jeu.
@@ -227,7 +227,7 @@ func poser(parent: Node3D, r: Dictionary) -> void:
 			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, r[nom])
 			var dessin := MeshInstance3D.new()
 			dessin.mesh = m
-			dessin.material_override = _eau if nom == "eau" else _chemin
+			dessin.material_override = _eau if nom == "eau" else chemin
 			dessin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			parent.add_child(dessin)
 

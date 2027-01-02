@@ -390,3 +390,42 @@ RN7, pilote automatique, 2 tours (`build/mesures/peser_L.sh`). Le jeu marche, sa
 - Pour 60 images/s, il faut moins de 16 ms : le travail de Base doit presque baisser de moitié.
 - De 100 à 70 % de résolution, il y a deux fois moins de points, mais seulement 30 % de temps en moins : une grosse part ne dépend pas de la résolution. À chercher.
 - Android annonce 60 Hz au jeu, même avec les 90 Hz choisis dans les réglages du téléphone. À voir quand le jeu sera plus rapide.
+
+## Étape 6F-1 : ce qui pèse sur l'OPPO A53, en Base et résolution Basse
+
+Moto arrêtée, une chose enlevée à la fois, 3 essais en alternant (`build/mesures/peser_M.sh`). La puce met 33 ms au départ, 36 ms aux arbres. Contrôle : 0 %.
+
+| Enlevé ou changé | Départ | Arbres |
+|---|---|---|
+| Toute la 3D | -87 % | -86 % |
+| **Sol sans calcul de lumière** | **-19 %** | **-28 %** |
+| **Ciel** (couleur unie) | **-17 %** | pas mesuré |
+| Scooter et pilote | -12 % | pas mesuré |
+| Route, matière simple | -10 % | pas mesuré |
+| Collines | -8 % | -10 % |
+| Relief proche | -5 % | -13 % |
+| Brume | -7 % | pas mesuré |
+| Affichage 2D | -7 % | -6 % |
+| Arbres en 3D | -5 % | -9 % |
+| Maisons | -6 % | -1 % |
+| Herbe | -4 % | -5 % |
+| Sol, image plus simple mais avec lumière | -6 % | -7 % |
+| Résolution 50 % au lieu de 70 % | -25 % | pas mesuré |
+
+- « Pas mesuré » : mon script s'est arrêté après 5 minutes 30, avant la fin du 2e endroit.
+- **Ce n'est pas le décor qui coûte, c'est le calcul de la lumière en chaque point de l'écran**, et le ciel.
+- À essayer, dans l'ordre : lumière du sol et de la route calculée aux sommets en Base (sans ombres, l'image doit rester presque pareille) ; ciel plus simple ;
+  puis le scooter de la même façon. Les gains ne s'ajoutent pas tout à fait.
+
+## Étape 6F-2 : lumière simple du sol et de la route, en Base de jour
+
+OPPO A53, Base, résolution Basse, 3 essais en alternant, puis 2 tours en roulant (`build/mesures/peser_N.sh`). Contrôle : 0 %.
+
+| | Avant | Après |
+|---|---|---|
+| Puce, au départ | 33,0 ms | 23,5 ms (-29 %) |
+| Puce, aux arbres | 35,7 ms | 23,4 ms (-34 %) |
+| En roulant | 29 images/s | **39 images/s** |
+
+Le soleil est calculé à chaque coin de triangle pour le sol (`relief_simple.gdshader`), et une seule fois pour la route, la terre du bord et les chemins.
+L'image est presque la même : environ 7 sur 255 de bleu en moins sur la route.

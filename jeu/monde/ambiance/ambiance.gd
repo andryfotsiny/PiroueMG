@@ -53,6 +53,19 @@ func choisir_soir(oui: bool) -> void:
 		_soleil.light_energy = c["force_soleil"]
 
 
+## Le soleil et la lumière d'ambiance, pour les matières qui les calculent elles-mêmes (relief_simple.gdshader).
+func vers_soleil() -> Vector3:
+	return _soleil.global_basis.z
+
+
+func force_soleil() -> Color:
+	return _soleil.light_color.srgb_to_linear() * _soleil.light_energy
+
+
+func force_ambiance() -> Color:
+	return _env.ambient_light_color.srgb_to_linear() * _env.ambient_light_energy
+
+
 func _ready() -> void:
 	var env := _env
 	env.background_mode = Environment.BG_SKY
