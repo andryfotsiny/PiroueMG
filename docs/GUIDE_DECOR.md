@@ -76,6 +76,7 @@ Repère : 60 images/s sur le S22. Mesuré avec environ 220 000 à 245 000 triang
 | Remplir un tableau de couleurs d'un modèle ne change rien | Godot donne une copie : créer un nouveau tableau et le remettre |
 | Lignes blanches abîmées quand la largeur de la route change | Des places écrites en mètres dans le dessin : les calculer depuis la largeur |
 | Une matière découpée (feuilles) dessinée au milieu des autres ralentit toute l'image | `render_priority = 1` : elle passe en dernier. Gain sur S22 : 11 à 16 % |
+| La RN7 ne finit pas de charger, sans message d'erreur | `const X: Array[PackedVector3Array] = [[...]]` donne des nombres au hasard : écrire `const X := [[...]]` |
 | Un point GPS ou une photo de la maison sur GitHub | Vérifier avant chaque envoi. `donnees/` et `build/` ne partent jamais |
 
 ## 5. Ordre de travail pour chaque morceau

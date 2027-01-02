@@ -58,6 +58,11 @@ func vers_soleil() -> Vector3:
 	return _soleil.global_basis.z
 
 
+## La même chose, mais toujours pour le jour de ce lieu, même si on commence le soir.
+func soleil_du_jour() -> Vector3:
+	return Basis.from_euler(Vector3(-deg_to_rad(jour["hauteur"]), deg_to_rad(180.0 - jour["direction"]), 0)).z
+
+
 func force_soleil() -> Color:
 	return _soleil.light_color.srgb_to_linear() * _soleil.light_energy
 

@@ -67,7 +67,8 @@ var _terre: StandardMaterial3D
 var _sol: ShaderMaterial
 
 
-func construire(r: RouteReelle, autour: Vector3) -> void:
+## « vers_soleil » : pour les ombres peintes du décor.
+func construire(r: RouteReelle, autour: Vector3, vers_soleil: Vector3) -> void:
 	route = r
 	_goudron = Materiaux.texture(Piste3D.TEXTURES, "goudron", 3.0, 0.95, 0.6)
 	_terre = Materiaux.texture(Piste3D.TEXTURES, "terre", 4.0, 1.0, 0.7)
@@ -80,7 +81,7 @@ func construire(r: RouteReelle, autour: Vector3) -> void:
 		for c in ceili((route.relief.colonnes - 1) / float(CASES)):
 			_centres[Vector3i(1, c, l)] = route.relief.lieu(c * CASES + CASES / 2, l * CASES + CASES / 2)
 	if decor != null:
-		decor.preparer(route)
+		decor.preparer(route, vers_soleil)
 		for n in ceili((route.points.size() - 1) / float(DecorRoute.POINTS_HERBE)):
 			_centres[Vector3i(2, n, 0)] = route.points[mini(n * DecorRoute.POINTS_HERBE + DecorRoute.POINTS_HERBE / 2, route.points.size() - 1)]
 	var fond := _poser([_calculer_grille(route.horizon, 0, 0, route.horizon.colonnes - 1, route.horizon.lignes - 1)], [_sol])

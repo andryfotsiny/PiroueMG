@@ -490,3 +490,41 @@ OPPO A53, Base, 3 essais en alternant, puis 2 tours en roulant (`build/mesures/p
 
 - Gain réel mais petit : environ 7 % en roulant. J'espérais 45 à 48.
 - Une image dure environ 5 ms de plus que le travail de la puce : le processeur et la puce ne travaillent pas assez en même temps. À essayer ensuite.
+
+## Étape 6F-7 : le dessin dans son propre fil. Annulé
+
+Réglage de Godot `rendering/driver/threads/thread_model` : 1 (comme maintenant) ou 2 (séparé). OPPO A53, Base, résolution Basse, en roulant 10 s,
+ordre 1, 2, 2, 1 (`build/mesures/peser_V.sh`).
+
+| | Essai 1 | Essai 2 | Moitié des images plus rapides que | 1 % les plus lentes |
+|---|---|---|---|---|
+| Comme maintenant | 38,9 images/s | 38,7 | 25 à 29 ms | 40 à 44 ms |
+| Dessin à part | **42,5** | **42,3** | 17 ms | 42 à 46 ms |
+
+- Environ 9 % d'images en plus, sans erreur et avec la même image. Mais les images arrivent moins régulièrement : 17 ms, puis beaucoup plus. À juger à l'œil.
+- Ne plus attendre l'écran (Mailbox) ne change rien.
+- Godot déconseille ce réglage pour un jeu fini. Il vaut pour tout le jeu, et seule la RN7 en ligne droite a été essayée. Michel a choisi de l'annuler.
+
+## Étape 6B-1 : ombres peintes sur la RN7
+
+OPPO A53, Base, résolution Basse, 3 essais en alternant, puis 2 tours en roulant (`build/mesures/peser_W.sh`). Contrôle : 0 % aux deux endroits.
+
+| | Sans aucune ombre au sol | Avec les ombres peintes |
+|---|---|---|
+| Puce, départ | 23,6 ms | 23,8 ms (+1 %) |
+| Puce, arbres | 23,1 ms | 23,3 ms (+1 %) |
+| En roulant | 38,2 et 37,9 images/s | 38,2 et 38,3 images/s |
+
+- Coût trop petit pour être mesuré. La RN7 se charge en 5,4 s ; temps d'avant non mesuré.
+- « Sans » veut dire sans les anciennes taches rondes des arbres non plus.
+
+S22, Ultra, résolution Élevée, sans limite à 60, en roulant, 4 tours en alternant (`build/mesures/peser_Xs22.sh`) :
+
+| | Tours 1 à 4 (images/s) | Milieu | Puce |
+|---|---|---|---|
+| Sans ombres | 69,1 ; 78,8 ; 80,5 ; 80,6 | 79,7 | 8,1 ms (tour 1 : 9,4) |
+| Avec | 77,7 ; 76,2 ; 77,2 ; 76,6 | 76,9 | 8,2 ms |
+
+- Environ 3 images/s de moins (3 à 4 %). La puce travaille presque pareil : le reste n'est pas expliqué.
+- Un premier test de 2 tours donnait 9 images/s de moins (79 et 84 sans, 72 et 73 avec). Il n'a pas été retrouvé. Le mode photo s'était ouvert pendant ce test.
+- Chargement de la RN7 : 1,9 à 2,9 s.

@@ -438,3 +438,6 @@
      sinon le phare n'éclairerait pas la route. Moyen, Élevé et Ultra ne changent pas.
 240. **Résolution « Très basse » (50 %)**, pour les petits téléphones. Dans le code elle vaut -1 : les réglages déjà enregistrés gardent leur sens.
      La question « le jeu ralentit » peut la proposer.
+241. **Ombres peintes sur la RN7** (`monde/route/ombres_peintes.gd`), à tous les niveaux : maisons, arbres, poteaux, bornes. Elles remplacent la tache ronde des arbres.
+     Chaque point haut glisse dans le sens du soleil de 15 h 30 jusqu'au sol : l'ombre suit la pente et passe sur la route. Le soir, aucune.
+     Elles ne montent pas sur les murs, ne passent pas sur le scooter, et deux ombres qui se croisent sont un peu trop sombres.

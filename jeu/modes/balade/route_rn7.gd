@@ -32,7 +32,7 @@ func _creer_monde() -> void:
 	add_child(route_3d)
 	if not "--sans-decor" in OS.get_cmdline_user_args():      # pour mesurer ce que le décor coûte
 		route_3d.decor = DecorRoute.new()
-	route_3d.construire(rn7, route.points[_point_de_depart()])
+	route_3d.construire(rn7, route.points[_point_de_depart()], ambiance.soleil_du_jour())
 
 
 func _creer_moto() -> void:
@@ -45,6 +45,8 @@ func _creer_moto() -> void:
 func _appliquer_choix() -> void:
 	super()
 	route_3d.choisir_lumiere(ReglagesJoueur.actuels().lumiere_simple(), ambiance)
+	if route_3d.decor != null:
+		route_3d.decor.ombres.montrer(not ReglagesJoueur.actuels().soir)
 
 
 func _regler_camera() -> void:

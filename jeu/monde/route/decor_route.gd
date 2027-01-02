@@ -34,22 +34,22 @@ var _hangar: ArrayMesh
 var _crepies: Array[Mesh] = []           # les deux maisons, avec des murs clairs sans briques
 var _touffe: Mesh
 var _reperes: Array[Mesh] = []           # borne, poteau : formes simples, estimées
-var _rond: Mesh
+var ombres := OmbresPeintes.new()
 var _carre: Mesh
 var _eau := ShaderMaterial.new()
 var chemin: StandardMaterial3D
 
 
 ## Une seule fois, avant les calculs à côté : ensuite plus rien ne change ici.
-func preparer(route: RouteReelle) -> void:
+func preparer(route: RouteReelle, vers_soleil: Vector3) -> void:
 	_route = route
+	ombres.preparer(route, vers_soleil)
 	_morceaux = (load(FICHIER) as JSON).data["morceaux"]
 	_hangar = _creer_hangar()
 	_reperes = [_creer_borne(), _creer_poteau()]
 	for nom: String in ["maison_toit", "maison_plate"]:
 		_crepies.append(_creer_crepie(Paysage3D.modeles()[nom]))
 	_touffe = Paysage3D.touffe()
-	_rond = Paysage3D.tache()
 	_carre = Paysage3D.image_plate(ARBRES_EN_3D)
 	_eau.shader = load("res://monde/route/eau.gdshader")
 	_eau.set_shader_parameter("terre", load(Piste3D.TEXTURES + "/terre.png"))
@@ -62,6 +62,7 @@ func calculer(c: int, l: int) -> Dictionary:
 	var m: Dictionary = _morceaux.get("%d,%d" % [c, l], {})
 	if m.is_empty():
 		return r
+	r["ombres"] = OmbresPeintes.Lot.new()
 	_calculer_maisons(m["maisons"], r)
 	_calculer_arbres(m["arbres"], c, l, r)
 	_calculer_reperes(m["reperes"], r)
@@ -95,7 +96,9 @@ func _calculer_maisons(n: Array, r: Dictionary) -> void:
 		else:
 			etire = Vector3(long_ / TAILLES[sorte].x, float(n[i + 6]) * clampf(large / TAILLES[sorte].z, 0.75, 1.2), large / TAILLES[sorte].z)
 		var crepie := sorte < 2 and int(n[i + 5] * 1000.0 + n[i + 1] * 10.0) % 2 == 0       # une sur deux, estimé
-		_ajouter(lots[sorte + 3 if crepie else sorte], Transform3D(base * Basis.from_scale(etire), lieu), (MURS_HANGAR if sorte == 2 else CREPI if crepie else MURS)[int(n[i + 7])])
+		var pose := Transform3D(base * Basis.from_scale(etire), lieu)
+		ombres.maison(r["ombres"], sorte, pose)
+		_ajouter(lots[sorte + 3 if crepie else sorte], pose, (MURS_HANGAR if sorte == 2 else CREPI if crepie else MURS)[int(n[i + 7])])
 		if n[i + 8] > 0:
 			var t := Vector3(long_, 5.0, large)
 			murs.append(Transform3D(base, lieu + Vector3(0, 2.0, 0)))
@@ -116,7 +119,9 @@ func _calculer_reperes(n: Array, r: Dictionary) -> void:
 		p.y = lerpf(_route.points[i].y, _route.relief.hauteur(p), part) - 0.05
 		var pose := Transform3D(Basis(droite, Vector3.UP, droite.cross(Vector3.UP)), p)
 		_ajouter(lots[int(n[k])], pose, Color.WHITE)
+		ombres.bande(r["ombres"], p, HAUT_POTEAU if int(n[k]) == 1 else HAUT_BORNE, 0.2)
 		if int(n[k]) == 1:
+			ombres.traverse(r["ombres"], pose * Vector3(-0.75, HAUT_POTEAU - 0.54, 0), pose * Vector3(0.75, HAUT_POTEAU - 0.54, 0), 0.12)
 			r["murs"].append(pose.translated(Vector3(0, 1.5, 0)))
 			r["tailles"].append(Vector3(0.3, 3.0, 0.3))
 	r["reperes"] = lots
@@ -131,7 +136,7 @@ func _calculer_arbres(n: Array, c: int, l: int, r: Dictionary) -> void:
 		var x := g.x0 + c * g.pas * RouteReelle3D.CASES + (i % CARRES + 0.5) * cote
 		var y := g.y0 + l * g.pas * RouteReelle3D.CASES + (i / CARRES + 0.5) * cote
 		var lots: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
-		carres.append({"milieu": Vector3(x, g.hauteur(Vector3(x, 0, -y)), -y), "arbres": lots, "taches": PackedFloat32Array()})
+		carres.append({"milieu": Vector3(x, g.hauteur(Vector3(x, 0, -y)), -y), "arbres": lots, "ombres": OmbresPeintes.Lot.new()})
 	for i in range(0, n.size(), 4):
 		var sorte := int(n[i])
 		var p := Vector3(n[i + 1], 0.0, -float(n[i + 2]))
@@ -143,17 +148,11 @@ func _calculer_arbres(n: Array, c: int, l: int, r: Dictionary) -> void:
 		var m: Vector3 = carre["milieu"]
 		var teinte := Paysage3D.TEINTES[i / 4 % Paysage3D.TEINTES.size()]
 		_ajouter(carre["arbres"][sorte], Transform3D(Basis(Vector3.UP, i * 1.7).scaled(Vector3.ONE * taille), p - m), teinte)
-		var penche := Basis(Quaternion(Vector3.UP, _normale(p)))
-		_ajouter(carre["taches"], Transform3D(penche * Basis.from_scale(Vector3.ONE * taille * Paysage3D.CADRES[sorte] * 0.42), p - m + Vector3(0, 0.06, 0)), Color.WHITE)
+		ombres.arbre(carre["ombres"], sorte, p, taille * Paysage3D.CADRES[sorte])
 		_ajouter(plats, Transform3D(Basis.from_scale(Vector3.ONE * taille * Paysage3D.CADRES[sorte]), p), teinte)
 		plats.append_array([sorte, m.x - p.x, m.z - p.z, 0.0])
 	r["plats"] = plats
 	r["carres"] = carres
-
-
-func _normale(p: Vector3) -> Vector3:
-	var g := _route.relief
-	return Vector3(g.hauteur(p - Vector3(2, 0, 0)) - g.hauteur(p + Vector3(2, 0, 0)), 4.0, g.hauteur(p - Vector3(0, 0, 2)) - g.hauteur(p + Vector3(0, 0, 2))).normalized()
 
 
 ## 12 nombres pour la place, 4 pour la couleur : l'ordre que MultiMesh attend.
@@ -212,11 +211,13 @@ func poser(parent: Node3D, r: Dictionary) -> void:
 			forme.transform = murs[i]
 			corps.add_child(forme)
 		parent.add_child(corps)
+	ombres.poser(parent, r["ombres"], false)
 	_repeter(parent, _carre, r["plats"], true)
 	var demi := _route.relief.pas * RouteReelle3D.CASES / CARRES / 2.0
 	for carre: Dictionary in r["carres"]:
-		for i in 5:
-			var dessin := _repeter(parent, _rond if i == 4 else modeles[Paysage3D.PLANTES[i]], carre["taches"] if i == 4 else carre["arbres"][i])
+		ombres.poser(parent, carre["ombres"], true)
+		for i in 4:
+			var dessin := _repeter(parent, modeles[Paysage3D.PLANTES[i]], carre["arbres"][i])
 			if dessin != null:
 				dessin.position = carre["milieu"]
 				dessin.custom_aabb = AABB(Vector3(-demi, -40, -demi), Vector3(demi * 2, 80, demi * 2))      # même milieu pour tous
