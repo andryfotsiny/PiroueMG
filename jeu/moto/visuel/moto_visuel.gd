@@ -10,6 +10,7 @@ signal clignotant_battu(allume: bool)       # à chaque fois que les clignotants
 const PERIODE_CLIGNOTANT := 0.7    # secondes, allumé puis éteint
 const DUREE_ESSAI_VOYANTS := 1.2   # secondes au démarrage
 const DUREE_CONTROLE_MOTEUR := 3.0  # le voyant du moteur s'éteint après le démarrage (manuel)
+const MODELE_SIMPLE := 0.15         # part de la finesse gardée : Godot prend une version du modèle avec moins de triangles
 const TOURS_MOTEUR_PARTI := 1000.0
 const TOURS_MOTEUR_COUPE := 100.0
 
@@ -205,6 +206,12 @@ func se_baisser(part: float) -> void:
 func choisir_reflets(reflets: bool, vivants: bool) -> void:
 	aspect.choisir_reflets(reflets)
 	retroviseurs.actif = vivants
+
+
+## Menu Graphismes : le scooter et le pilote avec toutes leurs formes, ou plus simples (versions faites par Godot à l'import).
+func choisir_modele(detaille: bool) -> void:
+	for dessin: GeometryInstance3D in find_children("*", "MeshInstance3D", true, false):
+		dessin.lod_bias = 1.0 if detaille else MODELE_SIMPLE
 
 
 ## Ce qui peut toucher le sol, couché : tête, phare, nez, carénages, guidon, selle, carters et échappement.

@@ -418,3 +418,5 @@
      Beau = Ultra. Ce qui se voit va dans un niveau, on ne le supprime pas.
 230. **Les feuilles et les images plates des arbres sont dessinées après le reste** : 11 à 16 % de travail en moins pour la puce du S22, même image.
      Toute nouvelle matière avec `ALPHA_SCISSOR` doit faire pareil.
+231. **Scooter et pilote plus simples en Base et Moyen** (`MODELE_SIMPLE`, 0,15) : 5 à 6 % de travail en moins sur S22. Élevé, Ultra et le garage gardent
+     toutes les formes. Pas de deuxième modèle Blender : Godot fait déjà les versions simples.

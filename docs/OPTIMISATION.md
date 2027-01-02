@@ -167,6 +167,7 @@ Deux réglages séparés : les détails et la résolution.
 |---|---|---|---|---|
 | Ombres, bords lisses, fumée, poussière, relief | non | oui | oui | oui |
 | Reflets du scooter | non | non | oui | oui |
+| Scooter et pilote avec toutes leurs formes (ajouté en 5D-2) | non | non | oui | oui |
 | Lueurs, rétroviseurs vivants | non | non | non | oui |
 | Herbe | peu | normale | normale | normale |
 
@@ -237,3 +238,56 @@ S22, RN7, Ultra, moto arrêtée, à 2 endroits. Chaque partie est enlevée puis 
 
 - Image pareille : les captures avant / après diffèrent autant que deux captures « avant » (le vent bouge les feuilles).
 - Il reste peu à gagner sur la découpe (elle coûtait 14 à 15 %) : l'essai B, couper les cartes plus près des feuilles, n'est pas utile pour l'instant.
+
+## Étape 5C-2, essai C : maisons simples au loin (annulé)
+
+À partir de 300 m : une matière au lieu de deux, 40 et 70 triangles au lieu de 72 et 104, avec ou sans portes et fenêtres.
+S22, Ultra, avant et après en alternant (`build/mesures/peser_C.sh`) :
+
+| Travail de la puce en moins | 1er | 2e | 3e | Contrôle |
+|---|---|---|---|---|
+| Au départ, avec ouvertures | -3,5 % | -4,4 % | 1,5 % | -2,3 % |
+| Au départ, sans | -1,4 % | -1,7 % | 0,0 % | |
+| À 1,7 km, avec | 1,1 % | 1,1 % | 1,0 % | 0,3 % |
+| À 1,7 km, sans | 1,5 % | 1,1 % | 0,8 % | |
+
+- Moins de 2 % : pas de gain réel, le code est retiré. Les triangles des maisons ne sont pas le problème sur le S22.
+
+## Étape 5D-1 : scooter, pilote et ombres, pesés un par un
+
+S22, RN7 au départ, Ultra, moto arrêtée, 2 tours de 4 essais (`build/mesures/peser_D.sh`) :
+
+| Enlevé ou changé | Travail de la puce en moins |
+|---|---|
+| Rien (contrôle) | -0,9 % et 0 % |
+| Scooter, pilote et leurs ombres | 26 % et 24 % |
+| Toutes les ombres | 9,9 % et 10,5 % |
+| Reflets du scooter | 11,2 % et 9,6 % |
+| Scooter d'une seule matière simple | 7,5 % et 7,3 % |
+| Scooter avec moins de triangles (`lod_bias` 0,05) | 5,1 % et 4,7 % |
+| Pilote avec moins de triangles (`lod_bias` 0,05) | 3,1 % et 3,7 % |
+| Image du scooter, ombre gardée | 6,5 % et 5,6 % |
+| Image du pilote, ombre gardée | pas clair : 1,7 % et -5,1 % |
+| Ombre du scooter seule, ombre du pilote seule | rien de mesurable |
+| Ombre calculée en 1024 au lieu de 2048 | 0,3 % et 0,7 % : inutile |
+
+- Les ombres coûtent 10 %, mais pas à cause du modèle : enlever l'ombre du scooter ou celle du pilote ne change rien. Piste, pas prouvée : le bord doux
+  de l'ombre, calculé pour chaque point du sol.
+- Les reflets sont déjà éteints en Base et Moyen.
+- À essayer : 1) modèles allégés en Base et Moyen, 2) bord d'ombre plus simple en Moyen. Élevé et Ultra ne changent pas.
+
+## Étape 5D-2 : scooter et pilote allégés en Base et Moyen (gardé)
+
+`lod_bias` : Godot prend une version du modèle avec moins de triangles, faite à l'import. S22, niveau Moyen, 2 tours de 4 essais (`build/mesures/peser_E.sh`) :
+
+| Changé | Travail en moins | Triangles de l'image |
+|---|---|---|
+| Rien (contrôle) | 1,5 % et 0 % | 206 000 |
+| Finesse 0,3 | 3,3 % et 3,4 % | 174 000 |
+| **Finesse 0,15 (choisi)** | **5,1 % et 5,8 %** | 161 000 |
+| Finesse 0,08 | 5,3 % et 6,9 % | 156 000 |
+| Bord d'ombre très simple (mesure seulement) | 4,5 % et 3,1 % | |
+| Bord d'ombre dur (mesure seulement) | 8,9 % et 8,2 % | |
+
+- Vu de derrière, presque aucune différence. Quelques points clairs minuscules en bas du tee-shirt. L'avant n'est pas vérifié.
+- Élevé et Ultra gardent toutes les formes. Le garage aussi. Ligne « Scooter détaillé » dans le menu.

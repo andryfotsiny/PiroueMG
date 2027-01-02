@@ -58,7 +58,7 @@ sols3|sols|non|110|9|PARTIE=3
 chrono_rn7|chrono_rn7|non|110|18|
 main_droite|main_droite|non|110|2|
 affichage2|affichage|non|110|8|PARTIE=2
-scooter|scooter|non|110|80|
+scooter|scooter|non|110|81|
 affichage1|affichage|oui|110|35|PARTIE=1
 vue_libre|vue_libre|oui|110|19|
 reglages|reglages|oui|110|49|

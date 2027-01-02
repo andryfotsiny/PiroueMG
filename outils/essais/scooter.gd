@@ -188,4 +188,4 @@ func _graphismes(b) -> void:
 	var S=v.retroviseurs; var pris=func(): return S._glaces[0].get_surface_override_material(S._surface)!=null
 	_dire(not pris.call(),"vue arriere : retroviseurs au repos"); v.vue_guidon(true); await process_frame; await process_frame; _dire(pris.call(),"vue guidon : retroviseurs vivants")
 	r.changer_effet("retroviseurs",false); await process_frame; await process_frame; _dire(not pris.call() and r.effet("reflets") and r.details==4,"un effet eteint, les autres restent"); v.vue_guidon(false)
-	r.choisir_details(ReglagesJoueur.Details.BASE); await process_frame; _dire(not rouge.clearcoat_enabled and is_equal_approx(rouge.roughness,.26),"tout eteint : matieres du modele"); r.choisir_details(ReglagesJoueur.Details.ELEVE)
+	r.choisir_details(ReglagesJoueur.Details.BASE); await process_frame; _dire(not rouge.clearcoat_enabled and is_equal_approx(rouge.roughness,.26),"tout eteint : matieres du modele"); var fin=v.dessin_de("Selle"); var simple=fin.lod_bias; r.choisir_details(ReglagesJoueur.Details.ELEVE); await process_frame; _dire(simple<1.0 and fin.lod_bias==1.0,"Base : scooter plus simple, Élevé : toutes ses formes")

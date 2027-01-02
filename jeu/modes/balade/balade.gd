@@ -118,6 +118,7 @@ func _appliquer_choix() -> void:
 	ambiance.choisir_effets(r.effet("ombres"), r.effet("lueurs"))
 	visuel.choisir_soir(r.soir)
 	visuel.choisir_reflets(r.effet("reflets"), r.effet("retroviseurs"))
+	visuel.choisir_modele(r.effet("modele"))
 	(moto.get_node("Effets") as EffetsScooter).choisir_effets(r.effet("fumee"), r.effet("poussiere"), r.effet("contact"), r.soir)
 	moto.aide = r.niveau == ReglagesJoueur.Niveau.DEBUTANT
 	moto.avec_abs = r.avec_abs

@@ -12,6 +12,7 @@ const REINITIALISER := "Réinitialiser"
 const TEXTES_EFFETS := {
 	"ombres": "L'ombre du scooter, des maisons et des arbres au soleil.",
 	"reflets": "Le ciel et le décor se reflètent dans le plastique et le chrome.",
+	"modele": "Le scooter et le pilote ont toutes leurs petites formes.\nNon : un peu plus simples, comme en Base et Moyen.",
 	"retroviseurs": "En vue guidon, tu vois la route derrière toi dans les rétroviseurs.",
 	"lueurs": "Les phares et les lampes brillent autour d'eux.",
 	"fumee": "Un peu de fumée sort du pot.",

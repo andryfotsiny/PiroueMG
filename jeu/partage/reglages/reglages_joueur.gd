@@ -23,6 +23,7 @@ const NETTETE := [0.7, 0.85, 1.0]                # Resolution -> part de la tail
 const EFFETS := {                                # effet -> nom dans le menu, poids mesuré sur le S22 (moyen : 8 à 12 %)
 	"ombres": ["Ombres du soleil", "moyen"],
 	"reflets": ["Reflets du scooter", "moyen"],
+	"modele": ["Scooter détaillé", "moyen"],
 	"retroviseurs": ["Rétroviseurs vivants", "léger"],
 	"lueurs": ["Lueur des lampes", "moyen"],
 	"fumee": ["Fumée du pot", "léger"],             # ces trois-là : mesurés ensemble
@@ -32,7 +33,7 @@ const EFFETS := {                                # effet -> nom dans le menu, po
 	"lissage": ["Bords lisses", "léger"],
 }
 const EFFETS_MOYENS := ["ombres", "fumee", "poussiere", "contact", "relief", "lissage"]
-const EFFETS_ELEVES := EFFETS_MOYENS + ["reflets"]      # Ultra a tout, Base n'a rien
+const EFFETS_ELEVES := EFFETS_MOYENS + ["reflets", "modele"]      # Ultra a tout, Base n'a rien
 const ECHELLE_BOUTONS := [0.85, 1.0, 1.3]
 const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourner à fond
 const COURBE_VOLANT := [1.45, 1.0, 0.7]          # sous 1 : il tourne plus dès le début du geste. À fond, c'est pareil
