@@ -556,3 +556,15 @@ S22, Ultra, résolution Élevée, sans limite à 60, en roulant dans les 150 m l
 - Une image lue plus simplement (sans filtre anisotrope) ne gagne rien : pas gardée.
 - **À surveiller** : sans limite à 60, le S22 tombe à 53 images/s en Ultra au bout de 2 minutes, avec ou sans route usée. Il chauffe et ralentit.
   Avec la limite à 60, il travaille moins : Michel a roulé environ 10 minutes en Ultra, et le jeu reste à 60 images/s.
+
+## Étape 6C-2 : bords cassés de la RN7, en Élevé et Ultra
+
+S22 déjà chaud (37,7 °C au début, 38,4 °C à la fin), Ultra, résolution Élevée, sans limite à 60, dans les 150 m les plus usés (`build/mesures/peser_D1s22.sh`).
+
+| Images/s | Sans bords cassés | Avec |
+|---|---|---|
+| Vue arrière, 4 tours | 54,3 ; 52,7 ; 52,1 ; 52,6 | 49,2 ; 49,1 ; 49,3 ; 49,7 |
+| Vue guidon, 2 tours | 52,5 ; 51,1 | 49,1 ; 49,1 |
+
+- Coût régulier : environ 1 ms de puce (6 à 7 %), 3 à 4 images/s.
+- Téléphone chaud et sans limite, Ultra est sous 60, même sans les bords. Avec la limite à 60 : Michel a roulé environ 10 minutes en Ultra, et le jeu reste à 60 images/s.

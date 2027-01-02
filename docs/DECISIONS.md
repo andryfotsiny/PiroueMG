@@ -448,3 +448,6 @@
      Une couche posée sur la route : elle assombrit ce qui est dessous, donc les ombres et la lumière restent justes.
      De longs passages propres, puis des zones usées. Leur place est inventée (« estimé »), toujours la même. Le scooter ne les sent pas.
      Images faites par `outils/creer_textures_route.py`. Les photos ont servi de modèle, rien n'est copié.
+244. **Bords cassés de la RN7** (Élevé et Ultra, réglage « Route usée ») : la terre rouge mange le goudron, avec une marche sombre, du gravier,
+     des fissures et des petits morceaux d'asphalte en 3D. Presque intact partout, vraiment cassé dans les zones usées (« estimé »).
+     La marche est dessinée : le scooter ne la sent pas. La rendre vraie toucherait aux chutes, donc à faire à part, dans la conduite.

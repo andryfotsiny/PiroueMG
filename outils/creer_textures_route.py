@@ -2,6 +2,8 @@
 """Crée l'usure de la RN7 (jeu/monde/piste/textures/) par calcul : aucune photo n'est copiée.
 
   goudron_use.png et goudron_use_relief.png : 2 m × 2 m, cailloux fins, se répète sans raccord.
+  bord.png : 8 m le long de la route sur 1,6 m en travers, pour le bord cassé. Ce n'est pas une image à regarder :
+             rouge = forme du bord, vert = cailloux, bleu = leur ton et celui de la terre, transparence = fissures.
   usure.png : 1024 points, plaques de réparation et fissures. Transparence : combien le goudron s'assombrit.
 Lancer :  .venv/bin/python outils/creer_textures_route.py
 """
@@ -123,9 +125,30 @@ def usure():
     png("usure", image)
 
 
+def bord():
+    """Quatre dessins gris dans une seule image, mélangés par bord_route.gdshader. Se répète dans la longueur."""
+    n, h = 1024, 256
+    long = nuages(n, 201, 3.2, grossier=9)[0]                # grandes morsures rondes, tous les 1 à 2 m
+    forme = 0.40 + 0.20 * long + 0.10 * nuages(n, 202, 2.4, grossier=22)[:h] + 0.022 * nuages(n, 203, 1.3, grossier=60)[:h]
+    cailloux, ton = np.zeros((h, n)), 0.55 + 0.13 * nuages(n, 204, 1.3, grossier=12)[:h] + 0.06 * nuages(n, 205, 0.4)[:h]
+    for nb, graine, part in ((150, 206, 0.30), (70, 207, 0.16)):     # petits, puis gros
+        numero, creux = cellules(n, nb, graine, desordre=1.0)
+        r = np.random.default_rng(graine + 10)
+        garde = (r.random(nb * nb) < part)[numero][:h]
+        rond = np.clip((creux[:h] - 1.2) / 2.0, 0, 1) * garde
+        teinte = np.where(r.random(nb * nb) < 0.6, r.uniform(0.0, 0.25, nb * nb), r.uniform(0.5, 1.0, nb * nb))[numero][:h]
+        cailloux = np.maximum(cailloux, rond)
+        ton = np.where(rond > 0.3, teinte, ton)
+    onde = [nuages(n, 208 + k, 1.6, grossier=8) * 9 for k in (0, 1)]
+    _, creux = cellules(n, 26, 210, deforme=onde)
+    fentes = (1 - doux(0.4, 2.0, creux[:h])) * doux(-0.3, 0.7, nuages(n, 211, 1.6, grossier=5)[:h])
+    png("bord", np.clip(np.stack([forme, cailloux, ton, fentes], -1), 0, 1))
+
+
 if __name__ == "__main__":
     t.SORTIE = t.SORTIE.parents[2] / "piste/textures"
     goudron_use()
     usure()
-    for nom in ("goudron_use", "goudron_use_relief", "usure"):
+    bord()
+    for nom in ("goudron_use", "goudron_use_relief", "usure", "bord"):
         print(f"{nom}.png : {(t.SORTIE / (nom + '.png')).stat().st_size / 1024:.0f} Ko")

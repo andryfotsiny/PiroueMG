@@ -66,6 +66,7 @@ var _taches: Dictionary[Vector3i, int] = {}
 var _finis: Dictionary[Vector3i, Array] = {}
 var _verrou := Mutex.new()
 var usure := UsureRoute.new()
+var bords := BordRoute.new()
 var _teinte_goudron := Color.WHITE
 var _goudron: StandardMaterial3D
 var _terre: StandardMaterial3D
@@ -77,6 +78,7 @@ func construire(r: RouteReelle, autour: Vector3, vers_soleil: Vector3) -> void:
 	route = r
 	_goudron = Materiaux.texture(Piste3D.TEXTURES, "goudron", TAILLE_GOUDRON, 0.95, 0.6)
 	usure.preparer(route)
+	bords.preparer(route)
 	_terre = Materiaux.texture(Piste3D.TEXTURES, "terre", 4.0, 1.0, 0.7)
 	_sol = ShaderMaterial.new()
 	_sol.shader = SOL
@@ -104,7 +106,7 @@ func construire(r: RouteReelle, autour: Vector3, vers_soleil: Vector3) -> void:
 		suivre(autour)
 
 
-## Élevé et Ultra : vieux goudron, plaques et fissures. Avant choisir_lumiere, qui remet la couleur.
+## Élevé et Ultra : vieux goudron, plaques, fissures et bords cassés. Avant choisir_lumiere, qui remet la couleur.
 func choisir_usure(oui: bool, soir: bool) -> void:
 	var nom := "goudron_use" if oui else "goudron"
 	_goudron.albedo_texture = load("%s/%s.png" % [Piste3D.TEXTURES, nom])
@@ -112,6 +114,7 @@ func choisir_usure(oui: bool, soir: bool) -> void:
 	_goudron.uv1_scale = Vector3.ONE / (TAILLE_USE if oui else TAILLE_GOUDRON)
 	_teinte_goudron = PLUS_CLAIR if oui else Color.WHITE
 	usure.montrer(oui, soir)
+	bords.montrer(oui)
 
 
 ## « simple » : le soleil calculé une fois pour toute la route (elle est presque plate), et par coin de triangle pour le sol.
@@ -175,6 +178,7 @@ func _calculer(cle: Vector3i) -> void:
 		var fin := mini((cle.y + 1) * TRONCON, route.points.size() - 1)
 		t = _calculer_route(cle.y * TRONCON, fin)
 		t.append(usure.calculer(cle.y * TRONCON, fin))
+		t.append(bords.calculer(cle.y * TRONCON, fin))
 	else:
 		var c := cle.y * CASES
 		var l := cle.z * CASES
@@ -197,11 +201,13 @@ func _recevoir(cle: Vector3i) -> void:
 		decor.poser_herbe(herbe, t)
 		_morceaux[cle] = herbe
 		return
+	var casse: Array = t.pop_back() if cle.x == 0 else []
 	var plaques: OmbresPeintes.Lot = t.pop_back() if cle.x == 0 else null
 	var ajouts: Dictionary = t.pop_back() if cle.x == 1 and decor != null else {}
 	_morceaux[cle] = _poser(t, [_goudron, _terre] if cle.x == 0 else [_sol])
 	if plaques != null:
 		usure.poser(_morceaux[cle], plaques)
+		bords.poser(_morceaux[cle], casse)
 	if not ajouts.is_empty():
 		decor.poser(_morceaux[cle], ajouts)
 
@@ -267,8 +273,8 @@ func _calculer_route(i0: int, i1: int) -> Array:
 		if route.sur_un_pont(i) and route.sur_un_pont(i + 1):
 			continue
 		for cote: float in [-1.0, 1.0]:
-			var pa := _bord(i, cote)
-			var pb := _bord(i + 1, cote)
+			var pa := bords.bout_de_terre(i, cote)
+			var pb := bords.bout_de_terre(i + 1, cote)
 			var qa := a + da * demi * cote
 			var qb := b + db * y[-1] * cote
 			var fin := RouteReelle.BAS_COTE + demi
@@ -286,13 +292,6 @@ func _coupe(i: int) -> Array[float]:
 	var trait_ := Piste3D.TRAIT
 	var v := route.largeurs[i] * RouteReelle.VOIE * 0.4                # les traces de roues suivent la largeur de la voie
 	return [-demi, -ligne - trait_, -ligne, -4.0 * v, -3.0 * v, -2.0 * v, -v, -trait_ / 2.0, trait_ / 2.0, v, 2.0 * v, 3.0 * v, 4.0 * v, ligne, ligne + trait_, demi]
-
-
-## Le bord de la terre n'est pas droit. Il finit un peu sous le sol, pour ne pas faire de marche.
-func _bord(i: int, cote: float) -> Vector3:
-	var p := route.points[i] + route.droites[i] * cote * (route.largeurs[i] / 2.0 + RouteReelle.BAS_COTE * (0.8 + 0.4 * _hasard(i * 2 + int(cote))))
-	p.y = route.relief.hauteur(p) - 0.02
-	return p
 
 
 static func _hasard(n: int) -> float:
