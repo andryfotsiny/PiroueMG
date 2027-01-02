@@ -26,6 +26,7 @@ const EFFETS := {                                # effet -> nom dans le menu, po
 	"ombres": ["Ombres du soleil", "moyen"],
 	"ombres_douces": ["Ombres douces", "moyen"],
 	"ombres_decor": ["Ombres du décor", "moyen"],        # seulement la RN7 ; seulement Ultra
+	"route_usee": ["Route usée", "léger"],               # seulement la RN7
 	"reflets": ["Reflets du scooter", "moyen"],
 	"modele": ["Scooter détaillé", "moyen"],
 	"retroviseurs": ["Rétroviseurs vivants", "léger"],
@@ -37,7 +38,7 @@ const EFFETS := {                                # effet -> nom dans le menu, po
 	"lissage": ["Bords lisses", "léger"],
 }
 const EFFETS_MOYENS := ["ombres", "fumee", "poussiere", "contact", "relief", "lissage"]
-const EFFETS_ELEVES := EFFETS_MOYENS + ["ombres_douces", "reflets", "modele"]      # Ultra a tout, Base n'a rien
+const EFFETS_ELEVES := EFFETS_MOYENS + ["ombres_douces", "route_usee", "reflets", "modele"]      # Ultra a tout, Base n'a rien
 const ECHELLE_BOUTONS := [0.85, 1.0, 1.3]
 const ANGLE_GYROSCOPE := [38.0, 27.0, 18.0]      # degrés à pencher pour tourner à fond
 const COURBE_VOLANT := [1.45, 1.0, 0.7]          # sous 1 : il tourne plus dès le début du geste. À fond, c'est pareil

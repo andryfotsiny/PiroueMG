@@ -98,7 +98,7 @@ python3 -m unittest discover -s outils/tests     # lancer les tests
 2. `outils/sources/preparer_route.py` écrit `jeu/donnees/route_rn7.json` (route, ponts, relief) et `jeu/donnees/cartes.json` (choix de la carte).
    `decor_route.py` y ajoute l'eau et les sortes de sol, et prépare `jeu/donnees/route_rn7_decor.json` (maisons, arbres, eau, petites routes).
 3. `jeu/monde/route/route_reelle.gd` lit la route et donne la hauteur du sol ; `route_reelle_3d.gd` la dessine par morceaux ;
-   `decor_route.gd` pose le décor sur ces morceaux, avec les modèles de la piste (`Paysage3D`). `ombres_peintes.gd` dessine leurs ombres sur le sol, une fois pour toutes.
+   `decor_route.gd` pose le décor sur ces morceaux, avec les modèles de la piste (`Paysage3D`). `ombres_peintes.gd` dessine leurs ombres sur le sol, une fois pour toutes. `usure_route.gd` pose les plaques et les fissures sur le goudron (Élevé et Ultra).
 4. `jeu/modes/balade/route_rn7.gd` hérite de la balade. `jeu/interface/menus/page_cartes.gd` et `carte_parcours.gd` : le choix de la carte.
 
 Essai : `outils/essais/rn7.gd`. Options de test : `--depart=km`, `--sans-decor`.

@@ -45,6 +45,7 @@ func _creer_moto() -> void:
 
 func _appliquer_choix() -> void:
 	super()
+	route_3d.choisir_usure(ReglagesJoueur.actuels().effet("route_usee"), ReglagesJoueur.actuels().soir)
 	route_3d.choisir_lumiere(ReglagesJoueur.actuels().lumiere_simple(), ambiance)
 	if route_3d.decor != null:
 		route_3d.decor.choisir_ombres(_portee_des_ombres(), not ReglagesJoueur.actuels().soir)

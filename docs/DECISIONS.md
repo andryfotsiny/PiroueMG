@@ -444,3 +444,7 @@
 242. **Vraies ombres du décor en Ultra, sur la RN7** : arbres, maisons, poteaux et bornes, jusqu'à 70 m. De 56 à 70 m, l'ombre peinte (décision 241) prend le relais.
      Réglage « Ombres du décor » : allumé en Ultra, au choix sinon. Deux zones : la première (16 m) garde nette l'ombre du scooter.
      Les feuilles font de l'ombre mais n'en reçoivent pas. La cour et la piste gardent leur ombre courte.
+243. **Route usée sur la RN7** (Élevé et Ultra) : plaques de réparation, fissures, goudron fendu en petits morceaux, grain plus fin et gris plus clair.
+     Une couche posée sur la route : elle assombrit ce qui est dessous, donc les ombres et la lumière restent justes.
+     De longs passages propres, puis des zones usées. Leur place est inventée (« estimé »), toujours la même. Le scooter ne les sent pas.
+     Images faites par `outils/creer_textures_route.py`. Les photos ont servi de modèle, rien n'est copié.

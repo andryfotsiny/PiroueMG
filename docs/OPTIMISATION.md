@@ -542,3 +542,17 @@ S22, Ultra, résolution Élevée, sans limite à 60, en roulant (`build/mesures/
 - Vue guidon : environ 12 images/s de moins. Toujours au-dessus de 60.
 - Image de 4096 : 64 images/s, un tour à 58, et presque la même image. Pas gardée.
 - Dans le premier test, les ombres proches avaient disparu avec l'image de 4096. Cause pas prouvée : la taille de l'image changeait en cours de jeu. Elle ne change plus, et les ombres étaient là aux 5 tours suivants.
+
+## Étape 6C-1 : goudron usé sur la RN7, en Élevé et Ultra
+
+S22, Ultra, résolution Élevée, sans limite à 60, en roulant dans les 150 m les plus usés (`build/mesures/peser_C2s22.sh`).
+
+| Images/s, vue arrière | Tour 1 | Tour 2 | Tour 3 | Tour 4 |
+|---|---|---|---|---|
+| Sans usure | 73,8 | 60,4 | 59,6 | 53,0 |
+| Route usée | 74,0 | 61,2 | 57,7 | 53,4 |
+
+- Pas de perte nette. Un premier test donnait 68 contre 83 : pas retrouvé au deuxième. Vue guidon, premier test : 67 et 74, contre 71 et 67 sans usure.
+- Une image lue plus simplement (sans filtre anisotrope) ne gagne rien : pas gardée.
+- **À surveiller** : sans limite à 60, le S22 tombe à 53 images/s en Ultra au bout de 2 minutes, avec ou sans route usée. Il chauffe et ralentit.
+  Avec la limite à 60, il travaille moins : Michel a roulé environ 10 minutes en Ultra, et le jeu reste à 60 images/s.

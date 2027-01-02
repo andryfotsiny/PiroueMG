@@ -18,6 +18,9 @@ const TABLIER := 0.9                     # m d'épaisseur
 const BETON := Color("a8a294")
 const SOL := preload("res://monde/route/relief.gdshader")
 const SOL_SIMPLE := preload("res://monde/route/relief_simple.gdshader")
+const TAILLE_GOUDRON := 3.0              # m couverts par l'image du goudron
+const TAILLE_USE := 2.0                  # pareil, goudron usé : cailloux plus fins
+const PLUS_CLAIR := Color(1.32, 1.33, 1.36)      # un vieux goudron pâlit ; les plaques ressortent
 const DESSUS := 0.02                     # m : le goudron est dessiné juste au-dessus du sol
 
 
@@ -62,6 +65,8 @@ var _centres: Dictionary[Vector3i, Vector3] = {}
 var _taches: Dictionary[Vector3i, int] = {}
 var _finis: Dictionary[Vector3i, Array] = {}
 var _verrou := Mutex.new()
+var usure := UsureRoute.new()
+var _teinte_goudron := Color.WHITE
 var _goudron: StandardMaterial3D
 var _terre: StandardMaterial3D
 var _sol: ShaderMaterial
@@ -70,7 +75,8 @@ var _sol: ShaderMaterial
 ## « vers_soleil » : pour les ombres peintes du décor.
 func construire(r: RouteReelle, autour: Vector3, vers_soleil: Vector3) -> void:
 	route = r
-	_goudron = Materiaux.texture(Piste3D.TEXTURES, "goudron", 3.0, 0.95, 0.6)
+	_goudron = Materiaux.texture(Piste3D.TEXTURES, "goudron", TAILLE_GOUDRON, 0.95, 0.6)
+	usure.preparer(route)
 	_terre = Materiaux.texture(Piste3D.TEXTURES, "terre", 4.0, 1.0, 0.7)
 	_sol = ShaderMaterial.new()
 	_sol.shader = SOL
@@ -98,6 +104,16 @@ func construire(r: RouteReelle, autour: Vector3, vers_soleil: Vector3) -> void:
 		suivre(autour)
 
 
+## Élevé et Ultra : vieux goudron, plaques et fissures. Avant choisir_lumiere, qui remet la couleur.
+func choisir_usure(oui: bool, soir: bool) -> void:
+	var nom := "goudron_use" if oui else "goudron"
+	_goudron.albedo_texture = load("%s/%s.png" % [Piste3D.TEXTURES, nom])
+	_goudron.normal_texture = load("%s/%s_relief.png" % [Piste3D.TEXTURES, nom])
+	_goudron.uv1_scale = Vector3.ONE / (TAILLE_USE if oui else TAILLE_GOUDRON)
+	_teinte_goudron = PLUS_CLAIR if oui else Color.WHITE
+	usure.montrer(oui, soir)
+
+
 ## « simple » : le soleil calculé une fois pour toute la route (elle est presque plate), et par coin de triangle pour le sol.
 func choisir_lumiere(simple: bool, ambiance: Ambiance) -> void:
 	_sol.shader = SOL_SIMPLE if simple else SOL
@@ -114,6 +130,7 @@ func choisir_lumiere(simple: bool, ambiance: Ambiance) -> void:
 	for m in plates:
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if simple else BaseMaterial3D.SHADING_MODE_PER_PIXEL
 		m.albedo_color = a_plat.linear_to_srgb() if simple else Color.WHITE
+	_goudron.albedo_color *= _teinte_goudron
 
 
 ## Appelé à chaque image : prend les morceaux finis, en demande d'autres, enlève les plus loin.
@@ -155,7 +172,9 @@ func _calculer(cle: Vector3i) -> void:
 	if cle.x == 2:
 		t = decor.calculer_herbe(cle.y)
 	elif cle.x == 0:
-		t = _calculer_route(cle.y * TRONCON, mini((cle.y + 1) * TRONCON, route.points.size() - 1))
+		var fin := mini((cle.y + 1) * TRONCON, route.points.size() - 1)
+		t = _calculer_route(cle.y * TRONCON, fin)
+		t.append(usure.calculer(cle.y * TRONCON, fin))
 	else:
 		var c := cle.y * CASES
 		var l := cle.z * CASES
@@ -178,8 +197,11 @@ func _recevoir(cle: Vector3i) -> void:
 		decor.poser_herbe(herbe, t)
 		_morceaux[cle] = herbe
 		return
+	var plaques: OmbresPeintes.Lot = t.pop_back() if cle.x == 0 else null
 	var ajouts: Dictionary = t.pop_back() if cle.x == 1 and decor != null else {}
 	_morceaux[cle] = _poser(t, [_goudron, _terre] if cle.x == 0 else [_sol])
+	if plaques != null:
+		usure.poser(_morceaux[cle], plaques)
 	if not ajouts.is_empty():
 		decor.poser(_morceaux[cle], ajouts)
 
