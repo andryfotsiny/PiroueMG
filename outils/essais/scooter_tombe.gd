@@ -33,7 +33,7 @@ func choc(k,tourne):
 	if tombe: await suivre("mur %d km/h, %d°"%[k,90-tourne])
 	mur.queue_free(); mur=null; await physics_frame; return tombe
 func suite():
-	b=current_scene; m=b.moto; var P=b.visuel.pilote; b.set_physics_process(false); b._deja_propose=true; var couche=m.collision_layer
+	b=current_scene; m=b.moto; var P=b.visuel.pilote; b.set_physics_process(false); b.chutes.deja_propose=true; var couche=m.collision_layer
 	m.cogne.connect(func(f): coups.append(f))
 	P.corps().cogne.connect(func(f): corps.append(f))
 	var dix=await choc(10,0); var petit=coups.duplicate(); coups.clear()

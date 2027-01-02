@@ -54,17 +54,17 @@ func suite():
 	for i in 150: m.vitesse=12; m.accelere=0.0; await physics_frame
 	print("accélération : effet %.2f, vitesse stable : %.2f"%[a,c.recule]); ok("la caméra recule en accélérant, puis revient",a>.6 and c.recule<.05)
 	# trois chutes : la fenêtre, une seule fois par balade, et les deux choix
-	var R=ReglagesJoueur.actuels(); var w=b.fenetre_chutes
-	m.aide=true; b._chutes.clear(); for i in 4: b._compter_chute()
+	var R=ReglagesJoueur.actuels(); var w=b.chutes.fenetre
+	m.aide=true; b.chutes.quand.clear(); for i in 4: b.chutes.compter()
 	ok("débutant : on ne propose pas débutant",not w.visible); m.aide=false
-	b._chutes.clear(); b._compter_chute(); b._compter_chute(); ok("deux chutes : rien",not w.visible and not paused); b._temps+=200; b._compter_chute(); ok("chutes anciennes oubliées",not w.visible)
-	b._compter_chute(); b._compter_chute(); ok("trois chutes : fenêtre, jeu arrêté",w.visible and paused and b._fenetre_ouverte()==w)
+	b.chutes.quand.clear(); b.chutes.compter(); b.chutes.compter(); ok("deux chutes : rien",not w.visible and not paused); b.chutes.temps+=200; b.chutes.compter(); ok("chutes anciennes oubliées",not w.visible)
+	b.chutes.compter(); b.chutes.compter(); ok("trois chutes : fenêtre, jeu arrêté",w.visible and paused and b.fenetre_ouverte()==w)
 	var B=w.find_children("*","Button",true,false); B[1].pressed.emit(); ok("rester en réaliste",not w.visible and not paused and R.niveau==1)
-	for i in 4: b._compter_chute()
+	for i in 4: b.chutes.compter()
 	ok("pas deux fois dans la même balade",not w.visible); w.ouvrir(3); B[0].pressed.emit(); ok("passer en débutant",R.niveau==0 and m.aide and not w.visible)
 	quit()
 func tenue():
-	b=current_scene; m=b.moto; b._deja_propose=true; b.set_physics_process(false); var R=b.rn7; var P=b.route.points; m.aide=false; b.moteur.demarrer(); await pas(60)
+	b=current_scene; m=b.moto; b.chutes.deja_propose=true; b.set_physics_process(false); var R=b.rn7; var P=b.route.points; m.aide=false; b.moteur.demarrer(); await pas(60)
 	var vmax=PackedFloat32Array(); vmax.resize(P.size())          # vitesse permise : 0,65 dans les virages, freinage à 4 m/s²
 	for i in P.size():
 		var a=P[maxi(i-5,0)]; var d=P[mini(i+5,P.size()-1)]; var u=P[i]-a; var w=d-P[i]; var ang=absf(wrapf(atan2(w.x,w.z)-atan2(u.x,u.z),-PI,PI)); vmax[i]=minf(105/3.6,sqrt(.65*9.81*maxf(u.length(),1)/maxf(ang,.001))) if k=="freine" else k.to_float()/3.6

@@ -38,7 +38,7 @@ func _creer_moto() -> void:
 	super()
 	moto.hauteur_du_sol = rn7.hauteur
 	moto.sol_du_lieu = rn7.sol
-	_placer_au_depart()
+	placer_au_depart()
 
 
 func _regler_camera() -> void:
@@ -72,7 +72,7 @@ func _ready() -> void:
 		if bouton == FicheResultats.RECOMMENCER:
 			_lancer_chrono()
 		else:
-			get_tree().change_scene_to_file(GARAGE))
+			get_tree().change_scene_to_file(MenusBalade.GARAGE))
 
 
 func _creer_cartes() -> void:
@@ -98,7 +98,7 @@ func _fin_du_kilometre(k: int) -> float:
 	return k * ChronoRoute.KILOMETRE if k < KILOMETRES else (rn7.arrivee - rn7.depart) * rn7.pas
 
 
-func _appliquer_ecran() -> void:
+func appliquer_ecran() -> void:
 	super()
 	if _ecran != null:
 		_choisir_carte()
@@ -137,7 +137,7 @@ func _effacer_chrono() -> void:
 
 ## Le scooter se place, le moteur démarre. Le temps partira quand il roulera.
 func _lancer_chrono() -> void:
-	_placer_au_depart()
+	placer_au_depart()
 	camera.suivre(moto, 1.0)
 	moteur.demarrer()
 	chrono.preparer((rn7.arrivee - rn7.depart) * rn7.pas)
@@ -146,14 +146,14 @@ func _lancer_chrono() -> void:
 
 
 ## Revenir au départ arrête le chrono.
-func _placer_au_depart() -> void:
+func placer_au_depart() -> void:
 	super()
 	chrono.etat = ChronoRoute.Etat.ATTENTE
 	if _ecran != null:
 		_effacer_chrono()
 
 
-func _fenetre_ouverte() -> CanvasLayer:
+func fenetre_ouverte() -> CanvasLayer:
 	return _fiche if _fiche.visible else super()
 
 
@@ -206,7 +206,7 @@ func _montrer_resultat() -> void:
 	chrono.etat = ChronoRoute.Etat.ATTENTE
 	_effacer_chrono()
 	boutons.relacher()
-	_garder_distance()
+	garder_distance()
 	get_tree().paused = true
 	_fiche.montrer(resultat, r.proposer_record_rn7(niveau, resultat), "Débutant" if chrono.debutant else "Réaliste")
 

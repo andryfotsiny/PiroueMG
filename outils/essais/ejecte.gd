@@ -41,7 +41,7 @@ func choc(nom,k,tourne,i=180):
 		m.vitesse=k/3.6; await physics_frame
 	var part=m.a_terre and P.tombe(); var x=await suivre(nom); x.parti=part; mur.queue_free(); await physics_frame; return x
 func suite():
-	b=current_scene; m=b.moto; P=b.visuel.pilote; P._sk.skeleton_updated.connect(regarder_os.bind(P._sk)); b.set_physics_process(false); b._deja_propose=true; var X=[]; var assis=P.get_parent()
+	b=current_scene; m=b.moto; P=b.visuel.pilote; P._sk.skeleton_updated.connect(regarder_os.bind(P._sk)); b.set_physics_process(false); b.chutes.deja_propose=true; var X=[]; var assis=P.get_parent()
 	if photos:
 		X.append(await choc("face60",60,0)); poser(400,70); m.tomber(); X.append(await suivre("glisse70")); quit(); return
 	for k in [30,60,105]: X.append(await choc("mur de face %d"%k,k,0))

@@ -45,7 +45,7 @@ func suite():
 		if t%60==0: trou+=int(not b.route_3d._morceaux.has(Vector3i(0,(b._indice_route+20)/RouteReelle3D.TRONCON,0)))
 	print("5 km en %.0f s, écart %.2f m, hauteur %.2f m, %d morceaux au plus sur %d"%[t/60.0,large,haut,n_max,b.route_3d._centres.size()])
 	ok("5 km faits sans sortir de la voie",b._indice_route>=R.arrivee and large<1.4); ok("toujours posé sur la route",haut<.3); ok("jamais de trou devant",trou==0); ok("les morceaux loin sont enlevés",n_max<b.route_3d._centres.size()*.75)
-	b.pilote=null; poser(b,R.arrivee); m.vitesse=15; b._deja_propose=true; b.moteur.demarrer(); Input.action_press("gaz",1.0); var bout=0; var tombe=false
+	b.pilote=null; poser(b,R.arrivee); m.vitesse=15; b.chutes.deja_propose=true; b.moteur.demarrer(); Input.action_press("gaz",1.0); var bout=0; var tombe=false
 	for i in 1800: await physics_frame; bout=maxi(bout,b._indice_route); tombe=tombe or m.a_terre          # il tape le mur, se relève et repart, gaz toujours tenu
 	Input.action_release("gaz"); ok("le mur arrête la moto au bout, même après une chute",tombe and bout<R.points.size()-5)
 	quit()

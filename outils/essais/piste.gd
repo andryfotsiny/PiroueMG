@@ -26,7 +26,7 @@ func suite():
 	t=0.0
 	while m.a_terre and t<10: await physics_frame; t+=1.0/60
 	ok("après la chute : debout sur la ligne",not m.a_terre and m.vitesse==0.0 and absf(m.position.z)<5)
-	b._garder_distance(); ok("kilomètres comptés",r.distance_piece("piston_63")>=parcouru-1 and r.distance_piece("piston_63")<parcouru+30 and parcouru>590)
+	b.garder_distance(); ok("kilomètres comptés",r.distance_piece("piston_63")>=parcouru-1 and r.distance_piece("piston_63")<parcouru+30 and parcouru>590)
 	var pays=b.get_children().filter(func(x): return x is Paysage3D)[0]; var dans_route=0; var dessins=0; var ombres=0; var total=0
 	for d in pays.find_children("*","GeometryInstance3D",true,false):
 		dessins+=1; ombres+=int(d.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)

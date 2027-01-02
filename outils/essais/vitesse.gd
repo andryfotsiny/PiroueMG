@@ -27,4 +27,4 @@ func suite():
 			if pot==null and q[i]==1 and p.distance_to(b.moto.position)<150: pot=[p,int(q[i+1])]
 	print("%d bornes, %d poteaux"%n); ok("aucun sur le goudron",mal==0 and n[0]>100 and n[1]>60)
 	var tir=PhysicsRayQueryParameters3D.create(R.points[pot[1]]+Vector3(0,1,0),pot[0]+Vector3(0,1,0)); ok("un poteau arrête la moto",not b.get_world_3d().direct_space_state.intersect_ray(tir).is_empty())
-	c.guidon=true; poser(b,1180); await rouler(b,29.0,5); ok("vue guidon ouverte aussi",absf(c.fov-86)<.5); b._regarder_librement(true); await process_frame; ok("vue libre : rien ne tremble",c.v_offset==0.0 and c.h_offset==0.0); quit()
+	c.guidon=true; poser(b,1180); await rouler(b,29.0,5); ok("vue guidon ouverte aussi",absf(c.fov-86)<.5); b.vue.regarder_librement(true); await process_frame; ok("vue libre : rien ne tremble",c.v_offset==0.0 and c.h_offset==0.0); quit()

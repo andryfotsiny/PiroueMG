@@ -42,7 +42,7 @@ func choc(k,tourne,nom):
 		m.vitesse=k/3.6; await physics_frame
 	await suivre(nom); mur.queue_free(); await physics_frame
 func suite():
-	b=current_scene; m=b.moto; c=b.camera; P=b.visuel.pilote; b.set_physics_process(false); b._deja_propose=true; var toutes=b.boutons._rectangles().keys()
+	b=current_scene; m=b.moto; c=b.camera; P=b.visuel.pilote; b.set_physics_process(false); b.chutes.deja_propose=true; var toutes=b.boutons._rectangles().keys()
 	for q in [[30,0],[60,0],[105,0],[60,60]]: await choc(q[0],q[1],"mur %d a %d"%[q[0],90-q[1]])
 	await poser(600,60); m.inclinaison=.4; m.tomber(); await suivre("glisse 60")
 	await poser(1000,105); m.inclinaison=-.5; m.tomber(); await suivre("glisse 105")
@@ -66,4 +66,4 @@ func suite():
 	Input.action_press("frein_avant"); await create_timer(.2).timeout; Input.action_release("frein_avant"); await create_timer(2.0).timeout; ok("dès qu'on touche une commande, le frein est lâché",m.vitesse>.2); b.set_physics_process(false)
 	# vue guidon, vue libre refusée, menu « revenir au départ »
 	c.guidon=true; await poser(600,50); m.tomber(); await process_frame; b._sur_appui("libre"); b._sur_appui("vue"); b._sur_appui("moteur"); ok("par terre : pas de vue libre, ni guidon, ni moteur",not c.libre and not c.guidon and not b.moteur.allume)
-	b._placer_au_depart(); await process_frame; ok("revenir au départ pendant une chute",c.guidon and not m.a_terre and b.boutons.seulement.is_empty() and not c.pilote_tombe.is_valid()); quit()
+	b.placer_au_depart(); await process_frame; ok("revenir au départ pendant une chute",c.guidon and not m.a_terre and b.boutons.seulement.is_empty() and not c.pilote_tombe.is_valid()); quit()

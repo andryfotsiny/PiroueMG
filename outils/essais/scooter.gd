@@ -23,7 +23,7 @@ func _compteur(b) -> void:
 	await create_timer(3.0).timeout
 	_dire(absf(m.tours-2000.0)<150.0 and e.valeur("tours")==2,"ralenti %d tours"%m.tours)
 	_dire(not e.valeur("moteur") and not e.valeur("huile") and not e.valeur("gauche"),"voyants eteints apres le demarrage")
-	b._placer_au_depart(); Input.action_press("gaz"); var haut=0.0
+	b.placer_au_depart(); Input.action_press("gaz"); var haut=0.0
 	for i in 20: await create_timer(.05).timeout; haut=maxf(haut,m.tours)
 	Input.action_release("gaz"); _dire(haut>3200.0 and haut<=4200.0,"les tours montent avec le gaz : %d"%haut)
 	_dire(E.barres_essence(6.0,6.0)==8 and E.barres_essence(1.5,6.0)==1 and E.barres_essence(1.6,6.0)==2,"jauge : une barre a 1,5 litre")
@@ -43,7 +43,7 @@ func _compteur(b) -> void:
 		bon=bon and absf(somme-1.0)<.001
 	_dire(bon and SonMoteur.melange(3000.0)[1]>.999 and SonMoteur.melange(7200.0)[3]>.999,"melange des sons regulier")
 	# frein + gaz : les tours montent, la moto ne bouge pas
-	b._placer_au_depart(); _deux_freins(true); Input.action_press("gaz"); await create_timer(1.2).timeout
+	b.placer_au_depart(); _deux_freins(true); Input.action_press("gaz"); await create_timer(1.2).timeout
 	_dire(m.tours>5000.0 and b.moto.vitesse==0.0 and b.moto.distance<.01,"frein + gaz : %d tours, %.1f m/s"%[m.tours,b.moto.vitesse])
 	_deux_freins(false); await create_timer(.5).timeout; _dire(b.moto.vitesse>.5,"frein lache : elle part")
 	b._sur_appui("moteur"); _dire(m.allume,"on ne coupe pas en roulant")
@@ -86,7 +86,7 @@ func _feux(b) -> void:
 func _pilote(b) -> void:
 	var p=b.visuel.pilote; var m=b.moto; var att=func(s): await create_timer(s).timeout
 	var pire=func(): var e=0.0; for n in p._membres.membres: e=maxf(e,p.ecart(n)); return e
-	b._placer_au_depart(); await att.call(1.0); _dire(p._pieds[0]==1.0 and p._pieds[1]==0.0,"a l'arret, un seul pied au sol"); _dire(pire.call()<.005,"arret : mains et pieds a leur place")
+	b.placer_au_depart(); await att.call(1.0); _dire(p._pieds[0]==1.0 and p._pieds[1]==0.0,"a l'arret, un seul pied au sol"); _dire(pire.call()<.005,"arret : mains et pieds a leur place")
 	b._sur_appui("boule"); await att.call(.3); _dire(m.part_boule==0.0 and not b.boutons.boule,"pas de boule a l'arret")
 	Input.action_press("gaz"); var e=0.0
 	for i in 36: await att.call(.05); e=maxf(e,pire.call())
@@ -104,15 +104,15 @@ func _pilote(b) -> void:
 	e=0.0
 	for angle in [-.6,-.3,.3,.6]:
 		b.moto.set_physics_process(false); b.visuel.tourner_guidon(angle); await att.call(.1); e=maxf(e,maxf(p.ecart("bras_l"),p.ecart("bras_r")))
-	b.moto.set_physics_process(true); b._placer_au_depart(); Input.action_press("recul"); Input.action_press("droite")
+	b.moto.set_physics_process(true); b.placer_au_depart(); Input.action_press("recul"); Input.action_press("droite")
 	for i in 20: await att.call(.05); e=maxf(e,maxf(p.ecart("bras_l"),p.ecart("bras_r")))
-	Input.action_release("recul"); Input.action_release("droite"); _dire(e<.02,"guidon braque a fond, meme en reculant : les mains tiennent (%d mm)"%(e*1000)); b._placer_au_depart()
+	Input.action_release("recul"); Input.action_release("droite"); _dire(e<.02,"guidon braque a fond, meme en reculant : les mains tiennent (%d mm)"%(e*1000)); b.placer_au_depart()
 
 
 func _mouvements(b) -> void:
 	var v=b.visuel; var m=v.mouvements; var att=func(s): await create_timer(s).timeout
 	var ecart=func(): var e=0.0; for k in 2: e=maxf(e,absf((v.global_transform.affine_inverse()*v._roues[k].global_position).y-v._rayons[k])); return e
-	b._placer_au_depart(); await att.call(.8); _dire(m.bequille==0.0,"moteur allume : bequille pliee")
+	b.placer_au_depart(); await att.call(.8); _dire(m.bequille==0.0,"moteur allume : bequille pliee")
 	Input.action_press("gaz"); var haut=0.0; var e=0.0
 	for i in 20: await att.call(.05); haut=maxf(haut,m.arriere); e=maxf(e,ecart.call())
 	var tours=[]; for k in 2: tours.append(v._roues[k].basis)
@@ -126,7 +126,7 @@ func _mouvements(b) -> void:
 	b.moteur.couper(); await att.call(4.0); _dire(m.bequille==1.0 and v.rotation.z>deg_to_rad(4.5),"moteur coupe : pose sur la bequille")
 	var t=m._laterale.global_transform*(m._fiche.bequille_pliee.normalized()*.235); _dire(absf(t.y-b.moto.global_position.y)<.012,"la bequille touche le sol (%.0f mm)"%((t.y-b.moto.global_position.y)*1000))
 	Input.action_press("recul"); await att.call(.6); _dire(m.bequille==0.0,"recul : la bequille se plie"); Input.action_release("recul"); await att.call(.4)
-	b.moteur.demarrer(); await att.call(.8); b._placer_au_depart(); await att.call(.5); _dire(m.bequille==0.0,"moteur rallume : bequille pliee")
+	b.moteur.demarrer(); await att.call(.8); b.placer_au_depart(); await att.call(.5); _dire(m.bequille==0.0,"moteur rallume : bequille pliee")
 
 
 # chiffres de la conduite, sans murs, en temps simule
@@ -153,18 +153,18 @@ func _freins(b) -> void:
 	var R=b.moto.get_node("SonRoues")
 	var att=func(s): await create_timer(s).timeout
 	var p=b.visuel.pilote; var F=b.visuel.feux
-	b._placer_au_depart(); Input.action_press("gaz"); await att.call(.2); _dire(R.playing and R.force_freins==0.0,"sans freiner, pas de bruit de frein"); await att.call(.8); _dire(R.force_pneus>.05,"on entend les pneus")
+	b.placer_au_depart(); Input.action_press("gaz"); await att.call(.2); _dire(R.playing and R.force_freins==0.0,"sans freiner, pas de bruit de frein"); await att.call(.8); _dire(R.force_pneus>.05,"on entend les pneus")
 	Input.action_release("gaz"); Input.action_press("frein_arriere"); await att.call(.3); _dire(R.force_freins>.05,"on entend le frein")
 	_dire(b.moto.serrage==Vector2(0,1) and F.force("feu_stop")==1.0,"frein arriere seul, avec le stop"); _dire(p.force("main_l")>.8 and p.force("main_r")<.1,"seule la main gauche serre")
 	Input.action_release("frein_arriere"); await att.call(.4); _deux_freins(true); await att.call(.35); _dire(b.moto.serrage==Vector2.ONE and p.force("main_r")>.8,"les deux freins ensemble"); await att.call(.8); _dire(R.force_freins==0.0 and R.force_pneus==0.0,"a l'arret, plus de bruit de roues"); _deux_freins(false); await att.call(.5)
 	var m=b.visuel.mouvements; var h=[]
 	for i in 20: await process_frame; h.append(m._groupe.position.y)
-	_dire(h.max()-h.min()>.0006 and h.max()-h.min()<.004,"le moteur tremble au ralenti (%.1f mm)"%((h.max()-h.min())*1000)); b._placer_au_depart()
+	_dire(h.max()-h.min()>.0006 and h.max()-h.min()<.004,"le moteur tremble au ralenti (%.1f mm)"%((h.max()-h.min())*1000)); b.placer_au_depart()
 
 
 func _details(b) -> void:
 	var e=b.moto.get_node("Effets"); var r=ReglagesJoueur.actuels(); r.choisir_mode(ReglagesJoueur.Mode.NORMAL)
-	b._placer_au_depart(); b.moteur.couper(); await create_timer(1.0).timeout
+	b.placer_au_depart(); b.moteur.couper(); await create_timer(1.0).timeout
 	_dire(e.force_fumee==0.0 and not e._fumee.emitting,"moteur coupe : pas de fumee")
 	b.moteur.demarrer(); var haut=0.0
 	for i in 30: await create_timer(.05).timeout; haut=maxf(haut,e.force_fumee)
@@ -176,7 +176,7 @@ func _details(b) -> void:
 	_dire(haut>.4,"sur le sable : poussiere %.2f"%haut)
 	r.changer_effet("poussiere",false); r.changer_effet("fumee",false); r.changer_effet("contact",false); await process_frame; await process_frame
 	_dire(e.force_poussiere==0.0 and e.force_fumee==0.0 and not e._ombre.visible,"trois boutons : tout s'eteint")
-	Input.action_release("gaz"); r.choisir_mode(ReglagesJoueur.Mode.NORMAL); b._placer_au_depart(); b.moteur.couper(); b.moteur.demarrer()
+	Input.action_release("gaz"); r.choisir_mode(ReglagesJoueur.Mode.NORMAL); b.placer_au_depart(); b.moteur.couper(); b.moteur.demarrer()
 
 
 func _graphismes(b) -> void:

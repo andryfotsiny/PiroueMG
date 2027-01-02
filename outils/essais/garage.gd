@@ -76,7 +76,7 @@ func suite_essai(g,p,r):          # « Essayer » part rouler ; la fenêtre du m
 	r.volume=0.0; await clic(p._essayer); await att(2.5); var b=current_scene
 	ok("Essayer : sur la piste avec le pot, rien monté",b.name=="Course" and b.visuel.echappement._id==bleu and r.pieces_montees==(["filtre_sport"] as Array[String]) and r.en_essai)
 	b.moteur.demarrer(); await att(1.2); Input.action_press("gaz",.6); await att(3.0); Input.action_release("gaz"); await img("m3.png")
-	await clic(bt(b.compteur,"ESSAI : MATÉRIEL (2)")); await img("m4.png"); var d=b.moto.distance; var L=b.materiel; ok("en route : fenêtre, jeu arrêté",L.visible and paused and L._grille.get_child_count()==2)
+	await clic(bt(b.compteur,"ESSAI : MATÉRIEL (2)")); await img("m4.png"); var d=b.moto.distance; var L=b.menus.materiel; ok("en route : fenêtre, jeu arrêté",L.visible and paused and L._grille.get_child_count()==2)
 	var dedans=true
 	for c in L.find_children("*","Button",true,false): dedans=dedans and ecran.encloses(c.get_global_rect())
 	ok("fenêtre dans l'écran",dedans); ok("mètres comptés pour chaque pièce, et gardés",d>3 and absf(r.distance_piece(bleu)-d)<.5 and absf(r.distance_piece("filtre_sport")-d)<.5 and absf(r.distance_totale-1000-d)<.5 and r.distance_piece(Echappements.ORIGINE)==0 and absf((ResourceLoader.load(r.FICHIER,"",ResourceLoader.CACHE_MODE_IGNORE) as ReglagesJoueur).distance_piece(bleu)-d)<.5)
@@ -91,7 +91,7 @@ func suite_essai(g,p,r):          # « Essayer » part rouler ; la fenêtre du m
 	Input.action_release("gaz"); print("sans limiteur, plus vite dans la cour : ",vm*3.6," km/h"); ok("il dépasse 22 km/h",vm>6.5)
 	var toutes: Array[String]=[]
 	for a in Ameliorations.donnees()["ameliorations"]: if a["id"]!="galets_legers": toutes.append(a["id"])
-	r.pieces_essai=toutes+([bleu] as Array[String]); b._montrer_materiel(); await att(.3); await img("m7.png"); ok("18 pièces : la liste défile",b.materiel._grille.get_child_count()==18 and ecran.encloses(b.materiel._boutons.get_global_rect())); b.materiel.fermer()
+	r.pieces_essai=toutes+([bleu] as Array[String]); b.menus.montrer_materiel(); await att(.3); await img("m7.png"); ok("18 pièces : la liste défile",b.menus.materiel._grille.get_child_count()==18 and ecran.encloses(b.menus.materiel._boutons.get_global_rect())); b.menus.materiel.fermer()
 	change_scene_to_file("res://interface/menus/menu_principal.tscn"); await att(.8); ok("menu : l'essai est fini",not r.en_essai)
 func suite():
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_MOUSE_PASSTHROUGH,true)      # la vraie souris ne gêne pas l'essai

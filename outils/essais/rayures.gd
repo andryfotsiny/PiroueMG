@@ -3,7 +3,7 @@ extends SceneTree
 var b; var m; var C; var V=[]; var lent=0.0
 func _initialize(): var r=ReglagesJoueur.actuels(); r.ralenti=false; r.volume=0.0; r.niveau=1; change_scene_to_file("res://modes/balade/route_rn7.tscn"); create_timer(1.0).timeout.connect(suite)
 func ok(n,v): print("OK   " if v else "ECHEC ",n)
-func neuf(): change_scene_to_file("res://modes/balade/route_rn7.tscn"); await create_timer(.8).timeout; b=current_scene; m=b.moto; C=m.get_node("Casse"); b.set_physics_process(false); b._deja_propose=true
+func neuf(): change_scene_to_file("res://modes/balade/route_rn7.tscn"); await create_timer(.8).timeout; b=current_scene; m=b.moto; C=m.get_node("Casse"); b.set_physics_process(false); b.chutes.deja_propose=true
 func poser(i,k):
 	var p=b.route.points[i]; var v=b.route.points[i+3]-p; m.placer(p,atan2(-v.x,-v.z)); m.aide=false; m.gaz=0.0; m.direction=0.0; m.vitesse=k/3.6; b.moteur.demarrer()
 func detail():

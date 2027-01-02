@@ -94,7 +94,7 @@ func _preparer_carte() -> void:
 	_carte.preparer("PISTE", PackedVector2Array([Vector2.ZERO, Vector2(_mesures.longueur, 0)]), _mesures.longueur, ECART_BORNES)
 
 
-func _appliquer_ecran() -> void:
+func appliquer_ecran() -> void:
 	super()
 	_carte.visible = ReglagesJoueur.actuels().carte != ReglagesJoueur.Carte.NON
 
@@ -117,18 +117,18 @@ func _creer_course() -> void:
 		if bouton == FicheResultats.RECOMMENCER:
 			_lancer_feu()
 		else:
-			get_tree().change_scene_to_file(GARAGE))
+			get_tree().change_scene_to_file(MenusBalade.GARAGE))
 
 
 ## Un seul bouton : le scooter se place, le moteur démarre, et le feu commence.
 func _lancer_feu() -> void:
-	_placer_au_depart()
+	placer_au_depart()
 	camera.suivre(moto, 1.0)
 	moteur.demarrer()
 	_feu.lancer()
 
 
-func _placer_au_depart() -> void:
+func placer_au_depart() -> void:
 	super()
 	_chrono = ChronoCourse.new()
 	_depart_donne = false
@@ -140,8 +140,8 @@ func _placer_au_depart() -> void:
 
 
 ## Une chute arrête la course : on repart de la ligne.
-func _relever() -> void:
-	_placer_au_depart()
+func relever() -> void:
+	placer_au_depart()
 	camera.suivre(moto, 1.0)
 
 
@@ -150,7 +150,7 @@ func _creer_moto() -> void:
 	moto.sol_du_lieu = _mesures.sol
 
 
-func _fenetre_ouverte() -> CanvasLayer:
+func fenetre_ouverte() -> CanvasLayer:
 	return _fiche if _fiche.visible else super()
 
 
@@ -165,7 +165,7 @@ func _changer_longueur() -> void:
 	route = _charger_route()
 	piste.construire(_mesures)
 	_preparer_carte()
-	_placer_au_depart()
+	placer_au_depart()
 	camera.suivre(moto, 1.0)
 	_nommer_choix()
 
@@ -186,7 +186,7 @@ func _suivre_course(dt: float) -> void:
 		_faux_depart -= dt
 		compteur.afficher_aide("FAUX DÉPART : attends le vert")
 		if _faux_depart <= 0.0:
-			_placer_au_depart()
+			placer_au_depart()
 			camera.suivre(moto, 1.0)
 		return
 	if _feu.en_marche:
@@ -230,7 +230,7 @@ func _mesurer(dt: float) -> void:
 func _montrer_resultats() -> void:
 	var origine := ChronoCourse.calculer(Ameliorations.appliquer(reglages_libres, []), _chrono.longueur, _chrono.freine_de)
 	boutons.relacher()
-	_garder_distance()
+	garder_distance()
 	_grand_temps.text = ""
 	get_tree().paused = true
 	_fiche.ouvrir(_chrono, origine, ReglagesJoueur.actuels().pieces_en_route(), _reaction)

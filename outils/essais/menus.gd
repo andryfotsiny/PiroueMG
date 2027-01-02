@@ -69,8 +69,8 @@ func suite():
 	await freins(b)
 	b._sur_appui("moteur"); await att(.7)
 	Input.action_press("gaz"); await att(2.0); Input.action_release("gaz"); await img("n5.png")
-	b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); ok("retour double = pause",paused); b._mettre_en_pause(true); await att(.1); await img("n6.png"); ok("distance gardee %.1f"%r.distance_totale,absf(r.distance_totale-b.moto.distance)<.01)
-	await clic(bt(b.menu,"Menu principal")); await att(.4); ok("retour au menu",current_scene.get("cartes")!=null and not paused)
+	b.menus._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); b.menus._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); ok("retour double = pause",paused); b.menus.mettre_en_pause(true); await att(.1); await img("n6.png"); ok("distance gardee %.1f"%r.distance_totale,absf(r.distance_totale-b.moto.distance)<.01)
+	await clic(bt(b.menus.pause,"Menu principal")); await att(.4); ok("retour au menu",current_scene.get("cartes")!=null and not paused)
 	var f=ResourceLoader.load(ReglagesJoueur.FICHIER,"",ResourceLoader.CACHE_MODE_IGNORE); ok("fichier garde",f.nom_pilote=="Essai" and f.mode_graphique==3 and f.effets["ombres"] and f.effets["reflets"] and f.gaucher and f.gyroscope and f.sensibilite==2 and f.distance_totale>1)
 	await clic(current_scene.cartes["BALADE"]); await clic(current_scene._page.cartes["rn7"])
 	for i in 150:

@@ -65,7 +65,7 @@ func lieux():
 	m.sol_du_lieu=R.sol; m.hauteur_du_sol=R.hauteur; var i=300; var v=R.points[i+4]-R.points[i]; m.placer(R.points[i],atan2(-v.x,-v.z)+.35); m.aide=true; m.vitesse=20.0; var vus=[]
 	for t in 240: await physics_frame; if vus.is_empty() or vus[-1]!=m.sol.nom: vus.append(m.sol.nom)
 	print("sortie de route : ",vus," à %.0f km/h"%(m.vitesse*3.6)); ok("goudron, terre, puis herbe",vus.slice(0,3)==["goudron","terre","herbe"]); change_scene_to_file("res://modes/course/course.tscn"); await create_timer(1.0).timeout
-	b=current_scene; m=b.moto; b._deja_propose=true; var P=b._mesures; ok("piste : gravier et sable à gauche",P.sol(Vector3(-5,0,-90)).nom=="gravier" and P.sol(Vector3(-5,0,-230)).nom=="sable" and P.sol(Vector3(5,0,-90)).nom=="terre" and P.sol(Vector3(1.7,0,-90)).nom=="goudron" and P.sol(Vector3(-12,0,-90)).nom=="herbe")
+	b=current_scene; m=b.moto; b.chutes.deja_propose=true; var P=b._mesures; ok("piste : gravier et sable à gauche",P.sol(Vector3(-5,0,-90)).nom=="gravier" and P.sol(Vector3(-5,0,-230)).nom=="sable" and P.sol(Vector3(5,0,-90)).nom=="terre" and P.sol(Vector3(1.7,0,-90)).nom=="goudron" and P.sol(Vector3(-12,0,-90)).nom=="herbe")
 	for q in [["gravier",-30.0],["sable",-172.0]]:
 		m.placer(Vector3(-4.9,0,q[1]),0.0); b.camera.suivre(m,1.0); m.aide=true; b.moteur.demarrer(); m.vitesse=12.0; var vu=false
 		for t in 90:
@@ -101,7 +101,7 @@ func sens():
 		ok("couché, %s : poussière %.2f"%[n,g],(g>.3 and absf(c.b-.6)<.03) if n=="sable" else g==0.0)
 		m.placer(Vector3(0,900,0),0.0)
 func suite():
-	b=current_scene; m=b.moto; b._deja_propose=true; b.set_physics_process(false)
+	b=current_scene; m=b.moto; b.chutes.deja_propose=true; b.set_physics_process(false)
 	if partie in ["","1"]: await conduite()
 	if partie in ["","3"]: await sens()
 	if partie in ["","2"]: await lieux()

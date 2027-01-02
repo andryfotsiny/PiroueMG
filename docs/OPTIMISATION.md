@@ -95,3 +95,18 @@ Images où la moto ne bouge pas, en Fluide : 224 à 268 sur environ 725 avant, 0
 - **On garde `swappy_mode` 0** : les deux autres bloquent le jeu à 60 et descendent parfois plus bas.
 - Le lissage coûte 1 à 3 images/s en roulant. En chute, environ 8 de moins, mais les chutes varient d'un tour à l'autre : à revoir à l'étape 5.
 - Les images de plus de 20 ms restent (1 sur 100). La cause n'est pas trouvée : ni le code sur PC, ni ce réglage.
+
+## Étape 4 : découper `balade.gd`
+
+De 703 à 368 lignes. Les morceaux : `chutes.gd`, `menus_balade.gd`, `vue_balade.gd`, `options_essai.gd` (décision 228).
+Pas de gain d'images/s attendu. Sur PC : tous les essais bons, et 4 captures pareilles avant et après.
+
+Sur S22 (120 Hz, RN7, 3 tours en alternant), images/s, chiffre du milieu (le plus bas et le plus haut) :
+
+| | Avant | Après |
+|---|---|---|
+| RN7, Beau | 73 (69 à 73) | 78 (71 à 83) |
+| RN7, Fluide | 90 (86 à 105) | 84 (83 à 90) |
+| Chute, Beau | 67 (66 à 72) | 70 (68 à 70) |
+
+Pas de gain ni de perte prouvés : un chiffre monte, l'autre descend, et la même version change de 4 à 18 images/s d'un tour à l'autre.

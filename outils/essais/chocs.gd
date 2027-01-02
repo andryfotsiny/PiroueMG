@@ -41,4 +41,4 @@ func suite():
 		await physics_frame
 	ok("poteau à 105 : touché, éjecté",m.a_terre and m.dernier_choc.get("ejecte",false)); p.queue_free()
 	# relevé : à l'arrêt, sur la route
-	m.hauteur_du_sol=b.rn7.hauteur; b._relever(); ok("relevé debout, à l'arrêt, sur la route",not m.a_terre and m.vitesse==0.0 and m.dernier_choc.is_empty() and b.rn7.eloignement(m.position)<3); quit()
+	m.hauteur_du_sol=b.rn7.hauteur; b.relever(); ok("relevé debout, à l'arrêt, sur la route",not m.a_terre and m.vitesse==0.0 and m.dernier_choc.is_empty() and b.rn7.eloignement(m.position)<3); quit()

@@ -410,3 +410,6 @@
 226. **Les chutes glissent aussi entre deux calculs.** Le scooter par terre et les pièces cassées : par Godot. Le pilote : `OsDessines`
      (`moto/pilote/os_dessines.gd`, avant `longueur_os.gd`), car Godot ne le fait pas pour les os. Jolt fait les mêmes calculs (40 et 12).
 227. **`swappy_mode` reste à 0** (confirme la 62) : sur S22 à 120 Hz, les modes 1 et 2 bloquent le jeu à 60 images/s ou moins. Mesures : `OPTIMISATION.md`.
+228. **`balade.gd` est découpé en 5 fichiers** (703 lignes, puis moins de 370). Chaque morceau reçoit le mode (`_jeu`) et l'appelle directement :
+     plus court que des signaux partout, car un morceau ne sert à rien sans son mode. La piste et la RN7 remplacent toujours
+     `placer_au_depart`, `relever`, `appliquer_ecran` et `fenetre_ouverte`, restés dans `balade.gd`.

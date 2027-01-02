@@ -17,7 +17,7 @@ func suite():
 	ok("pas de marche au bord (%.1f cm)"%(marche*100),marche<.05)
 	var milieu=rang(720); ok("largeur lue au milieu du passage : %.2f m"%R.largeur(R.points[milieu]),absf(R.largeur(R.points[milieu])-6.5)<.06)
 	if OS.get_environment("IMAGES")=="1":
-		b._deja_propose=true; b.moteur.demarrer(); var n=0
+		b.chutes.deja_propose=true; b.moteur.demarrer(); var n=0
 		for d in [300.0,722.0,2000.0,3500.0,4185.0,4400.0]:
 			var i=rang(d); var v=R.points[i+3]-R.points[i]; b.moto.placer(b.route.points[i],atan2(-v.x,-v.z)); b.camera.suivre(b.moto,1.0); await create_timer(.5).timeout; OS.delay_msec(3000); await create_timer(.6).timeout
 			b.moto.placer(b.route.points[i],atan2(-v.x,-v.z)); b.camera.suivre(b.moto,1.0); await process_frame; await RenderingServer.frame_post_draw; root.get_texture().get_image().save_jpg(OS.get_environment("ESSAIS")+"/w%d.jpg"%n,.9); n+=1

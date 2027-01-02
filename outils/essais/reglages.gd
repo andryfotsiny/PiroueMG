@@ -19,9 +19,9 @@ func touffes():
 	for x in get_nodes_in_group("herbe"): n+=x.multimesh.visible_instance_count*int(x.visible)
 	return n
 func suite():
-	var c=b; b=current_scene; c=b.camera; OS.delay_msec(2500); await att(.3); b._mettre_en_pause(true); await att(.1)
-	var bouton; for x in b.menu.find_children("*","Button",true,false): if x.text=="Réglages": bouton=x
-	await appui(bouton); P=b.menu._options; ok("ouvert depuis la pause, sur la caméra",P is PageReglages and P.lignes.has("Distance")); ok("le jeu se voit : plus de compteur ni de pause",not b.compteur.visible and not b.menu._centre.visible and P.fond.color.a<.7); await img("m0")
+	var c=b; b=current_scene; c=b.camera; OS.delay_msec(2500); await att(.3); b.menus.mettre_en_pause(true); await att(.1)
+	var bouton; for x in b.menus.pause.find_children("*","Button",true,false): if x.text=="Réglages": bouton=x
+	await appui(bouton); P=b.menus.pause._options; ok("ouvert depuis la pause, sur la caméra",P is PageReglages and P.lignes.has("Distance")); ok("le jeu se voit : plus de compteur ni de pause",not b.compteur.visible and not b.menus.pause._centre.visible and P.fond.color.a<.7); await img("m0")
 	var d0=c.position.distance_to(b.moto.position); await fleche("Distance"); await fleche("Distance"); var d1=c.position.distance_to(b.moto.position)
 	ok("Loin : la caméra recule tout de suite derrière le menu (%.1f puis %.1f m)"%[d0,d1],r.distance_camera==2 and d1>d0+1 and valeur("Distance")=="Loin" and paused); await img("m1")
 	await fleche("Distance"); ok("la flèche tourne en rond",r.distance_camera==0); await fleche("Distance","Avant"); ok("l'autre aussi",r.distance_camera==2)
@@ -37,7 +37,7 @@ func suite():
 	var T=b.boutons; var fo=[]
 	for x in 3: r.sensibilite=x; T._tourner(.5); fo.append(Input.get_action_strength("droite")); T._tourner(1.0); fo.append(Input.get_action_strength("droite"))
 	T._tourner(0.0); ok("sensibilité du volant à moitié : %.2f, %.2f, %.2f ; pareil à fond"%[fo[0],fo[2],fo[4]],fo[0]<fo[2]-.08 and fo[4]>fo[2]+.08 and fo[1]==1.0 and fo[3]==1.0 and fo[5]==1.0); r.sensibilite=1
-	await fleche("Place des boutons"); ok("place des boutons",is_instance_valid(P._placement)); b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.4); ok("retour ferme seulement cette page",is_instance_valid(P) and not is_instance_valid(P._placement))
+	await fleche("Place des boutons"); ok("place des boutons",is_instance_valid(P._placement)); b.menus._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.4); ok("retour ferme seulement cette page",is_instance_valid(P) and not is_instance_valid(P._placement))
 	await appui(P.remettre); await appui(P.remettre); ok("commandes remises, places aussi",not r.gaucher and r.taille_boutons==1 and r.places.is_empty())
 	await onglet("Graphismes"); await img("m4"); var h2=touffes(); await fleche("Herbe"); var h0=touffes(); await img("h0"); await fleche("Herbe"); var h1=touffes(); await img("h1"); await fleche("Herbe"); ok("herbe : %d touffes, peu %d, non %d"%[h2,h1,h0],h2>1000 and h0==0 and absf(h1/float(h2)-.4)<.02 and touffes()==h2 and r.mode_graphique==3); r.choisir_mode(1); P._montrer()
 	await fleche("Qualité"); ok("Beau : tout est allumé",r.effet("lueurs") and valeur("Ombres du soleil")=="Oui" and valeur("Qualité")=="Beau"); await fleche("Qualité"); ok("Fluide : effets éteints, peu d'herbe",valeur("Herbe")=="Peu" and not r.effet("ombres") and is_equal_approx(root.scaling_3d_scale,.7))
@@ -60,6 +60,6 @@ func suite():
 		if P._defile.get_global_rect().position.x<80: bien=false
 		for l in P.lignes.values(): var e=l._ligne.get_child(0); var large=e.get_theme_font("font").get_string_size(e.text,0,-1,28).x; if large>e.size.x: bien=false; print("coupé : ",e.text)
 	ok("tout dans l'écran, rien sous l'encoche, rien de coupé",bien); ok("facile à toucher : %d au plus petit"%petit,petit>=60)
-	P.ouvrir_onglet(3); await appui(P.retour); await att(.1); ok("Retour : la pause revient, le compteur aussi",paused and b.menu._centre.visible and b.compteur.visible and not is_instance_valid(b.menu._options))
-	await appui(bouton); ok("il se rouvre sur le même onglet",b.menu._options.lignes.has("Qualité")); await att(.4); b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.5); ok("retour du téléphone",paused and b.menu._centre.visible)
-	b._mettre_en_pause(false); await att(.2); ok("on repart",not paused and not b.menu.visible); quit()
+	P.ouvrir_onglet(3); await appui(P.retour); await att(.1); ok("Retour : la pause revient, le compteur aussi",paused and b.menus.pause._centre.visible and b.compteur.visible and not is_instance_valid(b.menus.pause._options))
+	await appui(bouton); ok("il se rouvre sur le même onglet",b.menus.pause._options.lignes.has("Qualité")); await att(.4); b.menus._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.5); ok("retour du téléphone",paused and b.menus.pause._centre.visible)
+	b.menus.mettre_en_pause(false); await att(.2); ok("on repart",not paused and not b.menus.pause.visible); quit()

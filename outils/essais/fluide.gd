@@ -14,7 +14,7 @@ func suivre(n,lire):
 	var moyenne=somme/n; return {"moyenne":moyenne,"pire":L.max(),"nulles":L.filter(func(d): return d<moyenne*.05).size(),"sur":n}
 func dire(nom,x,unite,k): print("%s : %.2f %s par image, pire %.2f, sans bouger %d sur %d"%[nom,x.moyenne*k,unite,x.pire*k,x.nulles,x.sur])
 func suite():
-	b=current_scene; m=b.moto; v=b.visuel; c=b.camera; R=b.rn7; b._deja_propose=true; b.moteur.demarrer()
+	b=current_scene; m=b.moto; v=b.visuel; c=b.camera; R=b.rn7; b.chutes.deja_propose=true; b.moteur.demarrer()
 	ok("60 calculs, lissage allumé",Engine.physics_ticks_per_second==60 and physics_interpolation)
 	# tout droit, lancé
 	b.pilote=PiloteAuto.new(); await images(700)
@@ -22,9 +22,9 @@ func suite():
 	x=await suivre(120,func(): return dessin(v._roues[0]).origin); dire("roue",x,"mm",1000); ok("le dessin aussi",x.nulles==0 and x.pire<x.moyenne*1.1)
 	x=await suivre(120,func(): return c.global_position); dire("caméra derrière",x,"mm",1000); ok("la caméra aussi",x.nulles==0 and x.pire<x.moyenne*1.2)
 	x=await suivre(120,func(): return c.global_position.distance_to(dessin(v).origin)); dire("entre les deux",x,"mm",1000); ok("le scooter ne tremble pas devant la caméra",x.pire<.006)
-	while not c.guidon: b._changer_de_vue()
+	while not c.guidon: b.vue.changer()
 	await images(5); x=await suivre(120,func(): return c.global_position); dire("vue guidon",x,"mm",1000); ok("la vue guidon aussi",x.nulles==0 and x.pire<x.moyenne*1.2)
-	while c.guidon: b._changer_de_vue()
+	while c.guidon: b.vue.changer()
 	# la moto se couche : penché et guidon, pendant que ça change
 	b.pilote=null; Input.action_press("gaz"); Input.action_press("gauche",.6); await images(6); x=await suivre(24,func(): return v.rotation.z); dire("penché",x,"degrés",rad_to_deg(1)); ok("elle penche à chaque image",x.nulles==0 and x.moyenne>deg_to_rad(.05))
 	Input.action_release("gauche"); Input.action_press("droite",.6); await images(4); x=await suivre(16,func(): return v.pilote.braquage); dire("guidon",x,"degrés",rad_to_deg(1)); ok("le guidon tourne à chaque image",x.nulles<=1 and x.moyenne>0.0)
@@ -32,7 +32,7 @@ func suite():
 	# replacée loin : pas de glissade depuis l'ancienne place
 	var i=R.arrivee-60; m.placer(b.route.points[i],m.cap); c.suivre(m,1.0); ok("replacée : la caméra y est tout de suite",c.global_position.distance_to(m.position)<8.0); await images(1); ok("et encore à l'image d'après",dessin(m).origin.distance_to(b.route.points[i])<.05)
 	# par terre : le scooter, le pilote, une pièce cassée et la caméra avancent à chaque image, et restent près du calcul
-	while c.guidon: b._changer_de_vue()
+	while c.guidon: b.vue.changer()
 	m.placer(b.route.points[300],atan2(-(b.route.points[303]-b.route.points[300]).x,-(b.route.points[303]-b.route.points[300]).z)); m.vitesse=16; await images(6)
 	var p0=dessin(v).origin; m.tomber(); var saut=0.0
 	for k in 8: await images(1); var p1=dessin(v).origin; saut=maxf(saut,p1.distance_to(p0)); p0=p1

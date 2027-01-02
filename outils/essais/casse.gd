@@ -8,7 +8,7 @@ func img(n):
 	await process_frame; await RenderingServer.frame_post_draw; root.get_texture().get_image().save_jpg(OS.get_environment("ESSAIS")+"/"+n+".jpg")
 func neuf():
 	# comme une nouvelle balade, sans tout recharger
-	change_scene_to_file("res://modes/balade/route_rn7.tscn"); await create_timer(.8).timeout; b=current_scene; m=b.moto; C=m.get_node("Casse"); b.set_physics_process(false); b._deja_propose=true; fort=0.0; nb=0
+	change_scene_to_file("res://modes/balade/route_rn7.tscn"); await create_timer(.8).timeout; b=current_scene; m=b.moto; C=m.get_node("Casse"); b.set_physics_process(false); b.chutes.deja_propose=true; fort=0.0; nb=0
 	m.touche.connect(func(l,n,f): fort=maxf(fort,f)); C.cassee.connect(func(f): nb+=1)
 func poser(i,k):
 	var p=b.route.points[i]; var v=b.route.points[i+3]-p; m.placer(p,atan2(-v.x,-v.z)); m.aide=false; m.gaz=0.0; m.direction=0.0; m.vitesse=k/3.6; b.moteur.demarrer()

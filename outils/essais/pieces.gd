@@ -8,7 +8,7 @@ func img(n):
 	await process_frame; await RenderingServer.frame_post_draw; root.get_texture().get_image().save_jpg(OS.get_environment("ESSAIS")+"/"+n+".jpg")
 func neuf():
 	# comme une nouvelle balade, sans tout recharger
-	change_scene_to_file("res://modes/balade/route_rn7.tscn"); await create_timer(.8).timeout; b=current_scene; m=b.moto; C=m.get_node("Casse"); b.set_physics_process(false); b._deja_propose=true; fort=0.0; nb=0
+	change_scene_to_file("res://modes/balade/route_rn7.tscn"); await create_timer(.8).timeout; b=current_scene; m=b.moto; C=m.get_node("Casse"); b.set_physics_process(false); b.chutes.deja_propose=true; fort=0.0; nb=0
 	m.touche.connect(func(l,n,f): fort=maxf(fort,f)); C.cassee.connect(func(f): nb+=1)
 func poser(i,k):
 	var p=b.route.points[i]; var v=b.route.points[i+3]-p; m.placer(p,atan2(-v.x,-v.z)); m.aide=false; m.gaz=0.0; m.direction=0.0; m.vitesse=k/3.6; b.moteur.demarrer()
@@ -57,10 +57,10 @@ func suite():
 		ok("les pièces posées ne bougent plus",C.morceaux.all(func(x): return x.posee()))
 		ok("le scooter garde sa selle et son plancher",not "Selle" in d and not "Plancher" in d)
 		# Réparer
-		ok("il est abîmé",C.abimee()); b._mettre_en_pause(true); ok("« Réparer » est dans le menu",b.menu._bouton_reparer.visible); await img("menu")
-		b.menu.reparer.emit(); await process_frame; await process_frame
+		ok("il est abîmé",C.abimee()); b.menus.mettre_en_pause(true); ok("« Réparer » est dans le menu",b.menus.pause._bouton_reparer.visible); await img("menu")
+		b.menus.pause.reparer.emit(); await process_frame; await process_frame
 		ok("réparé : toutes les pièces sont là",parties().is_empty() and m.retros==[true,true]); ok("réparé : plus de rayure ni de débris",C.rayures.nombre==0 and C.morceaux.is_empty() and C.eclats.multimesh.visible_instance_count==0)
-		ok("le jeu reprend, scooter debout",not paused and not m.a_terre); b._mettre_en_pause(true); ok("rien d'abîmé : le bouton est caché",not b.menu._bouton_reparer.visible); b._mettre_en_pause(false)
+		ok("le jeu reprend, scooter debout",not paused and not m.a_terre); b.menus.mettre_en_pause(true); ok("rien d'abîmé : le bouton est caché",not b.menus.pause._bouton_reparer.visible); b.menus.mettre_en_pause(false)
 		await img("repare"); X.clear(); poser(180,60); poser_mur(4.0,0)
 		for t in 240:
 			if m.a_terre: break

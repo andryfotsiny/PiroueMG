@@ -15,7 +15,7 @@ func rejouer(images):
 		if (i+1)%int(images/10.0)==0: r.append([c.avance,c.recule,c._penche])
 	return r
 func suite():
-	b=current_scene; m=b.moto; c=b.camera; V=c.REGLAGES; b.set_physics_process(false); b._deja_propose=true
+	b=current_scene; m=b.moto; c=b.camera; V=c.REGLAGES; b.set_physics_process(false); b.chutes.deja_propose=true
 	# mêmes ressorts à 30, 60 et 120 images/s, sans la physique
 	m.set_physics_process(false); m.vitesse=15.0; var a=rejouer(30); var d=rejouer(60); var e=rejouer(120); var pire=0.0
 	for i in a.size(): for j in 3: pire=maxf(pire,maxf(absf(a[i][j]-d[i][j]),absf(e[i][j]-d[i][j])))

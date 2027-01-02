@@ -33,7 +33,7 @@ func suite():
 	ok("bouton du feu visible, pas de chrono",b._bouton_feu.visible and b._grand_temps.text=="")
 	await img("c1.png")
 	b._bouton_feu.pressed.emit(); await att(1.2); ok("feu en marche, moteur allumé",b._feu.en_marche and b._feu._rouges==1 and b.moteur.allume and not b._bouton_feu.visible and not b._choix.visible)
-	b._mettre_en_pause(true); await att(1.5); ok("la pause arrête le feu",b._feu._rouges==1); b._mettre_en_pause(false)
+	b.menus.mettre_en_pause(true); await att(1.5); ok("la pause arrête le feu",b._feu._rouges==1); b.menus.mettre_en_pause(false)
 	Input.action_press("gaz",1.0); await att(1.0); ok("faux départ",b._faux_depart>0 and not b._feu.visible); await img("c2.png"); Input.action_release("gaz")
 	await att(2.6); ok("retour au départ",b.moto.position.z>.9 and b.moto.vitesse==0 and b._bouton_feu.visible)
 	b._bouton_feu.pressed.emit(); Input.action_press("frein_arriere"); Input.action_press("gaz",1.0); await att(1.5); ok("frein serré : on peut donner du gaz au rouge",b._feu.en_marche and b.moto.vitesse==0); print('glisse ',.95-b.moto.position.z); lacher()
@@ -46,7 +46,7 @@ func suite():
 	for v in o.a_vitesse: ecart=maxf(ecart,absf(c.a_vitesse[v]-o.a_vitesse[v]))
 	print("plus grand écart de temps %.3f s"%ecart); ok("scooter d'origine = calcul",ecart<.1 and absf(c.freinage-o.freinage)<1.0 and absf(c.pointe-o.pointe)<.5)
 	ok("fiche ouverte, jeu arrêté",b._fiche.visible and paused and textes()[0]=="" and textes().size()==32); await img("c4.png")
-	b._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.1); ok("retour ferme la fiche, sans pause",not b._fiche.visible and not paused and not b.menu.visible)
+	b.menus._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await att(.1); ok("retour ferme la fiche, sans pause",not b._fiche.visible and not paused and not b.menus.pause.visible)
 	ok("pas de deuxième fiche",b._bouton_feu.visible); var m0=r.distance_totale
 	r.commencer_essai(["piston_63","boitier_libre"] as Array[String],"piston_63"); change_scene_to_file("res://modes/course/course.tscn"); await att(1.0); b=current_scene
 	b._lancer_feu(); await courir(); var t=b._chrono; print("amélioré ",t.a_vitesse,t.a_distance," pointe %.1f"%t.pointe)
